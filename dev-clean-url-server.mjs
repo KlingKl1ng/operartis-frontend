@@ -22,6 +22,7 @@ const cleanRoutes = new Set([
   'contact',
   'dashboard',
   'forecaster',
+  'imprint',
   'index',
   'inventory',
   'mlforecaster',

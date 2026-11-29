@@ -1025,6 +1025,19 @@
             background: rgba(245, 158, 11, 0.5);
         }
 
+        /* Safari (iOS): the light-mode fallback above drops the ring mask, so a filled ::after would
+           wash the whole photo in amber. Draw the gold rim as an inset line instead. */
+        @supports (-webkit-touch-callout: none) {
+            html .contact-hero.contact-hero--photo::after,
+            html.dark .contact-hero.contact-hero--photo::after {
+                padding: 0;
+                background: transparent;
+                -webkit-mask: none;
+                mask: none;
+                box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.5);
+            }
+        }
+
         /* Hero photo — always-dark panel: night port under a navy scrim (see assets/PHOTO_CREDITS.md) */
         .contact-hero.contact-hero--photo,
         .dark .contact-hero.contact-hero--photo {
@@ -2367,7 +2380,7 @@
 
             const legalLinks = [
                 { href: './privacy', label: ui.footer_privacy },
-                { href: '#', label: ui.footer_imprint },
+                { href: './imprint', label: ui.footer_imprint },
                 { href: './terms', label: ui.footer_terms },
             ];
 
