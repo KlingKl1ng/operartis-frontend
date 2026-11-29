@@ -6512,7 +6512,7 @@
             transform: scaleX(0);
             transform-origin: left;
         }
-        .lp3-cus.is-visible .lp3-cus-tab-bar { animation: lp3-cus-progress 6.5s linear forwards; }
+        .lp3-cus.is-visible .lp3-cus-tab-bar { animation: lp3-cus-progress 9s linear forwards; }
         .lp3-cus-stage:hover .lp3-cus-tab-bar,
         .lp3-cus-stage:focus-within .lp3-cus-tab-bar { animation-play-state: paused; }
         @keyframes lp3-cus-progress { to { transform: scaleX(1); } }
@@ -6546,6 +6546,7 @@
             background: #f59e0b;
             box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
         }
+        /* Week plan: slots, the blocks on top of them (same grid cells) and the solver run that moves the blocks */
         .lp3-cus-plan {
             display: grid;
             grid-template-columns: 1.5rem repeat(7, minmax(0, 1fr));
@@ -6560,19 +6561,220 @@
             color: #94a3b8;
         }
         .lp3-cus-day { text-align: center; }
-        .lp3-cus-cell {
+        .lp3-cus-cell,
+        .lp3-cus-block {
             height: 1.375rem;
             border-radius: 0.4rem;
-            background: rgba(148, 163, 184, 0.14);
         }
-        .lp3-cus-cell--a { background: #f59e0b; }
-        .lp3-cus-cell--b { background: rgba(245, 158, 11, 0.42); }
-        .lp3-cus-cell--c { background: #334155; }
-        .lp3-cus-panel.is-active .lp3-cus-cell--on { animation: lp3-cus-cell-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both; }
+        .lp3-cus-cell {
+            background: rgba(148, 163, 184, 0.14);
+            outline: 1.5px dashed transparent;
+            outline-offset: -1.5px;
+            transition: outline-color 0.3s ease;
+        }
+        /* Checking: the cells a misplaced block belongs in are uncovered */
+        .lp3-cus-panel.is-checking .lp3-cus-cell--gap { outline-color: rgba(244, 63, 94, 0.6); }
+        .lp3-cus-block {
+            position: relative;
+            z-index: 1;
+            transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) var(--md, 0ms);
+        }
+        /* Draft: a misplaced block sits --dx / --dy cells away from its place */
+        .lp3-cus-panel.is-draft .lp3-cus-block--moved {
+            transform: translate(calc(var(--dx) * (100% + 0.375rem)), calc(var(--dy) * (100% + 0.375rem)));
+        }
+        .lp3-cus-block--moved::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border: 2px solid #f43f5e;
+            border-radius: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .lp3-cus-panel.is-checking .lp3-cus-block--moved::after { opacity: 1; animation: lp3-cus-ring 0.9s ease-in-out infinite; }
+        @keyframes lp3-cus-ring { 50% { opacity: 0.35; } }
+        .lp3-cus-fill {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+        }
+        .lp3-cus-fill--a { background: #f59e0b; }
+        .lp3-cus-fill--b { background: rgba(245, 158, 11, 0.42); }
+        .lp3-cus-fill--c { background: #334155; }
+        .lp3-cus-panel.is-active .lp3-cus-fill { animation: lp3-cus-cell-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both; }
         @keyframes lp3-cus-cell-in {
             from { opacity: 0; transform: scale(0.55); }
             to { opacity: 1; transform: none; }
         }
+        /* Solving: a light sweeps across the week while the blocks move */
+        .lp3-cus-scan {
+            position: relative;
+            z-index: 2;
+            grid-column: 2 / -1;
+            grid-row: 2 / 6;
+            align-self: stretch;
+            overflow: hidden;
+            border-radius: 0.4rem;
+            pointer-events: none;
+        }
+        .lp3-cus-scan::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 26%;
+            background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.3), transparent);
+            transform: translateX(-110%);
+            opacity: 0;
+        }
+        .lp3-cus-panel.is-solving .lp3-cus-scan::before { opacity: 1; animation: lp3-cus-scan 1.7s ease-in-out forwards; }
+        @keyframes lp3-cus-scan { to { transform: translateX(500%); } }
+        /* Done: one tick per covered day */
+        .lp3-cus-cover {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 0.9rem;
+            color: #d97706;
+            opacity: 0;
+            transform: scale(0.4);
+            transition: opacity 0.3s ease var(--d, 0ms), transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
+        }
+        .lp3-cus-panel.is-done .lp3-cus-cover { opacity: 1; transform: none; }
+        .lp3-cus-cover-off {
+            width: 0.5rem;
+            height: 2px;
+            border-radius: 2px;
+            background: rgba(148, 163, 184, 0.5);
+        }
+        /* Legend under the plan: rows, the block colours and an empty slot */
+        .lp3-cus-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.3rem 0.9rem;
+            margin-top: 0.5rem;
+            padding-left: 1.875rem;
+            font-family: 'Roboto Mono', ui-monospace, monospace;
+            font-size: 0.625rem;
+            line-height: 1.4;
+            color: #64748b;
+        }
+        .lp3-cus-key {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            white-space: nowrap;
+        }
+        .lp3-cus-key-rows { font-weight: 600; color: #94a3b8; }
+        .lp3-cus-swatch {
+            flex: 0 0 auto;
+            width: 0.875rem;
+            height: 0.5rem;
+            border-radius: 0.2rem;
+        }
+        .lp3-cus-swatch--off {
+            background: rgba(148, 163, 184, 0.14);
+            box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.4);
+        }
+        .lp3-cus-conflict-mark {
+            display: inline-block;
+            width: 0.8rem;
+            height: 0.5rem;
+            margin-right: 0.4rem;
+            border: 1.5px solid currentColor;
+            border-radius: 0.2rem;
+            vertical-align: -0.02rem;
+        }
+        .lp3-cus-state {
+            flex: 0 0 auto;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+            padding: 0.2rem 0.6rem;
+            font-family: 'Roboto Mono', ui-monospace, monospace;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            animation: lp3-cus-status-in 0.3s ease both;
+        }
+        .lp3-cus-panel.is-done .lp3-cus-state {
+            border-color: rgba(245, 158, 11, 0.55);
+            background: rgba(245, 158, 11, 0.14);
+            color: #b45309;
+        }
+        .lp3-cus-run {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-height: 2.9rem;
+            margin-top: 0.6rem;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 0.75rem;
+            padding: 0.4rem 0.45rem 0.4rem 0.75rem;
+            background: rgba(248, 250, 252, 0.85);
+        }
+        .lp3-cus-status {
+            display: flex;
+            flex: 1 1 auto;
+            min-width: 0;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: 'Roboto Mono', ui-monospace, monospace;
+            font-size: 0.6875rem;
+            line-height: 1.35;
+            color: #475569;
+        }
+        .lp3-cus-status-text { animation: lp3-cus-status-in 0.3s ease both; }
+        .lp3-cus-status-count { color: #e11d48; }
+        .lp3-cus-panel.is-done .lp3-cus-status { color: #0f172a; }
+        @keyframes lp3-cus-status-in {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: none; }
+        }
+        .lp3-cus-spinner {
+            flex: 0 0 auto;
+            width: 0.85rem;
+            height: 0.85rem;
+            border: 2px solid rgba(245, 158, 11, 0.25);
+            border-top-color: #f59e0b;
+            border-radius: 9999px;
+            animation: lp3-cus-spin 0.8s linear infinite;
+        }
+        @keyframes lp3-cus-spin { to { transform: rotate(360deg); } }
+        .lp3-cus-okay {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 9999px;
+            background: #f59e0b;
+            color: #1f1300;
+            animation: lp3-cus-cell-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+        .lp3-cus-replay {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 0.35rem;
+            border-radius: 0.5rem;
+            padding: 0.35rem 0.55rem;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: #b45309;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, background-color 0.2s ease;
+        }
+        .lp3-cus-replay span { display: none; }
+        .lp3-cus-panel.is-done .lp3-cus-replay { opacity: 1; visibility: visible; }
+        .lp3-cus-replay:hover { background: rgba(245, 158, 11, 0.14); }
+        .lp3-cus-replay:focus-visible { outline: 2px solid #f59e0b; outline-offset: 1px; }
+        /* A card that is not shown neither animates nor transitions, so it is ready in its draft state */
+        .lp3-cus-panel:not(.is-active) * { animation: none !important; transition: none !important; }
         .lp3-cus-label {
             font-size: 0.625rem;
             font-weight: 700;
@@ -6592,7 +6794,14 @@
             color: #334155;
             background: rgba(248, 250, 252, 0.9);
         }
-        .lp3-cus-chip svg { flex: 0 0 auto; color: #d97706; }
+        .lp3-cus-chip svg {
+            flex: 0 0 auto;
+            color: #d97706;
+            opacity: 0.25;
+            transform: scale(0.7);
+            transition: opacity 0.3s ease var(--d, 0ms), transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
+        }
+        .lp3-cus-panel.is-done .lp3-cus-chip svg { opacity: 1; transform: none; }
 
         .dark .lp3-cus-stage::before { background: radial-gradient(closest-side, rgba(245, 158, 11, 0.12), transparent); }
         .dark .lp3-cus-tab { border-color: rgba(255, 255, 255, 0.08); background: rgba(15, 23, 42, 0.4); }
@@ -6613,16 +6822,29 @@
         .dark .lp3-cus-day,
         .dark .lp3-cus-who { color: #64748b; }
         .dark .lp3-cus-cell { background: rgba(255, 255, 255, 0.05); }
-        .dark .lp3-cus-cell--a { background: #f59e0b; }
-        .dark .lp3-cus-cell--b { background: rgba(245, 158, 11, 0.4); }
-        .dark .lp3-cus-cell--c { background: #94a3b8; }
+        .dark .lp3-cus-fill--b { background: rgba(245, 158, 11, 0.4); }
+        .dark .lp3-cus-fill--c { background: #94a3b8; }
+        .dark .lp3-cus-cover { color: #fbbf24; }
+        .dark .lp3-cus-legend { color: #94a3b8; }
+        .dark .lp3-cus-key-rows { color: #64748b; }
+        .dark .lp3-cus-swatch--off { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+        .dark .lp3-cus-state { border-color: rgba(255, 255, 255, 0.14); color: #94a3b8; }
+        .dark .lp3-cus-panel.is-done .lp3-cus-state { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
+        .dark .lp3-cus-run { border-color: rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.03); }
+        .dark .lp3-cus-status { color: #94a3b8; }
+        .dark .lp3-cus-status-count { color: #fb7185; }
+        .dark .lp3-cus-panel.is-done .lp3-cus-status { color: #f1f5f9; }
+        .dark .lp3-cus-replay { color: #fbbf24; }
         .dark .lp3-cus-label { color: #fbbf24; }
         .dark .lp3-cus-chip { border-color: rgba(255, 255, 255, 0.1); color: #cbd5e1; background: rgba(255, 255, 255, 0.04); }
         .dark .lp3-cus-chip svg { color: #fbbf24; }
 
         @media (min-width: 768px) {
             .lp3-cus-panel { padding: 1.75rem; }
-            .lp3-cus-cell { height: 1.625rem; }
+            .lp3-cus-cell,
+            .lp3-cus-block { height: 1.625rem; }
+            .lp3-cus-run { min-height: 2.5rem; }
+            .lp3-cus-replay span { display: inline; }
         }
         @media (min-width: 1024px) {
             .lp3-cus-tabs {
@@ -6638,7 +6860,7 @@
             .lp3-cus-tab-bar { display: none; }
             .lp3-cus-panel,
             .lp3-cus-panel.is-active { transform: none; transition: none; }
-            .lp3-cus-panel.is-active .lp3-cus-cell--on { animation: none; }
+            .lp3-cus-panel * { animation: none !important; transition: none !important; }
         }
 
         /* ---- Integrations wall: logo tiles framing the heading (9 x 5 on desktop, a wrapped list below) ---- */
@@ -7428,13 +7650,17 @@
                     cus_limits: "Limits",
                     cus_goal: "Goal",
                     cus_days: ["M", "T", "W", "T", "F", "S", "S"],
+                    cus_steps: ["Reading the requirements", "Checking the limits", "Searching for the best plan", "Plan found · all limits met"],
+                    cus_conflicts: "conflicts",
+                    cus_replay: "Run again",
+                    cus_draft: "Draft",
+                    cus_optimized: "Optimized",
                     cus_items: [
-                        { id: 'hospital', tag: "Hospital", title: "Staff rostering", decide: "Who works which shift on which ward", limits: ["Qualifications per shift", "Legal rest times", "Staff preferences"], goal: "Every ward covered, workload shared fairly" },
-                        { id: 'resort', tag: "Resort & hotel", title: "Shift planning by occupancy", decide: "How many staff at reception, in housekeeping and in service each day", limits: ["Bookings and season", "Working time rules", "Skills per area"], goal: "Service quality kept at the lowest staffing cost" },
-                        { id: 'restaurant', tag: "Restaurant", title: "Shifts that follow demand", decide: "How many kitchen and service staff in each hour", limits: ["Expected guests per hour", "Shift lengths and breaks", "Staff availability"], goal: "No rush understaffed, no quiet hour overstaffed" },
-                        { id: 'pharmacy', tag: "24/7 pharmacy", title: "Round-the-clock coverage", decide: "Who takes the day, night and holiday shifts", limits: ["A pharmacist on duty at all times", "Rest after night shifts", "Weekends taken in turn"], goal: "Open around the clock with a fair rotation" },
-                        { id: 'clinic', tag: "Clinic & service center", title: "Appointments and rooms", decide: "Which appointment gets which slot, room and device", limits: ["Opening hours", "Room and equipment capacity", "Treatment durations"], goal: "Shorter waiting times, capacity well used" },
-                        { id: 'school', tag: "School & university", title: "Timetabling", decide: "Which course takes place when, where and with whom", limits: ["No double bookings", "Room sizes", "Lecturer availability"], goal: "A timetable without clashes and with few gaps" },
+                        { id: 'hospital', tag: "Hospital", title: "Staff rostering", decide: "Who works which shift on which ward", limits: ["Qualifications per shift", "Legal rest times", "Staff preferences"], goal: "Every ward covered, workload shared fairly", legend: { rows: "Staff", keys: ["Early shift", "Late shift", "Night shift"], off: "Day off" } },
+                        { id: 'resort', tag: "Resort & hotel", title: "Shift planning by occupancy", decide: "How many staff at reception, in housekeeping and in service each day", limits: ["Bookings and season", "Working time rules", "Skills per area"], goal: "Service quality kept at the lowest staffing cost", legend: { rows: "Staff", keys: ["Day shift", "Evening shift"], off: "Day off" } },
+                        { id: 'restaurant', tag: "Restaurant", title: "Shifts that follow demand", decide: "How many kitchen and service staff in each hour", limits: ["Expected guests per hour", "Shift lengths and breaks", "Staff availability"], goal: "No rush understaffed, no quiet hour overstaffed", legend: { rows: "Staff", keys: ["Long shift", "Short shift"], off: "Day off" } },
+                        { id: 'pharmacy', tag: "24/7 pharmacy", title: "Round-the-clock coverage", decide: "Who takes the day, night and holiday shifts", limits: ["A pharmacist on duty at all times", "Rest after night shifts", "Weekends taken in turn"], goal: "Open around the clock with a fair rotation", legend: { rows: "Staff", keys: ["Day shift", "Evening shift", "Night shift"], off: "Day off" } },
+                        { id: 'school', tag: "School & university", title: "Timetabling", decide: "Which course takes place when, where and with whom", limits: ["No double bookings", "Room sizes", "Lecturer availability"], goal: "A timetable without clashes and with few gaps", legend: { rows: "Rooms", keys: ["Lecture", "Seminar", "Lab"], off: "Free" } },
                     ],
                     cus_note: "Your problem is not on the list? Describe the decision, the limits and the goal, and we will tell you whether it can be optimized.",
                     cus_cta: "Tell us your problem",
@@ -7900,18 +8126,22 @@
                     cus_tabs_label: "Các dự án ví dụ",
                     cus_example: "Ví dụ",
                     cus_decide: "Quyết định",
-                    cus_limits: "Ràng buộc",
+                    cus_limits: "Điều kiện",
                     cus_goal: "Mục tiêu",
                     cus_days: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+                    cus_steps: ["Đọc yêu cầu", "Kiểm tra điều kiện", "Tìm phương án tốt nhất", "Đã tối ưu · thỏa mọi điều kiện"],
+                    cus_conflicts: "xung đột",
+                    cus_replay: "Chạy lại",
+                    cus_draft: "Bản nháp",
+                    cus_optimized: "Đã tối ưu",
                     cus_items: [
-                        { id: 'hospital', tag: "Bệnh viện", title: "Xếp lịch trực", decide: "Ai trực ca nào, ở khoa nào", limits: ["Chuyên môn theo từng ca", "Thời gian nghỉ theo quy định", "Nguyện vọng của nhân viên"], goal: "Khoa nào cũng đủ người, công việc được chia đều" },
-                        { id: 'resort', tag: "Khu nghỉ dưỡng & khách sạn", title: "Xếp ca theo công suất phòng", decide: "Mỗi ngày cần bao nhiêu người ở lễ tân, buồng phòng và phục vụ", limits: ["Lượng đặt phòng và mùa vụ", "Quy định về giờ làm việc", "Kỹ năng theo từng bộ phận"], goal: "Giữ chất lượng phục vụ với chi phí nhân sự thấp nhất" },
-                        { id: 'restaurant', tag: "Nhà hàng", title: "Xếp ca theo lượng khách", decide: "Mỗi giờ cần bao nhiêu nhân viên bếp và phục vụ", limits: ["Lượng khách dự kiến theo giờ", "Độ dài ca và giờ nghỉ", "Lịch rảnh của nhân viên"], goal: "Giờ cao điểm không thiếu người, giờ vắng không thừa người" },
-                        { id: 'pharmacy', tag: "Nhà thuốc 24/7", title: "Trực suốt ngày đêm", decide: "Ai nhận ca ngày, ca đêm và ca ngày lễ", limits: ["Luôn có dược sĩ trực", "Nghỉ bù sau ca đêm", "Cuối tuần trực luân phiên"], goal: "Mở cửa suốt ngày đêm với lịch luân phiên công bằng" },
-                        { id: 'clinic', tag: "Phòng khám & trung tâm dịch vụ", title: "Lịch hẹn và phòng", decide: "Lịch hẹn nào vào khung giờ, phòng và thiết bị nào", limits: ["Giờ mở cửa", "Công suất phòng và thiết bị", "Thời lượng điều trị"], goal: "Giảm thời gian chờ, tận dụng tốt công suất" },
-                        { id: 'school', tag: "Trường học & đại học", title: "Xếp thời khóa biểu", decide: "Môn nào học khi nào, ở đâu, với ai", limits: ["Không trùng lịch", "Sức chứa phòng học", "Lịch rảnh của giảng viên"], goal: "Thời khóa biểu không trùng lịch, ít tiết trống" },
+                        { id: 'hospital', tag: "Bệnh viện", title: "Xếp lịch trực", decide: "Ai trực ca nào, ở khoa nào", limits: ["Chuyên môn theo từng ca", "Thời gian nghỉ theo quy định", "Nguyện vọng của nhân viên"], goal: "Khoa nào cũng đủ người, công việc được chia đều", legend: { rows: "Nhân viên", keys: ["Ca sáng", "Ca chiều", "Ca đêm"], off: "Nghỉ" } },
+                        { id: 'resort', tag: "Khu nghỉ dưỡng & khách sạn", title: "Xếp ca theo công suất phòng", decide: "Mỗi ngày cần bao nhiêu người ở lễ tân, buồng phòng và phục vụ", limits: ["Lượng đặt phòng và mùa vụ", "Quy định về giờ làm việc", "Kỹ năng theo từng bộ phận"], goal: "Giữ chất lượng phục vụ với chi phí nhân sự thấp nhất", legend: { rows: "Nhân viên", keys: ["Ca ngày", "Ca tối"], off: "Nghỉ" } },
+                        { id: 'restaurant', tag: "Nhà hàng", title: "Xếp ca theo lượng khách", decide: "Mỗi giờ cần bao nhiêu nhân viên bếp và phục vụ", limits: ["Lượng khách dự kiến theo giờ", "Độ dài ca và giờ nghỉ", "Lịch rảnh của nhân viên"], goal: "Giờ cao điểm không thiếu người, giờ vắng không thừa người", legend: { rows: "Nhân viên", keys: ["Ca dài", "Ca ngắn"], off: "Nghỉ" } },
+                        { id: 'pharmacy', tag: "Nhà thuốc 24/7", title: "Trực suốt ngày đêm", decide: "Ai nhận ca ngày, ca đêm và ca ngày lễ", limits: ["Luôn có dược sĩ trực", "Nghỉ bù sau ca đêm", "Cuối tuần trực luân phiên"], goal: "Mở cửa suốt ngày đêm với lịch luân phiên công bằng", legend: { rows: "Nhân viên", keys: ["Ca ngày", "Ca tối", "Ca đêm"], off: "Nghỉ" } },
+                        { id: 'school', tag: "Trường học & đại học", title: "Xếp thời khóa biểu", decide: "Môn nào học khi nào, ở đâu, với ai", limits: ["Không trùng lịch", "Sức chứa phòng học", "Lịch rảnh của giảng viên"], goal: "Thời khóa biểu không trùng lịch, ít tiết trống", legend: { rows: "Phòng", keys: ["Lý thuyết", "Thảo luận", "Thực hành"], off: "Trống" } },
                     ],
-                    cus_note: "Bài toán của bạn chưa có trong danh sách? Hãy mô tả quyết định cần đưa ra, các ràng buộc và mục tiêu, chúng tôi sẽ cho bạn biết có thể tối ưu được hay không.",
+                    cus_note: "Bài toán của bạn chưa có trong danh sách? Hãy mô tả quyết định cần đưa ra, các điều kiện và mục tiêu, chúng tôi sẽ cho bạn biết có thể tối ưu được hay không.",
                     cus_cta: "Chia sẻ bài toán của bạn",
                     cus_process_link: "Xem quy trình dự án",
                     or_process_eyebrow: "Quy trình của một dự án tùy chỉnh",
@@ -7925,7 +8155,7 @@
                     or_process_steps: [
                         { id: 'problem', label: 'Vấn đề', desc: 'Xác định vấn đề — năng lực sản xuất, chi phí sản xuất, mức dịch vụ hay thiết kế mạng lưới cung ứng — và đặt mục tiêu đo lường.' },
                         { id: 'data', label: 'Dữ liệu', desc: 'Củng cố dữ liệu từ các hệ thống và bảng tính của bạn thành nền tảng dữ liệu cần thiết cho bước mô hình hóa.' },
-                        { id: 'model', label: 'Mô hình', desc: 'Chuyển vấn đề thực tế thành mô hình tối ưu hoá toán học phản ánh ràng buộc, điều kiện và logic thực tế.' },
+                        { id: 'model', label: 'Mô hình', desc: 'Chuyển vấn đề thực tế thành mô hình tối ưu hoá toán học phản ánh các điều kiện và logic thực tế.' },
                         { id: 'algorithm', label: 'Thuật toán', desc: 'Xây dựng và phát triển thuật toán tối ưu hoặc mô phỏng phù hợp quy mô và cấu trúc vấn đề.' },
                         { id: 'prototype', label: 'Thử nghiệm', desc: 'Dựng prototype để để thử nghiệm kịch bản trước khi triển khai rộng.' },
                         { id: 'solution', label: 'Giải pháp', desc: 'Bàn giao kế hoạch, lịch trình hoặc thiết kế mạng lưới đã tối ưu, sẵn sàng vận hành.' },
@@ -7967,7 +8197,7 @@
                     proof_body: "Operartis là hệ thống tối ưu hoá xây dựng từ các mô hình toán học dựa trên dữ liệu. Hệ thống hỗ trợ nhà quản lý ra quyết định tốt hơn.",
                     proof_pillars: [
                         { label: "Mô hình từ dữ liệu", text: "Mọi đề xuất dựa trên mô hình định lượng gắn với dữ liệu vận hành — không chỉ dựa vào trực giác." },
-                        { label: "Hỗ trợ quyết định", text: "Được thiết kế để giúp nhà quản lý ra quyết định hành động tối ưu nhất có thể dưới các điều kiện ràng buộc thực tế: nguồn lực, chi phí, dịch vụ và thời gian." },
+                        { label: "Hỗ trợ quyết định", text: "Được thiết kế để giúp nhà quản lý ra quyết định hành động tối ưu nhất có thể dưới các điều kiện thực tế: nguồn lực, chi phí, dịch vụ và thời gian." },
                         { label: "Tối ưu có chứng minh", text: "Không khẳng định thiếu chứng minh. Không marketing thổi phồng. Không phóng đại — chỉ những giải pháp dựa trên sự logic chặt chẽ và toán học." }
                     ],
                     proof_build_eyebrow: "Từ mô hình đến mô-đun",
@@ -8006,9 +8236,9 @@
                             id: "solve",
                             label: "Giải",
                             caption: "Chạy mô-đun trên dữ liệu vận hành — trả về kế hoạch (cận) tối ưu có chứng minh.",
-                            proof: "khả thi · (cận) tối ưu dưới ràng buộc · có chứng minh",
+                            proof: "khả thi · (cận) tối ưu theo điều kiện · có chứng minh",
                             solution_eyebrow: "Đáp Án Tối Ưu",
-                            solution_lead: "Không thể cải thiện thêm dưới các ràng buộc đã cho.",
+                            solution_lead: "Không thể cải thiện thêm với các điều kiện đã cho.",
                             solution_body: "Trong vấn đề định tuyến này, mọi khách hàng được phục vụ đúng một lần, tải trọng xe phải được đảm bảo, và tổng chi phí di chuyển được tối thiểu hoá. Không có tập lộ trình khả thi nào tốt hơn về chi phí.",
                             solution_points: [
                                 "Phục vụ đủ 10 khách hàng",
@@ -8154,14 +8384,14 @@
                     'advanced_forecaster': { name: 'Dự Báo Học Máy Nâng Cao', desc: 'Phân tích dự đoán nâng cao với lập kế hoạch kịch bản và phân tích nhân tố tác động.' },
                     'inventory': { name: 'Tối Ưu Hóa Tồn Kho', desc: 'Tính toán tồn kho an toàn, điểm đặt hàng lại và tối ưu hóa lượng đặt hàng (EOQ).' },
                     'logistics': { name: 'Kiểm Soát Logistics', desc: 'Tối ưu hóa tuyến đường, quản lý nhà vận chuyển và theo dõi thời gian giao hàng.' },
-                    'vrp': { name: 'Định Tuyến Xe', desc: 'Tối ưu hóa tuyến giao hàng theo nhiều ràng buộc để giảm thiểu chi phí.' },
-                    'clsp': { name: 'Kích Thước Lô Có Ràng Buộc', desc: 'Xác định kích thước lô sản xuất tối ưu dựa trên giới hạn năng lực.' },
+                    'vrp': { name: 'Định Tuyến Xe', desc: 'Tối ưu hóa tuyến giao hàng theo nhiều điều kiện để giảm thiểu chi phí.' },
+                    'clsp': { name: 'Kích Thước Lô Theo Năng Lực', desc: 'Xác định kích thước lô sản xuất tối ưu dựa trên giới hạn năng lực.' },
                     'median_prob': { name: 'Bài Toán Trung Vị', desc: 'Giảm thiểu tổng khoảng cách có trọng số đến tất cả khách hàng.' },
                     'cover_prob': { name: 'Bài Toán Bao Phủ', desc: 'Tìm số lượng cơ sở tối thiểu để bao phủ tất cả điểm cầu.' },
                     'facility_loc': { name: 'Định Vị Cơ Sở', desc: 'Tối ưu hóa số lượng và vị trí cơ sở để giảm thiểu chi phí.' },
                     'atp': { name: 'Sẵn Sàng Cam Kết (ATP)', desc: 'Kiểm tra khả năng đáp ứng đơn hàng dựa trên tồn kho và sản xuất tương lai.' },
                     'aggregated_planning': { name: 'Hoạch Định Tổng Hợp', desc: 'Lập kế hoạch sản xuất vĩ mô để cân đối năng lực và nhu cầu.' },
-                    'cap_main_planning': { name: 'Hoạch Định Năng Lực Chính', desc: 'Lập kế hoạch sản xuất cấp cao với ràng buộc năng lực quan trọng.' },
+                    'cap_main_planning': { name: 'Hoạch Định Năng Lực Chính', desc: 'Lập kế hoạch sản xuất cấp cao với các điều kiện năng lực quan trọng.' },
                     'scheduling_prob': { name: 'Bài Toán Lịch Trình', desc: 'Tối ưu hóa thứ tự công việc trên máy móc để giảm thiểu độ trễ.' },
                     'queuing_sim': { name: 'Mô Phỏng Hàng Đợi', desc: 'Mô phỏng hàng chờ để tối ưu hóa mức độ dịch vụ và tài nguyên.' },
                     'center_prob': { name: 'Bài Toán Trung Tâm', desc: 'Tìm vị trí trung tâm để giảm thiểu khoảng cách tối đa đến bất kỳ khách hàng nào.' },
@@ -8212,12 +8442,12 @@
                     },
                     {
                         id: 'operational', title: 'Vận Hành', subtitle: 'Tuần đến Giờ',
-                        definition: 'Hoạch định vận hành tập trung vào thực thi ngắn hạn (ngày đến tuần) và đáp ứng đơn hàng ngay lập tức. Bao gồm lịch trình chi tiết, định tuyến xe và kiểm soát sản xuất để đáp ứng yêu cầu cụ thể của khách hàng trong các ràng buộc cố định.',
+                        definition: 'Hoạch định vận hành tập trung vào thực thi ngắn hạn (ngày đến tuần) và đáp ứng đơn hàng ngay lập tức. Bao gồm lịch trình chi tiết, định tuyến xe và kiểm soát sản xuất để đáp ứng yêu cầu cụ thể của khách hàng trong các điều kiện cố định.',
                         blocks: [
                             {
                                 name: 'Hoạch Định Sản Xuất & Lịch Trình Chi Tiết',
                                 desc: 'Lịch Trình Năng Lực Hữu Hạn',
-                                fullDesc: 'Lịch trình xưởng chi tiết tuân thủ ràng buộc tài nguyên (máy móc, nhân công).',
+                                fullDesc: 'Lịch trình xưởng chi tiết tuân thủ điều kiện tài nguyên (máy móc, nhân công).',
                                 icon: <FactoryIcon />,
                                 subModules: ['clsp', 'cap_main_planning', 'scheduling_prob']
                             },
@@ -8378,13 +8608,17 @@
                     cus_limits: "Grenzen",
                     cus_goal: "Ziel",
                     cus_days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+                    cus_steps: ["Anforderungen einlesen", "Grenzen prüfen", "Besten Plan suchen", "Plan gefunden · alle Grenzen eingehalten"],
+                    cus_conflicts: "Konflikte",
+                    cus_replay: "Erneut lösen",
+                    cus_draft: "Entwurf",
+                    cus_optimized: "Optimiert",
                     cus_items: [
-                        { id: 'hospital', tag: "Krankenhaus", title: "Dienstplanung", decide: "Wer arbeitet in welcher Schicht auf welcher Station", limits: ["Qualifikation je Schicht", "Gesetzliche Ruhezeiten", "Wünsche der Mitarbeitenden"], goal: "Jede Station besetzt, Belastung fair verteilt" },
-                        { id: 'resort', tag: "Resort & Hotel", title: "Schichtplanung nach Auslastung", decide: "Wie viele Kräfte pro Tag an der Rezeption, im Housekeeping und im Service", limits: ["Buchungen und Saison", "Arbeitszeitregeln", "Qualifikation je Bereich"], goal: "Servicequalität halten bei geringsten Personalkosten" },
-                        { id: 'restaurant', tag: "Restaurant", title: "Schichten nach Gästeaufkommen", decide: "Wie viele Kräfte in Küche und Service in jeder Stunde", limits: ["Erwartete Gäste pro Stunde", "Schichtlängen und Pausen", "Verfügbarkeit des Teams"], goal: "Kein Ansturm unterbesetzt, keine ruhige Stunde überbesetzt" },
-                        { id: 'pharmacy', tag: "24/7-Apotheke", title: "Besetzung rund um die Uhr", decide: "Wer übernimmt Tag-, Nacht- und Feiertagsdienste", limits: ["Approbierte Fachkraft jederzeit im Dienst", "Ruhezeit nach Nachtdiensten", "Wochenenden im Wechsel"], goal: "Rund um die Uhr geöffnet, fair rotiert" },
-                        { id: 'clinic', tag: "Praxis & Servicecenter", title: "Termine und Räume", decide: "Welcher Termin bekommt welchen Slot, Raum und welches Gerät", limits: ["Öffnungszeiten", "Raum- und Gerätekapazität", "Behandlungsdauern"], goal: "Kürzere Wartezeiten, gut genutzte Kapazität" },
-                        { id: 'school', tag: "Schule & Hochschule", title: "Stundenplanung", decide: "Welcher Kurs findet wann, wo und mit wem statt", limits: ["Keine Doppelbelegungen", "Raumgrößen", "Verfügbarkeit der Lehrenden"], goal: "Ein Stundenplan ohne Überschneidungen und mit wenigen Lücken" },
+                        { id: 'hospital', tag: "Krankenhaus", title: "Dienstplanung", decide: "Wer arbeitet in welcher Schicht auf welcher Station", limits: ["Qualifikation je Schicht", "Gesetzliche Ruhezeiten", "Wünsche der Mitarbeitenden"], goal: "Jede Station besetzt, Belastung fair verteilt", legend: { rows: "Personal", keys: ["Frühdienst", "Spätdienst", "Nachtdienst"], off: "Frei" } },
+                        { id: 'resort', tag: "Resort & Hotel", title: "Schichtplanung nach Auslastung", decide: "Wie viele Kräfte pro Tag an der Rezeption, im Housekeeping und im Service", limits: ["Buchungen und Saison", "Arbeitszeitregeln", "Qualifikation je Bereich"], goal: "Servicequalität halten bei geringsten Personalkosten", legend: { rows: "Personal", keys: ["Frühschicht", "Spätschicht"], off: "Frei" } },
+                        { id: 'restaurant', tag: "Restaurant", title: "Schichten nach Gästeaufkommen", decide: "Wie viele Kräfte in Küche und Service in jeder Stunde", limits: ["Erwartete Gäste pro Stunde", "Schichtlängen und Pausen", "Verfügbarkeit des Teams"], goal: "Kein Ansturm unterbesetzt, keine ruhige Stunde überbesetzt", legend: { rows: "Personal", keys: ["Lange Schicht", "Kurze Schicht"], off: "Frei" } },
+                        { id: 'pharmacy', tag: "24/7-Apotheke", title: "Besetzung rund um die Uhr", decide: "Wer übernimmt Tag-, Nacht- und Feiertagsdienste", limits: ["Approbierte Fachkraft jederzeit im Dienst", "Ruhezeit nach Nachtdiensten", "Wochenenden im Wechsel"], goal: "Rund um die Uhr geöffnet, fair rotiert", legend: { rows: "Personal", keys: ["Tagdienst", "Spätdienst", "Nachtdienst"], off: "Frei" } },
+                        { id: 'school', tag: "Schule & Hochschule", title: "Stundenplanung", decide: "Welcher Kurs findet wann, wo und mit wem statt", limits: ["Keine Doppelbelegungen", "Raumgrößen", "Verfügbarkeit der Lehrenden"], goal: "Ein Stundenplan ohne Überschneidungen und mit wenigen Lücken", legend: { rows: "Räume", keys: ["Vorlesung", "Seminar", "Übung"], off: "Frei" } },
                     ],
                     cus_note: "Ihr Problem steht nicht auf der Liste? Beschreiben Sie uns die Entscheidung, die Grenzen und das Ziel, und wir sagen Ihnen, ob es sich optimieren lässt.",
                     cus_cta: "Schildern Sie uns Ihr Problem",
@@ -13778,13 +14012,14 @@
         // Optimization projects outside the supply chain (rostering, shift planning, timetabling ...).
         // An example switcher: sector tabs on the left, the model of the selected example on the right
         // (decision, limits, goal and a schematic week plan). It advances by itself until the visitor picks a tab.
+        // Each example plays a short solver run: a draft plan with conflicts, the limits being checked,
+        // the blocks sliding to their optimized place, then the result.
         // Sits right above the project process, which these projects share with a tailored APS.
         const CUSTOM_PROJECT_ICONS = {
             hospital: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M12 8v8" /><path d="M8 12h8" /></svg>,
             resort: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg>,
             restaurant: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg>,
             pharmacy: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" /><path d="m8.5 8.5 7 7" /></svg>,
-            clinic: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /><path d="m9 16 2 2 4-4" /></svg>,
             school: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>,
         };
         // Schematic week plans, one row per person or room: a / b / c are three kinds of shift or slot, a dot is free.
@@ -13793,8 +14028,65 @@
             resort: ['aa.bbaa', 'bbaa.bb', '.bbaab.', 'a.abbaa'],
             restaurant: ['.b.bbaa', '..abbab', 'b..bbaa', '.b.abbb'],
             pharmacy: ['abc.abc', 'bc.abc.', 'c.abc.a', '.abc.ab'],
-            clinic: ['ab.ab..', 'ba.ba..', 'aab.b..', '.baab..'],
             school: ['abcab..', 'cabca..', 'bcabc..', 'a.b.c..'],
+        };
+        // The draft each run starts from: [row, column, draft row, draft column] for the blocks that are misplaced.
+        // A draft position is always a free cell of the final plan, so blocks never overlap.
+        const CUSTOM_PROJECT_DRAFTS = {
+            hospital: [[0, 4, 0, 5], [1, 5, 0, 6], [2, 3, 2, 2], [3, 5, 3, 4], [1, 1, 1, 0]],
+            resort: [[0, 3, 0, 2], [1, 5, 1, 4], [2, 5, 2, 6], [3, 2, 3, 1], [2, 1, 2, 0]],
+            restaurant: [[0, 5, 0, 2], [1, 4, 1, 1], [2, 6, 2, 2], [3, 5, 3, 2], [2, 3, 2, 1]],
+            pharmacy: [[0, 4, 0, 3], [1, 3, 1, 2], [2, 6, 2, 5], [3, 1, 3, 0], [1, 1, 2, 1]],
+            school: [[0, 4, 0, 5], [1, 3, 1, 6], [2, 4, 2, 5], [3, 2, 3, 1], [3, 4, 3, 3]],
+        };
+        // Solver run: when each phase starts (ms). 0 draft, 1 checking, 2 solving, 3 done.
+        const CUSTOM_PROJECT_PHASES = [[1, 1100], [2, 2400], [3, 4300]];
+        const CustomProjectPlan = ({ id, days, legend }) => {
+            const rows = CUSTOM_PROJECT_PLANS[id];
+            const drafts = CUSTOM_PROJECT_DRAFTS[id];
+            const draftOf = (r, c) => drafts.find((move) => move[0] === r && move[1] === c);
+            return (
+                <React.Fragment>
+                <div className="lp3-cus-plan mt-5" aria-hidden="true">
+                    {days.map((day, d) => <span key={`day-${d}`} className="lp3-cus-day" style={{ gridRow: 1, gridColumn: d + 2 }}>{day}</span>)}
+                    {rows.map((row, r) => <span key={`who-${r}`} className="lp3-cus-who" style={{ gridRow: r + 2, gridColumn: 1 }}>{'ABCD'[r]}</span>)}
+                    {rows.map((row, r) => row.split('').map((cell, c) => (
+                        <span key={`slot-${r}-${c}`} className={`lp3-cus-cell ${draftOf(r, c) ? 'lp3-cus-cell--gap' : ''}`} style={{ gridRow: r + 2, gridColumn: c + 2 }}></span>
+                    )))}
+                    {rows.map((row, r) => row.split('').map((cell, c) => {
+                        if (cell === '.') return null;
+                        const draft = draftOf(r, c);
+                        const style = { gridRow: r + 2, gridColumn: c + 2, '--d': `${(c + r) * 45}ms` };
+                        if (draft) {
+                            style['--dx'] = draft[3] - c;
+                            style['--dy'] = draft[2] - r;
+                            style['--md'] = `${150 + Math.round((draft[3] / 6) * 900)}ms`;
+                        }
+                        return (
+                            <span key={`block-${r}-${c}`} className={`lp3-cus-block ${draft ? 'lp3-cus-block--moved' : ''}`} style={style}>
+                                <span className={`lp3-cus-fill lp3-cus-fill--${cell}`}></span>
+                            </span>
+                        );
+                    }))}
+                    <span className="lp3-cus-scan"></span>
+                    {days.map((day, d) => (
+                        <span key={`cover-${d}`} className="lp3-cus-cover" style={{ gridRow: rows.length + 2, gridColumn: d + 2, '--d': `${d * 70}ms` }}>
+                            {rows.some((row) => row[d] !== '.')
+                                ? <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                                : <span className="lp3-cus-cover-off"></span>}
+                        </span>
+                    ))}
+                </div>
+                {/* What the rows, the colours and an empty slot stand for in this example */}
+                <div className="lp3-cus-legend" aria-hidden="true">
+                    <span className="lp3-cus-key"><span className="lp3-cus-key-rows">A–D</span>{legend.rows}</span>
+                    {legend.keys.map((label, k) => (
+                        <span key={k} className="lp3-cus-key"><span className={`lp3-cus-swatch lp3-cus-fill--${'abc'[k]}`}></span>{label}</span>
+                    ))}
+                    <span className="lp3-cus-key"><span className="lp3-cus-swatch lp3-cus-swatch--off"></span>{legend.off}</span>
+                </div>
+                </React.Fragment>
+            );
         };
         const CustomProjectsSection = ({ content, onScrollTo }) => {
             const ui = content.ui;
@@ -13802,6 +14094,11 @@
             const [active, setActive] = useState(0);
             const [auto, setAuto] = useState(true);
             const [visible, setVisible] = useState(false);
+            // The solver run of the active example; "leaving" keeps the previous card as it was while it fades out
+            const [phase, setPhase] = useState(0);
+            const [runKey, setRunKey] = useState(0);
+            const [started, setStarted] = useState(false);
+            const [leaving, setLeaving] = useState(null);
             const sectionRef = useRef(null);
             const tabsRef = useRef(null);
 
@@ -13822,9 +14119,30 @@
                 row.scrollTo({ left: Math.max(0, tab.offsetLeft - 16), behavior: 'smooth' });
             }, [active]);
 
+            // The first run waits until the section has been seen
+            useEffect(() => {
+                if (visible) setStarted(true);
+            }, [visible]);
+            useEffect(() => {
+                if (!started) return undefined;
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    setPhase(3);
+                    return undefined;
+                }
+                const timers = CUSTOM_PROJECT_PHASES.map(([next, ms]) => setTimeout(() => setPhase(next), ms));
+                return () => timers.forEach(clearTimeout);
+            }, [runKey, started]);
+
+            // Show an example and play its run from the draft
+            const show = (index) => {
+                setLeaving(index === active ? null : { index: active, phase });
+                setActive(index);
+                setPhase(0);
+                setRunKey((key) => key + 1);
+            };
             const pick = (index) => {
                 setAuto(false);
-                setActive(index);
+                show(index);
             };
             const onTabKeyDown = (event) => {
                 const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
@@ -13871,37 +14189,44 @@
                                                 <span className="lp3-cus-tab-title">{item.title}</span>
                                             </span>
                                             {i === active && auto && (
-                                                <span className="lp3-cus-tab-bar" aria-hidden="true" onAnimationEnd={() => setActive((active + 1) % items.length)}></span>
+                                                <span className="lp3-cus-tab-bar" aria-hidden="true" onAnimationEnd={() => show((active + 1) % items.length)}></span>
                                             )}
                                         </button>
                                     ))}
                                 </div>
                                 <div className="lp3-cus-panels lg:col-span-7">
-                                    {items.map((item, i) => (
+                                    {items.map((item, i) => {
+                                        const panelPhase = i === active ? phase : leaving && leaving.index === i ? leaving.phase : 0;
+                                        const conflicts = CUSTOM_PROJECT_DRAFTS[item.id].length;
+                                        return (
                                         <div
                                             key={item.id}
                                             role="tabpanel"
                                             id={`cus-panel-${item.id}`}
                                             aria-labelledby={`cus-tab-${item.id}`}
                                             aria-hidden={i !== active}
-                                            className={`lp3-cus-panel ${i === active ? 'is-active' : ''}`}
+                                            className={`lp3-cus-panel ${i === active ? 'is-active' : ''} ${['is-draft', 'is-draft is-checking', 'is-solving', 'is-done'][panelPhase]}`}
                                         >
                                             <div className="flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">
                                                 <span className="flex min-w-0 items-center gap-2"><span className="lp3-cus-dot" aria-hidden="true"></span><span className="truncate">{ui.cus_example} · {item.tag}</span></span>
-                                                <span className="shrink-0" aria-hidden="true">{String(i + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
+                                                <span key={panelPhase === 3 ? 'done' : 'draft'} className="lp3-cus-state" aria-hidden="true">{panelPhase === 3 ? ui.cus_optimized : ui.cus_draft}</span>
                                             </div>
                                             <h3 className="mt-3 text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{item.title}</h3>
-                                            <div className="lp3-cus-plan mt-5" aria-hidden="true">
-                                                <span></span>
-                                                {ui.cus_days.map((day, d) => <span key={d} className="lp3-cus-day">{day}</span>)}
-                                                {CUSTOM_PROJECT_PLANS[item.id].map((row, r) => (
-                                                    <React.Fragment key={r}>
-                                                        <span className="lp3-cus-who">{'ABCD'[r]}</span>
-                                                        {row.split('').map((cell, c) => (
-                                                            <span key={c} className={`lp3-cus-cell ${cell === '.' ? '' : `lp3-cus-cell--on lp3-cus-cell--${cell}`}`} style={{ '--d': `${(c + r) * 45}ms` }}></span>
-                                                        ))}
-                                                    </React.Fragment>
-                                                ))}
+                                            <CustomProjectPlan key={i === active ? `run-${runKey}` : 'idle'} id={item.id} days={ui.cus_days} legend={item.legend} />
+                                            <div className="lp3-cus-run">
+                                                <div className="lp3-cus-status" aria-hidden="true">
+                                                    {panelPhase === 3
+                                                        ? <span className="lp3-cus-okay"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg></span>
+                                                        : <span className="lp3-cus-spinner"></span>}
+                                                    <span key={panelPhase} className="lp3-cus-status-text">
+                                                        {ui.cus_steps[panelPhase]}
+                                                        {(panelPhase === 1 || panelPhase === 2) && <span className="lp3-cus-status-count"> · <span className="lp3-cus-conflict-mark"></span>{conflicts} {ui.cus_conflicts}</span>}
+                                                    </span>
+                                                </div>
+                                                <button type="button" className="lp3-cus-replay" tabIndex={i === active && panelPhase === 3 ? 0 : -1} onClick={() => pick(i)}>
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><polyline points="3 4 3 9 8 9" /></svg>
+                                                    <span>{ui.cus_replay}</span>
+                                                </button>
                                             </div>
                                             <dl className="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-5">
                                                 <div>
@@ -13917,7 +14242,7 @@
                                                     <dd className="mt-2">
                                                         <ul className="flex flex-wrap gap-2">
                                                             {item.limits.map((limit) => (
-                                                                <li key={limit} className="lp3-cus-chip">
+                                                                <li key={limit} className="lp3-cus-chip" style={{ '--d': `${item.limits.indexOf(limit) * 140}ms` }}>
                                                                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
                                                                     {limit}
                                                                 </li>
@@ -13927,7 +14252,8 @@
                                                 </div>
                                             </dl>
                                         </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </div>
                             <div className="relative flex flex-col gap-5 border-t border-slate-200/80 dark:border-slate-800 px-5 py-5 sm:px-6 md:px-8 md:py-6 lg:flex-row lg:items-center lg:justify-between">
