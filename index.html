@@ -57,7 +57,7 @@
                 var dest = null;
                 if (id === 'data-phases' || id === 'proof-foundation' || id === 'industry-40' || id === 'analytics') dest = 'why-aps';
                 else if (id === 'platform' || id === 'matrix-fit' || id.indexOf('horizon-') === 0) dest = 'platform';
-                else if (id === 'supply-chain' || id === 'or-process' || id === 'platform-overview') dest = 'home';
+                else if (id === 'supply-chain' || id === 'or-process' || id === 'custom-projects' || id === 'platform-overview') dest = 'home';
                 if (!dest || dest === page) return null;
                 return pages[dest] + '#' + id;
             }
@@ -125,6 +125,13 @@
 
         body {
             font-family: 'Inter', sans-serif;
+        }
+
+        /* The page shell never scrolls; only <main> does. "hidden" still lets the browser's own jump-to-anchor
+           scroll the shell (a link such as /#or-process pushed the header out of view); "clip" does not. */
+        #root {
+            overflow: hidden;
+            overflow: clip;
         }
 
         .glass-panel {
@@ -788,6 +795,13 @@
             color: #b45309;
             border-bottom: 1px solid rgba(245, 158, 11, 0.15);
             margin-bottom: 0.15rem;
+        }
+
+        /* Sets a dropdown entry apart from the ones above it (custom projects below the planning horizons) */
+        .header-nav-aps-menu-divider {
+            height: 1px;
+            margin: 0.2rem 0.3rem;
+            background: rgba(245, 158, 11, 0.18);
         }
 
         .header-nav-aps-menu-subhead {
@@ -6410,6 +6424,223 @@
             .lp3-faq-a, .lp3-faq-icon { transition: none; }
         }
 
+        /* ---- Custom projects: example switcher (sector tabs + model card) ---- */
+        .lp3-cus-stage {
+            position: relative;
+            overflow: hidden;
+        }
+        .lp3-cus-stage::before {
+            content: '';
+            position: absolute;
+            top: -14rem;
+            right: -10rem;
+            width: 38rem;
+            height: 38rem;
+            background: radial-gradient(closest-side, rgba(245, 158, 11, 0.16), transparent);
+            pointer-events: none;
+        }
+        .lp3-cus-tabs {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+            margin: 0 -1rem;
+            padding: 0.25rem 1rem;
+        }
+        .lp3-cus-tabs::-webkit-scrollbar { display: none; }
+        .lp3-cus-tab {
+            position: relative;
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            max-width: 17rem;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 1rem;
+            padding: 0.65rem 0.95rem 0.65rem 0.65rem;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.5);
+            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .lp3-cus-tab:hover { border-color: rgba(245, 158, 11, 0.4); }
+        .lp3-cus-tab:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+        .lp3-cus-tab.is-active {
+            border-color: rgba(245, 158, 11, 0.55);
+            background: #fff;
+            box-shadow: 0 18px 34px -24px rgba(180, 83, 9, 0.55);
+        }
+        .lp3-cus-tab-icon {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            background: rgba(148, 163, 184, 0.14);
+            color: #64748b;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .lp3-cus-tab.is-active .lp3-cus-tab-icon {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #1f1300;
+        }
+        .lp3-cus-tab-tag {
+            display: block;
+            font-size: 0.625rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+        .lp3-cus-tab-title {
+            display: block;
+            margin-top: 0.1rem;
+            font-size: 0.9375rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #0f172a;
+        }
+        .lp3-cus-tab-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: #f59e0b;
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+        .lp3-cus.is-visible .lp3-cus-tab-bar { animation: lp3-cus-progress 6.5s linear forwards; }
+        .lp3-cus-stage:hover .lp3-cus-tab-bar,
+        .lp3-cus-stage:focus-within .lp3-cus-tab-bar { animation-play-state: paused; }
+        @keyframes lp3-cus-progress { to { transform: scaleX(1); } }
+
+        /* All panels share one grid cell, so the card keeps the height of the tallest example */
+        .lp3-cus-panels { display: grid; min-width: 0; }
+        .lp3-cus-panel {
+            grid-area: 1 / 1;
+            min-width: 0;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 30px 60px -40px rgba(15, 23, 42, 0.45);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s linear 0.35s;
+        }
+        .lp3-cus-panel.is-active {
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .lp3-cus-dot {
+            flex: 0 0 auto;
+            width: 0.4rem;
+            height: 0.4rem;
+            border-radius: 9999px;
+            background: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+        .lp3-cus-plan {
+            display: grid;
+            grid-template-columns: 1.5rem repeat(7, minmax(0, 1fr));
+            gap: 0.375rem;
+            align-items: center;
+        }
+        .lp3-cus-day,
+        .lp3-cus-who {
+            font-family: 'Roboto Mono', ui-monospace, monospace;
+            font-size: 0.625rem;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+        .lp3-cus-day { text-align: center; }
+        .lp3-cus-cell {
+            height: 1.375rem;
+            border-radius: 0.4rem;
+            background: rgba(148, 163, 184, 0.14);
+        }
+        .lp3-cus-cell--a { background: #f59e0b; }
+        .lp3-cus-cell--b { background: rgba(245, 158, 11, 0.42); }
+        .lp3-cus-cell--c { background: #334155; }
+        .lp3-cus-panel.is-active .lp3-cus-cell--on { animation: lp3-cus-cell-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both; }
+        @keyframes lp3-cus-cell-in {
+            from { opacity: 0; transform: scale(0.55); }
+            to { opacity: 1; transform: none; }
+        }
+        .lp3-cus-label {
+            font-size: 0.625rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #d97706;
+        }
+        .lp3-cus-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+            padding: 0.3rem 0.7rem 0.3rem 0.55rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: #334155;
+            background: rgba(248, 250, 252, 0.9);
+        }
+        .lp3-cus-chip svg { flex: 0 0 auto; color: #d97706; }
+
+        .dark .lp3-cus-stage::before { background: radial-gradient(closest-side, rgba(245, 158, 11, 0.12), transparent); }
+        .dark .lp3-cus-tab { border-color: rgba(255, 255, 255, 0.08); background: rgba(15, 23, 42, 0.4); }
+        .dark .lp3-cus-tab:hover { border-color: rgba(245, 158, 11, 0.4); }
+        .dark .lp3-cus-tab.is-active {
+            border-color: rgba(245, 158, 11, 0.5);
+            background: rgba(30, 41, 59, 0.8);
+            box-shadow: 0 18px 34px -24px rgba(0, 0, 0, 0.9);
+        }
+        .dark .lp3-cus-tab-icon { background: rgba(255, 255, 255, 0.06); color: #94a3b8; }
+        .dark .lp3-cus-tab-tag { color: #94a3b8; }
+        .dark .lp3-cus-tab-title { color: #f1f5f9; }
+        .dark .lp3-cus-panel {
+            border-color: rgba(255, 255, 255, 0.08);
+            background: rgba(2, 6, 23, 0.55);
+            box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.9);
+        }
+        .dark .lp3-cus-day,
+        .dark .lp3-cus-who { color: #64748b; }
+        .dark .lp3-cus-cell { background: rgba(255, 255, 255, 0.05); }
+        .dark .lp3-cus-cell--a { background: #f59e0b; }
+        .dark .lp3-cus-cell--b { background: rgba(245, 158, 11, 0.4); }
+        .dark .lp3-cus-cell--c { background: #94a3b8; }
+        .dark .lp3-cus-label { color: #fbbf24; }
+        .dark .lp3-cus-chip { border-color: rgba(255, 255, 255, 0.1); color: #cbd5e1; background: rgba(255, 255, 255, 0.04); }
+        .dark .lp3-cus-chip svg { color: #fbbf24; }
+
+        @media (min-width: 768px) {
+            .lp3-cus-panel { padding: 1.75rem; }
+            .lp3-cus-cell { height: 1.625rem; }
+        }
+        @media (min-width: 1024px) {
+            .lp3-cus-tabs {
+                flex-direction: column;
+                overflow: visible;
+                margin: 0;
+                padding: 0;
+            }
+            /* The six tabs share the height of the model card */
+            .lp3-cus-tab { flex: 1 1 0; max-width: none; padding: 0.75rem 1.1rem 0.75rem 0.85rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .lp3-cus-tab-bar { display: none; }
+            .lp3-cus-panel,
+            .lp3-cus-panel.is-active { transform: none; transition: none; }
+            .lp3-cus-panel.is-active .lp3-cus-cell--on { animation: none; }
+        }
+
         /* ---- Integrations wall: logo tiles framing the heading (9 x 5 on desktop, a wrapped list below) ---- */
         .lp3-int-grid {
             display: flex;
@@ -6826,6 +7057,15 @@
         </div>
     </noscript>
     <div id="root" class="h-screen w-screen overflow-hidden flex flex-col"></div>
+    <script>
+        // Browsers without "overflow: clip" (Safari before 16) can still scroll the shell: put it back.
+        (function () {
+            var shell = document.getElementById('root');
+            shell.addEventListener('scroll', function () {
+                if (shell.scrollTop || shell.scrollLeft) shell.scrollTo(0, 0);
+            });
+        })();
+    </script>
 
     <script type="text/babel">
         const { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } = React;
@@ -6840,7 +7080,7 @@
         // Nav ids that mean "the top of that page": linked without a hash from the other pages
         const PAGE_TOP_NAV_IDS = ['matrix-fit', 'why-aps-top'];
         // Home sections that scroll in place (partners, integrations and Q&A included, or they would fall through to the platform page)
-        const HOME_NAV_IDS = ['supply-chain', 'or-process', 'platform-overview', 'partners', 'integrations', 'faq'];
+        const HOME_NAV_IDS = ['supply-chain', 'or-process', 'custom-projects', 'platform-overview', 'partners', 'integrations', 'faq'];
         // Everything else in the menu (the planning horizons, the matrix itself) lives on the platform page
         const navPageOf = (navId) => (
             WHY_APS_NAV_IDS.includes(navId) ? 'why-aps' : HOME_NAV_IDS.includes(navId) ? 'home' : 'platform'
@@ -6928,7 +7168,13 @@
             // The menu mirrors the pages: Platform (platform.html), Why APS (why-aps.html), About Us, Contact.
             // A group's navId is where its label leads; its children are sections of that page.
             return [
-                { id: 'platform-group', label: ui.nav_platform, navId: 'matrix-fit', children: apsChildren },
+                // Custom projects are a home page section, set apart from the horizons of the platform page
+                {
+                    id: 'platform-group',
+                    label: ui.nav_platform,
+                    navId: 'matrix-fit',
+                    children: [...apsChildren, { id: 'custom-projects', label: ui.nav_custom_projects, divider: true }],
+                },
                 {
                     id: 'why-aps-group',
                     label: ui.nav_why_aps,
@@ -7172,23 +7418,44 @@
                     int_cta: "Talk to us about your systems",
                     int_note: "Not on the list? We confirm the connection to your system during the evaluation.",
                     int_list_label: "Supported systems",
-                    or_process_eyebrow: "Deployment Process for an APS System",
-                    or_process_title: "Build Your Own APS",
-                    or_process_subtitle: "Want to build your own APS system or optimized scenario-based solution with Operartis? Here is how we work together to reach your purpose.",
+                    cus_eyebrow: "Beyond the Supply Chain",
+                    cus_title: "Not a supply chain problem?",
+                    cus_title_muted: "If it has an optimal answer, we can model it.",
+                    cus_desc: "Operartis also builds standalone optimization solutions for decisions outside the supply chain. We start from your requirements alone and use the same mathematics and the same project process as for an APS.",
+                    cus_tabs_label: "Example projects",
+                    cus_example: "Example",
+                    cus_decide: "Decision",
+                    cus_limits: "Limits",
+                    cus_goal: "Goal",
+                    cus_days: ["M", "T", "W", "T", "F", "S", "S"],
+                    cus_items: [
+                        { id: 'hospital', tag: "Hospital", title: "Staff rostering", decide: "Who works which shift on which ward", limits: ["Qualifications per shift", "Legal rest times", "Staff preferences"], goal: "Every ward covered, workload shared fairly" },
+                        { id: 'resort', tag: "Resort & hotel", title: "Shift planning by occupancy", decide: "How many staff at reception, in housekeeping and in service each day", limits: ["Bookings and season", "Working time rules", "Skills per area"], goal: "Service quality kept at the lowest staffing cost" },
+                        { id: 'restaurant', tag: "Restaurant", title: "Shifts that follow demand", decide: "How many kitchen and service staff in each hour", limits: ["Expected guests per hour", "Shift lengths and breaks", "Staff availability"], goal: "No rush understaffed, no quiet hour overstaffed" },
+                        { id: 'pharmacy', tag: "24/7 pharmacy", title: "Round-the-clock coverage", decide: "Who takes the day, night and holiday shifts", limits: ["A pharmacist on duty at all times", "Rest after night shifts", "Weekends taken in turn"], goal: "Open around the clock with a fair rotation" },
+                        { id: 'clinic', tag: "Clinic & service center", title: "Appointments and rooms", decide: "Which appointment gets which slot, room and device", limits: ["Opening hours", "Room and equipment capacity", "Treatment durations"], goal: "Shorter waiting times, capacity well used" },
+                        { id: 'school', tag: "School & university", title: "Timetabling", decide: "Which course takes place when, where and with whom", limits: ["No double bookings", "Room sizes", "Lecturer availability"], goal: "A timetable without clashes and with few gaps" },
+                    ],
+                    cus_note: "Your problem is not on the list? Describe the decision, the limits and the goal, and we will tell you whether it can be optimized.",
+                    cus_cta: "Tell us your problem",
+                    cus_process_link: "See how a project runs",
+                    or_process_eyebrow: "How a Tailored Project Works",
+                    or_process_title: "From your problem to a working solution",
+                    or_process_subtitle: "Whether you need a tailored APS or a standalone optimization solution, the project follows the same eight steps. Here is how we work together.",
                     or_process_model_world: "Operartis",
                     or_process_real_world: "Customer",
                     or_process_tap_hint: "Click a step to explore",
-                    or_process_box_title: "APS - Deployment Process",
+                    or_process_box_title: "Project Process",
                     or_process_step: "Step",
                     or_process_steps: [
                         { id: 'problem', label: 'Problem', desc: 'Framing your business challenge — capacity, cost, service level or network design — and define measurable objectives together.' },
-                        { id: 'data', label: 'Data', desc: 'Consolidating ERP, MES and external data into a reliable foundation for modeling and validation.' },
+                        { id: 'data', label: 'Data', desc: 'Consolidating data from your systems and spreadsheets into a reliable foundation for modeling and validation.' },
                         { id: 'model', label: 'Model', desc: 'Translating your operational challenge into a mathematical model that reflects real constraints, flows and decision logic.' },
                         { id: 'algorithm', label: 'Algorithm', desc: 'Selecting and implementing optimization or simulation methods suited to your problem structure and scale.' },
                         { id: 'prototype', label: 'Prototype', desc: 'Building a working prototype so planners can test scenarios before full-scale rollout.' },
                         { id: 'solution', label: 'Solution', desc: 'Delivering optimized plans, schedules or network designs ready for operational use.' },
                         { id: 'plausibility', label: 'Plausibility', desc: 'Validating outcomes with your teams — checking feasibility, assumptions and business sense against reality.' },
-                        { id: 'deployment', label: 'Deployment', desc: 'Integrating the solution into your APS landscape, train users and establish a continuous improvement loop.' },
+                        { id: 'deployment', label: 'Deployment', desc: 'Integrating the solution into your systems, training users and establishing a continuous improvement loop.' },
                     ],
                     footer_privacy: "Privacy Policy",
                     footer_imprint: "Imprint",
@@ -7307,6 +7574,7 @@
                     nav_analytics: "Analytics Levels",
                     nav_or_process: "Process",
                     nav_implementation_process: "Custom Deployment",
+                    nav_custom_projects: "Custom Projects",
                     nav_about: "About Us",
                     nav_blog: "Blog",
                     capabilities_label: "Optimization coverage",
@@ -7625,23 +7893,44 @@
                     int_cta: "Trao đổi về hệ thống của bạn",
                     int_note: "Hệ thống của bạn chưa có trong danh sách? Chúng tôi xác nhận khả năng kết nối trong giai đoạn đánh giá.",
                     int_list_label: "Các hệ thống được hỗ trợ",
-                    or_process_eyebrow: "Quy trình triển khai hệ thống APS",
-                    or_process_title: "Xây dựng APS của riêng bạn",
-                    or_process_subtitle: "Xây dựng hệ thống APS riêng biệt hoặc giải pháp tối ưu theo kịch bản cùng Operartis? Đây là quy trình chúng tôi thực hiện để đạt mục tiêu của bạn.",
+                    cus_eyebrow: "Ngoài chuỗi cung ứng",
+                    cus_title: "Bài toán của bạn không thuộc chuỗi cung ứng?",
+                    cus_title_muted: "Nếu có lời giải tối ưu, chúng tôi có thể mô hình hóa nó.",
+                    cus_desc: "Operartis cũng xây dựng giải pháp tối ưu độc lập cho các quyết định nằm ngoài chuỗi cung ứng. Chúng tôi bắt đầu từ chính yêu cầu của bạn, với cùng nền tảng toán học và cùng quy trình dự án như khi xây dựng một hệ thống APS.",
+                    cus_tabs_label: "Các dự án ví dụ",
+                    cus_example: "Ví dụ",
+                    cus_decide: "Quyết định",
+                    cus_limits: "Ràng buộc",
+                    cus_goal: "Mục tiêu",
+                    cus_days: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+                    cus_items: [
+                        { id: 'hospital', tag: "Bệnh viện", title: "Xếp lịch trực", decide: "Ai trực ca nào, ở khoa nào", limits: ["Chuyên môn theo từng ca", "Thời gian nghỉ theo quy định", "Nguyện vọng của nhân viên"], goal: "Khoa nào cũng đủ người, công việc được chia đều" },
+                        { id: 'resort', tag: "Khu nghỉ dưỡng & khách sạn", title: "Xếp ca theo công suất phòng", decide: "Mỗi ngày cần bao nhiêu người ở lễ tân, buồng phòng và phục vụ", limits: ["Lượng đặt phòng và mùa vụ", "Quy định về giờ làm việc", "Kỹ năng theo từng bộ phận"], goal: "Giữ chất lượng phục vụ với chi phí nhân sự thấp nhất" },
+                        { id: 'restaurant', tag: "Nhà hàng", title: "Xếp ca theo lượng khách", decide: "Mỗi giờ cần bao nhiêu nhân viên bếp và phục vụ", limits: ["Lượng khách dự kiến theo giờ", "Độ dài ca và giờ nghỉ", "Lịch rảnh của nhân viên"], goal: "Giờ cao điểm không thiếu người, giờ vắng không thừa người" },
+                        { id: 'pharmacy', tag: "Nhà thuốc 24/7", title: "Trực suốt ngày đêm", decide: "Ai nhận ca ngày, ca đêm và ca ngày lễ", limits: ["Luôn có dược sĩ trực", "Nghỉ bù sau ca đêm", "Cuối tuần trực luân phiên"], goal: "Mở cửa suốt ngày đêm với lịch luân phiên công bằng" },
+                        { id: 'clinic', tag: "Phòng khám & trung tâm dịch vụ", title: "Lịch hẹn và phòng", decide: "Lịch hẹn nào vào khung giờ, phòng và thiết bị nào", limits: ["Giờ mở cửa", "Công suất phòng và thiết bị", "Thời lượng điều trị"], goal: "Giảm thời gian chờ, tận dụng tốt công suất" },
+                        { id: 'school', tag: "Trường học & đại học", title: "Xếp thời khóa biểu", decide: "Môn nào học khi nào, ở đâu, với ai", limits: ["Không trùng lịch", "Sức chứa phòng học", "Lịch rảnh của giảng viên"], goal: "Thời khóa biểu không trùng lịch, ít tiết trống" },
+                    ],
+                    cus_note: "Bài toán của bạn chưa có trong danh sách? Hãy mô tả quyết định cần đưa ra, các ràng buộc và mục tiêu, chúng tôi sẽ cho bạn biết có thể tối ưu được hay không.",
+                    cus_cta: "Chia sẻ bài toán của bạn",
+                    cus_process_link: "Xem quy trình dự án",
+                    or_process_eyebrow: "Quy trình của một dự án tùy chỉnh",
+                    or_process_title: "Từ bài toán của bạn đến giải pháp sẵn sàng vận hành",
+                    or_process_subtitle: "Dù bạn cần một hệ thống APS riêng hay một giải pháp tối ưu độc lập, dự án đều đi qua cùng tám bước. Đây là cách chúng tôi làm việc cùng bạn.",
                     or_process_model_world: "Operartis",
                     or_process_real_world: "Khách hàng",
                     or_process_tap_hint: "Nhấn vào bước để xem chi tiết",
-                    or_process_box_title: "APS - Quy trình triển khai",
+                    or_process_box_title: "Quy trình dự án",
                     or_process_step: "Bước",
                     or_process_steps: [
                         { id: 'problem', label: 'Vấn đề', desc: 'Xác định vấn đề — năng lực sản xuất, chi phí sản xuất, mức dịch vụ hay thiết kế mạng lưới cung ứng — và đặt mục tiêu đo lường.' },
-                        { id: 'data', label: 'Dữ liệu', desc: 'Củng cố dữ liệu ERP, MES và nguồn bên ngoài thành nền tảng dữ liệu cần thiết cho bước mô hình hóa.' },
+                        { id: 'data', label: 'Dữ liệu', desc: 'Củng cố dữ liệu từ các hệ thống và bảng tính của bạn thành nền tảng dữ liệu cần thiết cho bước mô hình hóa.' },
                         { id: 'model', label: 'Mô hình', desc: 'Chuyển vấn đề thực tế thành mô hình tối ưu hoá toán học phản ánh ràng buộc, điều kiện và logic thực tế.' },
                         { id: 'algorithm', label: 'Thuật toán', desc: 'Xây dựng và phát triển thuật toán tối ưu hoặc mô phỏng phù hợp quy mô và cấu trúc vấn đề.' },
                         { id: 'prototype', label: 'Thử nghiệm', desc: 'Dựng prototype để để thử nghiệm kịch bản trước khi triển khai rộng.' },
                         { id: 'solution', label: 'Giải pháp', desc: 'Bàn giao kế hoạch, lịch trình hoặc thiết kế mạng lưới đã tối ưu, sẵn sàng vận hành.' },
                         { id: 'plausibility', label: 'Kiểm định', desc: 'Kiểm định kết quả với đội ngũ của bạn — kiểm tra tính khả thi và giả định so với thực tế.' },
-                        { id: 'deployment', label: 'Triển khai', desc: 'Tích hợp giải pháp vào hệ thống APS xây dựng riêng cho bạn. Đào tạo và hướng dẫn sử dụng. Thiết lập vòng cải tiến liên tục.' },
+                        { id: 'deployment', label: 'Triển khai', desc: 'Tích hợp giải pháp vào các hệ thống của bạn. Đào tạo và hướng dẫn sử dụng. Thiết lập vòng cải tiến liên tục.' },
                     ],
                     footer_privacy: "Chính sách bảo mật",
                     footer_imprint: "Thông tin pháp lý",
@@ -7760,6 +8049,7 @@
                     nav_analytics: "Cấp độ phân tích",
                     nav_or_process: "Quy trình",
                     nav_implementation_process: "Triển khai tùy chỉnh",
+                    nav_custom_projects: "Dự án tùy chỉnh",
                     nav_about: "Về chúng tôi",
                     nav_blog: "Blog",
                     capabilities_label: "Phạm vi tối ưu hóa",
@@ -8078,23 +8368,44 @@
                     int_cta: "Sprechen Sie mit uns über Ihre Systeme",
                     int_note: "Ihr System ist nicht aufgeführt? Wir bestätigen die Anbindung an Ihr System während der Evaluierung.",
                     int_list_label: "Unterstützte Systeme",
-                    or_process_eyebrow: "Deployment-Prozess für ein APS-System",
-                    or_process_title: "Bauen Sie Ihr eigenes APS",
-                    or_process_subtitle: "Sie möchten Ihr eigenes APS-System oder eine optimierte szenariobasierte Lösung mit Operartis entwickeln? So arbeiten wir zusammen, um Ihr Ziel zu erreichen.",
+                    cus_eyebrow: "Über die Supply Chain hinaus",
+                    cus_title: "Kein Supply-Chain-Problem?",
+                    cus_title_muted: "Wenn es eine optimale Antwort gibt, können wir es modellieren.",
+                    cus_desc: "Operartis entwickelt auch eigenständige Optimierungslösungen für Entscheidungen außerhalb der Supply Chain. Wir gehen allein von Ihren Anforderungen aus und nutzen dieselbe Mathematik und denselben Projektablauf wie bei einem APS.",
+                    cus_tabs_label: "Beispielprojekte",
+                    cus_example: "Beispiel",
+                    cus_decide: "Entscheidung",
+                    cus_limits: "Grenzen",
+                    cus_goal: "Ziel",
+                    cus_days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+                    cus_items: [
+                        { id: 'hospital', tag: "Krankenhaus", title: "Dienstplanung", decide: "Wer arbeitet in welcher Schicht auf welcher Station", limits: ["Qualifikation je Schicht", "Gesetzliche Ruhezeiten", "Wünsche der Mitarbeitenden"], goal: "Jede Station besetzt, Belastung fair verteilt" },
+                        { id: 'resort', tag: "Resort & Hotel", title: "Schichtplanung nach Auslastung", decide: "Wie viele Kräfte pro Tag an der Rezeption, im Housekeeping und im Service", limits: ["Buchungen und Saison", "Arbeitszeitregeln", "Qualifikation je Bereich"], goal: "Servicequalität halten bei geringsten Personalkosten" },
+                        { id: 'restaurant', tag: "Restaurant", title: "Schichten nach Gästeaufkommen", decide: "Wie viele Kräfte in Küche und Service in jeder Stunde", limits: ["Erwartete Gäste pro Stunde", "Schichtlängen und Pausen", "Verfügbarkeit des Teams"], goal: "Kein Ansturm unterbesetzt, keine ruhige Stunde überbesetzt" },
+                        { id: 'pharmacy', tag: "24/7-Apotheke", title: "Besetzung rund um die Uhr", decide: "Wer übernimmt Tag-, Nacht- und Feiertagsdienste", limits: ["Approbierte Fachkraft jederzeit im Dienst", "Ruhezeit nach Nachtdiensten", "Wochenenden im Wechsel"], goal: "Rund um die Uhr geöffnet, fair rotiert" },
+                        { id: 'clinic', tag: "Praxis & Servicecenter", title: "Termine und Räume", decide: "Welcher Termin bekommt welchen Slot, Raum und welches Gerät", limits: ["Öffnungszeiten", "Raum- und Gerätekapazität", "Behandlungsdauern"], goal: "Kürzere Wartezeiten, gut genutzte Kapazität" },
+                        { id: 'school', tag: "Schule & Hochschule", title: "Stundenplanung", decide: "Welcher Kurs findet wann, wo und mit wem statt", limits: ["Keine Doppelbelegungen", "Raumgrößen", "Verfügbarkeit der Lehrenden"], goal: "Ein Stundenplan ohne Überschneidungen und mit wenigen Lücken" },
+                    ],
+                    cus_note: "Ihr Problem steht nicht auf der Liste? Beschreiben Sie uns die Entscheidung, die Grenzen und das Ziel, und wir sagen Ihnen, ob es sich optimieren lässt.",
+                    cus_cta: "Schildern Sie uns Ihr Problem",
+                    cus_process_link: "So läuft ein Projekt ab",
+                    or_process_eyebrow: "So läuft ein individuelles Projekt ab",
+                    or_process_title: "Von Ihrem Problem zur fertigen Lösung",
+                    or_process_subtitle: "Ob individuelles APS oder eigenständige Optimierungslösung: Jedes Projekt folgt denselben acht Schritten. So arbeiten wir zusammen.",
                     or_process_model_world: "Operartis",
                     or_process_real_world: "Kunde",
                     or_process_tap_hint: "Schritt anklicken",
-                    or_process_box_title: "APS - Einführungsprozess",
+                    or_process_box_title: "Projektablauf",
                     or_process_step: "Schritt",
                     or_process_steps: [
                         { id: 'problem', label: 'Problem', desc: 'Wir definieren Ihre geschäftliche Herausforderung — Kapazität, Kosten, Servicelevel oder Netzwerkdesign — und legen messbare Ziele fest.' },
-                        { id: 'data', label: 'Daten', desc: 'Wir konsolidieren ERP-, Shopfloor- und externe Daten als belastbare Grundlage für Modellierung und Validierung.' },
+                        { id: 'data', label: 'Daten', desc: 'Wir konsolidieren Daten aus Ihren Systemen und Tabellen als belastbare Grundlage für Modellierung und Validierung.' },
                         { id: 'model', label: 'Modell', desc: 'Wir übersetzen Ihre Abläufe in ein mathematisches Modell mit realen Restriktionen, Flüssen und Entscheidungslogik.' },
                         { id: 'algorithm', label: 'Algorithmus', desc: 'Wir wählen und implementieren Optimierungs- oder Simulationsmethoden passend zu Struktur und Größe Ihres Problems.' },
                         { id: 'prototype', label: 'Prototyp', desc: 'Wir bauen einen funktionsfähigen Prototyp, damit Planer Szenarien vor dem Rollout testen können.' },
                         { id: 'solution', label: 'Lösung', desc: 'Wir liefern optimierte Pläne, Termine oder Netzwerkdesigns für den operativen Einsatz.' },
                         { id: 'plausibility', label: 'Plausibilität', desc: 'Wir validieren Ergebnisse mit Ihren Teams — Prüfung von Machbarkeit, Annahmen und betrieblicher Sinnhaftigkeit.' },
-                        { id: 'deployment', label: 'Deployment', desc: 'Wir integrieren die Lösung in Ihre APS-Landschaft, schulen Anwender und etablieren eine kontinuierliche Verbesserungsschleife.' },
+                        { id: 'deployment', label: 'Deployment', desc: 'Wir integrieren die Lösung in Ihre Systeme, schulen Anwender und etablieren eine kontinuierliche Verbesserungsschleife.' },
                     ],
                     footer_privacy: "Datenschutz",
                     footer_imprint: "Impressum",
@@ -8213,6 +8524,7 @@
                     nav_analytics: "Analytics-Stufen",
                     nav_or_process: "OR-Prozess",
                     nav_implementation_process: "Individuelles Deployment",
+                    nav_custom_projects: "Individuelle Projekte",
                     nav_about: "Über uns",
                     nav_blog: "Blog",
                     capabilities_label: "Optimierungsabdeckung",
@@ -11727,6 +12039,7 @@
                         );
                         return;
                     }
+                    if (entry.divider) nodes.push(<div key={`${entry.id}-divider`} className="header-nav-aps-menu-divider" role="separator" />);
                     nodes.push(
                         <button
                             key={entry.id}
@@ -13462,6 +13775,178 @@
             );
         };
 
+        // Optimization projects outside the supply chain (rostering, shift planning, timetabling ...).
+        // An example switcher: sector tabs on the left, the model of the selected example on the right
+        // (decision, limits, goal and a schematic week plan). It advances by itself until the visitor picks a tab.
+        // Sits right above the project process, which these projects share with a tailored APS.
+        const CUSTOM_PROJECT_ICONS = {
+            hospital: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M12 8v8" /><path d="M8 12h8" /></svg>,
+            resort: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg>,
+            restaurant: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg>,
+            pharmacy: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" /><path d="m8.5 8.5 7 7" /></svg>,
+            clinic: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" /><path d="m9 16 2 2 4-4" /></svg>,
+            school: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>,
+        };
+        // Schematic week plans, one row per person or room: a / b / c are three kinds of shift or slot, a dot is free.
+        const CUSTOM_PROJECT_PLANS = {
+            hospital: ['aabbc..', '.aabbcc', 'c..aabb', 'bbc..aa'],
+            resort: ['aa.bbaa', 'bbaa.bb', '.bbaab.', 'a.abbaa'],
+            restaurant: ['.b.bbaa', '..abbab', 'b..bbaa', '.b.abbb'],
+            pharmacy: ['abc.abc', 'bc.abc.', 'c.abc.a', '.abc.ab'],
+            clinic: ['ab.ab..', 'ba.ba..', 'aab.b..', '.baab..'],
+            school: ['abcab..', 'cabca..', 'bcabc..', 'a.b.c..'],
+        };
+        const CustomProjectsSection = ({ content, onScrollTo }) => {
+            const ui = content.ui;
+            const items = ui.cus_items;
+            const [active, setActive] = useState(0);
+            const [auto, setAuto] = useState(true);
+            const [visible, setVisible] = useState(false);
+            const sectionRef = useRef(null);
+            const tabsRef = useRef(null);
+
+            // The progress bar (and with it the automatic advance) only runs while the section is on screen
+            useEffect(() => {
+                const el = sectionRef.current;
+                if (!el) return undefined;
+                const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.3 });
+                observer.observe(el);
+                return () => observer.disconnect();
+            }, []);
+
+            // On small screens the tabs scroll sideways: keep the active one in view without moving the page
+            useEffect(() => {
+                const row = tabsRef.current;
+                const tab = row && row.children[active];
+                if (!tab || row.scrollWidth <= row.clientWidth) return;
+                row.scrollTo({ left: Math.max(0, tab.offsetLeft - 16), behavior: 'smooth' });
+            }, [active]);
+
+            const pick = (index) => {
+                setAuto(false);
+                setActive(index);
+            };
+            const onTabKeyDown = (event) => {
+                const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+                if (!step) return;
+                event.preventDefault();
+                const next = (active + step + items.length) % items.length;
+                pick(next);
+                const tab = tabsRef.current && tabsRef.current.children[next];
+                if (tab) tab.focus({ preventScroll: true });
+            };
+
+            return (
+                <section ref={sectionRef} aria-labelledby="custom-projects-title" className={`lp3-cus ${visible ? 'is-visible' : ''}`}>
+                    <Reveal>
+                        <div className="max-w-4xl mb-8 md:mb-12">
+                            <p className="text-[10px] md:text-[11px] font-bold uppercase opus-eyebrow text-brand-gold mb-3 md:mb-4">{ui.cus_eyebrow}</p>
+                            <h2 id="custom-projects-title" className="text-[1.75rem] sm:text-4xl md:text-[2.75rem] font-bold tracking-tight leading-[1.15] md:leading-[1.12] text-slate-900 dark:text-white">
+                                {ui.cus_title}
+                                <span className="text-slate-400 dark:text-slate-500">{' '}{ui.cus_title_muted}</span>
+                            </h2>
+                            <p className="mt-4 md:mt-5 text-base md:text-lg leading-relaxed max-w-2xl text-slate-500 dark:text-slate-400">{ui.cus_desc}</p>
+                        </div>
+                    </Reveal>
+                    <Reveal delay={100}>
+                        <div className="lp3-cus-stage rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/45 dark:bg-slate-900/35 backdrop-blur-sm">
+                            <div className="relative grid lg:grid-cols-12 gap-5 lg:gap-8 p-4 sm:p-6 md:p-8">
+                                <div ref={tabsRef} role="tablist" aria-label={ui.cus_tabs_label} aria-orientation="vertical" className="lp3-cus-tabs lg:col-span-5">
+                                    {items.map((item, i) => (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            role="tab"
+                                            id={`cus-tab-${item.id}`}
+                                            aria-selected={i === active}
+                                            aria-controls={`cus-panel-${item.id}`}
+                                            tabIndex={i === active ? 0 : -1}
+                                            onClick={() => pick(i)}
+                                            onKeyDown={onTabKeyDown}
+                                            className={`lp3-cus-tab ${i === active ? 'is-active' : ''}`}
+                                        >
+                                            <span className="lp3-cus-tab-icon" aria-hidden="true">{CUSTOM_PROJECT_ICONS[item.id]}</span>
+                                            <span className="min-w-0">
+                                                <span className="lp3-cus-tab-tag">{item.tag}</span>
+                                                <span className="lp3-cus-tab-title">{item.title}</span>
+                                            </span>
+                                            {i === active && auto && (
+                                                <span className="lp3-cus-tab-bar" aria-hidden="true" onAnimationEnd={() => setActive((active + 1) % items.length)}></span>
+                                            )}
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="lp3-cus-panels lg:col-span-7">
+                                    {items.map((item, i) => (
+                                        <div
+                                            key={item.id}
+                                            role="tabpanel"
+                                            id={`cus-panel-${item.id}`}
+                                            aria-labelledby={`cus-tab-${item.id}`}
+                                            aria-hidden={i !== active}
+                                            className={`lp3-cus-panel ${i === active ? 'is-active' : ''}`}
+                                        >
+                                            <div className="flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                                                <span className="flex min-w-0 items-center gap-2"><span className="lp3-cus-dot" aria-hidden="true"></span><span className="truncate">{ui.cus_example} · {item.tag}</span></span>
+                                                <span className="shrink-0" aria-hidden="true">{String(i + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
+                                            </div>
+                                            <h3 className="mt-3 text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{item.title}</h3>
+                                            <div className="lp3-cus-plan mt-5" aria-hidden="true">
+                                                <span></span>
+                                                {ui.cus_days.map((day, d) => <span key={d} className="lp3-cus-day">{day}</span>)}
+                                                {CUSTOM_PROJECT_PLANS[item.id].map((row, r) => (
+                                                    <React.Fragment key={r}>
+                                                        <span className="lp3-cus-who">{'ABCD'[r]}</span>
+                                                        {row.split('').map((cell, c) => (
+                                                            <span key={c} className={`lp3-cus-cell ${cell === '.' ? '' : `lp3-cus-cell--on lp3-cus-cell--${cell}`}`} style={{ '--d': `${(c + r) * 45}ms` }}></span>
+                                                        ))}
+                                                    </React.Fragment>
+                                                ))}
+                                            </div>
+                                            <dl className="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-5">
+                                                <div>
+                                                    <dt className="lp3-cus-label">{ui.cus_decide}</dt>
+                                                    <dd className="mt-1.5 text-sm md:text-[0.9375rem] leading-relaxed text-slate-700 dark:text-slate-200">{item.decide}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt className="lp3-cus-label">{ui.cus_goal}</dt>
+                                                    <dd className="mt-1.5 text-sm md:text-[0.9375rem] leading-relaxed font-semibold text-slate-900 dark:text-white">{item.goal}</dd>
+                                                </div>
+                                                <div className="sm:col-span-2">
+                                                    <dt className="lp3-cus-label">{ui.cus_limits}</dt>
+                                                    <dd className="mt-2">
+                                                        <ul className="flex flex-wrap gap-2">
+                                                            {item.limits.map((limit) => (
+                                                                <li key={limit} className="lp3-cus-chip">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                                                                    {limit}
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    </dd>
+                                                </div>
+                                            </dl>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="relative flex flex-col gap-5 border-t border-slate-200/80 dark:border-slate-800 px-5 py-5 sm:px-6 md:px-8 md:py-6 lg:flex-row lg:items-center lg:justify-between">
+                                <p className="max-w-2xl text-sm md:text-base leading-relaxed text-slate-500 dark:text-slate-400">{ui.cus_note}</p>
+                                <div className="flex flex-wrap items-center gap-x-6 gap-y-4 shrink-0">
+                                    <a href="./contact" className="op-btn-primary inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm md:text-base font-bold hover:scale-[1.02] active:scale-95 transition-all">
+                                        {ui.cus_cta} <ArrowRightIcon />
+                                    </a>
+                                    <button type="button" onClick={() => onScrollTo('or-process')} className="lp3-int-link inline-flex items-center gap-2 text-sm md:text-base font-semibold text-slate-900 dark:text-white [&>svg]:h-4 [&>svg]:w-4">
+                                        {ui.cus_process_link} <ArrowRightIcon />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </Reveal>
+                </section>
+            );
+        };
+
         const PlatformOverview = ({ content }) => {
             const ui = content.ui;
             return (
@@ -13561,6 +14046,7 @@
                 { id: 'matrix-fit', label: ui.nav_aps_system },
                 { id: 'supply-chain', label: ui.nav_supply_chain },
                 { id: 'or-process', label: ui.nav_implementation_process },
+                { id: 'custom-projects', label: ui.nav_custom_projects },
             ];
 
             const whyApsLinks = [
@@ -14317,9 +14803,14 @@
                                         <PlatformOverview content={content} />
                                     </div>
 
-                                    {/* The systems Operartis plugs into, before the deployment process */}
+                                    {/* The systems Operartis plugs into */}
                                     <div id="integrations" className="opus-scroll-target mt-24 md:mt-32">
                                         <IntegrationsSection content={content} />
+                                    </div>
+
+                                    {/* Optimization projects outside the supply chain, leading into the process they share with a tailored APS */}
+                                    <div id="custom-projects" className="opus-scroll-target mt-24 md:mt-32">
+                                        <CustomProjectsSection content={content} onScrollTo={scrollToId} />
                                     </div>
 
                                     <div id="or-process" className="opus-scroll-target mt-24 md:mt-32">

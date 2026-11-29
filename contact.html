@@ -549,6 +549,13 @@
             border-bottom: 1px solid rgba(245, 158, 11, 0.15);
             margin-bottom: 0.15rem;
         }
+        /* Sets a dropdown entry apart from the ones above it (custom projects below the planning horizons) */
+        .header-nav-aps-menu-divider {
+            height: 1px;
+            margin: 0.2rem 0.3rem;
+            background: rgba(245, 158, 11, 0.18);
+        }
+
         .header-nav-aps-menu-subhead {
             border-bottom: none;
             margin-bottom: 0;
@@ -1201,6 +1208,7 @@
                 nav_analytics: 'Analytics Levels',
                 nav_aps_system: 'APS-System',
                 nav_implementation_process: 'Custom Deployment',
+                nav_custom_projects: 'Custom Projects',
                 nav_about: 'About Us',
                 nav_blog: 'Blog',
                 nav_contact: 'Contact',
@@ -1255,6 +1263,7 @@
                 nav_analytics: 'Cấp độ phân tích',
                 nav_aps_system: 'Hệ thống APS',
                 nav_implementation_process: 'Triển khai tùy chỉnh',
+                nav_custom_projects: 'Dự án tùy chỉnh',
                 nav_about: 'Về chúng tôi',
                 nav_blog: 'Blog',
                 nav_contact: 'Liên hệ',
@@ -1309,6 +1318,7 @@
                 nav_analytics: 'Analytics-Stufen',
                 nav_aps_system: 'APS-System',
                 nav_implementation_process: 'Individuelles Deployment',
+                nav_custom_projects: 'Individuelle Projekte',
                 nav_about: 'Über uns',
                 nav_blog: 'Blog',
                 nav_contact: 'Kontakt',
@@ -1341,6 +1351,7 @@
             'operational': './platform#horizon-operational',
             'cross': './platform#horizon-cross',
             'or-process': './#or-process',
+            'custom-projects': './#custom-projects',
             'about': './about',
             'about-why': './about#about-why',
             'blog': './blog',
@@ -1375,7 +1386,11 @@
                 id: 'platform-group',
                 label: ui.nav_platform,
                 navId: 'matrix-fit',
-                children: APS_HORIZON_NAV[lang] || APS_HORIZON_NAV.en,
+                // Custom projects are a home page section, set apart from the horizons of the platform page
+                children: [
+                    ...(APS_HORIZON_NAV[lang] || APS_HORIZON_NAV.en),
+                    { id: 'custom-projects', label: ui.nav_custom_projects, divider: true },
+                ],
             },
             {
                 id: 'why-aps-group',
@@ -2044,6 +2059,7 @@
                         );
                         return;
                     }
+                    if (entry.divider) nodes.push(<div key={`${entry.id}-divider`} className="header-nav-aps-menu-divider" role="separator" />);
                     nodes.push(
                         <button
                             key={entry.id}
@@ -2362,6 +2378,7 @@
                 { href: './platform', label: ui.nav_aps_system },
                 { href: './#supply-chain', label: ui.nav_supply_chain },
                 { href: './#or-process', label: ui.nav_implementation_process },
+                { href: './#custom-projects', label: ui.nav_custom_projects },
             ];
 
             const whyApsLinks = [
