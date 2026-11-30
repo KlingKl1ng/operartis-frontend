@@ -6016,6 +6016,29 @@
             background-position: center;
         }
 
+        /* Narrow screens: the photo shows above the text. Wide screens: beside it, on the right. */
+        .lp3-photo-band--shifts {
+            background-image:
+                linear-gradient(180deg, rgba(2, 6, 23, 0.3) 0%, rgba(2, 6, 23, 0.9) 34%, rgba(2, 6, 23, 0.96) 100%),
+                url('./assets/lp-shifts.jpg');
+            background-size: auto, 100% auto;
+            background-position: center, center top;
+            padding-top: 7.5rem;
+        }
+        @media (min-width: 640px) {
+            .lp3-photo-band--shifts { padding-top: 11.5rem; }
+        }
+        @media (min-width: 1024px) {
+            .lp3-photo-band--shifts {
+                background-image:
+                    linear-gradient(90deg, rgba(2, 6, 23, 0.96) 0%, rgba(2, 6, 23, 0.9) 50%, rgba(2, 6, 23, 0.42) 73%, rgba(2, 6, 23, 0.18) 100%),
+                    url('./assets/lp-shifts.jpg');
+                background-size: cover;
+                background-position: center;
+                padding-top: 3rem;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .lp3-decision-photo {
                 transition: none;
@@ -6416,6 +6439,13 @@
         .lp3-cus-stage {
             position: relative;
             overflow: hidden;
+        }
+        /* The photo band is the stage's header: the stage clips its corners */
+        .lp3-photo-band.lp3-cus-head {
+            border-width: 0 0 1px;
+            border-color: rgba(148, 163, 184, 0.28);
+            border-radius: 0;
+            box-shadow: none;
         }
         .lp3-cus-stage::before {
             content: '';
@@ -14145,17 +14175,18 @@
             return (
                 <section ref={sectionRef} aria-labelledby="custom-projects-title" className={`lp3-cus ${visible ? 'is-visible' : ''}`}>
                     <Reveal>
-                        <div className="max-w-4xl mb-8 md:mb-12">
-                            <p className="text-[10px] md:text-[11px] font-bold uppercase opus-eyebrow text-brand-gold mb-3 md:mb-4">{ui.cus_eyebrow}</p>
-                            <h2 id="custom-projects-title" className="text-[1.75rem] sm:text-4xl md:text-[2.75rem] font-bold tracking-tight leading-[1.15] md:leading-[1.12] text-slate-900 dark:text-white">
-                                {ui.cus_title}
-                                <span className="text-slate-400 dark:text-slate-500">{' '}{ui.cus_title_muted}</span>
-                            </h2>
-                            <p className="mt-4 md:mt-5 text-base md:text-lg leading-relaxed max-w-2xl text-slate-500 dark:text-slate-400">{ui.cus_desc}</p>
-                        </div>
-                    </Reveal>
-                    <Reveal delay={100}>
                         <div className="lp3-cus-stage rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/45 dark:bg-slate-900/35 backdrop-blur-sm">
+                            {/* The heading sits on an always-dark photo band, like the platform banner */}
+                            <div className="lp3-photo-band lp3-photo-band--shifts lp3-cus-head flex items-end min-h-[15rem] md:min-h-[19rem] px-6 py-8 sm:px-8 md:px-12 md:py-12">
+                                <div className="max-w-2xl lg:max-w-[58%]">
+                                    <p className="text-[10px] md:text-[11px] font-bold uppercase opus-eyebrow text-brand-gold mb-3 md:mb-4">{ui.cus_eyebrow}</p>
+                                    <h2 id="custom-projects-title" className="text-[1.75rem] sm:text-4xl md:text-[2.75rem] font-bold tracking-tight leading-[1.15] md:leading-[1.12] text-white">
+                                        {ui.cus_title}
+                                        <span className="text-slate-400">{' '}{ui.cus_title_muted}</span>
+                                    </h2>
+                                    <p className="mt-4 md:mt-5 text-base md:text-lg leading-relaxed max-w-2xl text-slate-300">{ui.cus_desc}</p>
+                                </div>
+                            </div>
                             <div className="relative grid lg:grid-cols-12 gap-5 lg:gap-8 p-4 sm:p-6 md:p-8">
                                 <div ref={tabsRef} role="tablist" aria-label={ui.cus_tabs_label} aria-orientation="vertical" className="lp3-cus-tabs lg:col-span-5">
                                     {items.map((item, i) => (
