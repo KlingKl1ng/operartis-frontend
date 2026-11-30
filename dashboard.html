@@ -9,7 +9,7 @@
     <script src="./operartis-theme.js?v=20260623-theme-sync"></script>
     <script src="./operartis-lang.js"></script>
     <script src="./operartis-format.js"></script>
-    <script src="./operartis-dashboard-i18n.js?v=20261130-inline"></script>
+    <script src="./operartis-dashboard-i18n.js?v=20261130-overview"></script>
     <script src="./operartis-language-catalog.js"></script>
     <script src="./operartis-language-picker.js"></script>
     <script src="./operartis-security.js"></script>
@@ -39,6 +39,7 @@
             --gold: #f59e0b;
             --gold-dark: #b45309;
             --gold-2: #fbbf24;
+            --gold-text: #fbbf24;
             --green: #10b981;
             --red: #ef4444;
             --blue: #38bdf8;
@@ -90,6 +91,7 @@
         }
         html:not(.dark) {
             color-scheme: light;
+            --gold-text: #b45309;
             --bg: #f8fafc;
             --panel: rgba(255, 255, 255, .92);
             --panel-strong: rgba(255, 255, 255, .98);
@@ -823,7 +825,7 @@
             font-size: 10px;
             font-weight: 500;
             font-style: italic;
-            color: var(--gold-2);
+            color: var(--gold-text);
         }
         .main-shell {
             min-width: 0;
@@ -1591,7 +1593,7 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 10px;
-            color: var(--gold-2);
+            color: var(--gold-text);
             font-size: 11px;
             font-weight: 800;
             text-transform: uppercase;
@@ -1842,15 +1844,13 @@
             min-width: 72px;
             min-height: 36px;
             padding: 0 14px;
-            border: 1px solid rgba(245, 158, 11, .32);
-            background: rgba(245, 158, 11, .1);
-            color: var(--gold-2);
+            background: linear-gradient(180deg, #fbbf24, #f59e0b);
+            color: #0f172a;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, .18);
             white-space: nowrap;
         }
-        .shortcut-compact .shortcut-action:hover {
-            background: rgba(245, 158, 11, .18);
-            border-color: rgba(245, 158, 11, .45);
-        }
+        .shortcut-compact .shortcut-action:hover { filter: brightness(1.05); }
+        .shortcut-compact .shortcut-action:focus-visible { outline: 2px solid rgba(245, 158, 11, .6); outline-offset: 2px; }
         .shortcut-compact .badge { display: none; }
         .shortcut-icon {
             width: 40px;
@@ -1908,6 +1908,53 @@
             z-index: 1;
         }
         td { color: var(--text-table); font-size: 13px; }
+        html:not(.dark) th { color: #475569; }
+        html:not(.dark) .metric-note { color: #64748b; }
+        /* Rows that open something: the first cell holds the real link, the whole row follows it */
+        .row-clickable { cursor: pointer; }
+        .row-link { color: inherit; font-weight: 600; text-decoration: none; border-radius: 4px; }
+        .row-clickable:hover .row-link { color: var(--text-pill-accent); text-decoration: underline; }
+        .row-link:focus-visible { outline: 2px solid rgba(245, 158, 11, .6); outline-offset: 2px; }
+        th.row-open, td.row-open { width: 34px; padding-left: 0; text-align: right; }
+        .row-chevron { color: var(--muted); font-size: 18px; line-height: 1; }
+        .row-clickable:hover .row-chevron { color: var(--text-pill-accent); }
+        /* Loading placeholders and the error a block shows when its own data could not be loaded */
+        .skeleton {
+            display: block;
+            max-width: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, rgba(148, 163, 184, .16) 25%, rgba(148, 163, 184, .32) 50%, rgba(148, 163, 184, .16) 75%);
+            background-size: 200% 100%;
+            animation: skeleton-shimmer 1.4s ease-in-out infinite;
+        }
+        @keyframes skeleton-shimmer {
+            from { background-position: 200% 0; }
+            to { background-position: -200% 0; }
+        }
+        /* Placeholders take the same room as the content that replaces them, so nothing jumps */
+        .metric-card.is-placeholder .skeleton:nth-child(1) { margin: 2px 0; }
+        .metric-card.is-placeholder .skeleton:nth-child(2) { margin-top: 12px; }
+        .metric-card.is-placeholder .skeleton:nth-child(3) { margin: 11px 0 1.5px; }
+        .skeleton-row td { height: 49px; }
+        .shortcut-compact.is-placeholder .skeleton { border-radius: 10px; }
+        .shortcut-compact.is-placeholder .shortcut-copy .skeleton { border-radius: 6px; }
+        .skeleton-row:hover td { background: none; }
+        .block-error {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px 14px;
+            padding: 18px;
+            border: 1px dashed var(--line-strong);
+            border-radius: var(--radius);
+            color: var(--soft);
+            font-size: 13px;
+            text-align: center;
+        }
+        td.empty .block-error { border: 0; padding: 0; }
+        @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
         /* Sortable headers: every sortable header shows a faint up-down arrow
            so it is clear the column can be sorted; hovering brightens it, and
            the sorted column becomes a gold-tinted pill with a direction arrow. Negative margins keep
@@ -1989,7 +2036,7 @@
             align-items: center;
             gap: 10px;
             padding: 16px 8px 6px;
-            color: var(--gold-2);
+            color: var(--gold-text);
             font-size: 10px;
             font-weight: 800;
             text-transform: uppercase;
@@ -2578,7 +2625,49 @@
                 padding: calc(12px + env(safe-area-inset-top, 0px)) clamp(16px, 3vw, 28px) 12px;
             }
             .hero { flex-direction: column; align-items: flex-start; }
-            .form-grid, .api-key-create-grid, .metric-grid, .shortcut-grid, .admin-form-grid, .announcement-form { grid-template-columns: 1fr; }
+            .form-grid, .api-key-create-grid, .shortcut-grid, .admin-form-grid, .announcement-form { grid-template-columns: 1fr; }
+            .metric-grid { gap: 10px; }
+            .metric-card { padding: 14px; }
+            .metric-card::before { left: 14px; right: 14px; }
+            .metric-value { font-size: 24px; }
+            .recent-runs-wrap { overflow: visible; border: 0; background: none; }
+            .recent-runs-wrap table { min-width: 0; }
+            .recent-runs-wrap thead { display: none; }
+            .recent-runs-wrap table, .recent-runs-wrap tbody, .recent-runs-wrap tr { display: block; }
+            .recent-runs-wrap tr.row-clickable, .recent-runs-wrap tr.skeleton-row {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px 14px;
+                margin-bottom: 10px;
+                padding: 14px;
+                border: 1px solid var(--line);
+                border-radius: var(--radius);
+                background: var(--surface-inset);
+            }
+            .recent-runs-wrap tr:last-child { margin-bottom: 0; }
+            .recent-runs-wrap tr.row-clickable td, .recent-runs-wrap tr.skeleton-row td {
+                display: block;
+                min-width: 0;
+                padding: 0;
+                border: 0;
+                background: none;
+            }
+            .recent-runs-wrap tr.skeleton-row td { height: auto; }
+            .recent-runs-wrap tr.row-clickable td:nth-child(2) { justify-self: end; }
+            .recent-runs-wrap tr.row-clickable td:nth-child(3), .recent-runs-wrap tr.row-clickable td.row-open,
+            .recent-runs-wrap tr.skeleton-row td:nth-child(n+5) { display: none; }
+            .recent-runs-wrap tr.skeleton-row td:nth-child(2) .skeleton { margin-left: auto; }
+            .recent-runs-wrap tr.row-clickable td:nth-child(4) { grid-column: 1 / -1; overflow-wrap: anywhere; }
+            .recent-runs-wrap td:nth-child(n+4) .responsive-cell-label {
+                display: block;
+                margin-bottom: 4px;
+                color: var(--muted);
+                font-size: 10px;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: .06em;
+            }
+            .recent-runs-wrap td.empty { display: block; width: 100%; }
             .reports-downloads-card .split-table-wrap { display: none; }
             .artifact-list {
                 display: grid;
@@ -2913,9 +3002,9 @@
                                 <h2 data-i18n="sections.overview.recent_runs">Recent Module Runs</h2>
                                 <p class="section-sub" data-i18n="sections.overview.recent_runs_sub">Latest work linked to your member account.</p>
                             </div>
-                            <button class="button-ghost nav-jump" type="button" data-section="notifications" data-i18n="sections.overview.view_notifications">View Notifications</button>
+                            <button class="button-ghost nav-jump" type="button" data-section="notifications?filter=module-runs" data-i18n="sections.overview.view_all_runs">View All Runs</button>
                         </div>
-                        <div class="table-wrap">
+                        <div class="table-wrap recent-runs-wrap">
                             <table>
                                 <thead>
                                     <tr>
@@ -2925,6 +3014,7 @@
                                         <th data-i18n="table.input">Input</th>
                                         <th data-i18n="table.created">Created</th>
                                         <th data-i18n="table.expires">Expires</th>
+                                        <th class="row-open" data-sortable="false" data-i18n-aria="table.details" aria-label="Details"></th>
                                     </tr>
                                 </thead>
                                 <tbody id="recent-jobs-body"></tbody>
@@ -3711,6 +3801,8 @@
             adminAuditEvents: [],
             avatarDraft: null,
             avatarChanged: false,
+            loaded: {},
+            failed: {},
         };
         const sectionCopy = {
             overview: ['Overview', 'Your optimization workspace.'],
@@ -4385,32 +4477,114 @@
             dashboardRefresh.setAttribute('aria-busy', busy ? 'true' : 'false');
         }
 
+        // Each part of the dashboard has its own request, so one slow or failed part does not hold back the rest.
+        const DASHBOARD_PARTS = {
+            user: () => window.OperartisApi.me(),
+            overview: () => api('/auth/dashboard/overview'),
+            jobs: () => api('/auth/dashboard/jobs'),
+            artifacts: () => api('/auth/dashboard/artifacts'),
+            notifications: () => api('/auth/notifications'),
+            apiKeys: () => api('/auth/api-keys'),
+            runStatistics: () => api('/auth/dashboard/run-statistics'),
+        };
+        const RUN_STATISTICS_FAILED = Symbol('run statistics failed');
+
+        function applyDashboardPart(part, value) {
+            if (part === 'user') state.user = value;
+            else if (part === 'overview') state.overview = value;
+            else if (part === 'jobs') state.jobs = value;
+            else if (part === 'artifacts') state.artifacts = value;
+            else if (part === 'notifications') {
+                state.notifications = value.notifications || [];
+                state.unreadNotifications = value.unread_count || 0;
+            } else if (part === 'apiKeys') {
+                const apiKeys = value;
+                state.apiKeys = Array.isArray(apiKeys) ? apiKeys : [];
+            } else if (part === 'runStatistics') {
+                // Optional: the page works without run statistics, so a failure counts as settled
+                state.runStatistics = value === RUN_STATISTICS_FAILED ? null : value;
+                state.runStatisticsFailed = value === RUN_STATISTICS_FAILED;
+            }
+            state.loaded[part] = true;
+            state.failed[part] = false;
+        }
+
+        function resetDashboardData() {
+            state.loaded = {};
+            state.failed = {};
+            state.overview = null;
+            state.jobs = [];
+            state.artifacts = [];
+            state.apiKeys = [];
+        }
+
+        function dashboardFullyLoaded() {
+            return Object.keys(DASHBOARD_PARTS).every(part => state.loaded[part]);
+        }
+
+        // Paint what is known so far: loaded blocks show data, the others a placeholder or an error.
+        function renderDashboardProgress() {
+            renderChrome();
+            renderSummary();
+            renderMetrics();
+            renderShortcuts();
+            renderJobs();
+            if (state.loaded.artifacts || state.failed.artifacts) renderArtifacts();
+            if (state.loaded.notifications) renderNotifications();
+            if (state.loaded.runStatistics) renderReportRunStatistics();
+            if (state.loaded.apiKeys) renderSecurityApi();
+        }
+
         async function loadDashboard(options = {}) {
             const silent = options.silent === true;
             if (!silent) showMessage('');
-            const [user, overview, jobs, artifacts, notifications, apiKeys, runStatisticsResult] = await Promise.all([
-                window.OperartisApi.me(),
-                api('/auth/dashboard/overview'),
-                api('/auth/dashboard/jobs'),
-                api('/auth/dashboard/artifacts'),
-                api('/auth/notifications'),
-                api('/auth/api-keys'),
-                api('/auth/dashboard/run-statistics').then(stats => ({stats, failed: false})).catch(() => ({stats: null, failed: true})),
-            ]);
-            state.user = user;
-            state.overview = overview;
-            state.jobs = jobs;
-            state.artifacts = artifacts;
-            state.runStatistics = runStatisticsResult.stats;
-            state.runStatisticsFailed = runStatisticsResult.failed;
-            state.notifications = notifications.notifications || [];
-            state.unreadNotifications = notifications.unread_count || 0;
-            state.apiKeys = Array.isArray(apiKeys) ? apiKeys : [];
-            if (canUseAdminDashboard(user.role)) {
-                await loadAdminDashboard(false);
+            const parts = Object.keys(DASHBOARD_PARTS);
+            // First load, or a retry after a block failed: each block appears as soon as its own data arrives.
+            // A refresh keeps what is on screen and swaps everything in at the end.
+            const progressive = !dashboardFullyLoaded();
+            if (progressive) {
+                parts.forEach(part => { state.failed[part] = false; });
+                renderDashboardProgress();
+            }
+            const adminLoad = canUseAdminDashboard(state.user?.role) ? loadAdminDashboard(false) : null;
+            adminLoad?.catch(() => {});
+            const fresh = {};
+            const errors = [];
+            await Promise.all(parts.map(part => DASHBOARD_PARTS[part]().then(
+                value => {
+                    if (!progressive) fresh[part] = value;
+                    else {
+                        applyDashboardPart(part, value);
+                        renderDashboardProgress();
+                    }
+                },
+                error => {
+                    if (part === 'runStatistics') {
+                        if (!progressive) fresh[part] = RUN_STATISTICS_FAILED;
+                        else {
+                            applyDashboardPart(part, RUN_STATISTICS_FAILED);
+                            renderDashboardProgress();
+                        }
+                        return;
+                    }
+                    errors.push(error);
+                    if (progressive) {
+                        state.failed[part] = true;
+                        renderDashboardProgress();
+                    }
+                }
+            )));
+            Object.keys(fresh).forEach(part => applyDashboardPart(part, fresh[part]));
+            if (canUseAdminDashboard(state.user?.role)) {
+                try {
+                    await (adminLoad || loadAdminDashboard(false));
+                } catch (error) {
+                    errors.push(error);
+                }
             }
             renderAll();
             scheduleNotificationPoll();
+            if (errors.length) throw errors[0];
         }
 
         async function refreshDashboard(options = {}) {
@@ -4842,12 +5016,62 @@
             document.getElementById('welcome-title').textContent = dt('chrome.welcome', { name: displayName });
             const retentionDays = state.overview?.retention_days || 180;
             const retentionPill = document.getElementById('retention-pill');
-            if (retentionPill) retentionPill.textContent = dt('sections.overview.retention', { days: retentionDays });
+            if (retentionPill) {
+                retentionPill.textContent = dt('sections.overview.retention', { days: retentionDays });
+                retentionPill.style.visibility = state.loaded.overview ? '' : 'hidden';
+            }
             renderTopbarAccountAvatar(state.user);
             renderAvatar(document.getElementById('profile-avatar'), state.user, true);
         }
 
+        function skeletonBar(width, height) {
+            const bar = el('span', { class: 'skeleton', 'aria-hidden': 'true' });
+            bar.style.width = width;
+            bar.style.height = `${height}px`;
+            return bar;
+        }
+
+        function blockError() {
+            return el('div', { class: 'block-error', role: 'alert' }, [
+                el('span', { text: dt('messages.block_load_failed') }),
+                el('button', { class: 'button-ghost block-retry', type: 'button', text: dt('actions.retry') }),
+            ]);
+        }
+
+        // Paints the placeholder or the error for a block whose data is not there. Returns true when it did.
+        function paintBlockState(container, part, placeholders) {
+            if (state.failed[part]) {
+                clear(container);
+                container.removeAttribute('aria-busy');
+                container.appendChild(blockError());
+                return true;
+            }
+            if (!state.loaded[part]) {
+                clear(container);
+                container.setAttribute('aria-busy', 'true');
+                placeholders().forEach(node => container.appendChild(node));
+                return true;
+            }
+            container.removeAttribute('aria-busy');
+            return false;
+        }
+
+        function metricPlaceholders() {
+            return [0, 1, 2, 3].map(() => el('div', { class: 'card metric-card is-placeholder' }, [
+                skeletonBar('46%', 11), skeletonBar('38%', 30), skeletonBar('64%', 12),
+            ]));
+        }
+
+        function shortcutPlaceholders() {
+            return [0, 1].map(() => el('div', { class: 'shortcut-compact is-placeholder' }, [
+                skeletonBar('42px', 42),
+                el('div', { class: 'shortcut-copy' }, [skeletonBar('52%', 14), skeletonBar('78%', 11)]),
+                skeletonBar('72px', 36),
+            ]));
+        }
+
         function renderMetrics() {
+            if (paintBlockState(document.getElementById('metrics'), 'overview', metricPlaceholders)) return;
             const metrics = state.overview?.metrics || {};
             const items = [
                 [dt('metrics.runs'), metrics.jobs || 0, dt('metrics.runs_note', { count: metrics.completed_jobs || 0 })],
@@ -4916,7 +5140,8 @@
         function renderShortcuts() {
             const overview = document.getElementById('overview-shortcuts');
             const full = document.getElementById('module-shortcuts');
-            clear(overview);
+            const overviewPending = paintBlockState(overview, 'runStatistics', shortcutPlaceholders);
+            if (!overviewPending) clear(overview);
             clear(full);
             const highlights = moduleUsageHighlights();
             const alphabetically = (a, b) => shortcutCopy(a.code).label.localeCompare(shortcutCopy(b.code).label,
@@ -4925,7 +5150,7 @@
             const first = shortcuts.find(item => item.code === highlights.lastUsed) || alphabetical[0];
             const second = alphabetical.filter(item => item.code !== first?.code).sort((a, b) =>
                 (highlights.usage.get(b.code)?.total || 0) - (highlights.usage.get(a.code)?.total || 0) || alphabetically(a, b))[0];
-            [first, second].filter(Boolean).forEach(item => overview.appendChild(shortcutCard(item, true)));
+            if (!overviewPending) [first, second].filter(Boolean).forEach(item => overview.appendChild(shortcutCard(item, true)));
             shortcuts.forEach(item => full.appendChild(shortcutCard(item, false, highlights)));
         }
 
@@ -5038,6 +5263,26 @@
                 dateCell(job.updated_at),
             ];
             return el('tr', {}, cells);
+        }
+
+        // A recent run on the overview: the row opens that run in the activity list.
+        function recentJobRow(job) {
+            const target = `notifications?filter=module-runs&job=${encodeURIComponent(job.id)}`;
+            const labelled = (key, cell) => {
+                const value = el('div', { class: 'responsive-cell-value' });
+                value.append(...cell.childNodes);
+                cell.append(el('span', { class: 'responsive-cell-label', text: dt('table.' + key) }), value);
+                return cell;
+            };
+            return el('tr', { class: 'row-clickable', dataset: { sectionTarget: target } }, [
+                labelled('module', el('td', {}, [el('a', { class: 'row-link', href: `#${target}`, text: moduleLabel(job.module) })])),
+                labelled('status', el('td', {}, [badge(job.status)])),
+                labelled('progress', numberCell(job.progress, `${formatNumber(job.progress || 0)}%`)),
+                labelled('input', el('td', { text: job.input_filename || '-' })),
+                labelled('created', dateCell(job.created_at)),
+                labelled('expires', dateCell(job.expires_at)),
+                el('td', { class: 'row-open' }, [el('span', { class: 'row-chevron', 'aria-hidden': 'true', text: '\u203a' })]),
+            ]);
         }
 
         function notificationStatusBadge(severity) {
@@ -5239,13 +5484,27 @@
         function renderJobs() {
             const recentBody = document.getElementById('recent-jobs-body');
             clear(recentBody);
+            if (state.failed.jobs) {
+                recentBody.removeAttribute('aria-busy');
+                recentBody.appendChild(el('tr', {}, [el('td', { class: 'empty', colspan: '7' }, [blockError()])]));
+                return;
+            }
+            if (!state.loaded.jobs) {
+                recentBody.setAttribute('aria-busy', 'true');
+                const widths = ['62%', '74px', '34px', '70%', '78%', '78%', '10px'];
+                for (let index = 0; index < 5; index += 1) {
+                    recentBody.appendChild(el('tr', { class: 'skeleton-row' }, widths.map(width => el('td', {}, [skeletonBar(width, 12)]))));
+                }
+                return;
+            }
+            recentBody.removeAttribute('aria-busy');
             if (!state.jobs.length) {
                 const emptyText = dt('empty.no_module_runs');
-                recentBody.appendChild(el('tr', {}, [el('td', { class: 'empty', colspan: '6', text: emptyText })]));
+                recentBody.appendChild(el('tr', {}, [el('td', { class: 'empty', colspan: '7', text: emptyText })]));
                 renderNotificationEvents();
                 return;
             }
-            state.jobs.slice(0, 5).forEach(job => recentBody.appendChild(jobRow(job, true)));
+            state.jobs.slice(0, 5).forEach(job => recentBody.appendChild(recentJobRow(job)));
             renderNotificationEvents();
         }
 
@@ -5350,6 +5609,12 @@
             const list = document.getElementById('artifacts-list');
             clear(tbody);
             clear(list);
+            if (state.failed.artifacts) {
+                tbody.appendChild(el('tr', {}, [el('td', { class: 'empty', colspan: '5' }, [blockError()])]));
+                list.appendChild(blockError());
+                requestAnimationFrame(() => syncSplitTableLayout());
+                return;
+            }
             if (!state.artifacts.length) {
                 const emptyText = dt('empty.no_retained_downloads');
                 tbody.appendChild(el('tr', {}, [el('td', { class: 'empty', colspan: '5', text: emptyText })]));
@@ -5767,8 +6032,11 @@
             renderSettings();
         }
 
+        let dashboardInitialLoad = null;
         function showDashboard(user) {
+            const sameUser = Boolean(user) && state.user?.id === user.id;
             if (state.user?.id !== user?.id) {
+                resetDashboardData();
                 state.runStatistics = null;
                 state.runStatisticsFailed = false;
                 renderReportRunStatistics();
@@ -5783,7 +6051,16 @@
             }
             accessPanel.classList.add('hidden');
             app.classList.remove('hidden');
-            loadDashboard().catch(error => showMessage(error.message || dt('messages.dashboard_load_failed'), 'error'));
+            // Signing in announces the same user through several events; one load serves them all.
+            if (sameUser && dashboardInitialLoad) return;
+            if (sameUser && dashboardFullyLoaded()) {
+                renderAll();
+                return;
+            }
+            const load = loadDashboard()
+                .catch(error => showMessage(error.message || dt('messages.dashboard_load_failed'), 'error'))
+                .finally(() => { if (dashboardInitialLoad === load) dashboardInitialLoad = null; });
+            dashboardInitialLoad = load;
         }
 
         // The sign-in form sits inside the panel; without the shared sign-in script the panel keeps its button.
@@ -5862,6 +6139,17 @@
         profileDropdown.querySelector('a.index-account-menu-item')?.addEventListener('click', () => setProfileMenuOpen(false));
         document.querySelectorAll('.nav-btn, .nav-jump').forEach(button => {
             button.addEventListener('click', () => setSection(button.dataset.section));
+        });
+        app.addEventListener('click', event => {
+            if (!event.target.closest('.block-retry')) return;
+            loadDashboard().catch(error => showMessage(error.message || dt('messages.dashboard_load_failed'), 'error'));
+        });
+        document.getElementById('recent-jobs-body').addEventListener('click', event => {
+            const row = event.target.closest('tr[data-section-target]');
+            // Dragging over a row to copy its text is not a click on it
+            if (!row || String(window.getSelection?.() || '')) return;
+            event.preventDefault();
+            setSection(row.dataset.sectionTarget);
         });
         document.getElementById('admin-users-body')?.addEventListener('click', event => {
             if (event.target.closest('button, select, option, input, label')) return;
@@ -6259,6 +6547,7 @@
         window.addEventListener('operartis:auth-state', event => showDashboard(event.detail.user));
         window.addEventListener('operartis:logged-out', () => {
             state.user = null;
+            resetDashboardData();
             state.notifications = [];
             state.unreadNotifications = 0;
             stopNotificationPoll();

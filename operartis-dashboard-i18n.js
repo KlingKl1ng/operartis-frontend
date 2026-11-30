@@ -64,6 +64,7 @@
                     recent_runs: 'Recent Module Runs',
                     recent_runs_sub: 'Latest work linked to your member account.',
                     view_notifications: 'View Notifications',
+                    view_all_runs: 'View All Runs',
                 },
                 modules: {
                     title: 'Modules',
@@ -455,7 +456,7 @@
                 queued: 'Queued',
                 processing: 'Processing',
             },
-            actions: { open: 'Open', open_module: 'Open Module', available: 'available', download: 'Download', save: 'Save', copy: 'Copy', revoke: 'Revoke', refresh: 'Refresh' },
+            actions: { open: 'Open', retry: 'Try Again', open_module: 'Open Module', available: 'available', download: 'Download', save: 'Save', copy: 'Copy', revoke: 'Revoke', refresh: 'Refresh' },
             module_cards: {
                 SF: {
                     label: 'ML Forecaster',
@@ -490,6 +491,7 @@
                 lang_saved: 'Language preference saved.',
                 request_failed: 'Request failed.',
                 dashboard_load_failed: 'Dashboard could not be loaded.',
+                block_load_failed: 'This data could not be loaded.',
                 dashboard_refreshed: 'Dashboard refreshed.',
                 toast_success_title: 'Success',
                 toast_error_title: 'Something went wrong',
@@ -581,6 +583,7 @@
                     recent_runs: 'Lần chạy mô-đun gần đây',
                     recent_runs_sub: 'Công việc mới nhất liên kết với tài khoản thành viên của bạn.',
                     view_notifications: 'Xem thông báo',
+                    view_all_runs: 'Xem tất cả lần chạy',
                 },
                 modules: {
                     title: 'Mô-đun',
@@ -972,7 +975,7 @@
                 queued: 'Đang xếp hàng',
                 processing: 'Đang xử lý',
             },
-            actions: { open: 'Mở', open_module: 'Mở mô-đun', available: 'khả dụng', download: 'Tải xuống', save: 'Lưu', copy: 'Sao chép', revoke: 'Thu hồi', refresh: 'Làm mới' },
+            actions: { open: 'Mở', retry: 'Thử lại', open_module: 'Mở mô-đun', available: 'khả dụng', download: 'Tải xuống', save: 'Lưu', copy: 'Sao chép', revoke: 'Thu hồi', refresh: 'Làm mới' },
             module_cards: {
                 SF: {
                     label: 'Dự Báo Học Máy',
@@ -1007,6 +1010,7 @@
                 lang_saved: 'Đã lưu tùy chọn ngôn ngữ.',
                 request_failed: 'Yêu cầu thất bại.',
                 dashboard_load_failed: 'Không thể tải bảng điều khiển.',
+                block_load_failed: 'Không thể tải dữ liệu này.',
                 dashboard_refreshed: 'Đã làm mới bảng điều khiển.',
                 toast_success_title: 'Thành công',
                 toast_error_title: 'Đã xảy ra lỗi',
@@ -1098,6 +1102,7 @@
                     recent_runs: 'Letzte Modul-Läufe',
                     recent_runs_sub: 'Neueste Arbeiten, die mit Ihrem Mitgliedskonto verknüpft sind.',
                     view_notifications: 'Benachrichtigungen anzeigen',
+                    view_all_runs: 'Alle Läufe anzeigen',
                 },
                 modules: {
                     title: 'Module',
@@ -1489,7 +1494,7 @@
                 queued: 'In Warteschlange',
                 processing: 'In Bearbeitung',
             },
-            actions: { open: 'Öffnen', open_module: 'Modul öffnen', available: 'verfügbar', download: 'Herunterladen', save: 'Speichern', copy: 'Kopieren', revoke: 'Widerrufen', refresh: 'Aktualisieren' },
+            actions: { open: 'Öffnen', retry: 'Erneut versuchen', open_module: 'Modul öffnen', available: 'verfügbar', download: 'Herunterladen', save: 'Speichern', copy: 'Kopieren', revoke: 'Widerrufen', refresh: 'Aktualisieren' },
             module_cards: {
                 SF: {
                     label: 'ML-Prognose',
@@ -1524,6 +1529,7 @@
                 lang_saved: 'Spracheinstellung gespeichert.',
                 request_failed: 'Anfrage fehlgeschlagen.',
                 dashboard_load_failed: 'Dashboard konnte nicht geladen werden.',
+                block_load_failed: 'Diese Daten konnten nicht geladen werden.',
                 dashboard_refreshed: 'Dashboard aktualisiert.',
                 toast_success_title: 'Erfolgreich',
                 toast_error_title: 'Etwas ist schiefgelaufen',
