@@ -9,7 +9,7 @@
     <script src="./operartis-theme.js?v=20260623-theme-sync"></script>
     <script src="./operartis-lang.js"></script>
     <script src="./operartis-format.js"></script>
-    <script src="./operartis-dashboard-i18n.js?v=20261130-overview2"></script>
+    <script src="./operartis-dashboard-i18n.js?v=20261130-timezone"></script>
     <script src="./operartis-language-catalog.js"></script>
     <script src="./operartis-language-picker.js"></script>
     <script src="./operartis-security.js"></script>
@@ -176,7 +176,7 @@
         /* Plain submit buttons are the primary actions of their forms: give them the same glow as .button-link */
         button[type="submit"]:not([class]) { box-shadow: 0 4px 18px rgba(245, 158, 11, .22); }
         button:active:not(:disabled):not(.sidebar-collapse):not(.password-toggle):not(.mobile-menu):not(.filter-tab) { transform: translateY(1px); }
-        button:focus-visible { outline: 2px solid rgba(245, 158, 11, .55); outline-offset: 2px; }
+        button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid rgba(245, 158, 11, .55); outline-offset: 2px; }
         button:disabled { opacity: .55; cursor: not-allowed; }
         input, select, textarea {
             width: 100%;
@@ -822,7 +822,7 @@
         }
         .side-footer-slogan {
             margin: 4px 0 0;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 500;
             font-style: italic;
             color: var(--gold-text);
@@ -1399,7 +1399,7 @@
                 display: block;
                 margin-bottom: 5px;
                 color: var(--muted);
-                font-size: 10px;
+                font-size: 11px;
                 font-weight: 800;
                 text-transform: uppercase;
                 letter-spacing: .06em;
@@ -1470,7 +1470,7 @@
                 display: block;
                 margin-bottom: 5px;
                 color: var(--muted);
-                font-size: 10px;
+                font-size: 11px;
                 font-weight: 800;
                 text-transform: uppercase;
                 letter-spacing: .06em;
@@ -1725,7 +1725,7 @@
         }
         .metric-label {
             color: var(--muted);
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: .1em;
@@ -1875,7 +1875,7 @@
             height: 24px;
             border-radius: 999px;
             padding: 0 9px;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: .05em;
@@ -1898,7 +1898,7 @@
         th, td { padding: 12px 14px; border-bottom: 1px solid rgba(148, 163, 184, .1); text-align: left; vertical-align: middle; }
         th {
             color: var(--muted);
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: .08em;
@@ -1908,6 +1908,7 @@
             z-index: 1;
         }
         td { color: var(--text-table); font-size: 13px; }
+        table, .metric-value, .kv-row strong { font-variant-numeric: tabular-nums; }
         html:not(.dark) th { color: #475569; }
         html:not(.dark) .metric-note { color: #64748b; }
         /* Rows that open something: the first cell holds the real link, the whole row follows it */
@@ -1946,6 +1947,21 @@
         html:not(.dark) .metric-trend { color: #64748b; }
         .metric-trend.good { color: var(--text-success); }
         .metric-trend.bad { color: var(--text-danger); }
+        .field-hint { color: var(--muted); font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+        /* Asked once when the profile's time zone and the device disagree */
+        .timezone-nudge {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 18px;
+            margin-bottom: 16px;
+            padding: 14px 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .timezone-nudge > span { flex: 1 1 320px; min-width: 0; }
+        .timezone-nudge-actions { display: flex; flex-wrap: wrap; gap: 8px; }
         /* Profile reminder: one row, shown only while the profile is incomplete */
         .profile-nudge {
             display: grid;
@@ -1982,7 +1998,7 @@
         .module-tile-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
         .module-tile-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
         .module-tile-copy p { color: var(--muted); font-size: 12px; line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-        .module-tile .badge { height: 20px; padding: 0 7px; font-size: 9px; }
+        .module-tile .badge { height: 20px; padding: 0 7px; font-size: 10px; }
         .module-tile.is-placeholder .skeleton { border-radius: 10px; }
         .module-tile.is-placeholder .module-tile-copy .skeleton { border-radius: 6px; }
         /* Activity: runs per day. One series, so no legend; the tooltip and a hidden table carry the exact numbers. */
@@ -2139,10 +2155,11 @@
             gap: 10px;
             padding: 16px 8px 6px;
             color: var(--gold-text);
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: .14em;
+            letter-spacing: .08em;
+            white-space: nowrap;
         }
         .side-label::after {
             content: '';
@@ -2391,11 +2408,9 @@
         .user-run-table th, .user-run-table td { padding: 12px; white-space: normal; overflow-wrap: anywhere; }
         .user-run-table .badge { min-width: 0; max-width: 100%; height: auto; white-space: normal; }
         .user-run-cell-label { display: none; }
-        .user-run-sort-button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
-        .user-run-sort-button:focus-visible { outline: 2px solid var(--accent, #f59e0b); outline-offset: 3px; border-radius: 3px; }
-        .user-run-sort-indicator { display: inline-flex; align-items: center; justify-content: center; margin-left: 2px; color: var(--muted); opacity: 0.55; vertical-align: middle; }
-        .user-run-sort-indicator svg { display: block; width: 0.85em; height: 0.85em; }
-        .user-run-sort-indicator.is-active { color: var(--accent, #f59e0b); opacity: 1; }
+        /* These columns have fixed widths, so a long header wraps instead of being cut off */
+        .user-run-table .sortable-th-button { max-width: calc(100% + 16px); border-radius: 10px; white-space: normal; }
+        .user-run-table .sortable-th-button > span:first-child { overflow: visible; }
         .user-run-sort-controls { display: none; }
 
         @container user-runs (max-width: 900px) {
@@ -2468,6 +2483,18 @@
             display: none;
             gap: 10px;
         }
+        /* When the downloads card is too narrow for five columns, show the downloads as cards instead of a cramped table */
+        .reports-downloads-card { container: reports-downloads / inline-size; }
+        @container reports-downloads (max-width: 720px) {
+            .reports-downloads-card .split-table-wrap { display: none; }
+            .reports-downloads-card .artifact-list {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+                max-height: min(52vh, 560px);
+                overflow: auto;
+                padding-right: 2px;
+            }
+        }
         .artifact-list-empty {
             border: 1px dashed rgba(148, 163, 184, .28);
             border-radius: var(--radius);
@@ -2519,7 +2546,7 @@
         }
         .artifact-meta-label {
             color: var(--muted);
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: .06em;
@@ -2584,11 +2611,13 @@
             border-collapse: collapse;
         }
         .reports-table-wrap .split-table { min-width: 640px; }
-        .reports-table-wrap .reports-col-file { width: 34%; }
-        .reports-table-wrap .reports-col-module { width: 11%; }
-        .reports-table-wrap .reports-col-created { width: 22%; }
-        .reports-table-wrap .reports-col-expires { width: 21%; }
+        .reports-table-wrap .reports-col-file { width: 33%; }
+        .reports-table-wrap .reports-col-module { width: 16%; }
+        .reports-table-wrap .reports-col-created { width: 19.5%; }
+        .reports-table-wrap .reports-col-expires { width: 19.5%; }
         .reports-table-wrap .reports-col-actions { width: 12%; }
+        /* File names have no spaces to break at: let them wrap anywhere instead of running into the next column */
+        .reports-table-wrap td:first-child { overflow-wrap: anywhere; }
         .notifications-table-wrap {
             container-type: inline-size;
             container-name: notifications;
@@ -2642,7 +2671,7 @@
                 display: block;
                 margin-bottom: 5px;
                 color: var(--muted);
-                font-size: 10px;
+                font-size: 11px;
                 font-weight: 800;
                 text-transform: uppercase;
                 letter-spacing: .06em;
@@ -2767,7 +2796,7 @@
                 display: block;
                 margin-bottom: 4px;
                 color: var(--muted);
-                font-size: 10px;
+                font-size: 11px;
                 font-weight: 800;
                 text-transform: uppercase;
                 letter-spacing: .06em;
@@ -2989,7 +3018,7 @@
                 <button class="nav-btn" type="button" data-section="profile"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>Profile</span></button>
                 <button class="nav-btn" type="button" data-section="security"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span><span>Security</span></button>
                 <div class="side-label admin-only">Admin Dashboard</div>
-                <button class="nav-btn admin-only" type="button" data-section="admin-overview"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span><span>Overview</span></button>
+                <button class="nav-btn admin-only" type="button" data-section="admin-overview"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span><span>Admin Overview</span></button>
                 <button class="nav-btn admin-only" type="button" data-section="admin-users"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Users</span></button>
                 <button class="nav-btn admin-only" type="button" data-section="admin-invites"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg></span><span>Invites</span></button>
                 <button class="nav-btn admin-only" type="button" data-section="admin-jobs"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg></span><span>All Jobs</span></button>
@@ -3083,6 +3112,13 @@
                         </div>
                         <div class="progress" aria-hidden="true"><span id="profile-progress"></span></div>
                         <button class="button-ghost nav-jump" type="button" data-section="profile" data-i18n="sections.overview.edit">Edit</button>
+                    </div>
+                    <div id="timezone-nudge" class="card timezone-nudge hidden" role="status">
+                        <span id="timezone-nudge-text"></span>
+                        <div class="timezone-nudge-actions">
+                            <button id="timezone-use-device" class="button-link" type="button"></button>
+                            <button id="timezone-keep" class="button-ghost" type="button"></button>
+                        </div>
                     </div>
                     <div id="metrics" class="grid metric-grid"></div>
                     <div class="grid two-col" style="margin-top:16px">
@@ -3295,7 +3331,10 @@
                                 </label>
                                 <label><span data-i18n="sections.profile.phone">Phone</span><input id="profile-phone" name="phone" autocomplete="tel" maxlength="64"></label>
                                 <div id="profile-locale"></div>
-                                <label><span data-i18n="sections.profile.timezone">Timezone</span><input id="profile-timezone" name="timezone" autocomplete="off" maxlength="64" placeholder="Europe/Berlin"></label>
+                                <label><span data-i18n="sections.profile.timezone">Timezone</span>
+                                    <select id="profile-timezone" name="timezone"><option value=""></option></select>
+                                    <small id="profile-timezone-now" class="field-hint"></small>
+                                </label>
                             </div>
                             <div class="form-actions">
                                 <button id="reset-profile" class="button-ghost" type="button" data-i18n="sections.profile.reset">Reset</button>
@@ -3922,7 +3961,7 @@
             profile: ['Profile', 'Manage your member information.'],
             security: ['Security', 'Update your password, API keys, and account access.'],
             settings: ['Settings', 'Theme and language preferences.'],
-            'admin-overview': ['Overview', 'Manage organization-level activity.'],
+            'admin-overview': ['Admin Overview', 'Manage organization-level activity.'],
             'admin-users': ['Users', 'Manage roles and account status.'],
             'admin-user': ['User details', 'Basic account information for management.'],
             'admin-invites': ['Invites', 'Create and revoke account invites.'],
@@ -4221,6 +4260,110 @@
 
         function formatDate(value) {
             return value ? displayFormat().dateTime(value, { timeZone: state.user?.timezone }) : '-';
+        }
+
+        // ---- Time zones ----
+        // The profile either names an IANA zone or is on automatic (no zone saved), which follows the device.
+        function isTimeZone(name) {
+            if (!name) return false;
+            try { new Intl.DateTimeFormat('en-US', { timeZone: name }); return true; } catch (error) { return false; }
+        }
+
+        // Some browsers still report a zone under its old name. Show and store today's name where the browser knows it.
+        const TIME_ZONE_RENAMES = {
+            'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Calcutta': 'Asia/Kolkata', 'Asia/Katmandu': 'Asia/Kathmandu',
+            'Asia/Rangoon': 'Asia/Yangon', 'Europe/Kiev': 'Europe/Kyiv', 'Atlantic/Faeroe': 'Atlantic/Faroe',
+            'America/Godthab': 'America/Nuuk', 'Pacific/Truk': 'Pacific/Chuuk', 'Pacific/Ponape': 'Pacific/Pohnpei',
+            'Pacific/Enderbury': 'Pacific/Kanton',
+        };
+        function currentZoneName(zone) {
+            const renamed = TIME_ZONE_RENAMES[zone];
+            return renamed && isTimeZone(renamed) ? renamed : zone;
+        }
+
+        function deviceTimeZone() {
+            try { return currentZoneName(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (error) { return ''; }
+        }
+
+        // The zone saved in the profile; '' when it is on automatic or holds a name that is not a zone.
+        function savedTimeZone() {
+            return isTimeZone(state.user?.timezone) ? state.user.timezone : '';
+        }
+
+        // "UTC+07:00" for a zone at a moment.
+        function timeZoneOffset(zone, at = new Date()) {
+            try {
+                const part = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' })
+                    .formatToParts(at).find(item => item.type === 'timeZoneName');
+                const text = String(part?.value || '').replace('GMT', 'UTC');
+                return text === 'UTC' ? 'UTC+00:00' : text;
+            } catch (error) { return ''; }
+        }
+
+        // Two names for the same clock all year round (Asia/Saigon and Asia/Ho_Chi_Minh, or Berlin and Paris).
+        function sameClock(zoneA, zoneB) {
+            const year = new Date().getFullYear();
+            return [0, 6].every(month => {
+                const at = new Date(Date.UTC(year, month, 1));
+                return timeZoneOffset(zoneA, at) === timeZoneOffset(zoneB, at);
+            });
+        }
+
+        // The dropdown lists every zone the browser knows, grouped by region. Built once.
+        let timeZoneListBuilt = false;
+        function buildTimeZoneList(select) {
+            if (timeZoneListBuilt) return;
+            timeZoneListBuilt = true;
+            let zones = [];
+            try { zones = Intl.supportedValuesOf('timeZone'); } catch (error) { zones = []; }
+            zones = [...new Set([...zones, 'UTC', deviceTimeZone()].map(currentZoneName).filter(isTimeZone))];
+            const groups = new Map();
+            zones.forEach(zone => {
+                const slash = zone.indexOf('/');
+                const region = slash > 0 ? zone.slice(0, slash) : '';
+                const place = (slash > 0 ? zone.slice(slash + 1) : zone).replace(/_/g, ' ').replace(/\//g, ' / ');
+                if (!groups.has(region)) groups.set(region, []);
+                groups.get(region).push({ zone, place });
+            });
+            [...groups.keys()].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b)).forEach(region => {
+                const group = el('optgroup', { label: region || dt('sections.profile.timezone_other') });
+                groups.get(region).sort((a, b) => a.place.localeCompare(b.place)).forEach(({ zone, place }) => {
+                    group.appendChild(el('option', { value: zone, text: `${place} (${timeZoneOffset(zone)})` }));
+                });
+                select.appendChild(group);
+            });
+        }
+
+        function renderTimeZoneField() {
+            const select = document.getElementById('profile-timezone');
+            if (!select) return;
+            buildTimeZoneList(select);
+            const device = deviceTimeZone();
+            select.options[0].textContent = dt('sections.profile.timezone_auto', { zone: device || 'UTC' });
+            updateTimeZoneHint();
+        }
+
+        function updateTimeZoneHint() {
+            const select = document.getElementById('profile-timezone');
+            const zone = select.value || deviceTimeZone();
+            document.getElementById('profile-timezone-now').textContent = dt('sections.profile.timezone_now', {
+                time: displayFormat().dateTime(new Date().toISOString(), { timeZone: zone }).replace(/:\d{2}$/, ''),
+            });
+        }
+
+        // Ask once when a hand-picked zone and the device disagree. The answer is remembered for that pair.
+        function renderTimeZoneNudge() {
+            const nudge = document.getElementById('timezone-nudge');
+            const saved = savedTimeZone();
+            const device = deviceTimeZone();
+            let kept = '';
+            try { kept = localStorage.getItem('operartis_timezone_keep') || ''; } catch (error) { kept = ''; }
+            const show = Boolean(saved && device) && !sameClock(saved, device) && kept !== `${saved}|${device}`;
+            nudge.classList.toggle('hidden', !show);
+            if (!show) return;
+            document.getElementById('timezone-nudge-text').textContent = dt('sections.overview.timezone_mismatch', { device, saved });
+            document.getElementById('timezone-use-device').textContent = dt('sections.overview.timezone_use_device');
+            document.getElementById('timezone-keep').textContent = dt('sections.overview.timezone_keep', { saved });
         }
 
         // "6 days ago" / "in 174 days", in the page language.
@@ -4617,7 +4760,7 @@
         // Each part of the dashboard has its own request, so one slow or failed part does not hold back the rest.
         const DASHBOARD_PARTS = {
             user: () => window.OperartisApi.me(),
-            overview: () => api('/auth/dashboard/overview'),
+            overview: () => api('/auth/dashboard/overview' + (deviceTimeZone() ? `?tz=${encodeURIComponent(deviceTimeZone())}` : '')),
             jobs: () => api('/auth/dashboard/jobs'),
             artifacts: () => api('/auth/dashboard/artifacts'),
             notifications: () => api('/auth/notifications'),
@@ -4865,18 +5008,6 @@
                 ]));
             });
             container.appendChild(totals);
-            function userRunSortIndicator(active, direction) {
-                const indicator = el('span', {
-                    'aria-hidden': 'true',
-                    class: `user-run-sort-indicator${active ? ' is-active' : ''}`,
-                });
-                indicator.innerHTML = active
-                    ? (direction === 'asc'
-                        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>'
-                        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>')
-                    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 9 12 5 16 9"/><polyline points="8 15 12 19 16 15"/></svg>';
-                return indicator;
-            }
             function appendTable(key, title, labels, rows, sortValues) {
                 container.appendChild(el('h3', { text: title }));
                 if (!rows.length) {
@@ -4890,7 +5021,8 @@
                     el('div', { class: 'user-run-cell-value' }, [typeof value === 'string' ? document.createTextNode(value) : value]),
                 ]))));
                 const headers = labels.map((label, index) => {
-                    const button = el('button', {type: 'button', class: 'user-run-sort-button'});
+                    // Same header button and icons as every other sortable table on the dashboard
+                    const button = el('button', {type: 'button', class: 'sortable-th-button'});
                     button.addEventListener('click', () => {
                         sorting.direction = sorting.column === index && sorting.direction === 'asc' ? 'desc' : 'asc';
                         sorting.column = index;
@@ -4917,10 +5049,11 @@
                     });
                     body.replaceChildren(...indices.map(index => rowNodes[index]));
                     headers.forEach((header, index) => {
-                        const active = sorting.column === index;
-                        header.setAttribute('aria-sort', active ? (sorting.direction === 'asc' ? 'ascending' : 'descending') : 'none');
-                        const button = header.firstChild;
-                        button.replaceChildren(document.createTextNode(labels[index] + ' '), userRunSortIndicator(active, sorting.direction));
+                        const state = sorting.column !== index ? 'none' : sorting.direction === 'asc' ? 'ascending' : 'descending';
+                        header.setAttribute('aria-sort', state);
+                        const indicator = el('span', { class: 'sortable-th-indicator' });
+                        indicator.innerHTML = SORT_ICONS[state];
+                        header.firstChild.replaceChildren(el('span', { text: labels[index] }), indicator);
                     });
                     select.value = sorting.column === null ? '' : String(sorting.column);
                     direction.textContent = dt(sorting.direction === 'asc' ? 'run_stats.ascending' : 'run_stats.descending');
@@ -5075,7 +5208,7 @@
                 [dt('sections.profile.gender'), genderLabel(user.gender)],
                 [dt('sections.profile.phone'), profileDisplayValue(user.phone)],
                 [dt('profile_languages.label'), profileLanguagesLabel(user)],
-                [dt('sections.profile.timezone'), profileDisplayValue(user.timezone)],
+                [dt('sections.profile.timezone'), user.timezone || dt('sections.profile.timezone_automatic')],
                 [dt('table.role'), roleLabel(user.role)],
                 [dt('table.status'), statusLabel(user.status)],
                 [dt('sections.admin-users.primary_owner'), user.is_primary_owner ? dt('sections.admin-users.yes') : dt('sections.admin-users.no')],
@@ -5135,7 +5268,7 @@
         }
 
         function profileCompletion() {
-            const fields = ['full_name', 'company_name', 'position_title', 'phone', 'locale', 'timezone', 'avatar_data_url'];
+            const fields = ['full_name', 'company_name', 'position_title', 'phone', 'locale', 'avatar_data_url'];
             const completed = fields.filter(field => field === 'locale' ? profileLanguages(state.user).length > 0 : Boolean(state.user?.[field])).length;
             return Math.round((completed / fields.length) * 100);
         }
@@ -5456,7 +5589,7 @@
             document.getElementById('profile-nudge-title').textContent = dt('sections.overview.profile_nudge', { percent: completion });
             const labels = {
                 full_name: 'sections.profile.full_name', company_name: 'sections.profile.company', position_title: 'sections.profile.position',
-                phone: 'sections.profile.phone', locale: 'profile_languages.label', timezone: 'sections.profile.timezone',
+                phone: 'sections.profile.phone', locale: 'profile_languages.label',
                 avatar_data_url: 'sections.profile.avatar_title',
             };
             const missing = Object.keys(labels)
@@ -5464,6 +5597,7 @@
                 .map(field => dt(labels[field]));
             document.getElementById('profile-nudge-missing').textContent = missing.length
                 ? dt('sections.overview.profile_missing', { fields: missing.join(', ') }) : '';
+            renderTimeZoneNudge();
         }
 
         function renderAccount() {
@@ -6284,7 +6418,15 @@
             document.getElementById('profile-phone').value = user.phone || '';
             const languages = profileLanguages(user);
             languagePicker().setValue(languages);
-            document.getElementById('profile-timezone').value = user.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+            renderTimeZoneField();
+            const zoneSelect = document.getElementById('profile-timezone');
+            const zone = savedTimeZone();
+            // A zone this browser does not list (an older alias) still has to be selectable
+            if (zone && ![...zoneSelect.options].some(option => option.value === zone)) {
+                zoneSelect.appendChild(el('option', { value: zone, text: `${zone} (${timeZoneOffset(zone)})` }));
+            }
+            zoneSelect.value = zone;
+            updateTimeZoneHint();
             state.avatarDraft = null;
             state.avatarChanged = false;
             renderAvatar(document.getElementById('profile-avatar'), state.user, true);
@@ -6629,6 +6771,29 @@
             };
             reader.readAsDataURL(file);
         });
+        document.getElementById('profile-timezone').addEventListener('change', updateTimeZoneHint);
+        document.getElementById('timezone-keep').addEventListener('click', () => {
+            try { localStorage.setItem('operartis_timezone_keep', `${savedTimeZone()}|${deviceTimeZone()}`); } catch (error) { /* shown again next time */ }
+            document.getElementById('timezone-nudge').classList.add('hidden');
+        });
+        document.getElementById('timezone-use-device').addEventListener('click', async () => {
+            const button = document.getElementById('timezone-use-device');
+            button.disabled = true;
+            try {
+                state.user = await api('/auth/profile', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ timezone: '' }),
+                });
+                renderAll();
+                showMessage(dt('messages.profile_saved'), 'success');
+                refreshDashboard({ silent: true });
+            } catch (error) {
+                showMessage(error.message || dt('messages.dashboard_load_failed'), 'error');
+            } finally {
+                button.disabled = false;
+            }
+        });
         document.getElementById('profile-form').addEventListener('submit', async event => {
             event.preventDefault();
             const button = document.getElementById('save-profile');
@@ -6643,6 +6808,7 @@
                 timezone: document.getElementById('profile-timezone').value,
             };
             if (state.avatarChanged) payload.avatar_data_url = state.avatarDraft;
+            const zoneBefore = savedTimeZone();
             try {
                 state.user = await api('/auth/profile', {
                     method: 'PATCH',
@@ -6652,6 +6818,8 @@
                 state.avatarDraft = null;
                 state.avatarChanged = false;
                 renderAll();
+                // The activity chart counts runs per day of the user's zone
+                if (savedTimeZone() !== zoneBefore) refreshDashboard({ silent: true });
                 try {
                     localStorage.setItem('operartis_user_profile', JSON.stringify({
                         email: state.user?.email || '',
