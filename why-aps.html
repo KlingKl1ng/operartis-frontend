@@ -14277,11 +14277,11 @@
                             </div>
                             <div className="relative flex flex-col gap-5 border-t border-slate-200/80 dark:border-slate-800 px-5 py-5 sm:px-6 md:px-8 md:py-6 lg:flex-row lg:items-center lg:justify-between">
                                 <p className="max-w-2xl text-sm md:text-base leading-relaxed text-slate-500 dark:text-slate-400">{ui.cus_note}</p>
-                                <div className="flex flex-wrap items-center gap-x-6 gap-y-4 shrink-0">
-                                    <a href="./contact" className="op-btn-primary inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm md:text-base font-bold hover:scale-[1.02] active:scale-95 transition-all">
+                                <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 shrink-0">
+                                    <a href="./contact" className="op-btn-primary inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm md:text-base font-bold hover:scale-[1.02] active:scale-95 transition-all">
                                         {ui.cus_cta} <ArrowRightIcon />
                                     </a>
-                                    <button type="button" onClick={() => onScrollTo('or-process')} className="lp3-int-link inline-flex items-center gap-2 text-sm md:text-base font-semibold text-slate-900 dark:text-white [&>svg]:h-4 [&>svg]:w-4">
+                                    <button type="button" onClick={() => onScrollTo('or-process')} className="lp3-int-link self-center sm:self-auto inline-flex items-center gap-2 text-sm md:text-base font-semibold text-slate-900 dark:text-white [&>svg]:h-4 [&>svg]:w-4">
                                         {ui.cus_process_link} <ArrowRightIcon />
                                     </button>
                                 </div>
