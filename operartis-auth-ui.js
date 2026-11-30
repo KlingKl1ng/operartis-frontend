@@ -12,6 +12,8 @@
     var topbarObserverStarted = false;
     var topbarMenuOpen = false;
     var topbarMenuListenersBound = false;
+    // Set while the form sits inside a page element (the log-in shell) instead of covering the page
+    var inlineHost = null;
     var authCopy = {
         en: {
             title: 'Operartis Login',
@@ -42,11 +44,11 @@
             contactTitle: 'Email Operartis'
         },
         vi: {
-            title: 'Đăng Nhập Operartis',
-            subtitle: 'Đăng nhập bằng tài khoản đã được mời để sử dụng các module tối ưu hóa.',
+            title: 'Đăng nhập Operartis',
+            subtitle: 'Đăng nhập bằng tài khoản được mời để sử dụng các mô-đun tối ưu hóa.',
             email: 'Email',
-            password: 'Mật Khẩu',
-            signIn: 'Đăng Nhập',
+            password: 'Mật khẩu',
+            signIn: 'Đăng nhập',
             signingIn: 'Đang đăng nhập...',
             closeLogin: 'Đóng cửa sổ đăng nhập',
             logout: 'Đăng Xuất',
@@ -59,9 +61,9 @@
             hidePassword: 'Ẩn mật khẩu',
             forgotPassword: 'Quên mật khẩu?',
             backToLogin: 'Quay lại đăng nhập',
-            resetTitle: 'Đặt Lại Mật Khẩu',
+            resetTitle: 'Đặt lại mật khẩu',
             resetSubtitle: 'Nhập email tài khoản của bạn, chúng tôi sẽ gửi liên kết đặt lại an toàn.',
-            resetSubmit: 'Gửi Liên Kết Đặt Lại',
+            resetSubmit: 'Gửi liên kết đặt lại',
             resetting: 'Đang gửi...',
             resetSent: 'Nếu tài khoản này tồn tại, liên kết đặt lại mật khẩu đã được gửi.',
             resetFailed: 'Không thể gửi email đặt lại mật khẩu. Vui lòng liên hệ Operartis.',
@@ -247,6 +249,12 @@
             '.op-auth-overlay{--op-auth-overlay-bg:rgba(2,6,23,.72);--op-auth-card-bg:linear-gradient(180deg,rgba(15,23,42,.94),rgba(15,23,42,.82));--op-auth-card-text:#f8fafc;--op-auth-muted:#94a3b8;--op-auth-label:#cbd5e1;--op-auth-border:rgba(148,163,184,.16);--op-auth-line:rgba(148,163,184,.18);--op-auth-highlight:rgba(255,255,255,.06);--op-auth-accent:#fbbf24;--op-auth-input-bg:rgba(2,6,23,.72);--op-auth-input-text:#f8fafc;--op-auth-input-border:rgba(148,163,184,.22);--op-auth-close-bg:rgba(148,163,184,.16);--op-auth-close-text:#cbd5e1;--op-auth-close-hover-bg:rgba(148,163,184,.28);--op-auth-close-hover-text:#f8fafc;--op-auth-error-text:#fecaca;--op-auth-error-bg:rgba(239,68,68,.14);--op-auth-error-border:rgba(248,113,113,.35);--op-auth-gold:#f59e0b;--op-auth-gold-2:#fbbf24;--op-auth-radius:12px;--op-auth-radius-lg:20px;--op-auth-shadow:0 24px 80px rgba(0,0,0,.32);position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:var(--op-auth-overlay-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;padding:24px}',
             '.op-auth-overlay[data-auth-theme="light"]{--op-auth-overlay-bg:rgba(241,245,249,.78);--op-auth-card-bg:linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,250,252,.95));--op-auth-card-text:#0f172a;--op-auth-muted:#64748b;--op-auth-label:#334155;--op-auth-border:rgba(148,163,184,.32);--op-auth-line:rgba(148,163,184,.28);--op-auth-highlight:rgba(255,255,255,.9);--op-auth-accent:#b45309;--op-auth-input-bg:rgba(255,255,255,.98);--op-auth-input-text:#0f172a;--op-auth-input-border:rgba(148,163,184,.35);--op-auth-close-bg:rgba(15,23,42,.08);--op-auth-close-text:#475569;--op-auth-close-hover-bg:rgba(15,23,42,.14);--op-auth-close-hover-text:#0f172a;--op-auth-error-text:#991b1b;--op-auth-error-bg:rgba(254,226,226,.92);--op-auth-error-border:rgba(248,113,113,.48)}',
             '.op-auth-overlay[data-open="true"]{display:flex}',
+            '.op-auth-overlay[data-inline="true"]{position:static;inset:auto;z-index:auto;padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}',
+            '.op-auth-overlay[data-inline="true"][data-open="true"]{display:block}',
+            '.op-auth-overlay[data-inline="true"] .op-auth-card{width:100%;padding:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible;animation:none;text-align:left}',
+            '.op-auth-overlay[data-inline="true"] .op-auth-card::before,.op-auth-overlay[data-inline="true"] .op-auth-close,.op-auth-overlay[data-inline="true"] .op-auth-contact{display:none}',
+            '.op-auth-overlay[data-inline="true"] .op-auth-title{margin:0 0 8px;padding:0;text-align:center}',
+            '.op-auth-overlay[data-inline="true"] .op-auth-sub{max-width:38ch;margin:0 auto 22px;text-align:center}',
             '.op-auth-card,.op-auth-card *{box-sizing:border-box}',
             '.op-auth-card{position:relative;width:min(420px,100%);background:var(--op-auth-card-bg);color:var(--op-auth-card-text);border:1px solid var(--op-auth-border);border-radius:var(--op-auth-radius-lg);padding:32px 30px 24px;box-shadow:var(--op-auth-shadow),inset 0 1px 0 var(--op-auth-highlight);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);overflow:hidden;margin:0;animation:op-auth-card-in .4s cubic-bezier(.16,1,.3,1) both}',
             '@keyframes op-auth-card-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}',
@@ -689,10 +697,10 @@
         if (dismissible) {
             document.getElementById('operartis-auth-close').addEventListener('click', hideUi);
             overlay.addEventListener('click', function (event) {
-                if (event.target === overlay) hideUi();
+                if (event.target === overlay && !inlineHost) hideUi();
             });
             document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') hideUi();
+                if (event.key === 'Escape' && !inlineHost) hideUi();
             });
         }
         account.querySelector('button').addEventListener('click', async function () {
@@ -742,6 +750,18 @@
         document.getElementById('operartis-auth-overlay').setAttribute('data-open', 'true');
         document.getElementById('operartis-auth-account').removeAttribute('data-open');
         setError('');
+    }
+
+    // Put the form inside `host` (the log-in shell) and open it there; it stays until the user signs in.
+    function mountInline(host) {
+        if (!host) return false;
+        buildUi();
+        var overlay = document.getElementById('operartis-auth-overlay');
+        inlineHost = host;
+        if (overlay.parentNode !== host) host.appendChild(overlay);
+        overlay.setAttribute('data-inline', 'true');
+        if (!state.user && overlay.getAttribute('data-open') !== 'true') showLogin();
+        return true;
     }
 
     function hideUi() {
@@ -841,7 +861,7 @@
         clearLoginForm();
         setTopbarMenuOpen(false);
         if (useTopbarAccountMode()) updateTopbarAccount(null);
-        if (autoPrompt) showLogin();
+        if (autoPrompt || inlineHost) showLogin();
         else hideUi();
         window.dispatchEvent(new CustomEvent('operartis:auth-state', { detail: { user: null } }));
     }
@@ -928,6 +948,7 @@
     window.OperartisAuth = {
         requestReauthentication: requestReauthentication,
         showLogin: showLogin,
+        mountInline: mountInline,
         refresh: refresh,
         logout: logout,
         mountTopbar: buildTopbarAccount,

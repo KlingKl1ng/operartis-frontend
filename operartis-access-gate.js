@@ -18,6 +18,7 @@
             back: 'Back To Site',
             helpPrompt: "Don't have an account yet?",
             helpLink: 'Contact Operartis',
+            asideText: 'An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.',
             dashboard: {
                 subtitle: 'Dashboard',
                 body: 'Sign in with your invited account to manage your profile, open modules, view retained reports, and change your password.',
@@ -35,6 +36,7 @@
             back: 'Về trang chủ',
             helpPrompt: 'Bạn vẫn chưa có tài khoản riêng?',
             helpLink: 'Liên hệ Operartis',
+            asideText: 'Nền tảng APS tối ưu hoá dữ liệu ERP và MES thành kế hoạch thực thi chi tiết và cụ thể cho toàn bộ chuỗi cung ứng.',
             dashboard: {
                 subtitle: 'Bảng điều khiển',
                 body: 'Đăng nhập bằng tài khoản được mời để quản lý hồ sơ, mở mô-đun, xem báo cáo được lưu và đổi mật khẩu.',
@@ -52,6 +54,7 @@
             back: 'Zur Startseite',
             helpPrompt: 'Sie haben noch kein eigenes Konto?',
             helpLink: 'Operartis kontaktieren',
+            asideText: 'Eine APS-Optimierungsplattform, die ERP- und MES-Daten in umsetzbare Pläne für die Lieferkette verwandelt.',
             dashboard: {
                 subtitle: 'Dashboard',
                 body: 'Melden Sie sich mit Ihrem eingeladenen Konto an, um Ihr Profil zu verwalten, Module zu offnen, gespeicherte Berichte anzusehen und Ihr Passwort zu andern.',
@@ -150,7 +153,7 @@
         var link = document.createElement('link');
         link.id = styleId;
         link.rel = 'stylesheet';
-        link.href = './operartis-access-shell.css?v=20261123-dark-text-btn';
+        link.href = './operartis-access-shell.css?v=20261130-inline';
         document.head.appendChild(link);
     }
 
@@ -164,6 +167,13 @@
         gate.setAttribute('role', 'region');
         gate.hidden = true;
         gate.innerHTML = [
+            '<div class="access-aside">',
+            '  <div class="access-aside-brand"><img src="./icononly_transparent_nobuffer.png" alt=""><strong>OPERARTIS</strong></div>',
+            '  <div class="access-aside-copy">',
+            '    <p class="access-aside-title">Optimizing today, <span>growing tomorrow.</span></p>',
+            '    <p class="access-aside-text" data-op-access="asideText"></p>',
+            '  </div>',
+            '</div>',
             '<div class="access-card">',
             '  <div class="access-brand">',
             '    <span class="access-mark"><img src="./icononly_transparent_nobuffer.png" alt=""></span>',
@@ -172,6 +182,7 @@
             '  </div>',
             '  <h1 data-op-access="title"></h1>',
             '  <p class="sub" data-op-access="body"></p>',
+            '  <div class="access-form-host" data-op-auth-host></div>',
             '  <div class="access-actions">',
             '    <button type="button" class="access-sign-in" data-op-access-login><span data-op-access="signIn"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>',
             '    <a class="button-ghost" data-op-access-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span data-op-access="back"></span></a>',
@@ -212,6 +223,7 @@
         var backLabel = gate.querySelector('[data-op-access="back"]');
         var helpPrompt = gate.querySelector('[data-op-access="helpPrompt"]');
         var helpLink = gate.querySelector('[data-op-access="helpLink"]');
+        var asideText = gate.querySelector('[data-op-access="asideText"]');
         if (subtitle) {
             if (config.subtitle) subtitle.textContent = config.subtitle;
             else if (resolveGateScope() === 'module' && moduleSubtitle()) subtitle.textContent = moduleSubtitle();
@@ -224,6 +236,16 @@
         if (backLabel) backLabel.textContent = t('back');
         if (helpPrompt) helpPrompt.textContent = t('helpPrompt');
         if (helpLink) helpLink.textContent = t('helpLink');
+        if (asideText) asideText.textContent = t('asideText');
+    }
+
+    // Show the sign-in form inside the card. Without the shared sign-in script the card keeps its button.
+    function mountInlineForm() {
+        if (!gate) return;
+        var host = gate.querySelector('[data-op-auth-host]');
+        var auth = window.OperartisAuth;
+        if (!host || !auth || typeof auth.mountInline !== 'function') return;
+        if (auth.mountInline(host)) gate.classList.add('has-inline-form');
     }
 
     function setAppVisible(visible) {
@@ -236,8 +258,10 @@
         addStyles();
         buildGate();
         setAppVisible(false);
+        gate.classList.remove('is-checking');
         gate.hidden = false;
         gate.removeAttribute('aria-hidden');
+        mountInlineForm();
     }
 
     function hideGate() {
@@ -282,7 +306,10 @@
         addStyles();
         buildGate();
         setAppVisible(false);
-        showGate();
+        // Until the session check answers, show the shell without the card, so nobody sees a form they do not need
+        gate.classList.add('is-checking');
+        gate.hidden = false;
+        gate.removeAttribute('aria-hidden');
         verifyAuth(0);
 
         window.addEventListener('operartis:authenticated', function (event) {

@@ -45,6 +45,7 @@
                 back_to_site: 'Back To Site',
                 help_prompt: "Don't have an account yet?",
                 help_link: 'Contact Operartis',
+                aside_text: 'An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.',
             },
             sections: {
                 overview: {
@@ -561,6 +562,7 @@
                 back_to_site: 'Về trang chủ',
                 help_prompt: 'Bạn vẫn chưa có tài khoản riêng?',
                 help_link: 'Liên hệ Operartis',
+                aside_text: 'Nền tảng APS tối ưu hoá dữ liệu ERP và MES thành kế hoạch thực thi chi tiết và cụ thể cho toàn bộ chuỗi cung ứng.',
             },
             sections: {
                 overview: {
@@ -1077,6 +1079,7 @@
                 back_to_site: 'Zurück zur Website',
                 help_prompt: 'Sie haben noch kein eigenes Konto?',
                 help_link: 'Operartis kontaktieren',
+                aside_text: 'Eine APS-Optimierungsplattform, die ERP- und MES-Daten in umsetzbare Pläne für die Lieferkette verwandelt.',
             },
             sections: {
                 overview: {

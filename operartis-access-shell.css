@@ -70,6 +70,7 @@ html:not(.dark) {
     width: 100%;
     display: grid;
     place-items: center;
+    align-items: safe center;
     padding: 24px;
     background: var(--bg);
     background-image: var(--access-bg);
@@ -102,8 +103,8 @@ html:not(.dark) {
         linear-gradient(90deg, var(--access-grid) 1px, transparent 1px);
     background-size: 56px 56px;
     background-position: center center;
-    -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 46%, #000 18%, transparent 76%);
-    mask-image: radial-gradient(ellipse 62% 58% at 50% 46%, #000 18%, transparent 76%);
+    -webkit-mask-image: radial-gradient(ellipse 62% 58% at var(--access-focus-x, 50%) 46%, #000 18%, transparent 76%);
+    mask-image: radial-gradient(ellipse 62% 58% at var(--access-focus-x, 50%) 46%, #000 18%, transparent 76%);
 }
 
 /* Background layer 2: soft brand light. Gold sits behind the card, with a
@@ -115,7 +116,7 @@ html:not(.dark) {
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(36rem 24rem at 50% 40%, var(--access-glow), transparent 70%),
+        radial-gradient(36rem 24rem at var(--access-focus-x, 50%) 40%, var(--access-glow), transparent 70%),
         radial-gradient(34rem 26rem at 80% 84%, var(--access-glow-cool), transparent 70%),
         radial-gradient(30rem 22rem at 16% 18%, var(--access-glow-far), transparent 70%);
     animation: operartis-access-drift 22s ease-in-out infinite alternate;
@@ -358,6 +359,117 @@ html:not(.dark) {
 
 .operartis-access-shell .access-help a:hover {
     text-decoration: underline;
+}
+
+/* Brand panel: always dark, shown beside the card on wide screens only */
+.operartis-access-shell .access-aside {
+    display: none;
+    position: relative;
+    z-index: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    min-height: 100%;
+    padding: 44px 52px 52px;
+    border-right: 1px solid rgba(245, 158, 11, .24);
+    background-color: #020617;
+    background-image:
+        radial-gradient(44rem 32rem at 28% 42%, rgba(245, 158, 11, .13), transparent 70%),
+        linear-gradient(180deg, rgba(2, 6, 23, .2) 0%, rgba(2, 6, 23, 0) 38%, rgba(2, 6, 23, .9) 100%),
+        url('./assets/hero-map-night.jpg');
+    background-size: cover;
+    background-position: center;
+    color: #f8fafc;
+    overflow: hidden;
+}
+
+.operartis-access-shell .access-aside-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.operartis-access-shell .access-aside-brand img {
+    display: block;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.operartis-access-shell .access-aside-brand strong {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .2em;
+    color: #f8fafc;
+}
+
+.operartis-access-shell .access-aside-copy {
+    max-width: 30rem;
+}
+
+.operartis-access-shell .access-aside-title {
+    font-size: clamp(32px, 3.4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -.03em;
+    font-weight: 800;
+    color: #fff;
+    text-wrap: balance;
+}
+
+.operartis-access-shell .access-aside-title span {
+    color: #fbbf24;
+}
+
+.operartis-access-shell .access-aside-text {
+    margin-top: 18px;
+    color: #cbd5e1;
+    font-size: 15.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
+}
+
+/* The sign-in form inside the card replaces the card's own heading, sentence and button */
+.operartis-access-shell.has-inline-form .access-card > h1,
+.operartis-access-shell.has-inline-form .access-card > .sub,
+.operartis-access-shell.has-inline-form .access-sign-in {
+    display: none;
+}
+
+.operartis-access-shell.has-inline-form .access-brand {
+    margin-bottom: 20px;
+}
+
+.operartis-access-shell.has-inline-form .access-actions {
+    margin-top: 10px;
+}
+
+/* While the session check is running, only the shell shows */
+.operartis-access-shell.is-checking .access-card {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .operartis-access-shell {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+        place-items: stretch;
+        padding: 0;
+        --access-focus-x: 76%;
+    }
+
+    .operartis-access-shell .access-aside {
+        display: flex;
+    }
+
+    .operartis-access-shell .access-card {
+        place-self: center;
+        align-self: safe center;
+        margin: 24px;
+    }
+
+    /* The wordmark sits on the brand panel here, so the card does not repeat it */
+    .operartis-access-shell .access-brand strong {
+        display: none;
+    }
 }
 
 @media (max-width: 520px) {

@@ -9,7 +9,7 @@
     <script src="./operartis-theme.js?v=20260623-theme-sync"></script>
     <script src="./operartis-lang.js"></script>
     <script src="./operartis-format.js"></script>
-    <script src="./operartis-dashboard-i18n.js"></script>
+    <script src="./operartis-dashboard-i18n.js?v=20261130-inline"></script>
     <script src="./operartis-language-catalog.js"></script>
     <script src="./operartis-language-picker.js"></script>
     <script src="./operartis-security.js"></script>
@@ -19,8 +19,8 @@
         window.OPERARTIS_AUTH_FLOATING_ACCOUNT = false;
         window.OPERARTIS_AUTH_DISMISSIBLE = true;
     </script>
-    <script src="./operartis-auth-ui.js?v=20261123-dark-text-btn"></script>
-    <link rel="stylesheet" href="./operartis-access-shell.css?v=20261123-dark-text-btn">
+    <script src="./operartis-auth-ui.js?v=20261130-inline"></script>
+    <link rel="stylesheet" href="./operartis-access-shell.css?v=20261130-inline">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
@@ -2747,6 +2747,13 @@
 
 <body>
     <div id="access-panel" class="operartis-access-shell hidden">
+        <div class="access-aside">
+            <div class="access-aside-brand"><img src="./icononly_transparent_nobuffer.png" alt=""><strong>OPERARTIS</strong></div>
+            <div class="access-aside-copy">
+                <p class="access-aside-title">Optimizing today, <span>growing tomorrow.</span></p>
+                <p class="access-aside-text" data-i18n="access.aside_text">An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.</p>
+            </div>
+        </div>
         <div class="access-card">
             <div class="access-brand">
                 <span class="access-mark"><img src="./icononly_transparent_nobuffer.png" alt=""></span>
@@ -2755,6 +2762,7 @@
             </div>
             <h1 data-i18n="access.title">Sign In to Continue</h1>
             <p class="sub" data-i18n="access.body">Sign in with your invited account to manage your profile, open modules, view retained reports, and change your password.</p>
+            <div class="access-form-host" data-op-auth-host></div>
             <div class="access-actions">
                 <button id="access-login" class="access-sign-in" type="button"><span data-i18n="access.sign_in">Sign In</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
                 <a class="button-ghost" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span data-i18n="access.back_to_site">Back To Site</span></a>
@@ -5770,12 +5778,19 @@
                 stopNotificationPoll();
                 app.classList.add('hidden');
                 app.classList.remove('is-admin');
-                accessPanel.classList.remove('hidden');
+                showAccessPanel();
                 return;
             }
             accessPanel.classList.add('hidden');
             app.classList.remove('hidden');
             loadDashboard().catch(error => showMessage(error.message || dt('messages.dashboard_load_failed'), 'error'));
+        }
+
+        // The sign-in form sits inside the panel; without the shared sign-in script the panel keeps its button.
+        function showAccessPanel() {
+            accessPanel.classList.remove('hidden');
+            const host = accessPanel.querySelector('[data-op-auth-host]');
+            if (host && window.OperartisAuth?.mountInline?.(host)) accessPanel.classList.add('has-inline-form');
         }
 
         function passwordIcon(visible) {
@@ -6251,7 +6266,7 @@
             renderNotifications();
             app.classList.add('hidden');
             app.classList.remove('is-admin');
-            accessPanel.classList.remove('hidden');
+            showAccessPanel();
         });
         initSortableTables();
         setSection(String(window.location.hash || '#overview').replace('#', ''));
@@ -6260,7 +6275,7 @@
         renderSettings();
         window.OperartisAuth?.refresh?.().then(showDashboard).catch(() => {
             app.classList.add('hidden');
-            accessPanel.classList.remove('hidden');
+            showAccessPanel();
         });
     </script>
 </body>
