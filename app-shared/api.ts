@@ -79,6 +79,20 @@ export function createApi(prefix: string) {
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     })).json() as Promise<T>,
+    patch: async <T>(path: string, body: unknown): Promise<T> => (await send(path, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })).json() as Promise<T>,
+    delete: async <T>(path: string): Promise<T> => (await send(path, { method: 'DELETE' })).json() as Promise<T>,
+    /** GET that answers with a file; saves it under the server's filename. */
+    getForDownload: async (path: string, fallbackFilename: string): Promise<void> => {
+      const response = await send(path);
+      const disposition = response.headers.get('Content-Disposition') || '';
+      saveBlob(await response.blob(), disposition.match(/filename="?([^";]+)"?/i)?.[1] || fallbackFilename);
+    },
+    /** POST of a form with files; the browser sets the multipart content type itself. */
+    postForm: async <T>(path: string, form: FormData): Promise<T> => (await send(path, { method: 'POST', body: form })).json() as Promise<T>,
     /** POST that answers with a file; saves it under the server's filename. */
     postForDownload: async (path: string, body: unknown, fallbackFilename: string): Promise<void> => {
       const response = await send(path, {

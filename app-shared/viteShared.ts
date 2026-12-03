@@ -14,11 +14,15 @@ const contentTypes: Record<string, string> = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
 };
 
 /** On the dev and preview servers, serve the root's shared scripts, styles and icons. */
 function sharedRootAssets(base: string): Plugin {
-  const allowed = /^\/(operartis-[\w.-]+\.(?:js|css|svg)|[\w.-]+\.(?:png|ico))$/;
+  // The root's shared scripts and icons, plus the images its stylesheets point to (assets/…), as on the live site.
+  const allowed = /^\/(operartis-[\w.-]+\.(?:js|css|svg)|[\w.-]+\.(?:png|ico)|assets\/[\w.-]+\.(?:jpe?g|png|webp|svg))$/;
   type Middlewares = { use: (handler: (request: { url?: string }, response: { statusCode: number; setHeader: (name: string, value: string) => void; end: (body?: Uint8Array) => void }, next: () => void) => void) => void };
   const install = (middlewares: Middlewares) => {
     middlewares.use(async (request, response, next) => {

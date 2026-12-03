@@ -351,9 +351,14 @@ export function ProductView({ t, dark, result, policy, running, failure, onReloa
   if (!timeline || days === 0) {
     return (
       <div className="inv-product">
+        {/* A result opened from the library has the policy but no day-by-day run; one can be simulated. */}
+        {policy && !running && !failure && <PolicyCard policy={policy} t={t} />}
         <div className="inv-product-empty ops-card">
-          <strong>{running ? t('running') : failure ? t('productFailed') : t('readyToSimulate')}</strong>
-          {!running && <p>{failure ?? t('loadDataPrompt')}</p>}
+          <strong>{running ? t('running') : failure ? t('productFailed') : policy ? t('storedPolicy') : t('readyToSimulate')}</strong>
+          {!running && <p>{failure ?? t(policy ? 'storedPolicyHint' : 'loadDataPrompt')}</p>}
+          {policy && !running && !failure && (
+            <button className="ops-button is-small inv-product-simulate" type="button" onClick={onReload} disabled={reloading}>{t('simulateRun')}</button>
+          )}
         </div>
       </div>
     );

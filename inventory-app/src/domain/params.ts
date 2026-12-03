@@ -13,7 +13,8 @@ export const DEFAULT_LEAD_TIME: LeadTimeConfig = {
 };
 
 export const DEFAULT_PARAMS: Params = {
-  initialStock: 500,
+  // No stock for all products until the user gives one: a product without stock cannot be optimized.
+  initialStock: null,
   leadTimeConfig: DEFAULT_LEAD_TIME,
   reviewPeriod: 7,
   serviceLevel: 0.95,

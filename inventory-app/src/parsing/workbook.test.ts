@@ -31,7 +31,8 @@ export function readEndToEnd(path: string, adjust: (mapping: Mapping) => Mapping
   const mapping = adjust(proposed.mapping);
   const parsed = parseFile(data, mapping, { today: new Date(2026, 2, 1) });
   // As on the page right after loading: file values over the defaults, nothing changed by hand.
-  const sources = { defaults: DEFAULT_PARAMS, overrides: {}, file: parsed.skuParams };
+  // The stored requests were made with a stock of 500 for products whose file gives none.
+  const sources = { defaults: { ...DEFAULT_PARAMS, initialStock: 500 }, overrides: {}, file: parsed.skuParams };
   const request = batchRequest(
     parsed.skus.map((sku) => ({ sku, forecast: parsed.grouped[sku], params: resolveSkuParams(sku, sources) })),
     basename(path),

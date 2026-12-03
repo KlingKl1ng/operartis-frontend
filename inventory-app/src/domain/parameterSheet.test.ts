@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { applySheet, ownParams, setOwn, sheetRequest, type OwnState, type SheetRead } from './parameterSheet';
+import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS, resolveSkuParams } from './params';
+import type { FileSkuParams } from './types';
+
+const fileRow = (changes: Partial<FileSkuParams> = {}): FileSkuParams => ({
+  initialStock: null, leadTime: null, leadTimeStd: 0, reviewPeriod: null, moqValue: null, serviceLevel: null, ...changes,
+});
+
+const state = (): OwnState => ({
+  overrides: { A: { reviewPeriod: 14 } },
+  file: { A: fileRow({ initialStock: 120, leadTime: 21 }), B: fileRow() },
+});
+
+const read = (products: SheetRead['products'], changes: Partial<SheetRead> = {}): SheetRead => ({
+  ok: true, rows: Object.keys(products).length, columns: [], products, unknown: [], unknown_count: 0,
+  not_in_sheet: [], not_in_sheet_count: 0, errors: [], error_count: 0, ...changes,
+});
+
+describe('ownParams', () => {
+  it('gives what a product has of its own: file values with the changes over them', () => {
+    const own = ownParams('A', state());
+    expect(own.initialStock).toBe(120);
+    expect(own.leadTimeConfig).toMatchObject({ type: 'deterministic', deterministicValue: 21 });
+    expect(own.reviewPeriod).toBe(14);
+    expect(own.serviceLevel).toBeUndefined();
+    expect(ownParams('B', state())).toEqual({});
+    expect(ownParams('NOPE', state())).toEqual({});
+  });
+});
+
+describe('setOwn', () => {
+  it('gives a product a value of its own without touching the others', () => {
+    const next = setOwn(state(), 'B', 'initialStock', 40);
+    expect(ownParams('B', next)).toEqual({ initialStock: 40 });
+    expect(ownParams('A', next)).toEqual(ownParams('A', state()));
+  });
+
+  it('takes a value away for good: the file value under it does not come back', () => {
+    const next = setOwn(setOwn(state(), 'A', 'initialStock', 300), 'A', 'initialStock', null);
+    expect(ownParams('A', next).initialStock).toBeUndefined();
+    // The product now runs with the value for all products.
+    expect(resolveSkuParams('A', { defaults: DEFAULT_PARAMS, ...next }).initialStock).toBe(DEFAULT_PARAMS.initialStock);
+    // Its other values stay.
+    expect(ownParams('A', next).reviewPeriod).toBe(14);
+    expect(ownParams('A', next).leadTimeConfig?.deterministicValue).toBe(21);
+  });
+
+  it('does not change the state it was given', () => {
+    const before = state();
+    setOwn(before, 'A', 'initialStock', null);
+    expect(before).toEqual(state());
+  });
+});
+
+describe('sheetRequest', () => {
+  it('lists every product with its own values in the names of the server', () => {
+    const body = sheetRequest(['A', 'B'], state(), DEFAULT_PARAMS, 'sales_2026.xlsx');
+    expect(body.name).toBe('sales_2026');
+    expect(body.products[0]).toEqual({
+      sku_id: 'A',
+      parameters: {
+        initial_stock: 120,
+        review_period: 14,
+        lead_time_config: expect.objectContaining({ type: 'deterministic', deterministic_value: 21 }),
+      },
+    });
+    expect(body.products[1]).toEqual({ sku_id: 'B', parameters: {} });
+    expect(body.defaults).toMatchObject({ review_period: 7, target_service_level: 0.95, service_measure: 'cycle', error_persistence: 0 });
+    // No stock for all products unless the user gives one.
+    expect(body.defaults).not.toHaveProperty('initial_stock');
+    expect(sheetRequest(['A'], state(), { ...DEFAULT_PARAMS, initialStock: 500 }, null).defaults).toMatchObject({ initial_stock: 500 });
+  });
+});
+
+describe('applySheet', () => {
+  it('replaces the columns the sheet has, removes on an empty cell and leaves the rest', () => {
+    const sheet = read({
+      A: { initial_stock: null, min_order_qty: 50 },
+      B: { initial_stock: 40, lead_time_config: { type: 'deterministic', deterministic_value: 7 }, target_service_level: 0.975, service_measure: 'fill' },
+    });
+    const { state: next, changed } = applySheet(state(), sheet, () => DEFAULT_LEAD_TIME);
+    expect(changed).toEqual(['A', 'B']);
+    const a = ownParams('A', next);
+    expect(a.initialStock).toBeUndefined();
+    expect(a.moqValue).toBe(50);
+    expect(a.reviewPeriod).toBe(14);
+    expect(a.leadTimeConfig?.deterministicValue).toBe(21);
+    const b = ownParams('B', next);
+    expect(b).toMatchObject({ initialStock: 40, serviceLevel: 0.975, serviceMeasure: 'fill' });
+    expect(b.leadTimeConfig).toMatchObject({ type: 'deterministic', deterministicValue: 7 });
+  });
+
+  it('keeps a lead time that varies when the sheet leaves its cell alone, and its shape when a number is typed', () => {
+    const poisson = { ...DEFAULT_LEAD_TIME, type: 'poisson' as const, poissonLambda: 9 };
+    const start: OwnState = { overrides: { A: { leadTimeConfig: poisson } }, file: {} };
+    // The server leaves a cell that still shows the distribution mark out of the row.
+    const untouched = applySheet(start, read({ A: { initial_stock: 5 } }), () => poisson).state;
+    expect(ownParams('A', untouched).leadTimeConfig?.type).toBe('poisson');
+    const typed = applySheet(start, read({ A: { lead_time_config: { deterministic_value: 12 } } }), () => poisson).state;
+    expect(ownParams('A', typed).leadTimeConfig).toMatchObject({ type: 'deterministic', deterministicValue: 12, poissonLambda: 9 });
+  });
+
+  it('reports nothing changed for a sheet without rows of these products', () => {
+    const { state: next, changed } = applySheet(state(), read({}), () => DEFAULT_LEAD_TIME);
+    expect(changed).toEqual([]);
+    expect(next).toEqual(state());
+  });
+});

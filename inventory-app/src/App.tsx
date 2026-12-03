@@ -1,19 +1,27 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutList, Search, Upload, X } from 'lucide-react';
+import { FolderOpen, LayoutList, LoaderCircle, RefreshCw, Search, Sparkles, X } from 'lucide-react';
 import { SettingsModal } from '../../app-shared/SettingsModal';
 import { AppShell, EmptyWatermark } from '../../app-shared/Shell';
 import { useLang, useStoredFlag, useTheme } from '../../app-shared/hooks';
-import { Toast, type ToastKind, type ToastMessage } from '../../app-shared/ui';
+import { Modal, Toast, type ToastKind, type ToastMessage } from '../../app-shared/ui';
 import {
-  cancelBatch, exportReport, simulateTimeline, submitBatch, waitForBatch,
+  attachVersionResult, cancelBatch, createSavedInput, downloadParameterSheet, downloadTemplate, exportReport, listForecastRuns,
+  openInputVersion, openTemplate, optimizeInputVersion, readParameterSheet, saveInputVersion, simulateTimeline, submitBatch,
+  updateForecastFromRun, waitForBatch,
   type BatchProgress,
 } from './api/inventory';
 import { ActionsMenu } from './components/ActionsMenu';
+import { ForecastRunDialog } from './components/ForecastRunDialog';
+import { InputLibrary, SaveInputDialog } from './components/InputLibrary';
 import { MappingDialog } from './components/MappingDialog';
 import { KpiBar, Overview, type OverviewProduct, type ProductStatus } from './components/Overview';
+import { ParameterTable, type ParameterChange, type ParameterRow } from './components/ParameterTable';
 import { Sidebar } from './components/Sidebar';
-import { DEFAULT_PARAMS, fileGivenFields, hasOwnValues, leadTimeValuesValid, lockedFields, resolveSkuParams } from './domain/params';
+import { fromLibraryInput, parametersSignature, storedResults, toLibraryInput, type LibrarySource, type OpenedVersion } from './domain/library';
+import { DEFAULT_PARAMS, fileGivenFields, hasOwnValues, leadTimeValuesValid, lockedFields, MONTE_CARLO_RUNS, resolveSkuParams } from './domain/params';
 import { batchRequest, exportRequest, simulationRequest } from './domain/requests';
+import { newerRun, readForecastRun, type ForecastRun, type ForecastRunSummary, type SpreadBasis } from './domain/forecastRun';
+import { applySheet, fixedLeadTime, ownParams, setOwn, sheetRequest, type OwnState } from './domain/parameterSheet';
 import { forecastSpanDays } from './domain/forecastSpan';
 import { summaryRow, type SummaryRow } from './domain/summary';
 import type {
@@ -27,6 +35,15 @@ const ProductView = lazy(() => import('./components/ProductView').then((module) 
 const loadWorkbookReader = () => import('./parsing/workbook');
 
 const OVERVIEW = '__overview__';
+
+/** The saved input the page shows, and the parameters as they were saved. */
+interface SavedState {
+  inputId: string;
+  name: string;
+  versionId: string;
+  versionNumber: number;
+  signature: string;
+}
 
 interface PendingFile {
   file: File;
@@ -52,7 +69,6 @@ export default function App() {
   const notify = useCallback((kind: ToastKind, title: string, detail?: string) => setToast({ id: Date.now() + Math.random(), kind, title, detail }), []);
 
   // The uploaded file and what was read from it.
-  const fileInput = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<PendingFile | null>(null);
   const [filename, setFilename] = useState<string | null>(null);
   const [skus, setSkus] = useState<string[]>([]);
@@ -61,6 +77,25 @@ export default function App() {
   const [locks, setLocks] = useState<LockState>({});
   // What a forecast report's past forecast errors gave: the persistence and how many products' spread.
   const [validation, setValidation] = useState<FileValidation | null>(null);
+  // Set while the forecast is read from a forecast run in this session: a batch then names the run instead of sending rows.
+  const [forecastRun, setForecastRun] = useState<{ id: string } | null>(null);
+  // For forecasts that came from a forecast run: where each product's error spread comes from.
+  const [bases, setBases] = useState<Record<string, SpreadBasis>>({});
+  // Which of the three ways in the input came from; kept with it when it is saved.
+  const [inputSource, setInputSource] = useState<LibrarySource | null>(null);
+  // The popup with the planning parameters of every product in one table.
+  const [parametersOpen, setParametersOpen] = useState(false);
+
+  // The library: the saved input on screen, and the dialogs around it.
+  const [saved, setSaved] = useState<SavedState | null>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [opening, setOpening] = useState(false);
+  // Taking a newer forecast into the saved input: the dialog to pick the run, and a newer run found for it.
+  const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
+  const [newerForecast, setNewerForecast] = useState<ForecastRunSummary | null>(null);
+  const [dismissedRun, setDismissedRun] = useState<string | null>(null);
 
   // Parameters: `defaults` are the values for all products; `overrides` hold what was changed for single products.
   const [defaults, setDefaults] = useState<Params>(DEFAULT_PARAMS);
@@ -80,6 +115,7 @@ export default function App() {
   const [runningSkus, setRunningSkus] = useState<string[]>([]);
   const [reloading, setReloading] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [sheetWorking, setSheetWorking] = useState(false);
   const [batch, setBatch] = useState<BatchProgress | null>(null);
   const batchJob = useRef<string | null>(null);
   const busy = runningSkus.length > 0;
@@ -96,7 +132,7 @@ export default function App() {
     return () => window.removeEventListener('operartis:open-settings', open);
   }, []);
 
-  const failed = useCallback((titleKey: 'optimizationFailed' | 'reloadFailed' | 'exportError' | 'fileReadError' | 'fileParseError', error: unknown) => {
+  const failed = useCallback((titleKey: 'optimizationFailed' | 'reloadFailed' | 'exportError' | 'fileReadError' | 'fileParseError' | 'sheetDownloadError' | 'sheetReadError' | 'saveError' | 'openError' | 'templateError' | 'updateForecastError', error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
     notify('error', t(titleKey), /Failed to fetch|NetworkError|Load failed/i.test(message) ? t('connectionFailed') : message);
   }, [notify, t]);
@@ -109,6 +145,11 @@ export default function App() {
 
   /** A change in the sidebar: for the product whose tab is showing, otherwise for all products. */
   const updateParams = (patch: Partial<Params>) => {
+    // An emptied stock box of a product takes its own figure away; the one for all products applies again.
+    if (productTab && 'initialStock' in patch && patch.initialStock === null) {
+      takeOwnState(setOwn(ownState, productTab, 'initialStock', null), []);
+      return;
+    }
     if (productTab) setOverrides((current) => ({ ...current, [productTab]: { ...current[productTab], ...patch } }));
     else setDefaults((current) => ({ ...current, ...patch }));
   };
@@ -119,6 +160,72 @@ export default function App() {
     setOverrides(({ [productTab]: _own, ...rest }) => rest);
     setUnlocked(({ [productTab]: _open, ...rest }) => rest);
   };
+
+  // ---------- Parameters per product: the table and the Excel sheet ----------
+
+  const ownState: OwnState = useMemo(() => ({ overrides, file: fileParams }), [overrides, fileParams]);
+
+  /** Take changed per-product values in; the products they touch count as edited by the user. */
+  const takeOwnState = (next: OwnState, touched: string[]) => {
+    setOverrides(next.overrides);
+    setFileParams(next.file);
+    if (touched.length) setUnlocked((current) => ({ ...current, ...Object.fromEntries(touched.map((sku) => [sku, true])) }));
+  };
+
+  const changeParameter = (sku: string, change: ParameterChange) => {
+    const next = change.key === 'leadTimeDays'
+      ? setOwn(ownState, sku, 'leadTimeConfig', change.value === null ? null : fixedLeadTime(change.value, paramsFor(sku).leadTimeConfig))
+      : setOwn(ownState, sku, change.key, change.value);
+    takeOwnState(next, [sku]);
+  };
+
+  const downloadSheet = async () => {
+    if (sheetWorking) return;
+    setSheetWorking(true);
+    try {
+      await downloadParameterSheet(sheetRequest(skus, ownState, defaults, filename));
+    } catch (error) {
+      failed('sheetDownloadError', error);
+    } finally {
+      setSheetWorking(false);
+    }
+  };
+
+  const uploadSheet = async (file: File) => {
+    if (sheetWorking) return;
+    try {
+      window.OperartisSecurity?.validateUploadFile(file, { allowedExtensions: ['.xlsx', '.csv'] });
+    } catch (error) {
+      notify('error', t('invalidFileFormat'), error instanceof Error ? error.message : undefined);
+      return;
+    }
+    setSheetWorking(true);
+    try {
+      const read = await readParameterSheet(file, skus);
+      if (!read.ok) {
+        // Nothing is taken from a sheet with cells that cannot be read.
+        notify('error', t('sheetHasErrors', t.format.number(read.error_count, 0, 0)),
+          read.errors.slice(0, 3).map((item) => t('sheetErrorLine', item.row, item.column, item.message)).join(' '));
+        return;
+      }
+      const { state, changed } = applySheet(ownState, read, (sku) => paramsFor(sku).leadTimeConfig);
+      takeOwnState(state, changed);
+      notify(changed.length ? 'success' : 'warning', t('sheetApplied'), [
+        t('sheetProductsUpdated', t.format.number(changed.length, 0, 0)),
+        read.unknown_count ? t('sheetUnknownRows', t.format.number(read.unknown_count, 0, 0)) : '',
+        read.not_in_sheet_count ? t('sheetNotInSheet', t.format.number(read.not_in_sheet_count, 0, 0)) : '',
+      ].filter(Boolean).join(' '));
+    } catch (error) {
+      failed('sheetReadError', error);
+    } finally {
+      setSheetWorking(false);
+    }
+  };
+
+  const parameterRows: ParameterRow[] = useMemo(
+    () => skus.map((sku) => ({ sku, own: ownParams(sku, ownState), shared: defaults })),
+    [skus, ownState, defaults],
+  );
 
   const openProduct = (sku: string) => {
     setOpenTabs((tabs) => (tabs.includes(sku) ? tabs : [...tabs, sku]));
@@ -135,8 +242,6 @@ export default function App() {
   const toggleAllSelected = () => setSelected((current) => (current.length === skus.length ? [] : skus));
 
   // ---------- File ----------
-
-  const chooseFile = () => fileInput.current?.click();
 
   const onFileChosen = async (file: File | undefined) => {
     if (!file) return;
@@ -169,6 +274,84 @@ export default function App() {
     setLatestJobId(null);
   };
 
+  /**
+   * Show new products and forecasts: from a file, a forecast run, the example or the library.
+   * A file or a run keeps the values for all products as they are set; a stored input brings its
+   * own (`defaults`, `overrides`). Nothing else is carried over from what was shown before.
+   * Returns the error persistence the source gave, if any.
+   */
+  const showSource = (source: {
+    name: string;
+    origin: LibrarySource;
+    skus: string[];
+    grouped: Record<string, ForecastPoint[]>;
+    skuParams: Record<string, FileSkuParams>;
+    locks: LockState;
+    validation: FileValidation | null;
+    run: { id: string } | null;
+    bases: Record<string, SpreadBasis>;
+    defaults?: Params;
+    overrides?: Record<string, Partial<Params>>;
+    saved?: SavedState;
+  }) => {
+    clearFileState();
+    if (source.overrides) setOverrides(source.overrides);
+    setInputSource(source.origin);
+    setBases(source.bases);
+    setSaved(source.saved ?? null);
+    setFilename(source.name);
+    setSkus(source.skus);
+    setForecasts(source.grouped);
+    setFileParams(source.skuParams);
+    setLocks(source.locks);
+    setForecastRun(source.run);
+    // The persistence estimated from past forecast errors becomes the value for all products.
+    // One taken from the previous source does not carry over to a source without such errors.
+    const estimated = source.validation?.persistence ?? null;
+    const previous = validation?.persistence ?? null;
+    const stored = source.defaults;
+    setDefaults((current) => {
+      if (stored) return stored;
+      if (estimated != null) return { ...current, errorPersistence: estimated };
+      return previous != null && current.errorPersistence === previous ? { ...current, errorPersistence: 0 } : current;
+    });
+    setValidation(source.validation);
+    setSelected(source.skus);
+    // A source with a single product has no overview; its tab is the page.
+    setOpenTabs(source.skus.length === 1 ? source.skus : []);
+    setActiveTab(source.skus.length === 1 ? source.skus[0] : OVERVIEW);
+    return estimated;
+  };
+
+  /** A forecast run was picked: its forecast is used as it is, no column mapping needed. */
+  const onForecastRunLoaded = (run: ForecastRun) => {
+    setLibraryOpen(false);
+    const loaded = readForecastRun(run);
+    if (loaded.skus.length === 0) {
+      notify('error', t('forecastRunNoProducts'), loaded.refused[0]?.reason);
+      return;
+    }
+    const estimated = showSource({
+      name: loaded.name || t('forecastRunSource'),
+      origin: loaded.source,
+      skus: loaded.skus,
+      grouped: loaded.grouped,
+      skuParams: {},
+      locks: {},
+      validation: loaded.validation,
+      run: { id: loaded.runId },
+      bases: loaded.bases,
+    });
+    const count = t.format.number(loaded.skus.length, 0, 0);
+    notify(loaded.refused.length ? 'warning' : 'success', t('forecastRunLoaded'), [
+      t('forecastRunProducts', count),
+      estimated != null ? t('validationPersistence', t.format.number(estimated, 0, 2)) : '',
+      loaded.validation.spreadProducts > 0 ? t('forecastRunSpread', t.format.number(loaded.validation.spreadProducts, 0, 0), count) : '',
+      loaded.refused.length ? t('forecastRunRefused', t.format.number(loaded.refused.length, 0, 0)) : '',
+      ...loaded.warnings,
+    ].filter(Boolean).join(' '));
+  };
+
   const onMappingConfirmed = async (mapping: Mapping, chosenLocks: LockState) => {
     if (!pending) return;
     const { file, data } = pending;
@@ -180,22 +363,17 @@ export default function App() {
         notify('error', t('noValidDataFound'));
         return;
       }
-      // The values for all products stay as set; nothing else is carried over from the previous file.
-      clearFileState();
-      setFilename(file.name);
-      setSkus(parsed.skus);
-      setForecasts(parsed.grouped);
-      setFileParams(parsed.skuParams);
-      setLocks(chosenLocks);
-      // The persistence estimated from the report's past forecast errors becomes the value for all products.
-      // One taken from the previous file does not carry over to a file without such errors.
-      const estimated = parsed.validation?.persistence ?? null;
-      const previous = validation?.persistence ?? null;
-      setDefaults((current) => {
-        if (estimated != null) return { ...current, errorPersistence: estimated };
-        return previous != null && current.errorPersistence === previous ? { ...current, errorPersistence: 0 } : current;
+      const estimated = showSource({
+        name: file.name,
+        origin: { kind: 'upload', filename: file.name },
+        skus: parsed.skus,
+        grouped: parsed.grouped,
+        skuParams: parsed.skuParams,
+        locks: chosenLocks,
+        validation: parsed.validation ?? null,
+        run: null,
+        bases: {},
       });
-      setValidation(parsed.validation ?? null);
       if (parsed.validation && (estimated != null || parsed.validation.spreadProducts > 0)) {
         notify('success', t('validationErrorsRead'), [
           estimated != null ? t('validationPersistence', t.format.number(estimated, 0, 2)) : '',
@@ -204,10 +382,6 @@ export default function App() {
             : '',
         ].filter(Boolean).join(' '));
       }
-      setSelected(parsed.skus);
-      // A file with a single product has no overview; its tab is the page.
-      setOpenTabs(parsed.skus.length === 1 ? parsed.skus : []);
-      setActiveTab(parsed.skus.length === 1 ? parsed.skus[0] : OVERVIEW);
     } catch (error) {
       failed('fileParseError', error);
     }
@@ -220,6 +394,10 @@ export default function App() {
     setForecasts({});
     setFileParams({});
     setLocks({});
+    setForecastRun(null);
+    setBases({});
+    setInputSource(null);
+    setSaved(null);
     setValidation(null);
     setDefaults(DEFAULT_PARAMS);
     setSelected([]);
@@ -229,12 +407,190 @@ export default function App() {
 
   // ---------- Runs ----------
 
-  /** What the run button optimizes: the showing product, or the products ticked in the overview. */
+  // ---------- The library: the example, saved inputs, saving ----------
+
+  /** The parameters on the page in one text; they are "unsaved" when it differs from what was saved. */
+  const signature = useMemo(() => parametersSignature({ skus, defaults, own: ownState }), [skus, defaults, ownState]);
+  const dirty = saved !== null && signature !== saved.signature;
+
+  /** Something new replaces what is on the page: ask first if that loses unsaved work. */
+  const mayReplace = () => skus.length === 0 || (saved !== null && !dirty) || window.confirm(t('discardUnsaved'));
+
+  /** A file dropped or chosen in the input data popup goes on to the column mapping. */
+  const startUpload = (file: File) => { if (mayReplace()) { setLibraryOpen(false); void onFileChosen(file); } };
+
+  /** Load the Operartis example: a complete input to try the module with. */
+  const loadTemplate = async () => {
+    if (opening || !mayReplace()) return;
+    setOpening(true);
+    try {
+      const page = fromLibraryInput((await openTemplate()).input);
+      setLibraryOpen(false);
+      showSource({
+        name: t('wayTemplate'), origin: page.source, skus: page.skus, grouped: page.grouped, skuParams: {}, locks: {},
+        validation: null, run: null, bases: page.bases, defaults: page.defaults, overrides: page.own.overrides,
+      });
+      notify('success', t('exampleLoaded'));
+    } catch (error) {
+      failed('templateError', error);
+    } finally {
+      setOpening(false);
+    }
+  };
+
+  const downloadTemplateFile = async () => {
+    try {
+      await downloadTemplate();
+    } catch (error) {
+      failed('templateError', error);
+    }
+  };
+
+  /** Open a saved version: its forecasts, its parameters, and the result kept with it. */
+  /** Put an opened version on the page: its forecasts, its parameters, and the result kept with it. */
+  const showOpened = (opened: OpenedVersion) => {
+    const page = fromLibraryInput(opened.input);
+    showSource({
+      name: opened.saved_input.name, origin: page.source, skus: page.skus, grouped: page.grouped, skuParams: {}, locks: {},
+      validation: null, run: null, bases: page.bases, defaults: page.defaults, overrides: page.own.overrides,
+      saved: {
+        inputId: opened.saved_input.id, versionId: opened.version.id, name: opened.saved_input.name,
+        versionNumber: opened.version.version_number,
+        signature: parametersSignature({ skus: page.skus, defaults: page.defaults, own: page.own }),
+      },
+    });
+    if (opened.result) {
+      const stored = storedResults(opened.result.products);
+      setOptimizationResults(stored.results);
+      setFailures(stored.failures);
+    }
+  };
+
+  const openSaved = async (inputId: string, versionId: string) => {
+    if (opening || !mayReplace()) return;
+    setOpening(true);
+    try {
+      const opened = await openInputVersion(inputId, versionId);
+      setLibraryOpen(false);
+      showOpened(opened);
+      const missing = opened.report.missing.initial_stock;
+      notify(missing ? 'warning' : 'success', t('inputOpened', opened.saved_input.name, opened.version.version_number),
+        missing ? t('stockMissingCount', t.format.number(missing, 0, 0)) : undefined);
+    } catch (error) {
+      failed('openError', error);
+    } finally {
+      setOpening(false);
+    }
+  };
+
+  /** Save what is on the page: as the next version of its saved input, or under a new name. */
+  const saveInput = async (newName: string | null) => {
+    if (saving || skus.length === 0) return;
+    setSaving(true);
+    try {
+      const input = toLibraryInput({ source: inputSource ?? { kind: 'upload', filename }, skus, grouped: forecasts, bases, defaults, own: ownState });
+      const answer = newName === null && saved
+        ? await saveInputVersion(saved.inputId, input)
+        : await createSavedInput(newName || filename || t('inventoryOptimizer'), input, inputSource?.filename ?? filename);
+      setSaved({
+        inputId: answer.saved_input.id, name: answer.saved_input.name, versionId: answer.version.id,
+        versionNumber: answer.version.version_number, signature,
+      });
+      setSaveDialogOpen(false);
+      const missing = answer.report.missing.initial_stock;
+      notify(missing ? 'warning' : 'success',
+        answer.created ? t('savedAsVersion', answer.saved_input.name, answer.version.version_number) : t('nothingToSave'),
+        missing ? t('stockMissingCount', t.format.number(missing, 0, 0)) : undefined);
+    } catch (error) {
+      failed('saveError', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ---------- A newer forecast for the saved input ----------
+
+  /** The forecast run the forecasts on the page were copied from, if they came from one. */
+  const runInUse = inputSource?.kind === 'forecast_run' ? inputSource.forecast_run_id ?? null : null;
+  const savedInputId = saved?.inputId ?? null;
+
+  // Look once per opened saved input whether the forecaster has made a newer run of the same sales file.
+  useEffect(() => {
+    setNewerForecast(null);
+    if (!savedInputId || !runInUse) return undefined;
+    let current = true;
+    listForecastRuns()
+      .then((answer) => { if (current) setNewerForecast(newerRun(answer.runs, runInUse)); })
+      .catch(() => undefined); // only a hint: without the list there is none
+    return () => { current = false; };
+  }, [savedInputId, runInUse]);
+
+  const askForecastUpdate = () => {
+    if (!saved) notify('warning', t('saveInputFirst'));
+    else if (dirty) notify('warning', t('saveChangesFirst'));
+    else setUpdateDialogOpen(true);
+  };
+
+  /**
+   * Take the forecasts of a run into the saved input as its next version. Every product keeps
+   * its parameters; products the run adds have none yet, products it no longer has are left out.
+   * Throws on failure, so that the dialog that asked can show it.
+   */
+  const updateForecast = async (runId: string) => {
+    if (!saved || dirty) return;
+    if (runId === runInUse) {
+      setUpdateDialogOpen(false);
+      notify('warning', t('forecastUnchanged'));
+      return;
+    }
+    const answer = await updateForecastFromRun(saved.inputId, runId, saved.versionId);
+    setUpdateDialogOpen(false);
+    if (!answer.created) {
+      notify('warning', t('forecastUnchanged'));
+      return;
+    }
+    showOpened(await openInputVersion(saved.inputId, answer.version.id));
+    const { added, dropped, refused, warnings } = answer.changes;
+    const missing = answer.report.missing.initial_stock;
+    notify(added.length || missing ? 'warning' : 'success', t('forecastUpdated', answer.version.version_number), [
+      added.length ? t('productsAdded', t.format.number(added.length, 0, 0)) : '',
+      dropped.length ? t('productsDropped', t.format.number(dropped.length, 0, 0)) : '',
+      refused.length ? t('forecastRunRefused', t.format.number(refused.length, 0, 0)) : '',
+      missing ? t('stockMissingCount', t.format.number(missing, 0, 0)) : '',
+      ...warnings,
+    ].filter(Boolean).join(' '));
+  };
+
+  /** The hint's button: update straight to the newer run it names. */
+  const updateToNewer = async () => {
+    if (!newerForecast || opening) return;
+    if (dirty) { notify('warning', t('saveChangesFirst')); return; }
+    setOpening(true);
+    try {
+      await updateForecast(newerForecast.forecast_run_id);
+    } catch (error) {
+      failed('updateForecastError', error);
+    } finally {
+      setOpening(false);
+    }
+  };
+
+  // ---------- Runs ----------
+
+  const hasStock = useCallback((sku: string) => paramsFor(sku).initialStock != null, [paramsFor]);
+
+  /** What the run button optimizes: the showing product, or the products ticked in the overview. A product without stock cannot run. */
   const runTargets = useMemo(() => {
-    if (productTab) return forecasts[productTab] ? [productTab] : [];
+    if (productTab) return forecasts[productTab] && hasStock(productTab) ? [productTab] : [];
     const ticked = new Set(selected);
-    return skus.filter((sku) => ticked.has(sku) && forecasts[sku]);
-  }, [productTab, selected, skus, forecasts]);
+    return skus.filter((sku) => ticked.has(sku) && forecasts[sku] && hasStock(sku));
+  }, [productTab, selected, skus, forecasts, hasStock]);
+  /** Ticked products (or the showing one) that cannot run because no stock is given. */
+  const withoutStock = useMemo(() => {
+    if (productTab) return hasStock(productTab) ? 0 : 1;
+    const ticked = new Set(selected);
+    return skus.filter((sku) => ticked.has(sku) && !hasStock(sku)).length;
+  }, [productTab, selected, skus, hasStock]);
 
   /** Optimize the run targets as one batch in the server's queue. Other products keep their results. */
   const runOptimization = async () => {
@@ -245,8 +601,14 @@ export default function App() {
       return;
     }
     setRunningSkus(targets);
+    // A saved version without changes runs on the server from what was saved, and its result is kept with it.
+    const version = saved !== null && !dirty ? saved : null;
     try {
-      const accepted = await submitBatch(batchRequest(targets.map((sku) => ({ sku, forecast: forecasts[sku], params: paramsFor(sku) })), filename));
+      const accepted = version
+        ? await optimizeInputVersion(version.inputId, version.versionId, targets, MONTE_CARLO_RUNS)
+        : await submitBatch(batchRequest(
+          targets.map((sku) => ({ sku, forecast: forecasts[sku], params: paramsFor(sku) })), filename, forecastRun?.id ?? null,
+        ));
       batchJob.current = accepted.job_id;
       const outcome = await waitForBatch(accepted, setBatch);
       if (!outcome) {
@@ -264,6 +626,10 @@ export default function App() {
           .map(([sku, result]) => [sku, { skuId: result.skuId, timeline: result.timeline!, metrics: result.metrics }])),
       }));
       setFailures((current) => ({ ...others(current), ...outcome.failures }));
+      if (version) {
+        attachVersionResult(version.inputId, version.versionId, outcome.jobId)
+          .catch((error) => notify('warning', t('resultNotKept'), error instanceof Error ? error.message : undefined));
+      }
       const failedCount = Object.keys(outcome.failures).length;
       if (failedCount) notify('warning', t('productsFailed', t.format.number(failedCount, 0, 0), t.format.number(outcome.totalSkus, 0, 0)));
     } catch (error) {
@@ -328,19 +694,27 @@ export default function App() {
       // A product that is running again shows no figures from its previous run.
       const row = running.has(sku) ? null : summaryRow(sku, simResults[sku], optimizationResults[sku]);
       const tuned = optimizationResults[sku]?.status === 'tuned';
-      const status: ProductStatus = running.has(sku) ? 'running' : failures[sku] ? 'failed' : !row ? 'notRun' : tuned ? 'optimized' : 'untuned';
-      return { sku, forecastDays: forecastSpanDays(forecasts[sku] || []), status, row, failure: running.has(sku) ? undefined : failures[sku], edited: hasOwnValues(sku, sources) };
+      const status: ProductStatus = running.has(sku) ? 'running' : failures[sku] ? 'failed' : !hasStock(sku) ? 'incomplete' : !row ? 'notRun' : tuned ? 'optimized' : 'untuned';
+      return {
+        sku, forecastDays: forecastSpanDays(forecasts[sku] || []), status, row, failure: running.has(sku) ? undefined : failures[sku],
+        // "Edited" means: differs from what the file gave. Without file values there is nothing to differ from.
+        edited: Object.keys(fileParams).length > 0 && hasOwnValues(sku, sources), spreadBasis: bases[sku],
+      };
     });
-  }, [skus, forecasts, simResults, optimizationResults, failures, runningSkus, sources]);
+  }, [skus, forecasts, simResults, optimizationResults, failures, runningSkus, sources, bases, hasStock, fileParams]);
   const summaryRows = products.map((product) => product.row).filter((row): row is SummaryRow => row !== null);
   const hasResults = Object.keys(simResults).length > 0;
   const hasFile = skus.length > 0;
   const environment = environmentLabel();
   const runLabel = productTab ? t('optimizeProduct') : hasFile ? t('optimizeSelected', t.format.number(runTargets.length, 0, 0)) : t('optimize');
   const runDisabled = busy || runTargets.length === 0;
-  const runHint = hasFile && !productTab && runTargets.length === 0 ? t('selectRequired') : runLabel;
+  const runHint = hasFile && runTargets.length === 0 ? t(withoutStock > 0 ? 'stockRequired' : 'selectRequired') : runLabel;
   // Calendar days, not rows: a weekly or monthly forecast covers more days than it has rows.
   const forecastDays = productTab ? forecastSpanDays(forecasts[productTab] || []) : skus.reduce((most, sku) => Math.max(most, forecastSpanDays(forecasts[sku] || [])), 0);
+
+  // The line above the run button: what stands in the way, or how far the work is.
+  const missingStock = useMemo(() => skus.filter((sku) => !hasStock(sku)).length, [skus, hasStock]);
+  const optimizedCount = skus.filter((sku) => optimizationResults[sku]).length;
 
   const statusText = batch
     ? batch.status === 'queued'
@@ -356,18 +730,6 @@ export default function App() {
 
   return (
     <>
-      <input
-        ref={fileInput}
-        type="file"
-        accept=".xlsx,.xls,.csv"
-        hidden
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = '';
-          void onFileChosen(file);
-        }}
-      />
-
       <AppShell
         title={t('inventoryOptimizer')}
         labels={{
@@ -389,7 +751,13 @@ export default function App() {
             filename={filename}
             productCount={skus.length}
             forecastDays={forecastDays}
-            onUpload={chooseFile}
+            saved={saved && { name: saved.name, versionNumber: saved.versionNumber }}
+            dirty={dirty}
+            missingStock={missingStock}
+            saving={saving}
+            onSave={() => (saved ? void saveInput(null) : setSaveDialogOpen(true))}
+            onOpenLibrary={() => setLibraryOpen(true)}
+            onOpenParameters={() => setParametersOpen(true)}
             busy={busy}
             hasFile={hasFile}
             product={productTab}
@@ -404,15 +772,26 @@ export default function App() {
             onDiscardChanges={discardProductChanges}
           />
         )}
-        sidebarFooter={(
-          <button className="ops-button is-primary is-full" type="button" onClick={runOptimization} disabled={runDisabled} title={runHint}>
-            <Search size={14} />
-            {busy ? t('optimizing') : runLabel}
-          </button>
+        sidebarFooter={hasFile && (
+          <>
+            <div className={`inv-run-status is-${busy ? 'running' : missingStock > 0 ? 'warning' : optimizedCount > 0 ? 'ok' : 'idle'}`} role="status" aria-live="polite">
+              <i aria-hidden="true" />
+              <span>
+                {busy ? statusText
+                  : missingStock > 0 ? t('withoutStockCount', t.format.number(missingStock, 0, 0))
+                    : optimizedCount > 0 ? t('optimizedCount', t.format.number(optimizedCount, 0, 0), t.format.number(skus.length, 0, 0))
+                      : t('readyToOptimize')}
+              </span>
+            </div>
+            <button className="inv-run-button" type="button" onClick={runOptimization} disabled={runDisabled} title={runHint}>
+              {busy ? <LoaderCircle className="inv-spin" size={16} /> : <Sparkles size={16} />}
+              <span>{busy ? t('optimizing') : runLabel}</span>
+            </button>
+          </>
         )}
         rail={(
           <>
-            <button className="ops-rail-button" type="button" onClick={chooseFile} disabled={busy} title={t('uploadInputData')} aria-label={t('uploadInputData')}><Upload size={18} /></button>
+            <button className="ops-rail-button" type="button" onClick={() => setLibraryOpen(true)} disabled={busy} title={t('inputData')} aria-label={t('inputData')}><FolderOpen size={18} /></button>
             <button className="ops-rail-button is-primary" type="button" onClick={runOptimization} disabled={runDisabled} title={runHint} aria-label={runHint}>
               <Search size={18} />
             </button>
@@ -420,6 +799,16 @@ export default function App() {
         )}
         belowHeader={(
           <>
+            {hasFile && newerForecast && newerForecast.forecast_run_id !== dismissedRun && !busy && (
+              <div className="inv-status-bar inv-notice" role="status">
+                <RefreshCw size={14} aria-hidden="true" />
+                <span className="inv-status-text">
+                  {t('newerRunHint', newerForecast.input_filename || t('forecastRunSource'), newerForecast.completed_at ? t.format.dateTime(newerForecast.completed_at) : '')}
+                </span>
+                <button className="ops-button is-small" type="button" onClick={() => void updateToNewer()} disabled={opening}>{t('updateNow')}</button>
+                <button className="ops-icon-button" type="button" onClick={() => setDismissedRun(newerForecast.forecast_run_id)} aria-label={t('close')} title={t('close')}><X size={15} /></button>
+              </div>
+            )}
             {statusText && (
               <div className="inv-status-bar" role="status">
                 <span className="ops-pill is-gold">{t('running')}</span>
@@ -447,7 +836,7 @@ export default function App() {
                     </span>
                   ))}
                 </div>
-                <ActionsMenu canExport={hasResults && !busy} exporting={exporting} canReset={!busy} onExport={exportResults} onReset={resetAll} t={t} />
+                <ActionsMenu canExport={hasResults && !busy} exporting={exporting} canReset={!busy} onExport={exportResults} onSaveAs={() => setSaveDialogOpen(true)} onUpdateForecast={askForecastUpdate} onReset={resetAll} t={t} />
               </div>
             )}
             {hasFile && activeTab === OVERVIEW && <KpiBar rows={summaryRows} t={t} />}
@@ -471,7 +860,7 @@ export default function App() {
           />
           </Suspense>
         ) : (
-          <Overview products={products} selected={selected} onToggle={toggleSelected} onToggleAll={toggleAllSelected} onOpen={openProduct} t={t} />
+          <Overview products={products} selected={selected} onToggle={toggleSelected} onToggleAll={toggleAllSelected} onOpen={openProduct} onFixStock={() => setParametersOpen(true)} t={t} />
         )}
       </AppShell>
 
@@ -483,6 +872,61 @@ export default function App() {
           initialLocks={autoMapping(pending.headers, pending.metadata).locks}
           onConfirm={onMappingConfirmed}
           onClose={() => setPending(null)}
+          t={t}
+        />
+      )}
+      {libraryOpen && (
+        <InputLibrary
+          t={t}
+          busy={busy || opening}
+          current={saved && { inputId: saved.inputId, versionId: saved.versionId }}
+          mayReplace={mayReplace}
+          onTemplate={() => void loadTemplate()}
+          onDownloadTemplate={() => void downloadTemplateFile()}
+          onFile={startUpload}
+          onForecastRun={onForecastRunLoaded}
+          onOpen={(inputId, versionId) => void openSaved(inputId, versionId)}
+          onRenamed={(inputId, name) => {
+            if (saved?.inputId !== inputId) return;
+            setSaved({ ...saved, name });
+            setFilename(name); // the name the page keeps showing if the saved input is deleted later
+          }}
+          onDeleted={(inputId) => setSaved((current) => (current && current.inputId === inputId ? null : current))}
+          onClose={() => setLibraryOpen(false)}
+        />
+      )}
+      {parametersOpen && hasFile && (
+        <Modal title={t('parameterTableTitle')} onClose={() => setParametersOpen(false)} closeLabel={t('close')} width={1040}>
+          <div className="inv-param-modal">
+            <ParameterTable
+              rows={parameterRows}
+              onChange={changeParameter}
+              onOpen={(sku) => { setParametersOpen(false); openProduct(sku); }}
+              onDownload={downloadSheet}
+              onUpload={uploadSheet}
+              working={sheetWorking}
+              t={t}
+            />
+          </div>
+        </Modal>
+      )}
+      {saveDialogOpen && (
+        <SaveInputDialog
+          suggested={(saved ? `${saved.name} (2)` : (filename || '').replace(/\.[A-Za-z0-9]+$/, '')).slice(0, 120)}
+          saving={saving}
+          onSave={(name) => void saveInput(name)}
+          onClose={() => setSaveDialogOpen(false)}
+          t={t}
+        />
+      )}
+      {updateDialogOpen && (
+        <ForecastRunDialog
+          title="updateForecastTitle"
+          intro="updateForecastIntro"
+          runInUse={runInUse}
+          onLoaded={() => undefined}
+          onPick={(run) => updateForecast(run.forecast_run_id)}
+          onClose={() => setUpdateDialogOpen(false)}
           t={t}
         />
       )}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FileDown, MoreHorizontal, RotateCcw } from 'lucide-react';
+import { CopyPlus, FileDown, MoreHorizontal, RefreshCw, RotateCcw } from 'lucide-react';
 import type { Translator } from '../i18n';
 
 interface ActionsMenuProps {
@@ -7,12 +7,16 @@ interface ActionsMenuProps {
   exporting: boolean;
   canReset: boolean;
   onExport: () => void;
+  /** Save what is on the page under a new name, next to the saved input it came from. */
+  onSaveAs: () => void;
+  /** Replace the forecasts of the saved input with those of a forecast run; its parameters stay. */
+  onUpdateForecast: () => void;
   onReset: () => void;
   t: Translator;
 }
 
 /** Export and Reset for the whole file, behind one button at the end of the tab row. Reset asks for a second click. */
-export function ActionsMenu({ canExport, exporting, canReset, onExport, onReset, t }: ActionsMenuProps) {
+export function ActionsMenu({ canExport, exporting, canReset, onExport, onSaveAs, onUpdateForecast, onReset, t }: ActionsMenuProps) {
   const [open, setOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -49,6 +53,12 @@ export function ActionsMenu({ canExport, exporting, canReset, onExport, onReset,
         <div className="inv-actions-panel" role="menu">
           <button type="button" role="menuitem" disabled={!canExport || exporting} onClick={() => choose(onExport)}>
             <FileDown size={15} aria-hidden="true" /> {t(exporting ? 'exporting' : 'exportReport')}
+          </button>
+          <button type="button" role="menuitem" disabled={!canReset} onClick={() => choose(onSaveAs)}>
+            <CopyPlus size={15} aria-hidden="true" /> {t('saveAsNew')}
+          </button>
+          <button type="button" role="menuitem" disabled={!canReset} onClick={() => choose(onUpdateForecast)}>
+            <RefreshCw size={15} aria-hidden="true" /> {t('updateForecast')}
           </button>
           <hr />
           {confirmReset ? (

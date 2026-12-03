@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, PencilLine } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, CircleAlert, PencilLine } from 'lucide-react';
+import type { SpreadBasis } from '../domain/forecastRun';
 import { MONTE_CARLO_RUNS } from '../domain/params';
 import { stockoutsAreRare, summaryTotals, type SummaryRow } from '../domain/summary';
 import type { TextKey, Translator } from '../i18n';
@@ -7,12 +8,14 @@ import { label as upper } from './Label';
 
 type SortKey = 'sku' | 'days' | 'status' | 'alpha' | 'beta' | 'safetyFactor' | 'avgInventory' | 'stockouts';
 
-export type ProductStatus = 'notRun' | 'running' | 'optimized' | 'untuned' | 'failed';
+export type ProductStatus = 'notRun' | 'running' | 'optimized' | 'untuned' | 'failed' | 'incomplete';
 
 const STATUS: Record<ProductStatus, { label: TextKey; pill: string; rank: number }> = {
   failed: { label: 'statusFailed', pill: 'is-bad', rank: 0 },
   // A result whose safety factor could not be tuned to the target: forecast too short, or target out of reach.
   untuned: { label: 'statusUntuned', pill: 'is-warn', rank: 1 },
+  // No stock on hand is given: the product cannot be optimized until it has one.
+  incomplete: { label: 'statusNoStock', pill: 'is-bad', rank: 1.5 },
   notRun: { label: 'noResultYet', pill: '', rank: 2 },
   running: { label: 'running', pill: 'is-gold', rank: 3 },
   optimized: { label: 'statusOptimized', pill: 'is-good', rank: 4 },
@@ -27,7 +30,12 @@ export interface OverviewProduct {
   failure?: string;
   /** It runs with values other than the ones in the file. */
   edited?: boolean;
+  /** For a forecast run: where the product's forecast error spread comes from. */
+  spreadBasis?: SpreadBasis;
 }
+
+/** A spread that does not rest on the product's own past forecasts is pointed out. */
+const BASIS_NOTE: Partial<Record<SpreadBasis, TextKey>> = { group: 'basisGroup', in_sample: 'basisInSample' };
 
 /** The four figures above the product table. */
 export function KpiBar({ rows, t }: { rows: SummaryRow[]; t: Translator }) {
@@ -61,11 +69,13 @@ interface OverviewProps {
   onToggle: (sku: string) => void;
   onToggleAll: () => void;
   onOpen: (sku: string) => void;
+  /** Open the parameter table, where a missing stock figure is entered. */
+  onFixStock: () => void;
   t: Translator;
 }
 
 /** Every product of the file with its latest result. A tick includes it in the next run; a row opens the product. */
-export function Overview({ products, selected, onToggle, onToggleAll, onOpen, t }: OverviewProps) {
+export function Overview({ products, selected, onToggle, onToggleAll, onOpen, onFixStock, t }: OverviewProps) {
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [ascending, setAscending] = useState(true);
   const selectAll = useRef<HTMLInputElement>(null);
@@ -143,7 +153,7 @@ export function Overview({ products, selected, onToggle, onToggleAll, onOpen, t 
             </tr>
           </thead>
           <tbody>
-            {sorted.map(({ sku, forecastDays, status, row, failure, edited }) => (
+            {sorted.map(({ sku, forecastDays, status, row, failure, edited, spreadBasis }) => (
               <tr key={sku} onClick={() => onOpen(sku)} className={ticked.has(sku) ? '' : 'is-unticked'}>
                 {/* The whole cell toggles the tick, so a near miss does not open the product. */}
                 <td className="inv-cell-check" onClick={(event) => { event.stopPropagation(); onToggle(sku); }}>
@@ -153,10 +163,19 @@ export function Overview({ products, selected, onToggle, onToggleAll, onOpen, t 
                   <div className="inv-cell-sku">
                     <button type="button" onClick={(event) => { event.stopPropagation(); onOpen(sku); }}>{sku}</button>
                     {edited && <span className="inv-edited" title={t('valuesEdited')} aria-label={t('valuesEdited')}><PencilLine size={12} /></span>}
+                    {spreadBasis && BASIS_NOTE[spreadBasis] && (
+                      <span className={`inv-basis is-${spreadBasis}`} title={t(BASIS_NOTE[spreadBasis]!)} aria-label={t(BASIS_NOTE[spreadBasis]!)}><CircleAlert size={12} /></span>
+                    )}
                   </div>
                 </td>
                 <td className="is-number">{t.format.number(forecastDays, 0, 0)}</td>
-                <td><span className={`ops-pill ${STATUS[status].pill}`} title={failure}>{t(STATUS[status].label)}</span></td>
+                <td>
+                  {status === 'incomplete' ? (
+                    <button type="button" className={`ops-pill inv-pill-button ${STATUS[status].pill}`} title={t('enterStock')} onClick={(event) => { event.stopPropagation(); onFixStock(); }}>{t(STATUS[status].label)}</button>
+                  ) : (
+                    <span className={`ops-pill ${STATUS[status].pill}`} title={failure}>{t(STATUS[status].label)}</span>
+                  )}
+                </td>
                 {row ? (
                   <>
                     {/* The figure the target was set for is marked: green when the policy reaches it. */}

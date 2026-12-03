@@ -55,7 +55,7 @@ describe('which parameters a product runs with', () => {
 
 describe('requests to the engine', () => {
   it('sends the safety factor with a simulation and the minimum order only when set', () => {
-    const body = simulationRequest('A', forecast, DEFAULT_PARAMS, 1.5, 'file.xlsx');
+    const body = simulationRequest('A', forecast, { ...DEFAULT_PARAMS, initialStock: 500 }, 1.5, 'file.xlsx');
     expect(body).toMatchObject({ sku_id: 'A', input_filename: 'file.xlsx', initial_stock: 500, lead_time_days: 14, lead_time_std: 0, review_period: 7, target_service_level: 0.95, safety_factor: 1.5 });
     expect(body).not.toHaveProperty('min_order_qty');
     expect(body.forecast_data).toEqual([{ date: '2026-01-01', p50: 10, p90: 13, resid_std: null, horizon_index: null }]);

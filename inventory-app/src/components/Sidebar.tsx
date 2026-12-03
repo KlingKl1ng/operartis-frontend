@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Lock, LockOpen, Plus, Trash2, Upload } from 'lucide-react';
+import { FolderOpen, Lock, LockOpen, Plus, Save, Table2, Trash2, Upload } from 'lucide-react';
 import { SectionLabel } from '../../../app-shared/ui';
 import { ERROR_PERSISTENCE, leadTimeProbabilitySum, leadTimeValuesValid, ORDER_INTERVALS, REVIEW_PERIODS, SERVICE_LEVEL } from '../domain/params';
 import type { LeadTimeConfig, LeadTimeType, Params } from '../domain/types';
@@ -64,6 +64,48 @@ export function NumberField({
         if (next !== null) onCommit(next);
       }}
       onBlur={() => setDraft(String(value))}
+    />
+  );
+}
+
+/** A number box that may stay empty: an empty box reports null, "no value given". */
+function OptionalNumberField({ value, onCommit, min, disabled, placeholder, title, ariaLabel }: {
+  value: number | null;
+  onCommit: (value: number | null) => void;
+  min?: number;
+  disabled?: boolean;
+  placeholder?: string;
+  title?: string;
+  ariaLabel?: string;
+}) {
+  const text = value == null ? '' : String(value);
+  const [draft, setDraft] = useState(text);
+  useEffect(() => {
+    setDraft((current) => ((current.trim() === '' ? null : Number(current)) === value ? current : text));
+  }, [value, text]);
+  const accept = (typed: string): number | null | undefined => {
+    if (typed.trim() === '') return null;
+    const parsed = parseFloat(typed);
+    return Number.isFinite(parsed) && (min === undefined || parsed >= min) ? parsed : undefined;
+  };
+  return (
+    <input
+      className="ops-input"
+      type="number"
+      inputMode="decimal"
+      value={draft}
+      min={min}
+      disabled={disabled}
+      placeholder={placeholder}
+      title={title}
+      aria-label={ariaLabel}
+      aria-invalid={accept(draft) === undefined || undefined}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        const next = accept(event.target.value);
+        if (next !== undefined) onCommit(next);
+      }}
+      onBlur={() => setDraft(text)}
     />
   );
 }
@@ -267,7 +309,18 @@ export interface SidebarProps {
   filename: string | null;
   productCount: number;
   forecastDays: number;
-  onUpload: () => void;
+  /** The saved input the page shows, if it was saved or opened from the library. */
+  saved: { name: string; versionNumber: number } | null;
+  /** The parameters differ from what was saved. */
+  dirty: boolean;
+  /** Products that have no stock figure, their own or the one for all products. */
+  missingStock: number;
+  saving: boolean;
+  onSave: () => void;
+  /** Open the input data popup: the saved inputs, and the three ways to start a new one. */
+  onOpenLibrary: () => void;
+  /** Open the popup with the parameters of every product. */
+  onOpenParameters: () => void;
   busy: boolean;
   hasFile: boolean;
   /** The product whose parameters are shown; null means the values for all products. */
@@ -302,29 +355,52 @@ export function Sidebar(props: SidebarProps) {
     <>
       <section>
         <SectionLabel>{t('dataSource')}</SectionLabel>
+        {/* As in the other modules: the name opens the data popup, a status says whether anything is missing, the buttons sit below. */}
         <div className={`inv-source-card ${props.filename ? 'is-loaded' : ''}`}>
           {props.filename ? (
             <>
               <div className="inv-source-file">
-                <strong title={props.filename}>{props.filename}</strong>
+                <button className="inv-source-name" type="button" onClick={props.onOpenLibrary} disabled={props.busy} title={`${props.saved?.name ?? props.filename} · ${t('inputData')}`}>
+                  {props.saved?.name ?? props.filename}
+                </button>
+                {props.missingStock > 0 ? (
+                  <button className="inv-source-status is-warning" type="button" onClick={props.onOpenParameters} title={t('stockMissingCount', t.format.number(props.missingStock, 0, 0))}>
+                    {t('actionRequired')}
+                  </button>
+                ) : (
+                  <span className="inv-source-status">{t('inputReady')}</span>
+                )}
+                <span className={`inv-source-meta ${props.saved && !props.dirty ? '' : 'is-unsaved'}`}>
+                  {!props.saved ? t('notSaved') : props.dirty ? `${t('versionNumber', props.saved.versionNumber)} · ${t('unsavedChanges')}` : t('savedVersion', props.saved.versionNumber)}
+                </span>
                 <span className="inv-source-meta">
                   {t.format.number(props.productCount, 0, 0)} {t('products')} · {t.format.number(props.forecastDays, 0, 0)} {t('days')}
                 </span>
               </div>
-              <button className="inv-source-action" type="button" onClick={props.onUpload} disabled={props.busy} title={t('uploadAnother')} aria-label={t('uploadAnother')}>
-                <Upload size={14} />
-              </button>
+              <div className="inv-source-actions">
+                <button className="inv-source-action" type="button" onClick={props.onOpenLibrary} disabled={props.busy} title={t('inputData')} aria-label={t('inputData')}>
+                  <FolderOpen size={14} />
+                </button>
+                <button className="inv-source-action" type="button" onClick={props.onOpenParameters} title={t('parameterTableTitle')} aria-label={t('parameterTableTitle')}>
+                  <Table2 size={14} />
+                </button>
+                <button className="inv-source-action" type="button" onClick={props.onSave} disabled={props.busy || props.saving || (props.saved !== null && !props.dirty)} title={t('save')} aria-label={t('save')}>
+                  <Save size={14} />
+                </button>
+              </div>
             </>
           ) : (
-            <button className="inv-source-empty" type="button" onClick={props.onUpload} disabled={props.busy}>
+            <button className="inv-source-empty" type="button" onClick={props.onOpenLibrary} disabled={props.busy}>
               <Upload size={32} />
-              <span>{t('uploadInputData')}</span>
+              <span>{t('chooseData')}</span>
             </button>
           )}
         </div>
       </section>
 
-      {/* Remounted per product so a half-typed number never carries over to another product. */}
+      {/* Like the other modules, the settings appear once there is data to apply them to. */}
+      {props.hasFile && (
+      // Remounted per product so a half-typed number never carries over to another product.
       <section key={product ?? ''}>
         <SectionLabel>{t('parameters')}</SectionLabel>
         {props.hasFile && props.productCount > 1 && (
@@ -358,7 +434,7 @@ export function Sidebar(props: SidebarProps) {
           <Field label={t('initialStock')} lock={lock('initialStock')} t={t}>
             {perProduct('initialStock')
               ? <FromFile t={t} />
-              : <NumberField value={params.initialStock} min={0} disabled={fixed('initialStock')} onCommit={(initialStock) => props.onParamsChange({ initialStock })} />}
+              : <OptionalNumberField value={params.initialStock} min={0} disabled={fixed('initialStock')} placeholder="—" title={product ? undefined : t('perProduct')} onCommit={(initialStock) => props.onParamsChange({ initialStock })} />}
           </Field>
           <Field label={t('minOrderQty')} lock={lock('moq')} t={t}>
             {perProduct('moq')
@@ -450,6 +526,7 @@ export function Sidebar(props: SidebarProps) {
           )}
         </div>
       </section>
+      )}
     </>
   );
 }

@@ -52,6 +52,8 @@ export interface OptimizationRequest extends SkuRequestBase {
 
 export interface BatchRequest {
   input_filename: string;
+  /** A completed forecast run: the server then reads every product's forecast from it. */
+  forecast_run_id?: string;
   sku_params: OptimizationRequest[];
 }
 
@@ -85,7 +87,8 @@ function baseRequest(sku: string, forecast: ForecastPoint[], params: Params, fil
   return {
     sku_id: sku,
     input_filename: filename,
-    initial_stock: params.initialStock,
+    // A product without stock is not sent; the zero only keeps the type whole.
+    initial_stock: params.initialStock ?? 0,
     lead_time_config: toApiLeadTime(params.leadTimeConfig),
     lead_time_days: params.leadTimeConfig.deterministicValue || FALLBACK_LEAD_TIME_DAYS,
     lead_time_std: 0,
@@ -104,15 +107,20 @@ export function simulationRequest(sku: string, forecast: ForecastPoint[], params
   return body;
 }
 
-/** Body for optimize-batch: one optimization request per product. Every run goes through it, also a single product. */
+/**
+ * Body for optimize-batch: one optimization request per product. Every run goes through it, also a single product.
+ * With a forecast run, the products carry no forecast rows: the server takes them from the run.
+ */
 export function batchRequest(
   products: Array<{ sku: string; forecast: ForecastPoint[]; params: Params }>,
   filename: string | null,
+  forecastRunId: string | null = null,
 ): BatchRequest {
   return {
     input_filename: filename || 'Inventory_Data',
+    ...(forecastRunId ? { forecast_run_id: forecastRunId } : {}),
     sku_params: products.map(({ sku, forecast, params }) => ({
-      ...baseRequest(sku, forecast, params, filename),
+      ...baseRequest(sku, forecastRunId ? [] : forecast, params, filename),
       min_order_qty: params.moqValue > 0 ? params.moqValue : null,
       service_measure: params.serviceMeasure === 'fill' ? 'fill' : 'cycle',
       ...OPTIMIZER,
@@ -141,7 +149,7 @@ export function exportRequest(input: {
     const timeline = sim?.timeline;
     return {
       sku_id: sku,
-      initial_stock: params.initialStock,
+      initial_stock: params.initialStock ?? 0,
       lead_time_config: {
         type: leadTime.type,
         deterministic_value: leadTime.deterministicValue || FALLBACK_LEAD_TIME_DAYS,

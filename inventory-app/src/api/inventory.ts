@@ -1,5 +1,8 @@
 // Calls to the inventory engine and the shapes it answers with.
 import { createApi, ApiError, sleep } from '../../../app-shared/api';
+import type { ForecastRun, ForecastRunSummary } from '../domain/forecastRun';
+import type { LibraryInput, CheckReport, OpenedVersion, SaveAnswer, SavedInputInfo, StoredResultInfo, VersionInfo } from '../domain/library';
+import type { SheetRead } from '../domain/parameterSheet';
 import type { BatchRequest, SimulationRequest } from '../domain/requests';
 import type { OptimizationResult, OptimizationStatus, OrderInfo, SimResult, TimelineDay, TimelineMetrics } from '../domain/types';
 
@@ -231,6 +234,81 @@ export async function waitForBatch(
   }
   return { jobId: result.job_id, totalSkus: result.total_skus, successful: result.successful, workersUsed: result.workers_used ?? null, results, failures };
 }
+
+// ---------- Forecast runs (the forecast straight from the forecaster, no file) ----------
+
+/** Completed forecast runs the user may plan on, newest first. */
+export const listForecastRuns = () => api.get<{ runs: ForecastRunSummary[] }>('/inventory/forecast-runs');
+/** One run's forecast as the engine reads it. */
+export const getForecastRun = (runId: string) => api.get<ForecastRun>(`/inventory/forecast-runs/${encodeURIComponent(runId)}`);
+
+// ---------- The parameter sheet (planning parameters per product, through Excel) ----------
+
+/** Download the sheet to fill in: the products with the values they have of their own. */
+export const downloadParameterSheet = (body: unknown) => api.postForDownload('/inventory/parameter-sheet', body, 'Operartis_Inventory_Parameters.xlsx');
+
+/** Have the server read a filled-in sheet for the products on screen. Nothing is saved. */
+export function readParameterSheet(file: File, skus: string[]): Promise<SheetRead> {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('sku_ids', JSON.stringify(skus));
+  form.append('policy', 'rsS');
+  return api.postForm<SheetRead>('/inventory/parameter-sheet/read', form);
+}
+
+// ---------- The library of saved inputs, and the Operartis example ----------
+
+const inputPath = (inputId: string) => `/inventory/saved-inputs/${encodeURIComponent(inputId)}`;
+const versionPath = (inputId: string, versionId: string) => `${inputPath(inputId)}/versions/${encodeURIComponent(versionId)}`;
+
+export const listSavedInputs = () => api.get<{ saved_inputs: SavedInputInfo[]; limits: { saved_inputs: number } }>('/inventory/saved-inputs');
+/** One saved input with all its versions. */
+export const getSavedInput = (inputId: string) => api.get<SavedInputInfo>(inputPath(inputId));
+export const createSavedInput = (name: string, input: LibraryInput, sourceFilename: string | null) => (
+  api.post<SaveAnswer>('/inventory/saved-inputs', { name, input, source_filename: sourceFilename })
+);
+/** Save the input as the next version; the same content again is not a new version. */
+export const saveInputVersion = (inputId: string, input: LibraryInput) => api.post<SaveAnswer>(`${inputPath(inputId)}/versions`, { input });
+export const openInputVersion = (inputId: string, versionId: string) => api.get<OpenedVersion>(versionPath(inputId, versionId));
+export const renameSavedInput = (inputId: string, name: string) => api.patch<SavedInputInfo>(inputPath(inputId), { name });
+export const deleteSavedInput = (inputId: string) => api.delete<{ deleted: boolean }>(inputPath(inputId));
+/** What taking a newer forecast into a saved input changed. */
+export interface ForecastUpdateChanges {
+  /** New in the run: they have no parameters yet. */
+  added: string[];
+  /** No longer in the run. */
+  dropped: string[];
+  refused: Array<{ sku_id: string; reason: string }>;
+  warnings: string[];
+}
+/** Next version with the forecasts of a run; every product keeps the parameters of the base version. */
+export const updateForecastFromRun = (inputId: string, forecastRunId: string, baseVersionId: string) => (
+  api.post<SaveAnswer & { changes: ForecastUpdateChanges }>(`${inputPath(inputId)}/versions/from-forecast-run`, { forecast_run_id: forecastRunId, base_version_id: baseVersionId })
+);
+/** Queue the optimization of a saved version on the server; followed like any batch. */
+export const optimizeInputVersion = (inputId: string, versionId: string, skus: string[], runs: number) => (
+  api.post<BatchStatus>(`${versionPath(inputId, versionId)}/optimize`, { sku_ids: skus, num_simulation_runs: runs })
+);
+/** Keep a finished optimization with the version it was started from. */
+export const attachVersionResult = (inputId: string, versionId: string, jobId: string) => (
+  api.post<{ result: StoredResultInfo; version: VersionInfo; created: boolean }>(`${versionPath(inputId, versionId)}/results`, { job_id: jobId })
+);
+
+/** One of the Operartis example inputs (GET /inventory/templates). */
+export interface TemplateInfo {
+  id: string;
+  name: string;
+  description: string;
+  products: number;
+  periods: number;
+  frequency: string;
+  filename: string;
+}
+export const listTemplates = () => api.get<{ templates: TemplateInfo[] }>('/inventory/templates');
+/** The Operartis example as an input to work with. */
+export const openTemplate = () => api.get<{ input: LibraryInput; report: CheckReport }>('/inventory/templates/example');
+/** The example as an Excel file in the layout the upload reads. */
+export const downloadTemplate = () => api.getForDownload('/inventory/templates/example/download', 'Operartis_Inventory_Template.xlsx');
 
 /** Download the Excel report for the results on screen. */
 export const exportReport = (body: unknown) => api.postForDownload('/inventory/export-report', body, 'Operartis_Inventory_Report.xlsx');

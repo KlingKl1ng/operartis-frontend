@@ -26,7 +26,8 @@ export type ServiceMeasure = 'cycle' | 'fill';
 
 /** The parameters shown in the sidebar. */
 export interface Params {
-  initialStock: number;
+  /** Stock on hand. Null when none is given: it is a fact of each product, so there is no value to assume. */
+  initialStock: number | null;
   leadTimeConfig: LeadTimeConfig;
   reviewPeriod: number;
   /** Target cycle service level as a fraction, 0.95 = 95 %. */
