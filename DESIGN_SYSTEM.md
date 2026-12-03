@@ -19,7 +19,7 @@ The **hub / launcher** shown after login. It is the home base of the APS system.
 - Contains the company "About" narrative.
 - Visual tone: **immersive, dark-first, "command center"** — glassmorphism, grid backgrounds, blob animations, reveal-on-scroll.
 
-### 1.2 Detailed Modules (`forecaster.html`, `mlforecaster.html`, `abcxyz.html`, `inventory.html`, …)
+### 1.2 Detailed Modules (`forecaster.html`, `mlforecaster.html`, `abcxyz.html`, the inventory and routing apps in `inventory/` and `vrp/`, …)
 The **working tools**. Each is a focused, app-like workspace for one optimization problem.
 - Layout: **left Sidebar (data + config) + top Header + main content area** (dashboards, charts, tables).
 - Visual tone: **productive, data-dense, focused** — same brand language, but calmer; glass accents on chrome (sidebar/header), solid surfaces for content.

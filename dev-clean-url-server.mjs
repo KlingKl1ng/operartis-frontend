@@ -69,7 +69,9 @@ function safeFilePath(pathname) {
 function routeTarget(pathname) {
   if (pathname === '/') return '/index.html';
   const slug = pathname.slice(1);
-  if (cleanRoutes.has(slug)) return `/${slug}.html`;
+  // Like nginx's try_files $uri.html $uri/index.html: a clean route whose page
+  // moved into a folder (/inventory) falls through to that folder's index.html.
+  if (cleanRoutes.has(slug) && existsSync(join(root, `${slug}.html`))) return `/${slug}.html`;
   return pathname;
 }
 
