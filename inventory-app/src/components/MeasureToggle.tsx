@@ -1,0 +1,74 @@
+import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
+import { MEASURE_SYMBOL, SERVICE_MEASURES } from '../domain/params';
+import type { ServiceMeasure } from '../domain/types';
+import type { TextKey, Translator } from '../i18n';
+import { label as symbols } from './Label';
+
+export const MEASURE_HINT: Record<ServiceMeasure, TextKey> = { cycle: 'measureCycleHint', period: 'measurePeriodHint', fill: 'measureFillHint' };
+
+/**
+ * What a service target counts: cycles without a stockout (α_c), days without
+ * one (α_p), or demand delivered from stock (β). One choice for all products,
+ * set in the sidebar or the parameter table; a product's own in its popup.
+ * As a dropdown, in the sidebar, a product's popup and the parameter
+ * table: the chosen symbol on a small button, and the three measures with what
+ * they count in its list.
+ */
+export function MeasureDropdown({ value, onChange, up = false, t }: {
+  value: ServiceMeasure;
+  onChange: (measure: ServiceMeasure) => void;
+  /** Open the list above the button: for the end of the sidebar, where there is no room below. */
+  up?: boolean;
+  t: Translator;
+}) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
+    // Escape closes the list only, not the popup the table is in.
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); } };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <span className="inv-measure-dropdown" ref={root}>
+      <button
+        type="button"
+        className="inv-measure-button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`${t('targetMeasure')}: ${MEASURE_SYMBOL[value]}`}
+        title={t(MEASURE_HINT[value])}
+        onClick={() => setOpen((current) => !current)}
+      >
+        {symbols(MEASURE_SYMBOL[value])}
+        <ChevronDown size={12} aria-hidden="true" />
+      </button>
+      {open && (
+        <span className={`inv-measure-list ${up ? 'is-up' : ''}`} role="listbox" aria-label={t('targetMeasure')}>
+          {SERVICE_MEASURES.map((measure) => (
+            <button
+              key={measure}
+              type="button"
+              role="option"
+              aria-selected={measure === value}
+              className={measure === value ? 'is-active' : ''}
+              onClick={() => { onChange(measure); setOpen(false); }}
+            >
+              <span>{symbols(t(MEASURE_HINT[measure]))}</span>
+              {measure === value && <Check size={13} aria-hidden="true" />}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}

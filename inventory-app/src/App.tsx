@@ -256,6 +256,9 @@ export default function App() {
       updateParams(null, { initialStock: change.value });
     } else if (change.key === 'backorders') {
       // A fact of each product: it has no default.
+    } else if (change.key === 'serviceMeasure') {
+      // The same setting as the measure toggle in the sidebar.
+      if (change.value !== null) updateParams(null, { serviceMeasure: change.value });
     } else if (change.value !== null) {
       updateParams(null, { [change.key]: change.value });
     }

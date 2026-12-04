@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight, FolderOpen, Lock, LockOpen, Plus, Save, Table2, Trash2, Undo2, Upload } from 'lucide-react';
 import { SectionLabel } from '../../../app-shared/ui';
-import { ERROR_PERSISTENCE, leadTimeMean, leadTimeProbabilitySum, leadTimeValuesValid, MEASURE_SYMBOL, ORDER_INTERVALS, REVIEW_PERIODS, SERVICE_LEVEL, SERVICE_MEASURES } from '../domain/params';
-import type { LeadTimeConfig, LeadTimeType, Params, ServiceMeasure } from '../domain/types';
+import { ERROR_PERSISTENCE, leadTimeMean, leadTimeProbabilitySum, leadTimeValuesValid, ORDER_INTERVALS, REVIEW_PERIODS, SERVICE_LEVEL } from '../domain/params';
+import type { LeadTimeConfig, LeadTimeType, Params } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
 import { InfoButton } from './HelpPanel';
+import { MeasureDropdown } from './MeasureToggle';
 import { openOrdersTotal } from './OpenOrders';
 import type { HelpTopic } from '../i18n/help';
 
@@ -396,8 +397,6 @@ export interface ParameterFormProps {
   onDiscardChanges: () => void;
 }
 
-const MEASURE_HINT: Record<ServiceMeasure, TextKey> = { cycle: 'measureCycleHint', period: 'measurePeriodHint', fill: 'measureFillHint' };
-
 /**
  * The policy parameters as a form: the values for all products (in the sidebar),
  * or the ones of a single product (in its popup), where each value says whether
@@ -541,13 +540,7 @@ export function ParameterForm(props: ParameterFormProps) {
             {upper(t('targetServiceLevelPlain'))}
             {info('serviceLevel', t('targetServiceLevelPlain'))}
             {/* What the target counts: cycles without a stockout (α_c), days without one (α_p), or demand delivered from stock (β). */}
-            <span className="inv-measure" role="group" aria-label={t('targetMeasure')}>
-              {SERVICE_MEASURES.map((measure) => (
-                <button key={measure} type="button" className={params.serviceMeasure === measure ? 'is-active' : ''} aria-pressed={params.serviceMeasure === measure} title={t(MEASURE_HINT[measure])} onClick={() => props.onParamsChange({ serviceMeasure: measure })}>
-                  {upper(MEASURE_SYMBOL[measure])}
-                </button>
-              ))}
-            </span>
+            <MeasureDropdown value={params.serviceMeasure} onChange={(serviceMeasure) => props.onParamsChange({ serviceMeasure })} up t={t} />
             <LockMark lock={lock('serviceLevel')} t={t} />
             {perProduct('serviceLevel') ? null : mark('serviceLevel', fixed('serviceLevel'))}
           </span>

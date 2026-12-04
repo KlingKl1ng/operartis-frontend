@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
-import { leadTimeMean } from '../domain/params';
-import type { LeadTimeConfig, LeadTimeType, OpenOrder, Params } from '../domain/types';
+import { leadTimeMean, MEASURE_SYMBOL } from '../domain/params';
+import type { LeadTimeConfig, LeadTimeType, OpenOrder, Params, ServiceMeasure } from '../domain/types';
+import { label as symbols } from './Label';
+import { MEASURE_HINT, MeasureDropdown } from './MeasureToggle';
 import { openOrdersTotal } from './OpenOrders';
 import type { TextKey, Translator } from '../i18n';
 
@@ -16,11 +18,12 @@ export interface ParameterRow {
 /** A change of one cell: the new value, or null to take the product's own value away. */
 export type ParameterChange =
   | { key: 'initialStock' | 'backorders' | 'moqValue' | 'reviewPeriod' | 'serviceLevel'; value: number | null }
-  | { key: 'leadTimeDays'; value: number | null };
+  | { key: 'leadTimeDays'; value: number | null }
+  | { key: 'serviceMeasure'; value: ServiceMeasure | null };
 
 interface Column {
   /** 'openOrders' is a list: it has a cell of its own, opened in an editor. */
-  key: ParameterChange['key'] | 'openOrders';
+  key: Exclude<ParameterChange['key'], 'serviceMeasure'> | 'openOrders';
   label: TextKey;
   /** What the column means, where its name does not say it. */
   hint?: TextKey;
@@ -152,6 +155,11 @@ export function leadTimeDays(config: LeadTimeConfig, t: Translator): string {
   return `≈ ${t.format.number(leadTimeMean(config), 0, 1)}`;
 }
 
+/** A product's measure as a symbol before its service level: grey where it is the default's. */
+function MeasureMark({ measure, own, t }: { measure: ServiceMeasure; own: boolean; t: Translator }) {
+  return <span className={`inv-param-measure ${own ? '' : 'is-inherited'}`} title={t(MEASURE_HINT[measure])}>{symbols(MEASURE_SYMBOL[measure])}</span>;
+}
+
 /**
  * The lead-time cell of a row: its type and its days ("Fixed 14", "Discrete
  * Uniform 7–21"). A lead time is more than a number, so the cell is not typed
@@ -276,6 +284,10 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                     />
                   ) : (
                     <span className="inv-param-lt">
+                      {/* What the target counts, for all products: the same setting as in the sidebar. */}
+                      {column.key === 'serviceLevel' && (
+                        <MeasureDropdown value={shared.serviceMeasure} onChange={(measure) => onSharedChange({ key: 'serviceMeasure', value: measure })} t={t} />
+                      )}
                       <Cell
                         own={column.shown(shared)}
                         placeholder="—"
@@ -313,6 +325,19 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                           onEdit={() => onEditLeadTime(sku)}
                           t={t}
                         />
+                      ) : column.key === 'serviceLevel' ? (
+                        <span className="inv-param-lt">
+                          <MeasureMark measure={own.serviceMeasure ?? fallback.serviceMeasure} own={own.serviceMeasure !== undefined} t={t} />
+                          <Cell
+                            own={column.shown(own)}
+                            placeholder={sharedShown !== undefined ? t.format.number(sharedShown, 0, 2) : '—'}
+                            missing={false}
+                            column={column as NumericColumn}
+                            sku={sku}
+                            onChange={onChange}
+                            label={`${sku}: ${t(column.label)}`}
+                          />
+                        </span>
                       ) : (
                         <Cell
                           own={column.shown(own)}

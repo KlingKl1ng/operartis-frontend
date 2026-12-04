@@ -245,10 +245,6 @@
 .inv-presets button:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text-soft); }
 .inv-presets button.is-active { border-color: var(--brand-gold-line); background: var(--brand-gold-tint); color: var(--brand-gold-text); }
 .inv-presets button:disabled { opacity: 0.6; }
-.inv-measure { display: inline-flex; gap: 2px; margin-left: 6px; }
-.inv-measure button { min-width: 20px; height: 18px; padding: 0 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0; text-transform: none; cursor: pointer; }
-.inv-measure button:hover { border-color: var(--border-strong); color: var(--text-soft); }
-.inv-measure button.is-active { border-color: var(--brand-gold-line); background: var(--brand-gold-tint); color: var(--brand-gold-text); }
 
 
 
@@ -365,6 +361,22 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-param-default-name strong { color: var(--text); font-size: 13px; font-weight: 700; }
 .inv-param-default-name span { color: var(--muted); font-size: 11px; white-space: nowrap; }
 .inv-param-lt { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; width: 100%; }
+/* The service level's measure: a toggle for the default, a symbol in a product's row, in a slot of one width so the numbers line up. */
+.inv-measure-dropdown { position: relative; flex: 0 0 auto; }
+.inv-measure-button { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--brand-gold-text); font: inherit; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+.inv-measure-button svg { color: var(--muted); }
+.inv-measure-button:hover, .inv-measure-button[aria-expanded='true'] { border-color: var(--brand-gold-line); }
+.inv-measure-list { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; display: grid; width: 280px; max-width: calc(100vw - 32px); padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-float); }
+.inv-measure-list button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 6px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text); font: inherit; font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 500; line-height: 1.35; text-align: left; white-space: normal; cursor: pointer; }
+.inv-measure-list button:hover { background: var(--surface-muted); }
+.inv-measure-list button.is-active { color: var(--brand-gold-text); font-weight: 600; }
+.inv-measure-list button svg { flex: 0 0 auto; }
+.inv-measure-list.is-up { top: auto; bottom: calc(100% + 6px); }
+/* In the sidebar and a product's popup: the label row is low, so the button is too; the list fits the sidebar's width. */
+.ops-field > span .inv-measure-button { height: 22px; padding: 0 6px; font-size: 12px; text-transform: none; letter-spacing: 0; }
+.ops-field > span .inv-measure-list { width: 220px; text-transform: none; letter-spacing: 0; }
+.inv-param-measure { flex: 0 0 auto; min-width: 24px; color: var(--muted); font-size: 12px; font-weight: 600; text-align: right; }
+.inv-param-measure.is-inherited { color: var(--muted-2); opacity: 0.75; }
 .inv-param-default-row .inv-param-cell.is-own { font-weight: 500; }
 /* A lead time: its type and its days, in one field that opens the editor. */
 /* Every row's field is as wide as the column allows, and the days sit in a slot of their own width, so the types end in one line and the days in another. */
@@ -553,7 +565,7 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-info { display: inline-grid; flex: 0 0 auto; width: 16px; height: 16px; place-items: center; margin-left: 4px; border-radius: 50%; color: var(--muted-2); cursor: pointer; vertical-align: middle; }
 .ops-field > span > .inv-info { margin-left: 0; }
 /* The measure toggle goes to the end of the row, so the name, its i and the toggle fit on one line. */
-.ops-field > span > .inv-info + .inv-measure { margin-left: auto; }
+.ops-field > span > .inv-info + .inv-measure-dropdown { margin-left: auto; }
 .inv-info:hover, .inv-info:focus-visible { background: var(--brand-gold-tint); color: var(--brand-gold-text); outline: none; }
 
 /* At the right edge, below the header; above popups, so it also explains a product's own settings. */
