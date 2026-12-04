@@ -63,7 +63,7 @@ export function ActionsMenu({ canExport, exporting, canReset, onExport, onSaveAs
               <CopyPlus size={15} aria-hidden="true" /> {t('saveAsNew')}
             </button>
           )}
-          <button type="button" role="menuitem" disabled={!canReset} onClick={() => choose(onUpdateForecast)}>
+          <button type="button" role="menuitem" disabled={!canReset} title={t('updateForecastHint')} onClick={() => choose(onUpdateForecast)}>
             <RefreshCw size={15} aria-hidden="true" /> {t('updateForecast')}
           </button>
           <hr />
