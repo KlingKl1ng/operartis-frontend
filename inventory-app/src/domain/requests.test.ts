@@ -26,6 +26,13 @@ describe('the starting state in a request', () => {
   });
 });
 
+describe('what the target counts', () => {
+  it('is sent as the measure the user chose', () => {
+    const measure = (serviceMeasure: 'cycle' | 'period' | 'fill') => batchRequest([{ sku: 'A', forecast, params: { ...DEFAULT_PARAMS, serviceMeasure } }], null).sku_params[0].service_measure;
+    expect([measure('cycle'), measure('period'), measure('fill')]).toEqual(['cycle', 'period', 'fill']);
+  });
+});
+
 describe('the order of the decision day', () => {
   it('is read from the engine\'s answer', () => {
     expect(mapOrderDecision({ date: '2026-12-06', stock: 100, open_orders: 0, backorders: 0, inventory_position: 100, reorder_point: 264, order_up_to: 333, order_qty: 233 }))

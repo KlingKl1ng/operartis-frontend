@@ -2,6 +2,7 @@
 import { createApi, ApiError, sleep } from '../../../app-shared/api';
 import type { ForecastRun, ForecastRunSummary } from '../domain/forecastRun';
 import type { LibraryInput, CheckReport, OpenedVersion, SaveAnswer, SavedInputInfo, StoredResultInfo, VersionInfo } from '../domain/library';
+import { serviceMeasureOf } from '../domain/params';
 import type { SheetRead } from '../domain/parameterSheet';
 import { mapOrderDecision, type ApiOrderDecision, type BatchRequest, type SimulationRequest } from '../domain/requests';
 import type { OptimizationResult, OptimizationStatus, OrderInfo, SimResult, TimelineDay, TimelineMetrics } from '../domain/types';
@@ -54,6 +55,7 @@ interface ApiOptimization {
   sku_id: string;
   target_alpha: number;
   achieved_alpha: number;
+  achieved_alpha_period?: number | null;
   achieved_beta: number;
   optimal_safety_factor: number;
   avg_s_t: number;
@@ -128,6 +130,7 @@ export function mapOptimization(result: ApiOptimization): OptimizationResult {
     skuId: result.sku_id,
     targetAlpha: result.target_alpha,
     achievedAlpha: result.achieved_alpha,
+    achievedAlphaPeriod: result.achieved_alpha_period ?? null,
     achievedBeta: result.achieved_beta,
     optimalSafetyFactor: result.optimal_safety_factor,
     avgSt: result.avg_s_t,
@@ -136,7 +139,7 @@ export function mapOptimization(result: ApiOptimization): OptimizationResult {
     iterationsUsed: result.iterations_used,
     convergenceAchieved: result.convergence_achieved,
     status: toStatus(result),
-    serviceMeasure: result.service_measure === 'fill' ? 'fill' : 'cycle',
+    serviceMeasure: serviceMeasureOf(result.service_measure),
     judgedCyclesPerRun: result.judged_cycles_per_run ?? null,
     mcAvgInventory: result.mc_avg_inventory ?? null,
     mcAvgStockoutDays: result.mc_avg_stockout_days ?? null,

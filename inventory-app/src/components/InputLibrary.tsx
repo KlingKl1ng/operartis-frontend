@@ -6,6 +6,7 @@ import type { ForecastRun } from '../domain/forecastRun';
 import type { SavedInputInfo, VersionInfo } from '../domain/library';
 import type { TextKey, Translator } from '../i18n';
 import { ForecastRunList } from './ForecastRunDialog';
+import { label as upper } from './Label';
 
 /** The page's own wording for the Operartis templates it knows; others keep the server's text. */
 const TEMPLATE_TEXT: Record<string, { name: TextKey; description: TextKey }> = {
@@ -224,7 +225,7 @@ export function InputLibrary({ t, busy, current, mayReplace, onTemplate, onDownl
                 <small>{detail.content}</small>
                 {detail.missing > 0 && <small className="is-warning">{t('stockMissingCount', t.format.number(detail.missing, 0, 0))}</small>}
                 {detail.result
-                  ? <span className="inv-version-result"><Sparkles size={12} /> {detail.result}</span>
+                  ? <span className="inv-version-result"><Sparkles size={12} /> {upper(detail.result)}</span>
                   : <span className="inv-version-result is-empty">{t('noSavedResult')}</span>}
               </div>
               <button className="inv-dialog-button is-primary" type="button" disabled={busy || working !== null || isOpen} onClick={() => onOpen(selected.id, version.id)}>

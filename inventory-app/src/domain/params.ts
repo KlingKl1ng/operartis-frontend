@@ -1,5 +1,12 @@
 // Parameter defaults, limits, and which value wins for a product.
-import type { FileSkuParams, LeadTimeConfig, LockState, Params } from './types';
+import type { FileSkuParams, LeadTimeConfig, LockState, Params, ServiceMeasure } from './types';
+
+/** The measures a target can be set for, in the order they are offered. */
+export const SERVICE_MEASURES: ServiceMeasure[] = ['cycle', 'period', 'fill'];
+/** How each is written. The index after the underscore is shown as a subscript (see components/Label). */
+export const MEASURE_SYMBOL: Record<ServiceMeasure, string> = { cycle: 'α_c', period: 'α_p', fill: 'β' };
+/** The measure a request or a stored result names; anything else is the cycle measure, as before the others existed. */
+export const serviceMeasureOf = (value: unknown): ServiceMeasure => (value === 'fill' || value === 'period' ? value : 'cycle');
 
 export const DEFAULT_LEAD_TIME: LeadTimeConfig = {
   type: 'deterministic',

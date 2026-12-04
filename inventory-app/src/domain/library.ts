@@ -1,10 +1,10 @@
 // The library of saved inputs (backend/inventory_library.py): its shapes, and how
 // what is on the page becomes a saved input and the other way round.
 import type { SpreadBasis } from './forecastRun';
-import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS } from './params';
+import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS, serviceMeasureOf } from './params';
 import { ownParams, toLibraryParameters, type OwnState } from './parameterSheet';
 import { mapOrderDecision, type ApiLeadTimeConfig, type ApiOpenOrder, type ApiOrderDecision } from './requests';
-import type { ForecastPoint, LeadTimeConfig, OptimizationResult, OptimizationStatus, Params } from './types';
+import type { ForecastPoint, LeadTimeConfig, OptimizationResult, OptimizationStatus, Params, ServiceMeasure } from './types';
 
 // ---------- Shapes of the server ----------
 
@@ -17,7 +17,7 @@ export interface LibraryParameters {
   review_period?: number;
   order_interval_reviews?: number;
   target_service_level?: number;
-  service_measure?: 'cycle' | 'fill';
+  service_measure?: ServiceMeasure;
   error_persistence?: number;
 }
 
@@ -113,6 +113,7 @@ export interface StoredFigures {
   service_measure?: string | null;
   target_alpha?: number;
   achieved_alpha?: number;
+  achieved_alpha_period?: number | null;
   achieved_beta?: number;
   optimal_safety_factor?: number;
   avg_s_t?: number;
@@ -236,6 +237,7 @@ export function storedOptimization(sku: string, figures: StoredFigures): Optimiz
     skuId: sku,
     targetAlpha: figures.target_alpha ?? 0,
     achievedAlpha: figures.achieved_alpha ?? 0,
+    achievedAlphaPeriod: figures.achieved_alpha_period ?? null,
     achievedBeta: figures.achieved_beta ?? 0,
     optimalSafetyFactor: figures.optimal_safety_factor ?? 1,
     avgSt: figures.avg_s_t ?? 0,
@@ -244,7 +246,7 @@ export function storedOptimization(sku: string, figures: StoredFigures): Optimiz
     iterationsUsed: 0,
     convergenceAchieved: status === 'tuned',
     status,
-    serviceMeasure: figures.service_measure === 'fill' ? 'fill' : 'cycle',
+    serviceMeasure: serviceMeasureOf(figures.service_measure),
     judgedCyclesPerRun: figures.judged_cycles_per_run ?? null,
     mcAvgInventory: figures.mc_avg_inventory ?? null,
     mcAvgStockoutDays: figures.mc_avg_stockout_days ?? null,

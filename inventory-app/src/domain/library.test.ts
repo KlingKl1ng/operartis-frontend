@@ -88,11 +88,11 @@ describe('parametersSignature', () => {
 describe('storedResults', () => {
   it('shows a stored result as a policy without a day-by-day run, and names what failed', () => {
     const { results, failures } = storedResults({
-      A: { success: true, status: 'tuned', service_measure: 'fill', target_alpha: 0.95, achieved_alpha: 0.93, achieved_beta: 0.96, optimal_safety_factor: 1.2, avg_s_t: 300, avg_S_t: 400, mc_avg_inventory: 250, mc_avg_stockout_days: 1.5, judged_cycles_per_run: 6 },
+      A: { success: true, status: 'tuned', service_measure: 'fill', target_alpha: 0.95, achieved_alpha: 0.93, achieved_alpha_period: 0.985, achieved_beta: 0.96, optimal_safety_factor: 1.2, avg_s_t: 300, avg_S_t: 400, mc_avg_inventory: 250, mc_avg_stockout_days: 1.5, judged_cycles_per_run: 6 },
       B: { success: false, error: 'The forecast is empty.' },
       C: { success: true, status: 'forecast_too_short', achieved_alpha: 0.8 },
     });
-    expect(results.A).toMatchObject({ skuId: 'A', status: 'tuned', serviceMeasure: 'fill', achievedBeta: 0.96, optimalSafetyFactor: 1.2, avgST: 400, mcAvgInventory: 250, metrics: null });
+    expect(results.A).toMatchObject({ skuId: 'A', status: 'tuned', serviceMeasure: 'fill', achievedAlphaPeriod: 0.985, achievedBeta: 0.96, optimalSafetyFactor: 1.2, avgST: 400, mcAvgInventory: 250, metrics: null });
     expect(results.A.timeline).toBeUndefined();
     expect(results.C.status).toBe('forecast_too_short');
     expect(failures).toEqual({ B: 'The forecast is empty.' });

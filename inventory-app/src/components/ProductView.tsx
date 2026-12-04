@@ -3,12 +3,11 @@ import { Area, Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, Reference
 import { CircleCheck, Pause, Play, RefreshCw, SkipBack, StepForward, TriangleAlert } from 'lucide-react';
 import { Segmented } from '../../../app-shared/ui';
 import { bandLabelFit, chartScale } from '../domain/chartScale';
-import { FEW_CYCLES, MONTE_CARLO_RUNS } from '../domain/params';
+import { FEW_CYCLES, MEASURE_SYMBOL, MONTE_CARLO_RUNS } from '../domain/params';
 import { targetReached } from '../domain/summary';
-import type { OptimizationResult, SimResult, TimelineDay } from '../domain/types';
+import type { OptimizationResult, ServiceMeasure, SimResult, TimelineDay } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
-import { decisionReason } from './orderToday';
 
 // Series colours, checked for colour-blind separation and contrast on both
 // surfaces. Red is kept for shortages; demand is a neutral backdrop.
@@ -287,18 +286,26 @@ export interface ProductViewProps {
   reloading: boolean;
 }
 
+const TARGET_LABEL: Record<ServiceMeasure, TextKey> = { cycle: 'targetAlpha', period: 'targetAlphaPeriod', fill: 'targetBeta' };
+
 /** The policy the optimizer found, with its service levels averaged over all runs. */
 function PolicyCard({ policy, t }: { policy: OptimizationResult; t: Translator }) {
-  // Two rows of four: what the policy achieves, then the policy itself and the stock it holds.
+  // Two rows of four: the target and the three service figures the policy achieves, then the policy itself and the stock it holds.
   // The figure the target was set for is the one that is marked as reached or not.
-  const fill = policy.serviceMeasure === 'fill';
+  const measure = policy.serviceMeasure;
   const reached = policy.status === 'tuned' && targetReached(policy) ? 'good' : 'warn';
   const fewCycles = policy.status === 'tuned' && policy.judgedCyclesPerRun != null && policy.judgedCyclesPerRun < FEW_CYCLES;
-  const figures: Array<{ label: TextKey; value: string; level?: 'good' | 'warn' }> = [
-    { label: fill ? 'targetBeta' : 'targetAlpha', value: `${t.format.number(policy.targetAlpha * 100, 0, 2)}%` },
-    { label: 'achievedAlpha', value: `${t.format.fixed(policy.achievedAlpha * 100, 1)}%`, level: fill ? undefined : reached },
-    { label: 'achievedBeta', value: `${t.format.fixed(policy.achievedBeta * 100, 1)}%`, level: fill ? reached : undefined },
-    { label: 'avgStockoutDays', value: policy.mcAvgStockoutDays != null ? t.format.fixed(policy.mcAvgStockoutDays, 1) : '—' },
+  const figures: Array<{ label: TextKey; value: string; level?: 'good' | 'warn'; hint?: string }> = [
+    { label: TARGET_LABEL[measure], value: `${t.format.number(policy.targetAlpha * 100, 0, 2)}%` },
+    { label: 'achievedAlpha', value: `${t.format.fixed(policy.achievedAlpha * 100, 1)}%`, level: measure === 'cycle' ? reached : undefined, hint: t('measureCycleHint') },
+    {
+      label: 'achievedAlphaPeriod',
+      value: policy.achievedAlphaPeriod != null ? `${t.format.fixed(policy.achievedAlphaPeriod * 100, 1)}%` : '—',
+      level: measure === 'period' ? reached : undefined,
+      // The same figure counted in days.
+      hint: policy.mcAvgStockoutDays != null ? `${t('measurePeriodHint')}. ${t('stockoutDaysHint', t.format.fixed(policy.mcAvgStockoutDays, 1))}` : t('measurePeriodHint'),
+    },
+    { label: 'achievedBeta', value: `${t.format.fixed(policy.achievedBeta * 100, 1)}%`, level: measure === 'fill' ? reached : undefined, hint: t('measureFillHint') },
     { label: 'safetyFactor', value: `${t.format.fixed(policy.optimalSafetyFactor, 2)}×` },
     { label: 'avgReorderPoint', value: t.format.fixed(policy.avgSt, 1) },
     { label: 'avgOrderUpTo', value: t.format.fixed(policy.avgST, 1) },
@@ -314,21 +321,11 @@ function PolicyCard({ policy, t }: { policy: OptimizationResult; t: Translator }
         {/* What the figures below are: averages, unlike the single run played back further down. */}
         <span className="inv-policy-basis">{t('avgOfRuns', t.format.number(MONTE_CARLO_RUNS, 0, 0))}</span>
       </div>
-      {/* The one thing to act on now, and why. It is exact; everything else on the page is a simulation. */}
-      {policy.orderToday && (
-        <p className="inv-policy-order" title={t('orderTodayHint')}>
-          <span>{t('orderTodayCol')}</span>
-          <strong className={policy.orderToday.orderQty > 0 ? '' : 'is-none'}>
-            {policy.orderToday.orderQty > 0 ? t.format.number(policy.orderToday.orderQty, 0, 0) : t('noOrder')}
-          </strong>
-          <em>{decisionReason(policy.orderToday, t)}</em>
-        </p>
-      )}
       {/* Labels keep their case: (s) and (S) are different things. */}
       <dl>
         {figures.map((figure) => (
-          <div key={figure.label}>
-            <dt>{t(figure.label)}</dt>
+          <div key={figure.label} title={figure.hint}>
+            <dt>{upper(t(figure.label))}</dt>
             <dd className={figure.level ? `is-${figure.level}` : undefined}>{figure.value}</dd>
           </div>
         ))}
@@ -412,11 +409,12 @@ export function ProductView({ t, dark, result, policy, running, failure, onReloa
           <h3>{t(view === 'chart' ? 'inventorySimulation' : 'inventorySimulationStats')}</h3>
           {metrics && (
             <div className="inv-run-metrics" title={metrics.warmup_days == null ? t('thisRunHint') : `${t('thisRunHint')}. ${t('warmupExcluded', metrics.warmup_days)}`}>
-              {/* Figures of this run after the warm-up, counted as the optimizer and the policy card count them: Alpha per replenishment cycle, Beta per unit of demand. */}
+              {/* Figures of this run after the warm-up, counted as the optimizer and the policy card count them: per replenishment cycle, per day, per unit of demand. */}
               {/* Named as one run, so that they are not read as the averages in the policy card above. */}
               <em className="inv-run-label">{t('oneRunLabel')}</em>
-              {share('Alpha', metrics.alpha_cycle ?? metrics.alpha_steady)}
-              {share('Beta', metrics.beta_steady)}
+              {share(MEASURE_SYMBOL.cycle, metrics.alpha_cycle)}
+              {share(MEASURE_SYMBOL.period, metrics.alpha_steady)}
+              {share(MEASURE_SYMBOL.fill, metrics.beta_steady)}
               <div><span>{t('avgInv')}:</span><strong>{t.format.number(metrics.avgInventory, 0, 0)}</strong></div>
             </div>
           )}

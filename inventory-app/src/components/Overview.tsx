@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, CircleAlert, CircleCheck, History, ListFilter, PencilLine, TriangleAlert, X } from 'lucide-react';
 import type { SpreadBasis } from '../domain/forecastRun';
-import { MONTE_CARLO_RUNS } from '../domain/params';
-import { summaryTotals, targetLevel, type SummaryRow } from '../domain/summary';
+import { MEASURE_SYMBOL, MONTE_CARLO_RUNS, SERVICE_MEASURES } from '../domain/params';
+import { rowService, summaryTotals, targetLevel, type SummaryRow } from '../domain/summary';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
 import { decisionReason } from './orderToday';
 
-export type SortKey = 'sku' | 'target' | 'orderToday' | 'alpha' | 'beta';
+export type SortKey = 'sku' | 'target' | 'orderToday' | 'alpha' | 'alphaPeriod' | 'beta';
 
 export type ProductStatus = 'notRun' | 'running' | 'optimized' | 'untuned' | 'failed' | 'incomplete';
 
@@ -44,7 +44,7 @@ export interface OverviewProduct {
  */
 function targetRank({ status, row }: OverviewProduct): number {
   if (!row) return STATUS[status].rank - 20;
-  const gap = (row.measure === 'fill' ? row.beta : row.alpha) - row.target;
+  const gap = rowService(row) - row.target;
   return status === 'untuned' ? gap - 5 : gap;
 }
 
@@ -61,7 +61,7 @@ export function shownProducts(all: OverviewProduct[], sort: OverviewSort | null,
   const value = (product: OverviewProduct): string | number | undefined => {
     if (sort.key === 'sku') return product.sku.toLowerCase();
     if (sort.key === 'target') return targetRank(product);
-    return product.row?.[sort.key];
+    return product.row?.[sort.key] ?? undefined;
   };
   return [...products].sort((a, b) => {
     const left = value(a);
@@ -77,8 +77,8 @@ export function shownProducts(all: OverviewProduct[], sort: OverviewSort | null,
 const BASIS_NOTE: Partial<Record<SpreadBasis, TextKey>> = { group: 'basisGroup', in_sample: 'basisInSample' };
 
 /**
- * The four figures above the product table. A service figure names the target
- * it is held against; colour is used only for the count of products that do
+ * The four figures above the product table: the three service figures, each
+ * naming the target it is held against, and the products below target; colour is used only for the count of products that do
  * not reach their target, and that tile filters the table to them.
  */
 export function KpiBar({ rows, filtered, onFilter, t }: {
@@ -95,8 +95,8 @@ export function KpiBar({ rows, filtered, onFilter, t }: {
   );
   const tiles: Array<{ label: TextKey; value: string; note?: string }> = [
     { label: 'avgServiceLevel', value: `${t.format.fixed(totals.avgAlpha * 100, 1)}%`, note: targetNote(totals.targets.cycle) },
+    { label: 'avgPeriodService', value: totals.avgAlphaPeriod == null ? '—' : `${t.format.fixed(totals.avgAlphaPeriod * 100, 1)}%`, note: targetNote(totals.targets.period) },
     { label: 'avgFillRate', value: `${t.format.fixed(totals.avgBeta * 100, 1)}%`, note: targetNote(totals.targets.fill) },
-    { label: 'avgStockoutDays', value: t.format.fixed(totals.avgStockouts, 1) },
   ];
   const below = (
     <>
@@ -167,7 +167,7 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
   }, [someTicked]);
 
   /** The target as the table states it: "β ≥ 97.5%". */
-  const targetText = (row: SummaryRow) => `${row.measure === 'fill' ? 'β' : 'α'} ≥ ${t.format.number(row.target * 100, 0, 2)}%`;
+  const targetText = (row: SummaryRow) => `${MEASURE_SYMBOL[row.measure]} ≥ ${t.format.number(row.target * 100, 0, 2)}%`;
 
   /** In words, for the tooltip and for screen readers. */
   const standing = (row: SummaryRow, status: ProductStatus) => `${t(row.reached ? 'targetReached' : 'targetMissed')}${status === 'untuned' ? ` · ${t('statusUntuned')}` : ''}`;
@@ -210,8 +210,9 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
               {header('sku', t('skuId'), false)}
               {header('target', t('targetCol'), false, t('targetColHint'))}
               {header('orderToday', t('orderTodayCol'), true, t('orderTodayHint'), true)}
-              {header('alpha', t('alphaCol'))}
-              {header('beta', t('betaCol'))}
+              {header('alpha', t('alphaCol'), true, t('measureCycleHint'), true)}
+              {header('alphaPeriod', t('alphaPeriodCol'), true, t('measurePeriodHint'), true)}
+              {header('beta', t('betaCol'), true, t('measureFillHint'))}
               <th aria-label={t('actionCol')} />
             </tr>
           </thead>
@@ -241,7 +242,7 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                   ) : (
                     <span className={`inv-target is-${targetLevel(row)}`} title={standing(row, status)}>
                       {row.reached ? <CircleCheck size={14} aria-hidden="true" /> : <TriangleAlert size={14} aria-hidden="true" />}
-                      <span className="inv-greek">{targetText(row)}</span>
+                      <span>{upper(targetText(row))}</span>
                       <span className="inv-sr-only">{standing(row, status)}</span>
                     </span>
                   )}
@@ -255,8 +256,9 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                         : <span className="inv-status inv-no-order">{t('noOrder')}</span>}
                     </td>
                     {/* The figure the target was set for is marked: green when the policy reaches it, red when it stays below. */}
-                    {(['cycle', 'fill'] as const).map((measure) => {
-                      const value = `${t.format.fixed((measure === 'cycle' ? row.alpha : row.beta) * 100, 1)}%`;
+                    {SERVICE_MEASURES.map((measure) => {
+                      const share = measure === 'cycle' ? row.alpha : measure === 'period' ? row.alphaPeriod : row.beta;
+                      const value = share == null ? '—' : `${t.format.fixed(share * 100, 1)}%`;
                       return (
                         <td className="is-number" key={measure}>
                           {row.measure === measure ? <span className={`ops-pill is-${targetLevel(row)}`}>{value}</span> : value}
@@ -265,7 +267,7 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                     })}
                   </>
                 ) : (
-                  <td className="inv-cell-empty" colSpan={3}>{failure ?? '—'}</td>
+                  <td className="inv-cell-empty" colSpan={4}>{failure ?? '—'}</td>
                 )}
                 <td className="inv-cell-open"><ChevronRight size={15} aria-hidden="true" /></td>
               </tr>

@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { FolderOpen, Lock, LockOpen, Plus, Save, Table2, Trash2, Undo2, Upload } from 'lucide-react';
+import { ChevronRight, FolderOpen, Lock, LockOpen, Plus, Save, Table2, Trash2, Undo2, Upload } from 'lucide-react';
 import { SectionLabel } from '../../../app-shared/ui';
-import { ERROR_PERSISTENCE, leadTimeMean, leadTimeProbabilitySum, leadTimeValuesValid, ORDER_INTERVALS, REVIEW_PERIODS, SERVICE_LEVEL } from '../domain/params';
-import type { LeadTimeConfig, LeadTimeType, Params } from '../domain/types';
+import { ERROR_PERSISTENCE, leadTimeMean, leadTimeProbabilitySum, leadTimeValuesValid, MEASURE_SYMBOL, ORDER_INTERVALS, REVIEW_PERIODS, SERVICE_LEVEL, SERVICE_MEASURES } from '../domain/params';
+import type { LeadTimeConfig, LeadTimeType, Params, ServiceMeasure } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
-import { OpenOrdersEditor } from './OpenOrders';
+import { openOrdersTotal } from './OpenOrders';
 
 /**
  * A number box that lets the user type freely (including clearing it) and
@@ -157,9 +157,9 @@ function OriginMark({ field, origin, locked, t }: { field: OriginField; origin?:
   );
 }
 
-function Field({ label, lock, t, origin, children }: { label: string; lock?: FileLock; t?: Translator; origin?: ReactNode; children: ReactNode }) {
+function Field({ label, lock, t, origin, hint, children }: { label: string; lock?: FileLock; t?: Translator; origin?: ReactNode; hint?: string; children: ReactNode }) {
   return (
-    <label className="ops-field">
+    <label className="ops-field" title={hint}>
       <span>
         {upper(label)}
         {t && <LockMark lock={lock} t={t} />}
@@ -375,8 +375,8 @@ export interface ParameterFormProps {
   onParamsChange: (patch: Partial<Params>) => void;
   /** What an empty stock box shows (the form for all products): the figures are given per product. */
   stockPlaceholder?: string;
-  /** For a product: the day its stock figure is from (the day before its forecast starts), if known. */
-  decisionDate?: string | null;
+  /** For a product: open the popup that lists its open orders. */
+  onEditOpenOrders?: () => void;
   /** The parameters the uploaded file gives; they differ per product. */
   fileFields: FieldFlags;
   /** The error persistence estimated from the forecast report's past forecast errors, if it has any. */
@@ -390,6 +390,8 @@ export interface ParameterFormProps {
   onUnlock: () => void;
   onDiscardChanges: () => void;
 }
+
+const MEASURE_HINT: Record<ServiceMeasure, TextKey> = { cycle: 'measureCycleHint', period: 'measurePeriodHint', fill: 'measureFillHint' };
 
 /**
  * The policy parameters as a form: the values for all products (in the sidebar),
@@ -452,20 +454,23 @@ export function ParameterForm(props: ParameterFormProps) {
           </Field>
         </div>
 
-        {/* The rest of the product's state next to its stock. Only a product has it: there is none for all products. */}
+        {/*
+          The rest of the product's state next to its stock: what it owes and what is on its way. Only a product
+          has it. Both are quantities like the stock; the orders behind the second one are listed in a popup.
+        */}
         {product && (
-          <>
-            <div className="inv-grid-2">
-              <Field label={t('backorders')}>
-                <NumberField value={params.backorders} min={0} ariaLabel={t('backorders')} onCommit={(backorders) => props.onParamsChange({ backorders })} />
-              </Field>
-              <p className="inv-hint inv-field-note">{t('backordersHint')}</p>
-            </div>
-            <div className="inv-leadtime">
-              <div className="ops-field-label" title={t('openOrdersHint')}>{t('openOrders')}</div>
-              <OpenOrdersEditor orders={params.openOrders} decisionDate={props.decisionDate ?? null} t={t} onChange={(openOrders) => props.onParamsChange({ openOrders })} />
-            </div>
-          </>
+          <div className="inv-grid-2">
+            <Field label={t('backorders')} hint={t('backordersHint')}>
+              <NumberField value={params.backorders} min={0} ariaLabel={t('backorders')} onCommit={(backorders) => props.onParamsChange({ backorders })} />
+            </Field>
+            <Field label={t('openOrders')} hint={t('openOrdersHint')}>
+              <button type="button" className="ops-input inv-field-button" title={t('openOrdersEdit')} onClick={props.onEditOpenOrders}>
+                <b>{t.format.number(openOrdersTotal(params.openOrders), 0, 2)}</b>
+                {params.openOrders.length > 0 && <small>{t.format.number(params.openOrders.length, 0, 0)} {t('orders')}</small>}
+                <ChevronRight size={14} aria-hidden="true" />
+              </button>
+            </Field>
+          </div>
         )}
 
         {perProduct('leadTime') ? (
@@ -527,11 +532,11 @@ export function ParameterForm(props: ParameterFormProps) {
         <div className="ops-field">
           <span>
             {upper(t('targetServiceLevelPlain'))}
-            {/* What the target counts: cycles without a stockout (α) or demand delivered from stock (β). */}
+            {/* What the target counts: cycles without a stockout (α_c), days without one (α_p), or demand delivered from stock (β). */}
             <span className="inv-measure" role="group" aria-label={t('targetMeasure')}>
-              {(['cycle', 'fill'] as const).map((measure) => (
-                <button key={measure} type="button" className={params.serviceMeasure === measure ? 'is-active' : ''} aria-pressed={params.serviceMeasure === measure} title={t(measure === 'cycle' ? 'measureCycleHint' : 'measureFillHint')} onClick={() => props.onParamsChange({ serviceMeasure: measure })}>
-                  {measure === 'cycle' ? 'α' : 'β'}
+              {SERVICE_MEASURES.map((measure) => (
+                <button key={measure} type="button" className={params.serviceMeasure === measure ? 'is-active' : ''} aria-pressed={params.serviceMeasure === measure} title={t(MEASURE_HINT[measure])} onClick={() => props.onParamsChange({ serviceMeasure: measure })}>
+                  {upper(MEASURE_SYMBOL[measure])}
                 </button>
               ))}
             </span>
@@ -588,17 +593,14 @@ export function Sidebar(props: SidebarProps) {
                 </span>
               </div>
               <div className="inv-source-actions">
-                <button className="inv-source-action" type="button" onClick={props.onOpenLibrary} disabled={props.busy} title={t('inputData')}>
-                  <FolderOpen size={14} aria-hidden="true" />
-                  <span>{t('sourceActionData')}</span>
+                <button className="inv-source-action" type="button" onClick={props.onOpenLibrary} disabled={props.busy} title={t('inputData')} aria-label={t('inputData')}>
+                  <FolderOpen size={15} aria-hidden="true" />
                 </button>
-                <button className="inv-source-action" type="button" onClick={props.onOpenParameters} title={t('parameterTableTitle')}>
-                  <Table2 size={14} aria-hidden="true" />
-                  <span>{t('parameters')}</span>
+                <button className="inv-source-action" type="button" onClick={props.onOpenParameters} title={t('parameterTableTitle')} aria-label={t('parameterTableTitle')}>
+                  <Table2 size={15} aria-hidden="true" />
                 </button>
-                <button className="inv-source-action" type="button" onClick={props.onSave} disabled={props.busy || props.saving || (props.saved !== null && !props.dirty)} title={t('save')}>
-                  <Save size={14} aria-hidden="true" />
-                  <span>{t('save')}</span>
+                <button className="inv-source-action" type="button" onClick={props.onSave} disabled={props.busy || props.saving || (props.saved !== null && !props.dirty)} title={t('save')} aria-label={t('save')}>
+                  <Save size={15} aria-hidden="true" />
                 </button>
               </div>
             </>

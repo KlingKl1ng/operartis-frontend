@@ -3,7 +3,7 @@
 // The sheet itself is written and read on the server (backend/inventory_parameter_sheet.py).
 import { DEFAULT_LEAD_TIME } from './params';
 import { toApiLeadTime, toApiOpenOrders } from './requests';
-import type { FileSkuParams, LeadTimeConfig, Params } from './types';
+import type { FileSkuParams, LeadTimeConfig, Params, ServiceMeasure } from './types';
 
 /** The per-product values the page keeps: what the file gave, and what the user changed. */
 export interface OwnState {
@@ -69,7 +69,7 @@ export interface SheetValues {
   review_period?: number | null;
   order_interval_reviews?: number | null;
   target_service_level?: number | null;
-  service_measure?: 'cycle' | 'fill' | null;
+  service_measure?: ServiceMeasure | null;
 }
 
 /** POST /inventory/parameter-sheet/read. */

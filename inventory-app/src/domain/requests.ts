@@ -1,5 +1,5 @@
 // Request bodies for the inventory engine (backend/inventory_engine.py).
-import { MONTE_CARLO_RUNS, OPTIMIZER } from './params';
+import { MONTE_CARLO_RUNS, OPTIMIZER, serviceMeasureOf } from './params';
 import type { ForecastPoint, LeadTimeConfig, OpenOrder, OptimizationResult, OrderDecision, Params, SimResult } from './types';
 
 export interface ApiLeadTimeConfig {
@@ -163,7 +163,7 @@ export function batchRequest(
     sku_params: products.map(({ sku, forecast, params }) => ({
       ...baseRequest(sku, forecastRunId ? [] : forecast, params, filename),
       min_order_qty: params.moqValue > 0 ? params.moqValue : null,
-      service_measure: params.serviceMeasure === 'fill' ? 'fill' : 'cycle',
+      service_measure: serviceMeasureOf(params.serviceMeasure),
       ...OPTIMIZER,
     })),
   };
@@ -210,6 +210,7 @@ export function exportRequest(input: {
       service_measure: optimum?.serviceMeasure ?? params.serviceMeasure,
       // The optimizer's 500-run result takes precedence over the single run on screen.
       achieved_alpha: optimum?.achievedAlpha ?? sim?.metrics?.alpha ?? 0,
+      achieved_alpha_period: optimum?.achievedAlphaPeriod ?? null,
       achieved_beta: optimum?.achievedBeta ?? sim?.metrics?.beta ?? 0,
       avg_inventory: sim?.metrics?.avgInventory ?? 0,
       total_stockouts: sim?.metrics?.totalStockouts ?? 0,

@@ -29,6 +29,8 @@
 /* A hint in an empty box reads as text, not as a figure. */
 .ops-input::placeholder { color: var(--muted-2); font-family: 'Inter', sans-serif; opacity: 1; }
 .inv-greek { text-transform: none !important; }
+/* The index of a symbol (α_c, α_p): low and small, without pushing the line apart. */
+.inv-greek sub { position: relative; bottom: -0.3em; margin-left: 0.5px; font-size: 0.72em; line-height: 0; letter-spacing: 0; vertical-align: baseline; }
 .inv-spin { animation: inv-spin 0.9s linear infinite; }
 @keyframes inv-spin { to { transform: rotate(360deg); } }
 
@@ -87,8 +89,7 @@
 .inv-spin { animation: inv-spin 0.9s linear infinite; }
 @keyframes inv-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .inv-spin, .inv-run-status.is-running i { animation: none; } }
-.inv-source-action { display: grid; justify-items: center; gap: 3px; min-width: 0; margin-top: 6px; padding: 6px 2px 5px; border: 0; border-radius: 8px; background: var(--surface-muted); color: var(--muted); font: inherit; font-size: 10px; font-weight: 600; line-height: 1.2; cursor: pointer; }
-.inv-source-action span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-source-action { display: grid; place-items: center; min-width: 0; margin-top: 6px; padding: 8px 2px; border: 0; border-radius: 8px; background: var(--surface-muted); color: var(--muted); font: inherit; font-size: 10px; font-weight: 600; line-height: 1.2; cursor: pointer; }
 .inv-source-action:hover:not(:disabled) { background: var(--surface); color: var(--brand-gold-text); }
 .inv-source-action:disabled { opacity: 0.5; cursor: default; }
 /* The second way in: a forecast run instead of a file. */
@@ -226,7 +227,11 @@
 .inv-open-orders .inv-value-row { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) 28px; }
 .inv-open-orders .inv-value-list-head { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) 28px; }
 .inv-open-orders > .inv-hint { margin: 0; }
-.inv-field-note { align-self: end; margin: 0 0 4px; }
+/* A value that is edited in a popup, shown where a typed one would be. */
+.inv-field-button { display: flex; align-items: center; gap: 8px; width: 100%; cursor: pointer; text-align: left; }
+.inv-field-button b { font-weight: inherit; }
+.inv-field-button small { min-width: 0; overflow: hidden; color: var(--muted); font-family: 'Inter', sans-serif; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.inv-field-button svg { flex: 0 0 auto; margin-left: auto; color: var(--muted-2); }
 .inv-sum { color: var(--good); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
 .inv-sum.is-bad { color: var(--bad); }
 
@@ -414,12 +419,6 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-policy-note { color: var(--warn); font-size: 11px; }
 .inv-policy-basis { margin-left: auto; color: var(--muted); font-size: 11px; }
 /* What to order now: the one exact figure of the card, set apart from the averages below it. */
-.inv-policy-order { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft); }
-.dark .inv-policy-order { background: var(--surface-muted); }
-.inv-policy-order span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.inv-policy-order strong { color: var(--text); font-family: var(--font-mono); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.inv-policy-order strong.is-none { font-family: 'Inter', sans-serif; font-size: 13px; }
-.inv-policy-order em { color: var(--text-soft); font-size: 12px; font-style: normal; }
 .inv-run-label { padding: 2px 8px; border-radius: 999px; background: var(--surface-muted); color: var(--text-soft); font-size: 10px; font-style: normal; font-weight: 700; white-space: nowrap; }
 .inv-policy-head strong { display: inline-flex; align-items: center; gap: 6px; color: var(--good); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 .inv-policy dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }

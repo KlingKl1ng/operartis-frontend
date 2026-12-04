@@ -214,7 +214,7 @@ export default function App() {
       onParamsChange: (patch) => updateParams(sku, patch),
       // Where every product has a stock figure of its own, the empty box for all products says so.
       stockPlaceholder: !sku && skus.length > 1 && missingStock === 0 ? t('perProductShort') : undefined,
-      decisionDate: sku ? decisionDate(forecasts[sku] || []) : null,
+      onEditOpenOrders: sku ? () => setOpenOrdersFor(sku) : undefined,
       fileFields,
       reportPersistence: validation?.persistence ?? null,
       lockedFields: lockedFields(hasFile, locks),
@@ -771,7 +771,7 @@ export default function App() {
     const running = new Set(runningSkus);
     return skus.map((sku) => {
       // A product that is running again shows no figures from its previous run.
-      const row = running.has(sku) ? null : summaryRow(sku, simResults[sku], optimizationResults[sku]);
+      const row = running.has(sku) ? null : summaryRow(sku, optimizationResults[sku]);
       const tuned = optimizationResults[sku]?.status === 'tuned';
       // The parameters were changed after this result was made: it no longer belongs to what the page shows.
       const outdated = row !== null && ranWith[sku] !== undefined && ranWith[sku] !== JSON.stringify(paramsFor(sku));
@@ -1012,7 +1012,7 @@ export default function App() {
         />
       )}
       {productParamsOpen && productTab && skus.length > 1 && (
-        <ProductParametersDialog product={productTab} form={parameterForm(productTab)} onClose={() => setProductParamsOpen(false)} t={t} />
+        <ProductParametersDialog product={productTab} form={parameterForm(productTab)} onClose={() => { if (!openOrdersFor) setProductParamsOpen(false); }} t={t} />
       )}
       {parametersOpen && hasFile && (
         <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor && !openOrdersFor) setParametersOpen(false); }} closeLabel={t('close')} width={1200}>

@@ -20,9 +20,10 @@ export interface LeadTimeConfig {
 
 /**
  * What a service target counts: 'cycle' is the share of replenishment cycles
- * without a stockout (α), 'fill' the share of demand delivered from stock (β).
+ * without a stockout (α_c), 'period' the share of days without a stockout (α_p),
+ * 'fill' the share of demand delivered from stock (β).
  */
-export type ServiceMeasure = 'cycle' | 'fill';
+export type ServiceMeasure = 'cycle' | 'period' | 'fill';
 
 /** An order that is placed and not yet received. */
 export interface OpenOrder {
@@ -228,8 +229,12 @@ export type OptimizationStatus = 'tuned' | 'target_not_reachable' | 'forecast_to
 export interface OptimizationResult {
   jobId?: string | null;
   skuId: string;
+  /** The target of the chosen measure. */
   targetAlpha: number;
+  /** α_c: the share of replenishment cycles without a stockout. */
   achievedAlpha: number;
+  /** α_p: the share of days without a stockout; null in a result from before the engine gave it. */
+  achievedAlphaPeriod: number | null;
   achievedBeta: number;
   optimalSafetyFactor: number;
   avgSt: number;
