@@ -210,8 +210,8 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
               {header('sku', t('skuId'), false)}
               {header('target', t('targetCol'), false, t('targetColHint'))}
               {header('orderToday', t('orderTodayCol'), true, t('orderTodayHint'), true)}
-              {header('alpha', t('alphaCol'), true, t('measureCycleHint'), true)}
-              {header('alphaPeriod', t('alphaPeriodCol'), true, t('measurePeriodHint'), true)}
+              {header('alpha', t('alphaCol'), true, t('measureCycleHint'))}
+              {header('alphaPeriod', t('alphaPeriodCol'), true, t('measurePeriodHint'))}
               {header('beta', t('betaCol'), true, t('measureFillHint'))}
               <th aria-label={t('actionCol')} />
             </tr>

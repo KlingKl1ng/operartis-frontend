@@ -619,12 +619,6 @@ export function Sidebar(props: SidebarProps) {
       // Remounted per product so a half-typed number never carries over to another product.
       <section key={product ?? ''}>
         <SectionLabel>{t('parameters')}</SectionLabel>
-        {props.productCount > 1 && (
-          <div className="inv-scope">
-            <span>{t('appliesTo')}</span>
-            <strong>{t('allProducts')}</strong>
-          </div>
-        )}
         <div className="inv-policy-pill">{t('stochasticPolicy')}</div>
         <ParameterForm {...props.form} />
       </section>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CopyPlus, FileDown, MoreHorizontal, RefreshCw, RotateCcw } from 'lucide-react';
+import { CopyPlus, Download, MoreHorizontal, RefreshCw, RotateCcw } from 'lucide-react';
 import type { Translator } from '../i18n';
 
 interface ActionsMenuProps {
@@ -56,7 +56,7 @@ export function ActionsMenu({ canExport, exporting, canReset, onExport, onSaveAs
       {open && (
         <div className="inv-actions-panel" role="menu">
           <button type="button" role="menuitem" disabled={!canExport || exporting} onClick={() => choose(onExport)}>
-            <FileDown size={15} aria-hidden="true" /> {t(exporting ? 'exporting' : 'exportReport')}
+            <Download size={15} aria-hidden="true" /> {t(exporting ? 'exporting' : 'exportReport')}
           </button>
           {onSaveAs && (
             <button type="button" role="menuitem" disabled={!canReset} title={t('saveAsNewHint')} onClick={() => choose(onSaveAs)}>
