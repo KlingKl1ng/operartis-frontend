@@ -549,3 +549,37 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 @media (max-width: 639px) {
   .ops-header-actions > .ops-pill { display: none; }
 }
+
+/* ---------- Help panel: the settings explained ---------- */
+
+/* The "i" after a setting's name. */
+/* In a flex label the gap spaces it; in running text the margin does. */
+.inv-info { display: inline-grid; flex: 0 0 auto; width: 16px; height: 16px; place-items: center; margin-left: 4px; border-radius: 50%; color: var(--muted-2); cursor: pointer; vertical-align: middle; }
+.ops-field > span > .inv-info { margin-left: 0; }
+/* The measure toggle goes to the end of the row, so the name, its i and the toggle fit on one line. */
+.ops-field > span > .inv-info + .inv-measure { margin-left: auto; }
+.inv-info:hover, .inv-info:focus-visible { background: var(--brand-gold-tint); color: var(--brand-gold-text); outline: none; }
+
+/* At the right edge, below the header; above popups, so it also explains a product's own settings. */
+.inv-help { position: fixed; z-index: 110; top: 64px; right: 0; bottom: 0; display: flex; flex-direction: column; width: min(400px, 100vw); border-left: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-float); animation: inv-help-in 0.2s ease; }
+@keyframes inv-help-in { from { opacity: 0; transform: translateX(24px); } }
+.inv-help-head { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--border); color: var(--brand-gold-text); }
+.inv-help-head h2 { flex: 1; margin: 0; color: var(--text); font-size: 14px; font-weight: 700; }
+.inv-help-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px 20px; }
+.inv-help-intro { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.inv-help-topic { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); }
+.dark .inv-help-topic { background: var(--surface-muted); }
+.inv-help-topic + .inv-help-topic { margin-top: 8px; }
+.inv-help-topic.is-open { border-color: var(--brand-gold-line); }
+.inv-help-toggle { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 10px 12px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.inv-help-toggle > span { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.inv-help-toggle strong { color: var(--text); font-size: 13px; font-weight: 700; }
+.inv-help-toggle small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.inv-help-toggle svg { flex: 0 0 auto; margin-top: 2px; color: var(--muted-2); transition: transform 0.15s ease; }
+.inv-help-topic.is-open .inv-help-toggle svg { transform: rotate(180deg); color: var(--brand-gold-text); }
+.inv-help-detail { display: grid; gap: 12px; padding: 2px 12px 12px; }
+.inv-help-block h3 { margin: 0 0 4px; color: var(--text); font-size: 12px; font-weight: 700; }
+.inv-help-block p { margin: 0; color: var(--text-soft); font-size: 12.5px; line-height: 1.55; }
+.inv-help-block p + p { margin-top: 6px; }
+.inv-help-example { padding: 8px 10px; border-left: 2px solid var(--brand-gold); border-radius: 0 8px 8px 0; background: var(--brand-gold-tint); }
+.inv-help-example-label { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; color: var(--brand-gold-text); font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }

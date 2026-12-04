@@ -5,7 +5,9 @@ import { ERROR_PERSISTENCE, leadTimeMean, leadTimeProbabilitySum, leadTimeValues
 import type { LeadTimeConfig, LeadTimeType, Params, ServiceMeasure } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
+import { InfoButton } from './HelpPanel';
 import { openOrdersTotal } from './OpenOrders';
+import type { HelpTopic } from '../i18n/help';
 
 /**
  * A number box that lets the user type freely (including clearing it) and
@@ -157,11 +159,12 @@ function OriginMark({ field, origin, locked, t }: { field: OriginField; origin?:
   );
 }
 
-function Field({ label, lock, t, origin, hint, children }: { label: string; lock?: FileLock; t?: Translator; origin?: ReactNode; hint?: string; children: ReactNode }) {
+function Field({ label, lock, t, origin, hint, info, children }: { label: string; lock?: FileLock; t?: Translator; origin?: ReactNode; hint?: string; info?: ReactNode; children: ReactNode }) {
   return (
     <label className="ops-field" title={hint}>
       <span>
         {upper(label)}
+        {info}
         {t && <LockMark lock={lock} t={t} />}
         {origin}
       </span>
@@ -377,6 +380,8 @@ export interface ParameterFormProps {
   stockPlaceholder?: string;
   /** For a product: open the popup that lists its open orders. */
   onEditOpenOrders?: () => void;
+  /** Open the explanation of a setting. */
+  onHelp?: (topic: HelpTopic) => void;
   /** The parameters the uploaded file gives; they differ per product. */
   fileFields: FieldFlags;
   /** The error persistence estimated from the forecast report's past forecast errors, if it has any. */
@@ -416,6 +421,8 @@ export function ParameterForm(props: ParameterFormProps) {
     !fileFields[field] ? undefined : !product ? 'file' : props.lockedFields[field] && !unlocked ? 'locked' : 'open'
   );
   const fixed = (field: keyof FieldFlags) => lock(field) === 'locked' || lock(field) === 'file';
+  // The "i" after a setting's name, where the page offers its explanation.
+  const info = (topic: HelpTopic, name: string) => (props.onHelp ? <InfoButton topic={topic} name={name} onOpen={props.onHelp} t={t} /> : null);
   const perProduct = (field: keyof FieldFlags) => lock(field) === 'file';
 
   return (
@@ -488,7 +495,7 @@ export function ParameterForm(props: ParameterFormProps) {
         )}
 
         <div className={pair}>
-          <Field label={t('reviewPeriodShort')} lock={lock('reviewPeriod')} t={t} origin={perProduct('reviewPeriod') ? null : mark('reviewPeriod', fixed('reviewPeriod'))}>
+          <Field label={t('reviewPeriodShort')} info={info('reviewPeriod', t('reviewPeriodShort'))} lock={lock('reviewPeriod')} t={t} origin={perProduct('reviewPeriod') ? null : mark('reviewPeriod', fixed('reviewPeriod'))}>
             {perProduct('reviewPeriod') ? <FromFile t={t} /> : (
               <select className="ops-select" value={params.reviewPeriod} disabled={fixed('reviewPeriod')} onChange={(event) => props.onParamsChange({ reviewPeriod: parseInt(event.target.value, 10) })}>
                 {/* A period read from the file that is not one of the four choices is still shown. */}
@@ -499,7 +506,7 @@ export function ParameterForm(props: ParameterFormProps) {
             )}
           </Field>
           {/* How often to order: a whole number of reviews, shown in days. It sets the order size, the gap between s and S. */}
-          <Field label={t('orderInterval')} lock={undefined} t={t} origin={mark('orderInterval')}>
+          <Field label={t('orderInterval')} info={info('orderInterval', t('orderInterval'))} lock={undefined} t={t} origin={mark('orderInterval')}>
             {perProduct('reviewPeriod') ? (
               <select className="ops-select" value={params.orderInterval} title={t('orderIntervalHint')} onChange={(event) => props.onParamsChange({ orderInterval: parseInt(event.target.value, 10) })}>
                 {/* The review period R differs per product, so the interval cannot be given in days here. */}
@@ -518,7 +525,7 @@ export function ParameterForm(props: ParameterFormProps) {
         </div>
 
         {/* How strongly a day's forecast error carries over into the next day. */}
-        <Field label={t('errorPersistence')} lock={undefined} t={t} origin={mark('errorPersistence')}>
+        <Field label={t('errorPersistence')} info={info('errorPersistence', t('errorPersistence'))} lock={undefined} t={t} origin={mark('errorPersistence')}>
           <select className="ops-select" value={params.errorPersistence} title={t('errorPersistenceHint')} onChange={(event) => props.onParamsChange({ errorPersistence: parseFloat(event.target.value) })}>
             {[...new Set([...ERROR_PERSISTENCE, params.errorPersistence, ...(props.reportPersistence != null ? [props.reportPersistence] : [])])].sort((a, b) => a - b).map((share) => (
               <option key={share} value={share}>
@@ -532,6 +539,7 @@ export function ParameterForm(props: ParameterFormProps) {
         <div className="ops-field">
           <span>
             {upper(t('targetServiceLevelPlain'))}
+            {info('serviceLevel', t('targetServiceLevelPlain'))}
             {/* What the target counts: cycles without a stockout (α_c), days without one (α_p), or demand delivered from stock (β). */}
             <span className="inv-measure" role="group" aria-label={t('targetMeasure')}>
               {SERVICE_MEASURES.map((measure) => (

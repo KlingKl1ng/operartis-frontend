@@ -11,6 +11,8 @@ import {
   type BatchProgress,
 } from './api/inventory';
 import { ActionsMenu } from './components/ActionsMenu';
+import { HelpPanel } from './components/HelpPanel';
+import type { HelpTopic } from './i18n/help';
 import { ForecastRunDialog } from './components/ForecastRunDialog';
 import { InputLibrary, SaveInputDialog } from './components/InputLibrary';
 import { MappingDialog } from './components/MappingDialog';
@@ -132,6 +134,8 @@ export default function App() {
   const [leadTimeFor, setLeadTimeFor] = useState<{ sku: string | null } | null>(null);
   /** The product whose open orders are being edited from the parameter table. */
   const [openOrdersFor, setOpenOrdersFor] = useState<string | null>(null);
+  // The setting whose explanation the help panel shows; null: the panel is closed.
+  const [helpTopic, setHelpTopic] = useState<HelpTopic | null>(null);
   const [latestJobId, setLatestJobId] = useState<string | null>(null);
 
   // Work in progress.
@@ -215,6 +219,7 @@ export default function App() {
       // Where every product has a stock figure of its own, the empty box for all products says so.
       stockPlaceholder: !sku && skus.length > 1 && missingStock === 0 ? t('perProductShort') : undefined,
       onEditOpenOrders: sku ? () => setOpenOrdersFor(sku) : undefined,
+      onHelp: setHelpTopic,
       fileFields,
       reportPersistence: validation?.persistence ?? null,
       lockedFields: lockedFields(hasFile, locks),
@@ -1085,6 +1090,7 @@ export default function App() {
           </div>
         </Modal>
       )}
+      {helpTopic && <HelpPanel topic={helpTopic} onTopic={setHelpTopic} onClose={() => setHelpTopic(null)} t={t} />}
       {saveDialogOpen && (
         <SaveInputDialog
           suggested={(saved ? `${saved.name} (2)` : (filename || '').replace(/\.[A-Za-z0-9]+$/, '')).slice(0, 120)}
