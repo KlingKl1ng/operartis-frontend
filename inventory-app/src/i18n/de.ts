@@ -379,6 +379,7 @@ export const de: Record<TextKey, string> = {
   save: "Speichern",
   saving: "Wird gespeichert…",
   saveAsNew: "Als neue Eingabedaten speichern…",
+  saveAsNewHint: "Legt separate gespeicherte Eingabedaten an; die aktuellen bleiben unverändert",
   savedAsVersion: "{0} als Version {1} gespeichert",
   nothingToSave: "Seit dem letzten Speichern hat sich nichts geändert",
   saveError: "Die Eingabedaten konnten nicht gespeichert werden",

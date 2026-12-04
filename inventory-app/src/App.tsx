@@ -946,7 +946,7 @@ export default function App() {
                     </button>
                   )}
                 </nav>
-                <ActionsMenu canExport={hasResults && !busy} exporting={exporting} canReset={!busy} onExport={exportResults} onSaveAs={() => setSaveDialogOpen(true)} onUpdateForecast={askForecastUpdate} onReset={resetAll} t={t} />
+                <ActionsMenu canExport={hasResults && !busy} exporting={exporting} canReset={!busy} onExport={exportResults} onSaveAs={saved ? () => setSaveDialogOpen(true) : null} onUpdateForecast={askForecastUpdate} onReset={resetAll} t={t} />
               </div>
             )}
             {hasFile && activeTab === OVERVIEW && <KpiBar rows={summaryRows} filtered={belowTargetShown} onFilter={() => setBelowTargetOnly(!belowTargetShown)} t={t} />}

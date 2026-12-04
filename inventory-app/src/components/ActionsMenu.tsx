@@ -7,8 +7,12 @@ interface ActionsMenuProps {
   exporting: boolean;
   canReset: boolean;
   onExport: () => void;
-  /** Save what is on the page under a new name, next to the saved input it came from. */
-  onSaveAs: () => void;
+  /**
+   * Save what is on the page under a new name, next to the saved input it came
+   * from. Only offered for a saved input: before the first save, Save in the
+   * sidebar does exactly this.
+   */
+  onSaveAs: (() => void) | null;
   /** Replace the forecasts of the saved input with those of a forecast run; its parameters stay. */
   onUpdateForecast: () => void;
   onReset: () => void;
@@ -54,9 +58,11 @@ export function ActionsMenu({ canExport, exporting, canReset, onExport, onSaveAs
           <button type="button" role="menuitem" disabled={!canExport || exporting} onClick={() => choose(onExport)}>
             <FileDown size={15} aria-hidden="true" /> {t(exporting ? 'exporting' : 'exportReport')}
           </button>
-          <button type="button" role="menuitem" disabled={!canReset} onClick={() => choose(onSaveAs)}>
-            <CopyPlus size={15} aria-hidden="true" /> {t('saveAsNew')}
-          </button>
+          {onSaveAs && (
+            <button type="button" role="menuitem" disabled={!canReset} title={t('saveAsNewHint')} onClick={() => choose(onSaveAs)}>
+              <CopyPlus size={15} aria-hidden="true" /> {t('saveAsNew')}
+            </button>
+          )}
           <button type="button" role="menuitem" disabled={!canReset} onClick={() => choose(onUpdateForecast)}>
             <RefreshCw size={15} aria-hidden="true" /> {t('updateForecast')}
           </button>

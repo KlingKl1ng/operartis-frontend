@@ -378,6 +378,7 @@ export const en = {
   save: "Save",
   saving: "Saving…",
   saveAsNew: "Save as new input…",
+  saveAsNewHint: "Creates a separate saved input; the current one stays as it is",
   savedAsVersion: "{0} saved as version {1}",
   nothingToSave: "Nothing has changed since the last save",
   saveError: "The input could not be saved",

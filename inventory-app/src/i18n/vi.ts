@@ -379,6 +379,7 @@ export const vi: Record<TextKey, string> = {
   save: "Lưu",
   saving: "Đang lưu…",
   saveAsNew: "Lưu thành dữ liệu mới…",
+  saveAsNewHint: "Tạo một bộ dữ liệu riêng; bộ hiện tại giữ nguyên",
   savedAsVersion: "Đã lưu {0} thành phiên bản {1}",
   nothingToSave: "Không có gì thay đổi từ lần lưu trước",
   saveError: "Không lưu được dữ liệu đầu vào",
