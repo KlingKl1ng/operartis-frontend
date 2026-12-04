@@ -5,6 +5,7 @@ import { ERROR_PERSISTENCE, leadTimeMean, leadTimeProbabilitySum, leadTimeValues
 import type { LeadTimeConfig, LeadTimeType, Params } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
+import { OpenOrdersEditor } from './OpenOrders';
 
 /**
  * A number box that lets the user type freely (including clearing it) and
@@ -374,6 +375,8 @@ export interface ParameterFormProps {
   onParamsChange: (patch: Partial<Params>) => void;
   /** What an empty stock box shows (the form for all products): the figures are given per product. */
   stockPlaceholder?: string;
+  /** For a product: the day its stock figure is from (the day before its forecast starts), if known. */
+  decisionDate?: string | null;
   /** The parameters the uploaded file gives; they differ per product. */
   fileFields: FieldFlags;
   /** The error persistence estimated from the forecast report's past forecast errors, if it has any. */
@@ -448,6 +451,22 @@ export function ParameterForm(props: ParameterFormProps) {
               : <NumberField value={params.moqValue} min={0} disabled={fixed('moq')} onCommit={(moqValue) => props.onParamsChange({ moqValue })} />}
           </Field>
         </div>
+
+        {/* The rest of the product's state next to its stock. Only a product has it: there is none for all products. */}
+        {product && (
+          <>
+            <div className="inv-grid-2">
+              <Field label={t('backorders')}>
+                <NumberField value={params.backorders} min={0} ariaLabel={t('backorders')} onCommit={(backorders) => props.onParamsChange({ backorders })} />
+              </Field>
+              <p className="inv-hint inv-field-note">{t('backordersHint')}</p>
+            </div>
+            <div className="inv-leadtime">
+              <div className="ops-field-label" title={t('openOrdersHint')}>{t('openOrders')}</div>
+              <OpenOrdersEditor orders={params.openOrders} decisionDate={props.decisionDate ?? null} t={t} onChange={(openOrders) => props.onParamsChange({ openOrders })} />
+            </div>
+          </>
+        )}
 
         {perProduct('leadTime') ? (
           <div className="inv-leadtime">

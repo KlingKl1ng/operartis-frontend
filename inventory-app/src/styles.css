@@ -223,6 +223,10 @@
 .inv-value-list-head, .inv-value-row { display: grid; grid-template-columns: 1fr 1fr 28px; gap: 6px; align-items: center; }
 .inv-value-list-head { color: var(--muted); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
 .inv-value-list-foot { display: flex; align-items: center; justify-content: space-between; }
+.inv-open-orders .inv-value-row { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) 28px; }
+.inv-open-orders .inv-value-list-head { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) 28px; }
+.inv-open-orders > .inv-hint { margin: 0; }
+.inv-field-note { align-self: end; margin: 0 0 4px; }
 .inv-sum { color: var(--good); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
 .inv-sum.is-bad { color: var(--bad); }
 
@@ -372,6 +376,10 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-param-leadtime:hover { border-color: var(--brand-gold-line) !important; }
 .inv-param-default-row .inv-param-leadtime { min-width: 96px; border-color: var(--border); background: var(--surface); }
 .inv-param-default-row .inv-param-leadtime b { font-weight: 500; }
+/* A product without open orders shows a quiet dash that still opens the editor. */
+.inv-param-leadtime.is-empty b { color: var(--muted-2); font-weight: 500; }
+/* Columns that are facts of one product have no default to type. */
+.inv-param-none { display: inline-block; padding: 0 8px; color: var(--muted-2); font-family: 'Inter', sans-serif; font-size: 12px; white-space: nowrap; }
 .inv-cell-sku > button { white-space: nowrap; padding: 0; border: 0; background: transparent; color: var(--text); font-family: var(--font-mono); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
 .inv-cell-sku > button:hover { color: var(--brand-gold-text); }
 .inv-cell-empty { color: var(--muted-2) !important; font-size: 12px; text-align: center; }
@@ -389,6 +397,8 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-status { font-family: 'Inter', sans-serif; font-weight: 600; }
 .inv-status.is-good { color: var(--good); }
 .inv-status.is-bad { color: var(--bad); }
+.inv-order-today { font-weight: 700; }
+.inv-no-order { color: var(--muted); font-weight: 500; }
 
 /* ---------- One product ---------- */
 
@@ -403,6 +413,13 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-policy-head strong.is-warn { color: var(--warn); }
 .inv-policy-note { color: var(--warn); font-size: 11px; }
 .inv-policy-basis { margin-left: auto; color: var(--muted); font-size: 11px; }
+/* What to order now: the one exact figure of the card, set apart from the averages below it. */
+.inv-policy-order { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft); }
+.dark .inv-policy-order { background: var(--surface-muted); }
+.inv-policy-order span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.inv-policy-order strong { color: var(--text); font-family: var(--font-mono); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.inv-policy-order strong.is-none { font-family: 'Inter', sans-serif; font-size: 13px; }
+.inv-policy-order em { color: var(--text-soft); font-size: 12px; font-style: normal; }
 .inv-run-label { padding: 2px 8px; border-radius: 999px; background: var(--surface-muted); color: var(--text-soft); font-size: 10px; font-style: normal; font-weight: 700; white-space: nowrap; }
 .inv-policy-head strong { display: inline-flex; align-items: center; gap: 6px; color: var(--good); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 .inv-policy dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }

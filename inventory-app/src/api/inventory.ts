@@ -3,7 +3,7 @@ import { createApi, ApiError, sleep } from '../../../app-shared/api';
 import type { ForecastRun, ForecastRunSummary } from '../domain/forecastRun';
 import type { LibraryInput, CheckReport, OpenedVersion, SaveAnswer, SavedInputInfo, StoredResultInfo, VersionInfo } from '../domain/library';
 import type { SheetRead } from '../domain/parameterSheet';
-import type { BatchRequest, SimulationRequest } from '../domain/requests';
+import { mapOrderDecision, type ApiOrderDecision, type BatchRequest, type SimulationRequest } from '../domain/requests';
 import type { OptimizationResult, OptimizationStatus, OrderInfo, SimResult, TimelineDay, TimelineMetrics } from '../domain/types';
 
 const api = createApi('/inventory');
@@ -31,7 +31,9 @@ interface ApiTimelineEntry {
   in_transit: number;
   undershoot: number;
   is_review_day: boolean;
+  is_decision_day?: boolean;
 }
+
 
 interface ApiMetrics {
   alpha: number;
@@ -66,6 +68,7 @@ interface ApiOptimization {
   mc_avg_stockout_days?: number | null;
   timeline?: ApiTimelineEntry[] | null;
   metrics?: ApiMetrics | null;
+  order_today?: ApiOrderDecision | null;
 }
 
 export function mapTimeline(entries: ApiTimelineEntry[]): TimelineDay[] {
@@ -92,6 +95,7 @@ export function mapTimeline(entries: ApiTimelineEntry[]): TimelineDay[] {
     inTransit: entry.in_transit,
     undershoot: entry.undershoot,
     isReviewDay: entry.is_review_day,
+    isDecisionDay: Boolean(entry.is_decision_day),
   }));
 }
 
@@ -136,6 +140,7 @@ export function mapOptimization(result: ApiOptimization): OptimizationResult {
     judgedCyclesPerRun: result.judged_cycles_per_run ?? null,
     mcAvgInventory: result.mc_avg_inventory ?? null,
     mcAvgStockoutDays: result.mc_avg_stockout_days ?? null,
+    orderToday: mapOrderDecision(result.order_today),
     timeline: result.timeline ? mapTimeline(result.timeline) : undefined,
     metrics: mapMetrics(result.metrics),
   };

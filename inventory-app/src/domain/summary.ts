@@ -1,10 +1,8 @@
 // What the overview shows per product, and the colour bands used across the module.
-import type { OptimizationResult, ServiceMeasure, SimResult } from './types';
+import type { OptimizationResult, OrderDecision, ServiceMeasure, SimResult } from './types';
 
 export type Level = 'good' | 'warn' | 'bad';
 
-/** Fewer than half a stockout day on average counts as rare. */
-export const stockoutsAreRare = (days: number) => days < 0.5;
 type Judged = Pick<OptimizationResult, 'achievedAlpha' | 'achievedBeta' | 'targetAlpha' | 'serviceMeasure'>;
 /** The achieved figure of the measure the target was set for. */
 export const targetedService = (result: Judged) => (result.serviceMeasure === 'fill' ? result.achievedBeta : result.achievedAlpha);
@@ -15,12 +13,12 @@ export interface SummaryRow {
   sku: string;
   alpha: number;
   beta: number;
-  avgInventory: number;
+  /** Stockout days, for the average above the table. */
   stockouts: number;
-  safetyFactor: number;
-  /** The policy itself: the reorder point s and the order-up-to level S, averaged over the forecast period. */
-  reorderPoint: number;
-  orderUpTo: number;
+  /** What to order on the decision day (0: nothing); undefined for a result that does not say. */
+  orderToday: number | undefined;
+  /** The figures behind it. */
+  decision: OrderDecision | null;
   /** The measure the target was set for, the target, and whether the tuned policy reaches it. */
   measure: ServiceMeasure;
   target: number;
@@ -43,11 +41,9 @@ export function summaryRow(sku: string, sim: SimResult | undefined, optimum: Opt
     sku,
     alpha: optimum.achievedAlpha,
     beta: optimum.achievedBeta,
-    avgInventory: optimum.mcAvgInventory || sim?.metrics?.avgInventory || 0,
     stockouts: optimum.mcAvgStockoutDays || sim?.metrics?.totalStockouts || 0,
-    safetyFactor: optimum.optimalSafetyFactor,
-    reorderPoint: optimum.avgSt,
-    orderUpTo: optimum.avgST,
+    orderToday: optimum.orderToday?.orderQty,
+    decision: optimum.orderToday ?? null,
     target: optimum.targetAlpha,
     measure: optimum.serviceMeasure === 'fill' ? 'fill' : 'cycle',
     reached: optimum.status === 'tuned' && targetReached(optimum),

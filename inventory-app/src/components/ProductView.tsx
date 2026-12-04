@@ -8,6 +8,7 @@ import { targetReached } from '../domain/summary';
 import type { OptimizationResult, SimResult, TimelineDay } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
+import { decisionReason } from './orderToday';
 
 // Series colours, checked for colour-blind separation and contrast on both
 // surfaces. Red is kept for shortages; demand is a neutral backdrop.
@@ -62,6 +63,7 @@ function LiveChart({ timeline, currentDay, warmupDays, dark, t }: { timeline: Ti
   const data = useMemo(() => timeline.map((day, index) => (index <= currentDay ? {
     date: day.date,
     isReviewDay: day.isReviewDay,
+    isDecisionDay: day.isDecisionDay,
     warmup: index < warmupDays,
     inventory: day.invAfterDemand,
     inventoryPosition: day.inventoryPosition,
@@ -124,14 +126,17 @@ function LiveChart({ timeline, currentDay, warmupDays, dark, t }: { timeline: Ti
               cursor={{ stroke: colors.axis, strokeDasharray: '3 3' }}
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null;
-                const point = payload[0]?.payload as { isReviewDay?: boolean; warmup?: boolean; stockout?: number | null };
+                const point = payload[0]?.payload as { isReviewDay?: boolean; isDecisionDay?: boolean; warmup?: boolean; stockout?: number | null };
                 const rows = payload.filter((entry) => entry.value != null && entry.dataKey !== 'stockout' && !String(entry.dataKey).endsWith('_future'));
                 return (
                   <div className="inv-tooltip">
                     <strong>
                       {t.format.date(label)}
-                      {point?.isReviewDay && <span className="ops-pill is-gold">{t('reviewDay')}</span>}
+                      {point?.isDecisionDay
+                        ? <span className="ops-pill is-gold">{t('decisionDay')}</span>
+                        : point?.isReviewDay && <span className="ops-pill is-gold">{t('reviewDay')}</span>}
                     </strong>
+                    {point?.isDecisionDay && <p className="inv-tooltip-note">{t('decisionDayHint')}</p>}
                     {point?.stockout != null && <p className="inv-tooltip-alert"><TriangleAlert size={12} /> {t('stockout')}</p>}
                     {point?.warmup && <p className="inv-tooltip-note">{t('warmupNotCounted')}</p>}
                     {rows.map((entry) => (
@@ -242,9 +247,10 @@ function StatTable({ timeline, currentDay, warmupDays, t }: { timeline: Timeline
               <th
                 key={index}
                 className={`${index === currentDay ? 'is-now' : index < currentDay ? 'is-past' : ''} ${index < warmupDays ? 'is-warmup' : ''}`}
-                title={index < warmupDays ? t('warmupNotCounted') : undefined}
+                title={day.isDecisionDay ? t('decisionDayHint') : index < warmupDays ? t('warmupNotCounted') : undefined}
               >
-                <span>{t('day')} {index + 1}</span>
+                {/* With a decision day in front, day 1 is the first day of the forecast. */}
+                <span>{day.isDecisionDay ? t('today') : `${t('day')} ${index + (timeline[0]?.isDecisionDay ? 0 : 1)}`}</span>
                 {t.format.date(day.date)}
               </th>
             ))}
@@ -308,6 +314,16 @@ function PolicyCard({ policy, t }: { policy: OptimizationResult; t: Translator }
         {/* What the figures below are: averages, unlike the single run played back further down. */}
         <span className="inv-policy-basis">{t('avgOfRuns', t.format.number(MONTE_CARLO_RUNS, 0, 0))}</span>
       </div>
+      {/* The one thing to act on now, and why. It is exact; everything else on the page is a simulation. */}
+      {policy.orderToday && (
+        <p className="inv-policy-order" title={t('orderTodayHint')}>
+          <span>{t('orderTodayCol')}</span>
+          <strong className={policy.orderToday.orderQty > 0 ? '' : 'is-none'}>
+            {policy.orderToday.orderQty > 0 ? t.format.number(policy.orderToday.orderQty, 0, 0) : t('noOrder')}
+          </strong>
+          <em>{decisionReason(policy.orderToday, t)}</em>
+        </p>
+      )}
       {/* Labels keep their case: (s) and (S) are different things. */}
       <dl>
         {figures.map((figure) => (
@@ -371,6 +387,11 @@ export function ProductView({ t, dark, result, policy, running, failure, onReloa
   }
 
   const day = timeline[Math.min(currentDay, days - 1)];
+  // With a decision day in front, the days are counted from the first day of the forecast.
+  const decisionDays = timeline[0].isDecisionDay ? 1 : 0;
+  const dayLabel = (index: number, total = false) => (
+    !total && decisionDays && index === 0 ? t('today') : `${t('day')} ${t.format.number(index + 1 - decisionDays, 0, 0)}`
+  );
   const metrics = result?.metrics;
   // Days at the start that Alpha and Beta leave out.
   const warmupDays = metrics?.warmup_days ?? 0;
@@ -419,8 +440,8 @@ export function ProductView({ t, dark, result, policy, running, failure, onReloa
         <button className="ops-icon-button" type="button" onClick={() => setCurrentDay((value) => Math.min(value + 1, days - 1))} disabled={currentDay >= days - 1} title={t('stepForward')} aria-label={t('stepForward')}><StepForward size={15} /></button>
         <input type="range" min={0} max={Math.max(1, days - 1)} value={currentDay} disabled={days < 2} aria-label={t('day')} onChange={(event) => setCurrentDay(parseInt(event.target.value, 10))} />
         {/* As wide as the label gets on the last day (the font is monospaced), so the slider keeps its length while playing. */}
-        <span className="inv-playback-day" style={{ minWidth: `${`${t.format.date(day.date)} · ${t('day')} ${t.format.number(days, 0, 0)} / ${t.format.number(days, 0, 0)}`.length + 1}ch` }}>
-          {t.format.date(day.date)} · <b>{t('day')} {t.format.number(currentDay + 1, 0, 0)}</b> / {t.format.number(days, 0, 0)}
+        <span className="inv-playback-day" style={{ minWidth: `${`${t.format.date(day.date)} · ${dayLabel(days - 1, true)} / ${t.format.number(days - decisionDays, 0, 0)}`.length + 1}ch` }}>
+          {t.format.date(day.date)} · <b>{dayLabel(currentDay)}</b> / {t.format.number(days - decisionDays, 0, 0)}
         </span>
         <label className="inv-playback-speed">
           <span>{t('speed')}</span>

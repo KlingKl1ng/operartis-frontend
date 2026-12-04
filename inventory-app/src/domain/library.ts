@@ -3,7 +3,7 @@
 import type { SpreadBasis } from './forecastRun';
 import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS } from './params';
 import { ownParams, toLibraryParameters, type OwnState } from './parameterSheet';
-import type { ApiLeadTimeConfig } from './requests';
+import { mapOrderDecision, type ApiLeadTimeConfig, type ApiOpenOrder, type ApiOrderDecision } from './requests';
 import type { ForecastPoint, LeadTimeConfig, OptimizationResult, OptimizationStatus, Params } from './types';
 
 // ---------- Shapes of the server ----------
@@ -12,6 +12,8 @@ export interface LibraryParameters {
   initial_stock?: number;
   lead_time_config?: Partial<ApiLeadTimeConfig>;
   min_order_qty?: number;
+  open_orders?: ApiOpenOrder[];
+  backorders?: number;
   review_period?: number;
   order_interval_reviews?: number;
   target_service_level?: number;
@@ -118,6 +120,7 @@ export interface StoredFigures {
   mc_avg_inventory?: number | null;
   mc_avg_stockout_days?: number | null;
   judged_cycles_per_run?: number | null;
+  order_today?: ApiOrderDecision | null;
 }
 
 export interface OpenedVersion {
@@ -194,6 +197,8 @@ function fromLibraryParameters(parameters: LibraryParameters): Partial<Params> {
   if (parameters.initial_stock != null) own.initialStock = parameters.initial_stock;
   if (parameters.lead_time_config) own.leadTimeConfig = fromApiLeadTime(parameters.lead_time_config);
   if (parameters.min_order_qty != null) own.moqValue = parameters.min_order_qty;
+  if (parameters.open_orders?.length) own.openOrders = parameters.open_orders.map((order) => ({ quantity: order.quantity, arrivalDate: order.arrival_date }));
+  if (parameters.backorders != null) own.backorders = parameters.backorders;
   if (parameters.review_period != null) own.reviewPeriod = parameters.review_period;
   if (parameters.order_interval_reviews != null) own.orderInterval = parameters.order_interval_reviews;
   if (parameters.target_service_level != null) own.serviceLevel = parameters.target_service_level;
@@ -243,6 +248,7 @@ export function storedOptimization(sku: string, figures: StoredFigures): Optimiz
     judgedCyclesPerRun: figures.judged_cycles_per_run ?? null,
     mcAvgInventory: figures.mc_avg_inventory ?? null,
     mcAvgStockoutDays: figures.mc_avg_stockout_days ?? null,
+    orderToday: mapOrderDecision(figures.order_today),
     metrics: null,
   };
 }

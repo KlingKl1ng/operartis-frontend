@@ -24,10 +24,24 @@ export interface LeadTimeConfig {
  */
 export type ServiceMeasure = 'cycle' | 'fill';
 
+/** An order that is placed and not yet received. */
+export interface OpenOrder {
+  quantity: number;
+  /** The day it is received, as YYYY-MM-DD. */
+  arrivalDate: string;
+}
+
 /** The parameters shown in the sidebar. */
 export interface Params {
-  /** Stock on hand. Null when none is given: it is a fact of each product, so there is no value to assume. */
+  /**
+   * Stock on hand at the end of the decision day (the day before the forecast starts), after that day's sales.
+   * Null when none is given: it is a fact of each product, so there is no value to assume.
+   */
   initialStock: number | null;
+  /** Orders on their way. Like the stock a fact of one product: there is none for all products. */
+  openOrders: OpenOrder[];
+  /** Quantity owed to customers and not yet delivered; 0 means none. A fact of one product. */
+  backorders: number;
   leadTimeConfig: LeadTimeConfig;
   reviewPeriod: number;
   /** Target cycle service level as a fraction, 0.95 = 95 %. */
@@ -166,6 +180,25 @@ export interface TimelineDay {
   inTransit: number;
   undershoot: number;
   isReviewDay: boolean;
+  /** Day 0: the day the stock figures are from. It has no demand of its own. */
+  isDecisionDay: boolean;
+}
+
+/**
+ * The review of the decision day: what to order now. It rests on the figures
+ * given and on that day's s and S, so it is exact, unlike the simulated days after it.
+ */
+export interface OrderDecision {
+  date: string;
+  stock: number;
+  openOrders: number;
+  backorders: number;
+  /** Stock + open orders − backorders. */
+  inventoryPosition: number;
+  reorderPoint: number;
+  orderUpTo: number;
+  /** 0: no order is due. */
+  orderQty: number;
 }
 
 export interface TimelineMetrics {
@@ -212,6 +245,8 @@ export interface OptimizationResult {
   judgedCyclesPerRun: number | null;
   mcAvgInventory: number | null;
   mcAvgStockoutDays: number | null;
+  /** What to order on the decision day; null for a result made before the engine gave it. */
+  orderToday: OrderDecision | null;
   timeline?: TimelineDay[];
   metrics: TimelineMetrics | null;
 }

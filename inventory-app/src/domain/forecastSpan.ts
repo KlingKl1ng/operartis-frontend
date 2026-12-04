@@ -5,6 +5,19 @@ import type { ForecastPoint } from './types';
 
 const DAY = 86_400_000;
 
+/**
+ * The decision day of a product: the day before its forecast starts, as
+ * YYYY-MM-DD. The stock figures are from the end of that day, and the engine
+ * decides that day's order on them. Null when the forecast has no dates to go by.
+ */
+export function decisionDate(points: ForecastPoint[]): string | null {
+  // Only a date written as a date: Date.parse reads a year into labels such as "week 1".
+  const written = points.length ? /^(\d{4})-(\d{2})-(\d{2})/.exec(points[0].date) : null;
+  if (!written) return null;
+  const first = Date.UTC(Number(written[1]), Number(written[2]) - 1, Number(written[3]));
+  return Number.isNaN(first) ? null : new Date(first - DAY).toISOString().slice(0, 10);
+}
+
 export function forecastSpanDays(points: ForecastPoint[]): number {
   if (points.length === 0) return 0;
   const times = points.map((point) => Date.parse(point.date));

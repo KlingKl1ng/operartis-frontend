@@ -51,6 +51,8 @@
     "sku_id": "GOINANI5070",
     "input_filename": "forecaster.xlsx",
     "initial_stock": 500,
+    "open_orders": [],
+    "backorders": 0,
     "lead_time_config": {
      "type": "deterministic",
      "deterministic_value": 14,
@@ -135,6 +137,8 @@
     "sku_id": "GOINANI4060",
     "input_filename": "forecaster.xlsx",
     "initial_stock": 500,
+    "open_orders": [],
+    "backorders": 0,
     "lead_time_config": {
      "type": "deterministic",
      "deterministic_value": 14,

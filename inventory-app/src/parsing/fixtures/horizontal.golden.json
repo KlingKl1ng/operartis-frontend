@@ -76,6 +76,8 @@
     "sku_id": "FAST-A",
     "input_filename": "horizontal.xlsx",
     "initial_stock": 500,
+    "open_orders": [],
+    "backorders": 0,
     "lead_time_config": {
      "type": "deterministic",
      "deterministic_value": 14,
@@ -160,6 +162,8 @@
     "sku_id": "SLOW-B",
     "input_filename": "horizontal.xlsx",
     "initial_stock": 120,
+    "open_orders": [],
+    "backorders": 0,
     "lead_time_config": {
      "type": "deterministic",
      "deterministic_value": 21,
@@ -244,6 +248,8 @@
     "sku_id": "NEW-C",
     "input_filename": "horizontal.xlsx",
     "initial_stock": 150,
+    "open_orders": [],
+    "backorders": 0,
     "lead_time_config": {
      "type": "deterministic",
      "deterministic_value": 7,

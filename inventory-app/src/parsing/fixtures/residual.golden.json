@@ -71,6 +71,8 @@
     "sku_id": "GOINANI4060",
     "input_filename": "residual.xlsx",
     "initial_stock": 300,
+    "open_orders": [],
+    "backorders": 0,
     "lead_time_config": {
      "type": "deterministic",
      "deterministic_value": 14,
@@ -141,6 +143,8 @@
     "sku_id": "GOINANI5070",
     "input_filename": "residual.xlsx",
     "initial_stock": 0,
+    "open_orders": [],
+    "backorders": 0,
     "lead_time_config": {
      "type": "deterministic",
      "deterministic_value": 14,

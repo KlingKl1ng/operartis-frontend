@@ -21,3 +21,18 @@ describe('calendar days a forecast covers', () => {
     expect(forecastSpanDays(points(['2026-01-02', '2026-01-01']))).toBe(2);
   });
 });
+
+describe('the decision day', () => {
+  it('is the day before the forecast starts', async () => {
+    const { decisionDate } = await import('./forecastSpan');
+    expect(decisionDate(points(['2026-12-07', '2026-12-14']))).toBe('2026-12-06');
+    expect(decisionDate(points(['2026-01-01']))).toBe('2025-12-31');
+    expect(decisionDate(points(['2026-03-01']))).toBe('2026-02-28');
+  });
+
+  it('is unknown without dates', async () => {
+    const { decisionDate } = await import('./forecastSpan');
+    expect(decisionDate(points(['week 1', 'week 2']))).toBeNull();
+    expect(decisionDate([])).toBeNull();
+  });
+});

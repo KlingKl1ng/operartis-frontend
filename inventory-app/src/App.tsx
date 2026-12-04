@@ -18,12 +18,13 @@ import { KpiBar, Overview, shownProducts, type OverviewProduct, type OverviewSor
 import { ParameterTable, type ParameterChange, type ParameterRow } from './components/ParameterTable';
 import { ProductParametersDialog } from './components/ProductParameters';
 import { LeadTimeEditor, Sidebar, type OriginField, type ParameterFormProps } from './components/Sidebar';
+import { OpenOrdersEditor } from './components/OpenOrders';
 import { fromLibraryInput, parametersSignature, storedResults, toLibraryInput, type LibrarySource, type OpenedVersion } from './domain/library';
 import { DEFAULT_PARAMS, fileGivenFields, hasOwnValues, leadTimeValuesValid, lockedFields, MONTE_CARLO_RUNS, resolveSkuParams } from './domain/params';
 import { batchRequest, exportRequest, simulationRequest } from './domain/requests';
 import { newerRun, readForecastRun, type ForecastRun, type ForecastRunSummary, type SpreadBasis } from './domain/forecastRun';
 import { applySheet, fixedLeadTime, ownParams, setOwn, sheetRequest, type OwnKey, type OwnState } from './domain/parameterSheet';
-import { forecastSpanDays } from './domain/forecastSpan';
+import { decisionDate, forecastSpanDays } from './domain/forecastSpan';
 import { summaryRow, type SummaryRow } from './domain/summary';
 import type {
   FileMetadata, FileSkuParams, FileValidation, ForecastPoint, LockState, Mapping, OptimizationResult, Params, SimResult,
@@ -129,6 +130,8 @@ export default function App() {
   const [productParamsOpen, setProductParamsOpen] = useState(false);
   /** The lead-time editor opened from the parameter table: for one product, or (sku null) for the default. */
   const [leadTimeFor, setLeadTimeFor] = useState<{ sku: string | null } | null>(null);
+  /** The product whose open orders are being edited from the parameter table. */
+  const [openOrdersFor, setOpenOrdersFor] = useState<string | null>(null);
   const [latestJobId, setLatestJobId] = useState<string | null>(null);
 
   // Work in progress.
@@ -211,6 +214,7 @@ export default function App() {
       onParamsChange: (patch) => updateParams(sku, patch),
       // Where every product has a stock figure of its own, the empty box for all products says so.
       stockPlaceholder: !sku && skus.length > 1 && missingStock === 0 ? t('perProductShort') : undefined,
+      decisionDate: sku ? decisionDate(forecasts[sku] || []) : null,
       fileFields,
       reportPersistence: validation?.persistence ?? null,
       lockedFields: lockedFields(hasFile, locks),
@@ -245,6 +249,8 @@ export default function App() {
       if (change.value !== null) updateParams(null, { leadTimeConfig: fixedLeadTime(change.value, defaults.leadTimeConfig) });
     } else if (change.key === 'initialStock') {
       updateParams(null, { initialStock: change.value });
+    } else if (change.key === 'backorders') {
+      // A fact of each product: it has no default.
     } else if (change.value !== null) {
       updateParams(null, { [change.key]: change.value });
     }
@@ -1009,13 +1015,14 @@ export default function App() {
         <ProductParametersDialog product={productTab} form={parameterForm(productTab)} onClose={() => setProductParamsOpen(false)} t={t} />
       )}
       {parametersOpen && hasFile && (
-        <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor) setParametersOpen(false); }} closeLabel={t('close')} width={1040}>
+        <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor && !openOrdersFor) setParametersOpen(false); }} closeLabel={t('close')} width={1200}>
           <div className="inv-param-modal">
             <ParameterTable
               rows={parameterRows}
               shared={defaults}
               onSharedChange={changeSharedParameter}
               onEditLeadTime={(sku) => setLeadTimeFor({ sku })}
+              onEditOpenOrders={setOpenOrdersFor}
               onChange={changeParameter}
               onOpen={(sku) => { setParametersOpen(false); openProduct(sku); }}
               onDownload={downloadSheet}
@@ -1058,6 +1065,26 @@ export default function App() {
           </Modal>
         );
       })()}
+      {openOrdersFor && (
+        <Modal
+          title={t('openOrdersOf', openOrdersFor)}
+          onClose={() => setOpenOrdersFor(null)}
+          closeLabel={t('close')}
+          width={420}
+          footer={<button className="ops-button is-primary" type="button" onClick={() => setOpenOrdersFor(null)}>{t('done')}</button>}
+        >
+          <div className="inv-product-params" key={openOrdersFor}>
+            <p className="inv-hint">{t('openOrdersHint')}</p>
+            <OpenOrdersEditor
+              orders={ownParams(openOrdersFor, ownState).openOrders ?? []}
+              decisionDate={decisionDate(forecasts[openOrdersFor] || [])}
+              t={t}
+              // No order left takes the product's own list away again.
+              onChange={(orders) => takeOwnState(setOwn(ownState, openOrdersFor, 'openOrders', orders.length ? orders : null), [openOrdersFor])}
+            />
+          </div>
+        </Modal>
+      )}
       {saveDialogOpen && (
         <SaveInputDialog
           suggested={(saved ? `${saved.name} (2)` : (filename || '').replace(/\.[A-Za-z0-9]+$/, '')).slice(0, 120)}

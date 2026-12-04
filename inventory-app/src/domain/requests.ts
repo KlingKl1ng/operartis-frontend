@@ -1,6 +1,6 @@
 // Request bodies for the inventory engine (backend/inventory_engine.py).
 import { MONTE_CARLO_RUNS, OPTIMIZER } from './params';
-import type { ForecastPoint, LeadTimeConfig, OptimizationResult, Params, SimResult } from './types';
+import type { ForecastPoint, LeadTimeConfig, OpenOrder, OptimizationResult, OrderDecision, Params, SimResult } from './types';
 
 export interface ApiLeadTimeConfig {
   type: LeadTimeConfig['type'];
@@ -11,6 +11,42 @@ export interface ApiLeadTimeConfig {
   binomial_p: number | null;
   uniform_min: number | null;
   uniform_max: number | null;
+}
+
+export interface ApiOpenOrder {
+  quantity: number;
+  arrival_date: string;
+}
+
+/** Open orders as the server takes them; rows without a quantity or a date are left out. */
+export const toApiOpenOrders = (orders: OpenOrder[] | undefined): ApiOpenOrder[] => (orders || [])
+  .filter((order) => order.quantity > 0 && Boolean(order.arrivalDate))
+  .map((order) => ({ quantity: order.quantity, arrival_date: order.arrivalDate }));
+
+/** The review of the decision day as the engine answers it (order_decision in backend/inventory_engine.py). */
+export interface ApiOrderDecision {
+  date: string;
+  stock: number;
+  open_orders: number;
+  backorders: number;
+  inventory_position: number;
+  reorder_point: number;
+  order_up_to: number;
+  order_qty: number;
+}
+
+export function mapOrderDecision(decision: Partial<ApiOrderDecision> | null | undefined): OrderDecision | null {
+  if (!decision || typeof decision.order_qty !== 'number') return null;
+  return {
+    date: decision.date ?? '',
+    stock: decision.stock ?? 0,
+    openOrders: decision.open_orders ?? 0,
+    backorders: decision.backorders ?? 0,
+    inventoryPosition: decision.inventory_position ?? 0,
+    reorderPoint: decision.reorder_point ?? 0,
+    orderUpTo: decision.order_up_to ?? 0,
+    orderQty: decision.order_qty,
+  };
 }
 
 export interface ApiForecastEntry {
@@ -25,6 +61,9 @@ interface SkuRequestBase {
   sku_id: string;
   input_filename: string | null;
   initial_stock: number;
+  /** Orders on their way, and the quantity owed to customers: the rest of the starting state. */
+  open_orders: ApiOpenOrder[];
+  backorders: number;
   lead_time_config: ApiLeadTimeConfig;
   /** Older fields the engine still accepts. */
   lead_time_days: number;
@@ -89,6 +128,8 @@ function baseRequest(sku: string, forecast: ForecastPoint[], params: Params, fil
     input_filename: filename,
     // A product without stock is not sent; the zero only keeps the type whole.
     initial_stock: params.initialStock ?? 0,
+    open_orders: toApiOpenOrders(params.openOrders),
+    backorders: Math.max(0, Number(params.backorders) || 0),
     lead_time_config: toApiLeadTime(params.leadTimeConfig),
     lead_time_days: params.leadTimeConfig.deterministicValue || FALLBACK_LEAD_TIME_DAYS,
     lead_time_std: 0,

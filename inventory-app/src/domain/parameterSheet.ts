@@ -2,7 +2,7 @@
 // value is changed, and how the Excel parameter sheet goes out and comes back.
 // The sheet itself is written and read on the server (backend/inventory_parameter_sheet.py).
 import { DEFAULT_LEAD_TIME } from './params';
-import { toApiLeadTime } from './requests';
+import { toApiLeadTime, toApiOpenOrders } from './requests';
 import type { FileSkuParams, LeadTimeConfig, Params } from './types';
 
 /** The per-product values the page keeps: what the file gave, and what the user changed. */
@@ -12,7 +12,7 @@ export interface OwnState {
 }
 
 /** The parameters that can be given per product in the table and in the sheet. */
-export type OwnKey = 'initialStock' | 'leadTimeConfig' | 'moqValue' | 'reviewPeriod' | 'orderInterval' | 'serviceLevel' | 'serviceMeasure';
+export type OwnKey = 'initialStock' | 'openOrders' | 'backorders' | 'leadTimeConfig' | 'moqValue' | 'reviewPeriod' | 'orderInterval' | 'serviceLevel' | 'serviceMeasure';
 
 const fixedLeadTime = (days: number, base: LeadTimeConfig = DEFAULT_LEAD_TIME): LeadTimeConfig => ({ ...base, type: 'deterministic', deterministicValue: days });
 
@@ -65,6 +65,7 @@ export interface SheetValues {
   initial_stock?: number | null;
   lead_time_config?: SheetLeadTime | null;
   min_order_qty?: number | null;
+  backorders?: number | null;
   review_period?: number | null;
   order_interval_reviews?: number | null;
   target_service_level?: number | null;
@@ -91,6 +92,10 @@ export function toLibraryParameters(own: Partial<Params>) {
   if (own.initialStock != null) out.initial_stock = own.initialStock;
   if (own.leadTimeConfig) out.lead_time_config = toApiLeadTime(own.leadTimeConfig);
   if (own.moqValue != null) out.min_order_qty = own.moqValue;
+  // None on its way and nothing owed are not stored: that is what a product has without them.
+  const openOrders = toApiOpenOrders(own.openOrders);
+  if (openOrders.length) out.open_orders = openOrders;
+  if (own.backorders != null && own.backorders > 0) out.backorders = own.backorders;
   if (own.reviewPeriod != null) out.review_period = own.reviewPeriod;
   if (own.orderInterval != null) out.order_interval_reviews = own.orderInterval;
   if (own.serviceLevel != null) out.target_service_level = own.serviceLevel;
@@ -123,6 +128,7 @@ export function applySheet(state: OwnState, read: SheetRead, resolvedLeadTime: (
       next = setOwn(next, sku, 'leadTimeConfig', days != null ? fixedLeadTime(days, resolvedLeadTime(sku)) : null);
     }
     if ('min_order_qty' in values) next = setOwn(next, sku, 'moqValue', values.min_order_qty ?? null);
+    if ('backorders' in values) next = setOwn(next, sku, 'backorders', values.backorders ?? null);
     if ('review_period' in values) next = setOwn(next, sku, 'reviewPeriod', values.review_period ?? null);
     if ('order_interval_reviews' in values) next = setOwn(next, sku, 'orderInterval', values.order_interval_reviews ?? null);
     if ('target_service_level' in values) next = setOwn(next, sku, 'serviceLevel', values.target_service_level ?? null);

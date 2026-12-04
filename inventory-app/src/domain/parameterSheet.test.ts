@@ -107,3 +107,23 @@ describe('applySheet', () => {
     expect(next).toEqual(state());
   });
 });
+
+describe('backorders in the sheet', () => {
+  it('are taken from their column, and an empty cell takes them away', () => {
+    const start = setOwn(state(), 'B', 'backorders', 12);
+    const { state: next, changed } = applySheet(start, read({ A: { backorders: 40 }, B: { backorders: null } }), () => DEFAULT_LEAD_TIME);
+    expect(ownParams('A', next).backorders).toBe(40);
+    expect(ownParams('B', next).backorders).toBeUndefined();
+    expect(changed).toEqual(['A', 'B']);
+  });
+
+  it('go out with the sheet request; open orders stay on the page', () => {
+    const start = setOwn(setOwn(state(), 'B', 'backorders', 12), 'B', 'openOrders', [{ quantity: 5, arrivalDate: '2026-12-09' }]);
+    const request = sheetRequest(['A', 'B'], start, DEFAULT_PARAMS, 'stock.xlsx');
+    expect(request.products[1].parameters).toMatchObject({ backorders: 12, open_orders: [{ quantity: 5, arrival_date: '2026-12-09' }] });
+    expect(request.defaults).not.toHaveProperty('backorders');
+    // A sheet has no column for open orders, so reading one back leaves them alone.
+    const { state: next } = applySheet(start, read({ B: { backorders: 3 } }), () => DEFAULT_LEAD_TIME);
+    expect(ownParams('B', next).openOrders).toEqual([{ quantity: 5, arrivalDate: '2026-12-09' }]);
+  });
+});

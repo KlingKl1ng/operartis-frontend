@@ -70,6 +70,8 @@
     "sku_id": "FAST-0001",
     "input_filename": "prefixed.xlsx",
     "initial_stock": 600,
+    "open_orders": [],
+    "backorders": 0,
     "lead_time_config": {
      "type": "deterministic",
      "deterministic_value": 10,
@@ -154,6 +156,8 @@
     "sku_id": "SLOW-0010",
     "input_filename": "prefixed.xlsx",
     "initial_stock": 80,
+    "open_orders": [],
+    "backorders": 0,
     "lead_time_config": {
      "type": "deterministic",
      "deterministic_value": 30,

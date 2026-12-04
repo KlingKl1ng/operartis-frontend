@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, CircleAlert, CircleCheck, History, ListFilter, PencilLine, TriangleAlert, X } from 'lucide-react';
 import type { SpreadBasis } from '../domain/forecastRun';
 import { MONTE_CARLO_RUNS } from '../domain/params';
-import { stockoutsAreRare, summaryTotals, targetLevel, type SummaryRow } from '../domain/summary';
+import { summaryTotals, targetLevel, type SummaryRow } from '../domain/summary';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
+import { decisionReason } from './orderToday';
 
-export type SortKey = 'sku' | 'target' | 'alpha' | 'beta' | 'reorderPoint' | 'orderUpTo' | 'safetyFactor' | 'avgInventory' | 'stockouts';
+export type SortKey = 'sku' | 'target' | 'orderToday' | 'alpha' | 'beta';
 
 export type ProductStatus = 'notRun' | 'running' | 'optimized' | 'untuned' | 'failed' | 'incomplete';
 
@@ -148,7 +149,11 @@ interface OverviewProps {
   t: Translator;
 }
 
-/** Every product of the file with its latest result. A tick includes it in the next run; a row opens the product. */
+/**
+ * Every product of the file with its latest result: what to order today, and whether the policy reaches the
+ * target. The policy itself (s, S, safety factor, stock held) is on the product's page. A tick includes a
+ * product in the next run; a row opens it.
+ */
 export function Overview({ all: allProducts, products, sort, onSort, selected, onToggle, onToggleAll, filtered, onClearFilter, onOpen, onFixStock, t }: OverviewProps) {
   const selectAll = useRef<HTMLInputElement>(null);
   const ticked = useMemo(() => new Set(selected), [selected]);
@@ -167,14 +172,14 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
   /** In words, for the tooltip and for screen readers. */
   const standing = (row: SummaryRow, status: ProductStatus) => `${t(row.reached ? 'targetReached' : 'targetMissed')}${status === 'untuned' ? ` · ${t('statusUntuned')}` : ''}`;
 
-  const header = (key: SortKey, label: ReactNode, numeric = true, hint?: string, wrap = false) => (
+  const header = (key: SortKey, label: string, numeric = true, hint?: string, wrap = false) => (
     <th className={`${numeric ? 'is-number' : ''} ${wrap ? 'is-wrap' : ''}`} aria-sort={sort?.key === key ? (sort.ascending ? 'ascending' : 'descending') : 'none'}>
       <button
         type="button"
         title={hint}
         onClick={() => onSort(key)}
       >
-        <span>{typeof label === 'string' ? upper(label) : label}</span>
+        <span>{upper(label)}</span>
         {sort?.key === key ? (sort.ascending ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ArrowUpDown size={12} className="inv-sort-idle" />}
       </button>
     </th>
@@ -204,14 +209,9 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
               </th>
               {header('sku', t('skuId'), false)}
               {header('target', t('targetCol'), false, t('targetColHint'))}
+              {header('orderToday', t('orderTodayCol'), true, t('orderTodayHint'), true)}
               {header('alpha', t('alphaCol'))}
               {header('beta', t('betaCol'))}
-              {/* The symbols keep their case: upper-cased, s and S would read the same. */}
-              {header('reorderPoint', <>{t('reorderPointCol')} <span className="inv-greek">(s)</span></>, true, t('policyAverageHint'), true)}
-              {header('orderUpTo', <>{t('orderUpToCol')} <span className="inv-greek">(S)</span></>, true, t('policyAverageHint'), true)}
-              {header('safetyFactor', t('safetyFactorCol'), true, undefined, true)}
-              {header('avgInventory', t('avgInvCol'))}
-              {header('stockouts', t('stockoutsCol'))}
               <th aria-label={t('actionCol')} />
             </tr>
           </thead>
@@ -248,6 +248,12 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                 </td>
                 {row ? (
                   <>
+                    {/* What to do now: exact, unlike the simulated figures after it. */}
+                    <td className="is-number" title={row.decision ? decisionReason(row.decision, t) : undefined}>
+                      {row.orderToday === undefined ? '—' : row.orderToday > 0
+                        ? <strong className="inv-order-today">{t.format.number(row.orderToday, 0, 0)}</strong>
+                        : <span className="inv-status inv-no-order">{t('noOrder')}</span>}
+                    </td>
                     {/* The figure the target was set for is marked: green when the policy reaches it, red when it stays below. */}
                     {(['cycle', 'fill'] as const).map((measure) => {
                       const value = `${t.format.fixed((measure === 'cycle' ? row.alpha : row.beta) * 100, 1)}%`;
@@ -257,17 +263,9 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                         </td>
                       );
                     })}
-                    <td className="is-number">{row.orderUpTo ? t.format.number(row.reorderPoint, 0, 0) : '—'}</td>
-                    <td className="is-number">{row.orderUpTo ? t.format.number(row.orderUpTo, 0, 0) : '—'}</td>
-                    <td className="is-number">{row.safetyFactor ? `${t.format.fixed(row.safetyFactor, 2)}×` : '—'}</td>
-                    <td className="is-number">{t.format.number(row.avgInventory, 0, 0)}</td>
-                    <td className="is-number">
-                      {/* No colour: stock-out days have no target of their own; the target column says whether the product is in order. */}
-                      <span className="inv-status">{stockoutsAreRare(row.stockouts) ? t('rare') : `${t.format.fixed(row.stockouts, 1)} ${t('days')}`}</span>
-                    </td>
                   </>
                 ) : (
-                  <td className="inv-cell-empty" colSpan={7}>{failure ?? '—'}</td>
+                  <td className="inv-cell-empty" colSpan={3}>{failure ?? '—'}</td>
                 )}
                 <td className="inv-cell-open"><ChevronRight size={15} aria-hidden="true" /></td>
               </tr>

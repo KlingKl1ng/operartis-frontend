@@ -3,7 +3,7 @@ import type { SummaryRow } from '../domain/summary';
 import { shownProducts, type OverviewProduct } from './Overview';
 
 const row = (sku: string, alpha: number, reached: boolean): SummaryRow => ({
-  sku, alpha, beta: 0.99, avgInventory: 100, stockouts: 1, safetyFactor: 1, reorderPoint: 50, orderUpTo: 80, measure: 'cycle', target: 0.95, reached,
+  sku, alpha, beta: 0.99, stockouts: 1, orderToday: Math.round(alpha * 1000), decision: null, measure: 'cycle', target: 0.95, reached,
 });
 const products: OverviewProduct[] = [
   { sku: 'B', forecastDays: 30, status: 'optimized', row: row('B', 0.96, true) },
@@ -23,6 +23,10 @@ describe('the list the overview table shows and the product page steps through',
     expect(skus(shownProducts(products, { key: 'alpha', ascending: true }, false))).toBe('ACBDE');
     expect(skus(shownProducts(products, { key: 'alpha', ascending: false }, false))).toBe('BCADE');
     expect(skus(shownProducts(products, { key: 'sku', ascending: false }, false))).toBe('EDCBA');
+  });
+
+  it('orders by what to order today, largest first', () => {
+    expect(skus(shownProducts(products, { key: 'orderToday', ascending: false }, false))).toBe('BCADE');
   });
 
   it('puts the problem products first when ordered by the target', () => {

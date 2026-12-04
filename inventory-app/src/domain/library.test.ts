@@ -98,3 +98,48 @@ describe('storedResults', () => {
     expect(failures).toEqual({ B: 'The forecast is empty.' });
   });
 });
+
+describe('open orders and backorders', () => {
+  const withState = (): PageInput => {
+    const input = page();
+    input.own.overrides.B = { backorders: 30, openOrders: [{ quantity: 200, arrivalDate: '2026-12-09' }, { quantity: 50, arrivalDate: '2026-12-20' }] };
+    return input;
+  };
+
+  it('are stored with the product they belong to, never for all products', () => {
+    const stored = toLibraryInput(withState());
+    expect(stored.products[1].parameters).toMatchObject({
+      backorders: 30,
+      open_orders: [{ quantity: 200, arrival_date: '2026-12-09' }, { quantity: 50, arrival_date: '2026-12-20' }],
+    });
+    expect(stored.products[0].parameters).not.toHaveProperty('open_orders');
+    expect(stored.products[0].parameters).not.toHaveProperty('backorders');
+    expect(stored.defaults).not.toHaveProperty('open_orders');
+    expect(stored.defaults).not.toHaveProperty('backorders');
+  });
+
+  it('come back as the page holds them', () => {
+    const back = fromLibraryInput(toLibraryInput(withState()));
+    expect(back.own.overrides.B).toMatchObject({ backorders: 30, openOrders: [{ quantity: 200, arrivalDate: '2026-12-09' }, { quantity: 50, arrivalDate: '2026-12-20' }] });
+    const resolved = resolveSkuParams('A', { defaults: back.defaults, overrides: back.own.overrides, file: {} });
+    expect(resolved.openOrders).toEqual([]);
+    expect(resolved.backorders).toBe(0);
+  });
+
+  it('count as a change of the parameters, and none is the same as not given', () => {
+    expect(parametersSignature(withState())).not.toBe(parametersSignature(page()));
+    const empty = page();
+    empty.own.overrides.B = { backorders: 0, openOrders: [] };
+    expect(parametersSignature(empty)).toBe(parametersSignature(page()));
+  });
+
+  it('keep what to order now with a stored result', () => {
+    const { results } = storedResults({
+      A: { success: true, status: 'tuned', achieved_alpha: 0.95, order_today: { date: '2026-11-30', stock: 100, open_orders: 50, backorders: 10, inventory_position: 140, reorder_point: 200, order_up_to: 320, order_qty: 180 } },
+      B: { success: true, status: 'tuned', achieved_alpha: 0.95 },
+    });
+    expect(results.A.orderToday).toEqual({ date: '2026-11-30', stock: 100, openOrders: 50, backorders: 10, inventoryPosition: 140, reorderPoint: 200, orderUpTo: 320, orderQty: 180 });
+    // A result stored before the engine gave it does not say.
+    expect(results.B.orderToday).toBeNull();
+  });
+});
