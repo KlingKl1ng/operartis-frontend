@@ -80,8 +80,10 @@ function redirectLocation(slug, search) {
   return `/${slug}${search}`;
 }
 
+// The built VRP and inventory pages call "/api/vrp/…" and "/api/inventory/…" when run
+// locally (app-shared/api.ts); the backend serves them without "/api".
 function backendProxyPath(url) {
-  return url.startsWith('/api/vrp') ? url.slice('/api'.length) : url;
+  return /^\/api\/(vrp|inventory)(\/|\?|$)/.test(url) ? url.slice('/api'.length) : url;
 }
 
 function proxyApi(req, res) {

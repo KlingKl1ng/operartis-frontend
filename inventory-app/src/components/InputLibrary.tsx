@@ -7,6 +7,11 @@ import type { SavedInputInfo, VersionInfo } from '../domain/library';
 import type { TextKey, Translator } from '../i18n';
 import { ForecastRunList } from './ForecastRunDialog';
 
+/** The page's own wording for the Operartis templates it knows; others keep the server's text. */
+const TEMPLATE_TEXT: Record<string, { name: TextKey; description: TextKey }> = {
+  example: { name: 'templateExampleName', description: 'templateExampleDescription' },
+};
+
 const SOURCE_NAME: Record<string, TextKey> = { template: 'sourceTemplate', upload: 'sourceUpload', forecast_run: 'sourceForecastRun' };
 
 /** The four tabs of the input data popup: what was saved before, and the three ways to start a new input. */
@@ -67,6 +72,7 @@ export function InputLibrary({ t, busy, current, mayReplace, onTemplate, onDownl
   const [items, setItems] = useState<SavedInputInfo[] | null>(null);
   const [limit, setLimit] = useState(50);
   const [templates, setTemplates] = useState<TemplateInfo[] | null>(null);
+  const [templatesError, setTemplatesError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(current?.inputId ?? null);
   const [versions, setVersions] = useState<Record<string, VersionInfo[]>>({});
@@ -93,7 +99,9 @@ export function InputLibrary({ t, busy, current, mayReplace, onTemplate, onDownl
 
   useEffect(() => {
     void load();
-    listTemplates().then((answer) => setTemplates(answer.templates)).catch(() => setTemplates([]));
+    listTemplates()
+      .then((answer) => setTemplates(answer.templates))
+      .catch((problem) => { setTemplates([]); setTemplatesError(`${t('templatesLoadError')}: ${message(problem)}`); });
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -233,16 +241,17 @@ export function InputLibrary({ t, busy, current, mayReplace, onTemplate, onDownl
     <>
       <p className="inv-dialog-hint">{t('templateHint')}</p>
       {templates === null && <p className="inv-dialog-status" role="status">{t('libraryLoading')}</p>}
+      {templatesError && <p className="inv-runs-error inv-dialog-error" role="alert">{templatesError}</p>}
       <div className="inv-template-list">
         {templates?.map((template) => (
           <div key={template.id} className="inv-template-card is-selected">
             <div className="inv-template-select">
-              <span className="inv-template-title"><strong>{template.name}</strong></span>
+              <span className="inv-template-title"><strong>{TEMPLATE_TEXT[template.id] ? t(TEMPLATE_TEXT[template.id].name) : template.name}</strong></span>
               <span className="inv-template-counts">
                 <span><b>{t.format.number(template.products, 0, 0)}</b> {t('products')}</span>
                 <span><b>{t.format.number(template.periods, 0, 0)}</b> {t(template.frequency === 'weekly' ? 'weeksUnit' : 'periodsUnit')}</span>
               </span>
-              <span className="inv-template-meta">{template.description}</span>
+              <span className="inv-template-meta">{TEMPLATE_TEXT[template.id] ? t(TEMPLATE_TEXT[template.id].description) : template.description}</span>
             </div>
             <button type="button" className="inv-template-download" onClick={onDownloadTemplate} title={`${t('downloadTemplate')}: ${template.filename}`} aria-label={t('downloadTemplate')}><Download size={15} /></button>
           </div>
