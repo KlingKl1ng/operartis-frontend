@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, SlidersHorizontal, Upload } from 'lucide-react';
+import { Download, Upload } from 'lucide-react';
 import { leadTimeMean } from '../domain/params';
 import type { LeadTimeConfig, LeadTimeType, OpenOrder, Params } from '../domain/types';
 import { openOrdersTotal } from './OpenOrders';
@@ -153,50 +153,37 @@ export function leadTimeDays(config: LeadTimeConfig, t: Translator): string {
 }
 
 /**
- * The lead-time cell of a row. Every state reads in days:
- * - a fixed lead time is a number that is typed in place;
- * - one that varies shows its days and its type, and opens the editor;
- * - a product without its own shows the default's days in grey.
- * The button before the number opens the same editor, to make a lead time vary.
+ * The lead-time cell of a row: its type and its days ("Fixed 14", "Discrete
+ * Uniform 7–21"). A lead time is more than a number, so the cell is not typed
+ * into: a click opens the editor, where it is made fixed or varying. A product
+ * without its own shows the default's in grey.
  */
-function LeadTimeCell({ config, fallback, column, sku, name, onChange, onEdit, t }: {
+function LeadTimeCell({ config, fallback, column, name, onEdit, t }: {
   /** The row's own lead time; undefined for a product that uses the default. */
   config: LeadTimeConfig | undefined;
   /** The default a product falls back on; undefined in the default row itself. */
   fallback: LeadTimeConfig | undefined;
   column: NumericColumn;
-  sku: string;
   /** The row's name, for labels. */
   name: string;
-  onChange: (sku: string, change: ParameterChange) => void;
   onEdit: () => void;
   t: Translator;
 }) {
-  if (config && config.type !== 'deterministic') {
-    return (
-      <span className="inv-param-lt">
-        <button type="button" className="inv-param-leadtime" onClick={onEdit} title={t('leadTimeEdit')} aria-label={`${name}: ${t(column.label)}, ${t(LEAD_TIME_KIND[config.type])} ${leadTimeDays(config, t)}`}>
-          <small>{t(LEAD_TIME_KIND[config.type])}</small>
-          <b>{leadTimeDays(config, t)}</b>
-        </button>
-      </span>
-    );
-  }
+  const shown = config ?? fallback;
+  const kind = shown ? t(LEAD_TIME_KIND[shown.type]) : '';
+  const days = shown ? leadTimeDays(shown, t) : '—';
   return (
     <span className="inv-param-lt">
-      <button type="button" className="inv-param-more" onClick={onEdit} title={t('leadTimeEdit')} aria-label={`${name}: ${t('leadTimeEdit')}`}>
-        <SlidersHorizontal size={13} />
+      <button
+        type="button"
+        className={`inv-param-leadtime ${config ? '' : 'is-inherited'}`}
+        onClick={onEdit}
+        title={t('leadTimeEdit')}
+        aria-label={`${name}: ${t(column.label)}, ${kind} ${days}${config ? '' : ` (${t('defaultRow')})`}`}
+      >
+        {kind && <small>{kind}</small>}
+        <b>{days}</b>
       </button>
-      <Cell
-        own={config?.deterministicValue}
-        placeholder={fallback ? leadTimeDays(fallback, t) : '—'}
-        missing={false}
-        required={!fallback}
-        column={column}
-        sku={sku}
-        onChange={onChange}
-        label={`${name}: ${t(column.label)}`}
-      />
     </span>
   );
 }
@@ -283,9 +270,7 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                       config={shared.leadTimeConfig}
                       fallback={undefined}
                       column={column as NumericColumn}
-                      sku=""
                       name={t('defaultRow')}
-                      onChange={(_sku, change) => onSharedChange(change)}
                       onEdit={() => onEditLeadTime(null)}
                       t={t}
                     />
@@ -324,9 +309,7 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                           config={own.leadTimeConfig}
                           fallback={fallback.leadTimeConfig}
                           column={column as NumericColumn}
-                          sku={sku}
                           name={sku}
-                          onChange={onChange}
                           onEdit={() => onEditLeadTime(sku)}
                           t={t}
                         />

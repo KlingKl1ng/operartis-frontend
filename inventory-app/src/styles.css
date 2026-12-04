@@ -365,23 +365,19 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-param-default-name strong { color: var(--text); font-size: 13px; font-weight: 700; }
 .inv-param-default-name span { color: var(--muted); font-size: 11px; white-space: nowrap; }
 .inv-param-lt { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; width: 100%; }
-.inv-param-lt > .inv-param-cell { flex: 1 1 auto; }
-.inv-param-default-row .inv-param-lt > .inv-param-cell { flex: 0 0 96px; width: 96px; min-width: 0; border-color: var(--border); background: var(--surface); }
 .inv-param-default-row .inv-param-cell.is-own { font-weight: 500; }
-.inv-param-more { display: grid; flex: 0 0 auto; width: 26px; height: 26px; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
-.inv-param-more:hover { background: var(--surface-muted); color: var(--brand-gold-text); }
-/* In a product's row the button shows with the row; in the default row it is always there. */
-.inv-param-table tbody tr:not(.inv-param-default-row) .inv-param-more { opacity: 0; }
-.inv-param-table tbody tr:hover .inv-param-more, .inv-param-table tbody tr:focus-within .inv-param-more { opacity: 1; }
-/* A lead time that varies: its days, as in every other cell of the column, with the type named before them. */
-.inv-param-leadtime { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+/* A lead time: its type and its days, in one field that opens the editor. */
+/* Every row's field is as wide as the column allows, and the days sit in a slot of their own width, so the types end in one line and the days in another. */
+.inv-param-leadtime { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; max-width: 180px; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
 .inv-param-leadtime small { color: var(--muted); font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; white-space: nowrap; }
-.inv-param-leadtime b { font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inv-param-leadtime b { min-width: 4ch; font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .inv-param-table tr:hover .inv-param-leadtime, .inv-param-leadtime:focus-visible { border-color: var(--border); background: var(--surface); }
 .inv-param-leadtime:hover { border-color: var(--brand-gold-line) !important; }
-.inv-param-default-row .inv-param-leadtime { min-width: 96px; border-color: var(--border); background: var(--surface); }
+.inv-param-default-row .inv-param-leadtime { border-color: var(--border); background: var(--surface); }
 .inv-param-default-row .inv-param-leadtime b { font-weight: 500; }
 /* A product without open orders shows a quiet dash that still opens the editor. */
+/* A product that uses the default: the default's lead time in grey, as in the other columns. */
+.inv-param-leadtime.is-inherited small, .inv-param-leadtime.is-inherited b { color: var(--muted-2); font-weight: 500; opacity: 0.75; }
 .inv-param-leadtime.is-empty b { color: var(--muted-2); font-weight: 500; }
 /* Columns that are facts of one product have no default to type. */
 .inv-param-none { display: inline-block; padding: 0 8px; color: var(--muted-2); font-family: 'Inter', sans-serif; font-size: 12px; white-space: nowrap; }
