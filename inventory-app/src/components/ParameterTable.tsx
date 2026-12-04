@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Upload } from 'lucide-react';
-import type { Params } from '../domain/types';
+import { Download, SlidersHorizontal, Upload } from 'lucide-react';
+import { leadTimeMean } from '../domain/params';
+import type { LeadTimeConfig, LeadTimeType, Params } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 
 /** One product's row: what it has of its own, and what applies where it has nothing. */
@@ -53,11 +54,13 @@ const parse = (text: string) => {
  * a valid number becomes the product's own value, an empty cell takes it away,
  * anything else is dropped.
  */
-function Cell({ own, placeholder, missing, column, sku, onChange, label }: {
+function Cell({ own, placeholder, missing, required, column, sku, onChange, label }: {
   own: number | undefined;
   placeholder: string;
   /** Neither the product nor "all products" has a value, and one is needed. */
   missing: boolean;
+  /** The value cannot be taken away (a default every product may fall back on): an emptied cell shows it again. */
+  required?: boolean;
   column: Column;
   sku: string;
   onChange: (sku: string, change: ParameterChange) => void;
@@ -71,7 +74,8 @@ function Cell({ own, placeholder, missing, column, sku, onChange, label }: {
   const invalid = draft.trim() !== '' && (typed === null || column.accept(typed) === null);
   const commit = () => {
     if (draft.trim() === '') {
-      if (own !== undefined) onChange(sku, { key: column.key, value: null } as ParameterChange);
+      if (required) setDraft(text);
+      else if (own !== undefined) onChange(sku, { key: column.key, value: null } as ParameterChange);
       return;
     }
     const value = typed === null ? null : column.accept(typed);
@@ -98,13 +102,81 @@ function Cell({ own, placeholder, missing, column, sku, onChange, label }: {
   );
 }
 
+const LEAD_TIME_KIND: Record<LeadTimeType, TextKey> = {
+  deterministic: 'deterministicFixed', value: 'customDiscrete', poisson: 'poisson', binomial: 'binomial', uniform: 'discreteUniform',
+};
+
+/**
+ * A lead time in days, whatever its type: the fixed value, the range of a
+ * uniform one, otherwise the expected value marked "≈".
+ */
+export function leadTimeDays(config: LeadTimeConfig, t: Translator): string {
+  if (config.type === 'deterministic') return t.format.number(config.deterministicValue, 0, 0);
+  if (config.type === 'uniform') return `${t.format.number(config.uniformMin, 0, 0)}–${t.format.number(config.uniformMax, 0, 0)}`;
+  return `≈ ${t.format.number(leadTimeMean(config), 0, 1)}`;
+}
+
+/**
+ * The lead-time cell of a row. Every state reads in days:
+ * - a fixed lead time is a number that is typed in place;
+ * - one that varies shows its days and its type, and opens the editor;
+ * - a product without its own shows the default's days in grey.
+ * The button before the number opens the same editor, to make a lead time vary.
+ */
+function LeadTimeCell({ config, fallback, column, sku, name, onChange, onEdit, t }: {
+  /** The row's own lead time; undefined for a product that uses the default. */
+  config: LeadTimeConfig | undefined;
+  /** The default a product falls back on; undefined in the default row itself. */
+  fallback: LeadTimeConfig | undefined;
+  column: Column;
+  sku: string;
+  /** The row's name, for labels. */
+  name: string;
+  onChange: (sku: string, change: ParameterChange) => void;
+  onEdit: () => void;
+  t: Translator;
+}) {
+  if (config && config.type !== 'deterministic') {
+    return (
+      <span className="inv-param-lt">
+        <button type="button" className="inv-param-leadtime" onClick={onEdit} title={t('leadTimeEdit')} aria-label={`${name}: ${t(column.label)}, ${t(LEAD_TIME_KIND[config.type])} ${leadTimeDays(config, t)}`}>
+          <small>{t(LEAD_TIME_KIND[config.type])}</small>
+          <b>{leadTimeDays(config, t)}</b>
+        </button>
+      </span>
+    );
+  }
+  return (
+    <span className="inv-param-lt">
+      <button type="button" className="inv-param-more" onClick={onEdit} title={t('leadTimeEdit')} aria-label={`${name}: ${t('leadTimeEdit')}`}>
+        <SlidersHorizontal size={13} />
+      </button>
+      <Cell
+        own={config?.deterministicValue}
+        placeholder={fallback ? leadTimeDays(fallback, t) : '—'}
+        missing={false}
+        required={!fallback}
+        column={column}
+        sku={sku}
+        onChange={onChange}
+        label={`${name}: ${t(column.label)}`}
+      />
+    </span>
+  );
+}
+
 /**
  * The planning parameters of every product in one table, for the values a
  * forecast cannot know. Larger lists go through the Excel sheet: download it
  * with the products listed, fill it in, upload it.
  */
-export function ParameterTable({ rows, onChange, onOpen, onDownload, onUpload, working, t }: {
+export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, onChange, onOpen, onDownload, onUpload, working, t }: {
   rows: ParameterRow[];
+  /** The defaults: what a product without a value of its own runs with. They are the table's first row. */
+  shared: Params;
+  onSharedChange: (change: ParameterChange) => void;
+  /** Open the lead-time editor for a product, or (null) for the default: a lead time that varies does not fit a cell. */
+  onEditLeadTime: (sku: string | null) => void;
   onChange: (sku: string, change: ParameterChange) => void;
   onOpen: (sku: string) => void;
   onDownload: () => void;
@@ -155,7 +227,45 @@ export function ParameterTable({ rows, onChange, onOpen, onDownload, onUpload, w
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ sku, own, shared }) => (
+            {/* The defaults, each above the column it applies to: the grey figures below are these. */}
+            <tr className="inv-param-default-row">
+              <td>
+                <div className="inv-param-default-name">
+                  <strong>{t('defaultRow')}</strong>
+                  <span>{t('defaultRowHint')}</span>
+                </div>
+              </td>
+              {COLUMNS.map((column) => (
+                <td key={column.key} className="is-number">
+                  {column.key === 'leadTimeDays' ? (
+                    <LeadTimeCell
+                      config={shared.leadTimeConfig}
+                      fallback={undefined}
+                      column={column}
+                      sku=""
+                      name={t('defaultRow')}
+                      onChange={(_sku, change) => onSharedChange(change)}
+                      onEdit={() => onEditLeadTime(null)}
+                      t={t}
+                    />
+                  ) : (
+                    <span className="inv-param-lt">
+                      <Cell
+                        own={column.shown(shared)}
+                        placeholder="—"
+                        missing={false}
+                        required={column.key !== 'initialStock'}
+                        column={column}
+                        sku=""
+                        onChange={(_sku, change) => onSharedChange(change)}
+                        label={`${t('defaultRow')}: ${t(column.label)}`}
+                      />
+                    </span>
+                  )}
+                </td>
+              ))}
+            </tr>
+            {rows.map(({ sku, own, shared: fallback }) => (
               <tr key={sku}>
                 <td>
                   <div className="inv-cell-sku">
@@ -163,17 +273,24 @@ export function ParameterTable({ rows, onChange, onOpen, onDownload, onUpload, w
                   </div>
                 </td>
                 {COLUMNS.map((column) => {
-                  // A lead time that varies cannot be typed into one cell; it is set on the product's tab.
-                  const varies = column.key === 'leadTimeDays' && own.leadTimeConfig !== undefined && own.leadTimeConfig.type !== 'deterministic';
-                  const sharedShown = column.shown(shared);
+                  const sharedShown = column.shown(fallback);
                   return (
                     <td key={column.key} className="is-number">
-                      {varies ? (
-                        <button type="button" className="inv-param-varies" onClick={() => onOpen(sku)} title={t('leadTimeVariesHint')}>{t('leadTimeVaries')}</button>
+                      {column.key === 'leadTimeDays' ? (
+                        <LeadTimeCell
+                          config={own.leadTimeConfig}
+                          fallback={fallback.leadTimeConfig}
+                          column={column}
+                          sku={sku}
+                          name={sku}
+                          onChange={onChange}
+                          onEdit={() => onEditLeadTime(sku)}
+                          t={t}
+                        />
                       ) : (
                         <Cell
                           own={column.shown(own)}
-                          placeholder={sharedShown !== undefined ? t.format.number(sharedShown, 0, 2) : column.key === 'initialStock' ? '—' : t('leadTimeVaries')}
+                          placeholder={sharedShown !== undefined ? t.format.number(sharedShown, 0, 2) : '—'}
                           missing={column.key === 'initialStock' && sharedShown === undefined && column.shown(own) === undefined}
                           column={column}
                           sku={sku}

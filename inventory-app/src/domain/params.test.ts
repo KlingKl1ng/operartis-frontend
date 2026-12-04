@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PARAMS, fileGivenFields, hasOwnValues, leadTimeValuesValid, lockedFields, resolveSkuParams, withFileParams } from './params';
+import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS, fileGivenFields, hasOwnValues, leadTimeMean, leadTimeValuesValid, lockedFields, resolveSkuParams, withFileParams } from './params';
 import { batchRequest, exportRequest, simulationRequest } from './requests';
 import type { FileSkuParams, Params, SimResult, TimelineDay } from './types';
 
@@ -114,5 +114,15 @@ describe('requests to the engine', () => {
     expect(body.sku_results.map((item) => item.sku_id)).toEqual(['A']);
     expect(body.sku_results[0]).toMatchObject({ initial_stock: 77, achieved_alpha: 0.9, avg_s_t: 35, avg_S_t: 60, total_days: 2 });
     expect(body.sku_results[0].forecast_data).toEqual([{ date: '2026-01-01', p50: 10, resid_std: 2, horizon_index: 1 }]);
+  });
+});
+
+describe('lead time in days', () => {
+  it('gives the fixed value, or the mean of a lead time that varies', () => {
+    expect(leadTimeMean({ ...DEFAULT_LEAD_TIME, type: 'deterministic', deterministicValue: 14 })).toBe(14);
+    expect(leadTimeMean({ ...DEFAULT_LEAD_TIME, type: 'poisson', poissonLambda: 9.5 })).toBe(9.5);
+    expect(leadTimeMean({ ...DEFAULT_LEAD_TIME, type: 'binomial', binomialN: 20, binomialP: 0.4 })).toBeCloseTo(8);
+    expect(leadTimeMean({ ...DEFAULT_LEAD_TIME, type: 'uniform', uniformMin: 7, uniformMax: 21 })).toBe(14);
+    expect(leadTimeMean({ ...DEFAULT_LEAD_TIME, type: 'value', values: [{ value: 10, probability: 0.25 }, { value: 20, probability: 0.75 }] })).toBeCloseTo(17.5);
   });
 });

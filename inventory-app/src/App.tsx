@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FolderOpen, LayoutList, LoaderCircle, RefreshCw, Search, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FolderOpen, History, LayoutList, LoaderCircle, RefreshCw, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { SettingsModal } from '../../app-shared/SettingsModal';
 import { AppShell, EmptyWatermark } from '../../app-shared/Shell';
 import { useLang, useStoredFlag, useTheme } from '../../app-shared/hooks';
@@ -14,14 +14,15 @@ import { ActionsMenu } from './components/ActionsMenu';
 import { ForecastRunDialog } from './components/ForecastRunDialog';
 import { InputLibrary, SaveInputDialog } from './components/InputLibrary';
 import { MappingDialog } from './components/MappingDialog';
-import { KpiBar, Overview, type OverviewProduct, type ProductStatus } from './components/Overview';
+import { KpiBar, Overview, shownProducts, type OverviewProduct, type OverviewSort, type ProductStatus, type SortKey } from './components/Overview';
 import { ParameterTable, type ParameterChange, type ParameterRow } from './components/ParameterTable';
-import { Sidebar } from './components/Sidebar';
+import { ProductParametersDialog } from './components/ProductParameters';
+import { LeadTimeEditor, Sidebar, type OriginField, type ParameterFormProps } from './components/Sidebar';
 import { fromLibraryInput, parametersSignature, storedResults, toLibraryInput, type LibrarySource, type OpenedVersion } from './domain/library';
 import { DEFAULT_PARAMS, fileGivenFields, hasOwnValues, leadTimeValuesValid, lockedFields, MONTE_CARLO_RUNS, resolveSkuParams } from './domain/params';
 import { batchRequest, exportRequest, simulationRequest } from './domain/requests';
 import { newerRun, readForecastRun, type ForecastRun, type ForecastRunSummary, type SpreadBasis } from './domain/forecastRun';
-import { applySheet, fixedLeadTime, ownParams, setOwn, sheetRequest, type OwnState } from './domain/parameterSheet';
+import { applySheet, fixedLeadTime, ownParams, setOwn, sheetRequest, type OwnKey, type OwnState } from './domain/parameterSheet';
 import { forecastSpanDays } from './domain/forecastSpan';
 import { summaryRow, type SummaryRow } from './domain/summary';
 import type {
@@ -35,6 +36,17 @@ const ProductView = lazy(() => import('./components/ProductView').then((module) 
 const loadWorkbookReader = () => import('./parsing/workbook');
 
 const OVERVIEW = '__overview__';
+
+/** The values behind each group of the parameter form: what makes it a product's own, and what giving it up removes. */
+const ORIGIN_KEYS: Record<OriginField, Array<OwnKey | 'errorPersistence'>> = {
+  initialStock: ['initialStock'],
+  moq: ['moqValue'],
+  leadTime: ['leadTimeConfig'],
+  reviewPeriod: ['reviewPeriod'],
+  orderInterval: ['orderInterval'],
+  errorPersistence: ['errorPersistence'],
+  serviceLevel: ['serviceLevel', 'serviceMeasure'],
+};
 
 /** The saved input the page shows, and the parameters as they were saved. */
 interface SavedState {
@@ -104,11 +116,19 @@ export default function App() {
   const [unlocked, setUnlocked] = useState<Record<string, boolean>>({});
   // Products ticked in the overview: the ones the next run from there optimizes.
   const [selected, setSelected] = useState<string[]>([]);
+  /** The overview shows only the products that do not reach their target. */
+  const [belowTargetOnly, setBelowTargetOnly] = useState(false);
 
   // Results: the optimizer's figures per product, and one simulated run each for the day-by-day chart.
   const [simResults, setSimResults] = useState<Record<string, SimResult>>({});
   const [optimizationResults, setOptimizationResults] = useState<Record<string, OptimizationResult>>({});
   const [failures, setFailures] = useState<Record<string, string>>({});
+  /** Per product with a result: the parameters that result was made with, to tell when they have changed since. */
+  const [ranWith, setRanWith] = useState<Record<string, string>>({});
+  /** The popup with the showing product's own parameters. */
+  const [productParamsOpen, setProductParamsOpen] = useState(false);
+  /** The lead-time editor opened from the parameter table: for one product, or (sku null) for the default. */
+  const [leadTimeFor, setLeadTimeFor] = useState<{ sku: string | null } | null>(null);
   const [latestJobId, setLatestJobId] = useState<string | null>(null);
 
   // Work in progress.
@@ -120,10 +140,12 @@ export default function App() {
   const batchJob = useRef<string | null>(null);
   const busy = runningSkus.length > 0;
 
-  // Result tabs: the overview plus one tab per opened product.
-  const [openTabs, setOpenTabs] = useState<string[]>([]);
+  // What the main area shows: the overview, or the page of one product.
   const [activeTab, setActiveTab] = useState<string>(OVERVIEW);
-  /** The product whose tab is showing; null on the overview. The sidebar and the run button act on it. */
+  /** The order of the overview table; the product page steps through the products in it. */
+  const [sort, setSort] = useState<OverviewSort | null>(null);
+  const sortBy = (key: SortKey) => setSort((current) => (current?.key === key ? { key, ascending: !current.ascending } : { key, ascending: true }));
+  /** The product whose page is showing; null on the overview. The sidebar and the run button act on it. */
   const productTab = activeTab !== OVERVIEW && skus.includes(activeTab) ? activeTab : null;
 
   useEffect(() => {
@@ -143,27 +165,65 @@ export default function App() {
   const sources = useMemo(() => ({ defaults, overrides, file: fileParams }), [defaults, overrides, fileParams]);
   const paramsFor = useCallback((sku: string) => resolveSkuParams(sku, sources), [sources]);
 
-  /** A change in the sidebar: for the product whose tab is showing, otherwise for all products. */
-  const updateParams = (patch: Partial<Params>) => {
+  /** A change of parameters: for one product (its popup), otherwise for all products (the sidebar). */
+  const updateParams = (sku: string | null, patch: Partial<Params>) => {
     // An emptied stock box of a product takes its own figure away; the one for all products applies again.
-    if (productTab && 'initialStock' in patch && patch.initialStock === null) {
-      takeOwnState(setOwn(ownState, productTab, 'initialStock', null), []);
+    if (sku && 'initialStock' in patch && patch.initialStock === null) {
+      takeOwnState(setOwn(ownState, sku, 'initialStock', null), []);
       return;
     }
-    if (productTab) setOverrides((current) => ({ ...current, [productTab]: { ...current[productTab], ...patch } }));
+    if (sku) setOverrides((current) => ({ ...current, [sku]: { ...current[sku], ...patch } }));
     else setDefaults((current) => ({ ...current, ...patch }));
   };
 
-  /** Drop what was changed for the showing product and lock its file values again. */
-  const discardProductChanges = () => {
-    if (!productTab) return;
-    setOverrides(({ [productTab]: _own, ...rest }) => rest);
-    setUnlocked(({ [productTab]: _open, ...rest }) => rest);
+  /** Drop what was changed for a product and lock its file values again. */
+  const discardProductChanges = (sku: string) => {
+    setOverrides(({ [sku]: _own, ...rest }) => rest);
+    setUnlocked(({ [sku]: _open, ...rest }) => rest);
+  };
+
+  /** Give up a product's own value, so that the one for all products applies again. */
+  const resetProductValue = (sku: string, field: OriginField) => {
+    let next = ownState;
+    ORIGIN_KEYS[field].forEach((key) => {
+      if (key === 'errorPersistence') {
+        const { [key]: _dropped, ...rest } = next.overrides[sku] || {};
+        next = { ...next, overrides: { ...next.overrides, [sku]: rest } };
+      } else {
+        next = setOwn(next, sku, key, null);
+      }
+    });
+    takeOwnState(next, []);
   };
 
   // ---------- Parameters per product: the table and the Excel sheet ----------
 
   const ownState: OwnState = useMemo(() => ({ overrides, file: fileParams }), [overrides, fileParams]);
+
+  /** The parameter form as the sidebar or a product's popup shows it: for one product, or (null) for all. */
+  const parameterForm = (sku: string | null, fields: ParameterFormProps['fields'] = 'all'): ParameterFormProps => {
+    const own = sku ? ownParams(sku, ownState) : {};
+    return {
+      t,
+      product: sku,
+      fields,
+      params: sku ? paramsFor(sku) : defaults,
+      onParamsChange: (patch) => updateParams(sku, patch),
+      // Where every product has a stock figure of its own, the empty box for all products says so.
+      stockPlaceholder: !sku && skus.length > 1 && missingStock === 0 ? t('perProductShort') : undefined,
+      fileFields,
+      reportPersistence: validation?.persistence ?? null,
+      lockedFields: lockedFields(hasFile, locks),
+      unlocked: Boolean(sku && unlocked[sku]),
+      edited: Boolean(sku && hasOwnValues(sku, sources)),
+      onUnlock: () => sku && setUnlocked((current) => ({ ...current, [sku]: true })),
+      onDiscardChanges: () => sku && discardProductChanges(sku),
+      // Origin marks only where there are values for all products to inherit from.
+      origin: sku && skus.length > 1
+        ? { own: (field) => ORIGIN_KEYS[field].some((key) => own[key] !== undefined), onReset: (field) => resetProductValue(sku, field) }
+        : undefined,
+    };
+  };
 
   /** Take changed per-product values in; the products they touch count as edited by the user. */
   const takeOwnState = (next: OwnState, touched: string[]) => {
@@ -177,6 +237,17 @@ export default function App() {
       ? setOwn(ownState, sku, 'leadTimeConfig', change.value === null ? null : fixedLeadTime(change.value, paramsFor(sku).leadTimeConfig))
       : setOwn(ownState, sku, change.key, change.value);
     takeOwnState(next, [sku]);
+  };
+
+  /** A change in the table's first row: a default, for the products without a value of their own. */
+  const changeSharedParameter = (change: ParameterChange) => {
+    if (change.key === 'leadTimeDays') {
+      if (change.value !== null) updateParams(null, { leadTimeConfig: fixedLeadTime(change.value, defaults.leadTimeConfig) });
+    } else if (change.key === 'initialStock') {
+      updateParams(null, { initialStock: change.value });
+    } else if (change.value !== null) {
+      updateParams(null, { [change.key]: change.value });
+    }
   };
 
   const downloadSheet = async () => {
@@ -228,18 +299,16 @@ export default function App() {
   );
 
   const openProduct = (sku: string) => {
-    setOpenTabs((tabs) => (tabs.includes(sku) ? tabs : [...tabs, sku]));
     setActiveTab(sku);
     setMobileOpen(false);
   };
 
-  const closeTab = (sku: string) => {
-    setOpenTabs((tabs) => tabs.filter((tab) => tab !== sku));
-    if (activeTab === sku) setActiveTab(OVERVIEW);
-  };
-
   const toggleSelected = (sku: string) => setSelected((current) => (current.includes(sku) ? current.filter((item) => item !== sku) : [...current, sku]));
-  const toggleAllSelected = () => setSelected((current) => (current.length === skus.length ? [] : skus));
+  /** The header tick of the table: ticks the products it shows, or unticks them when all of them are ticked. */
+  const toggleAllSelected = (shown: string[]) => setSelected((current) => {
+    const ticked = new Set(current);
+    return shown.every((sku) => ticked.has(sku)) ? current.filter((sku) => !shown.includes(sku)) : [...current, ...shown.filter((sku) => !ticked.has(sku))];
+  });
 
   // ---------- File ----------
 
@@ -271,6 +340,7 @@ export default function App() {
     setSimResults({});
     setOptimizationResults({});
     setFailures({});
+    setRanWith({});
     setLatestJobId(null);
   };
 
@@ -317,8 +387,7 @@ export default function App() {
     });
     setValidation(source.validation);
     setSelected(source.skus);
-    // A source with a single product has no overview; its tab is the page.
-    setOpenTabs(source.skus.length === 1 ? source.skus : []);
+    // A source with a single product has no overview; its page is all there is.
     setActiveTab(source.skus.length === 1 ? source.skus[0] : OVERVIEW);
     return estimated;
   };
@@ -401,7 +470,6 @@ export default function App() {
     setValidation(null);
     setDefaults(DEFAULT_PARAMS);
     setSelected([]);
-    setOpenTabs([]);
     setActiveTab(OVERVIEW);
   };
 
@@ -463,6 +531,9 @@ export default function App() {
       const stored = storedResults(opened.result.products);
       setOptimizationResults(stored.results);
       setFailures(stored.failures);
+      // The kept result was made with the parameters of this version, which are the ones now on the page.
+      const kept = { defaults: page.defaults, overrides: page.own.overrides, file: {} };
+      setRanWith(Object.fromEntries(Object.keys(stored.results).map((sku) => [sku, JSON.stringify(resolveSkuParams(sku, kept))])));
     }
   };
 
@@ -592,10 +663,11 @@ export default function App() {
     return skus.filter((sku) => ticked.has(sku) && !hasStock(sku)).length;
   }, [productTab, selected, skus, hasStock]);
 
-  /** Optimize the run targets as one batch in the server's queue. Other products keep their results. */
-  const runOptimization = async () => {
-    const targets = runTargets;
+  /** Optimize the run targets (or the given products) as one batch in the server's queue. Other products keep their results. */
+  const runOptimization = async (only?: string[]) => {
+    const targets = only ?? runTargets;
     if (!targets.length || busy) return;
+    const madeWith = Object.fromEntries(targets.map((sku) => [sku, JSON.stringify(paramsFor(sku))]));
     if (targets.some((sku) => !leadTimeValuesValid(paramsFor(sku).leadTimeConfig))) {
       notify('warning', t('valueListInvalid'));
       return;
@@ -626,6 +698,7 @@ export default function App() {
           .map(([sku, result]) => [sku, { skuId: result.skuId, timeline: result.timeline!, metrics: result.metrics }])),
       }));
       setFailures((current) => ({ ...others(current), ...outcome.failures }));
+      setRanWith((current) => ({ ...others(current), ...Object.fromEntries(Object.keys(outcome.results).map((sku) => [sku, madeWith[sku]])) }));
       if (version) {
         attachVersionResult(version.inputId, version.versionId, outcome.jobId)
           .catch((error) => notify('warning', t('resultNotKept'), error instanceof Error ? error.message : undefined));
@@ -694,15 +767,33 @@ export default function App() {
       // A product that is running again shows no figures from its previous run.
       const row = running.has(sku) ? null : summaryRow(sku, simResults[sku], optimizationResults[sku]);
       const tuned = optimizationResults[sku]?.status === 'tuned';
+      // The parameters were changed after this result was made: it no longer belongs to what the page shows.
+      const outdated = row !== null && ranWith[sku] !== undefined && ranWith[sku] !== JSON.stringify(paramsFor(sku));
       const status: ProductStatus = running.has(sku) ? 'running' : failures[sku] ? 'failed' : !hasStock(sku) ? 'incomplete' : !row ? 'notRun' : tuned ? 'optimized' : 'untuned';
       return {
-        sku, forecastDays: forecastSpanDays(forecasts[sku] || []), status, row, failure: running.has(sku) ? undefined : failures[sku],
+        sku, forecastDays: forecastSpanDays(forecasts[sku] || []), status, row, outdated, failure: running.has(sku) ? undefined : failures[sku],
         // "Edited" means: differs from what the file gave. Without file values there is nothing to differ from.
         edited: Object.keys(fileParams).length > 0 && hasOwnValues(sku, sources), spreadBasis: bases[sku],
       };
     });
-  }, [skus, forecasts, simResults, optimizationResults, failures, runningSkus, sources, bases, hasStock, fileParams]);
+  }, [skus, forecasts, simResults, optimizationResults, failures, runningSkus, sources, bases, hasStock, fileParams, ranWith, paramsFor]);
+  /** Products whose result was made with other parameters than the ones now set; they can run again if they have stock. */
+  const outdatedSkus = useMemo(() => products.filter((product) => product.outdated && hasStock(product.sku)).map((product) => product.sku), [products, hasStock]);
+  // On a product's page only that product counts; on the overview all of them.
+  const outdatedHere = productTab ? outdatedSkus.filter((sku) => sku === productTab) : outdatedSkus;
+  /** With a single product the sidebar is that product's form; otherwise it holds the values for all products. */
+  const sidebarProduct = skus.length === 1 ? productTab : null;
   const summaryRows = products.map((product) => product.row).filter((row): row is SummaryRow => row !== null);
+  // The filter ends by itself once no product is below its target any more.
+  const belowTargetShown = belowTargetOnly && summaryRows.some((row) => !row.reached);
+  const shown = useMemo(() => shownProducts(products, sort, belowTargetShown), [products, sort, belowTargetShown]);
+  // The product page steps through the table's list; a product that is not in it (the filter leaves it out) steps through all of them.
+  const walk = useMemo(() => {
+    const inList = productTab != null && shown.some((product) => product.sku === productTab);
+    const list = inList ? shown : shownProducts(products, sort, false);
+    return { skus: list.map((product) => product.sku), filtered: inList && belowTargetShown };
+  }, [shown, products, sort, productTab, belowTargetShown]);
+  const walkIndex = productTab ? walk.skus.indexOf(productTab) : -1;
   const hasResults = Object.keys(simResults).length > 0;
   const hasFile = skus.length > 0;
   const environment = environmentLabel();
@@ -760,30 +851,22 @@ export default function App() {
             onOpenParameters={() => setParametersOpen(true)}
             busy={busy}
             hasFile={hasFile}
-            product={productTab}
-            params={productTab ? paramsFor(productTab) : defaults}
-            onParamsChange={updateParams}
-            fileFields={fileFields}
-            reportPersistence={validation?.persistence ?? null}
-            lockedFields={lockedFields(hasFile, locks)}
-            unlocked={Boolean(productTab && unlocked[productTab])}
-            edited={Boolean(productTab && hasOwnValues(productTab, sources))}
-            onUnlock={() => productTab && setUnlocked((current) => ({ ...current, [productTab]: true }))}
-            onDiscardChanges={discardProductChanges}
+            form={parameterForm(sidebarProduct, sidebarProduct ? 'all' : 'policy')}
           />
         )}
         sidebarFooter={hasFile && (
           <>
-            <div className={`inv-run-status is-${busy ? 'running' : missingStock > 0 ? 'warning' : optimizedCount > 0 ? 'ok' : 'idle'}`} role="status" aria-live="polite">
+            <div className={`inv-run-status is-${busy ? 'running' : missingStock > 0 || outdatedHere.length > 0 ? 'warning' : optimizedCount > 0 ? 'ok' : 'idle'}`} role="status" aria-live="polite">
               <i aria-hidden="true" />
               <span>
                 {busy ? statusText
                   : missingStock > 0 ? t('withoutStockCount', t.format.number(missingStock, 0, 0))
+                    : outdatedHere.length > 0 ? t('outdatedCount', t.format.number(outdatedHere.length, 0, 0))
                     : optimizedCount > 0 ? t('optimizedCount', t.format.number(optimizedCount, 0, 0), t.format.number(skus.length, 0, 0))
                       : t('readyToOptimize')}
               </span>
             </div>
-            <button className="inv-run-button" type="button" onClick={runOptimization} disabled={runDisabled} title={runHint}>
+            <button className={`inv-run-button ${outdatedHere.length > 0 && !busy ? 'is-attention' : ''}`} type="button" onClick={() => void runOptimization()} disabled={runDisabled} title={runHint}>
               {busy ? <LoaderCircle className="inv-spin" size={16} /> : <Sparkles size={16} />}
               <span>{busy ? t('optimizing') : runLabel}</span>
             </button>
@@ -792,7 +875,7 @@ export default function App() {
         rail={(
           <>
             <button className="ops-rail-button" type="button" onClick={() => setLibraryOpen(true)} disabled={busy} title={t('inputData')} aria-label={t('inputData')}><FolderOpen size={18} /></button>
-            <button className="ops-rail-button is-primary" type="button" onClick={runOptimization} disabled={runDisabled} title={runHint} aria-label={runHint}>
+            <button className="ops-rail-button is-primary" type="button" onClick={() => void runOptimization()} disabled={runDisabled} title={runHint} aria-label={runHint}>
               <Search size={18} />
             </button>
           </>
@@ -809,6 +892,15 @@ export default function App() {
                 <button className="ops-icon-button" type="button" onClick={() => setDismissedRun(newerForecast.forecast_run_id)} aria-label={t('close')} title={t('close')}><X size={15} /></button>
               </div>
             )}
+            {hasFile && outdatedHere.length > 0 && !busy && (
+              <div className="inv-status-bar inv-notice" role="status">
+                <History size={14} aria-hidden="true" />
+                <span className="inv-status-text">
+                  {productTab ? t('outdatedProductHint') : t('outdatedHint', t.format.number(outdatedHere.length, 0, 0))}
+                </span>
+                <button className="ops-button is-small" type="button" onClick={() => void runOptimization(outdatedHere)}>{t('optimizeAgain')}</button>
+              </div>
+            )}
             {statusText && (
               <div className="inv-status-bar" role="status">
                 <span className="ops-pill is-gold">{t('running')}</span>
@@ -823,23 +915,41 @@ export default function App() {
             )}
             {hasFile && (
               <div className="inv-tab-row">
-                <div className="inv-tabs" role="tablist">
-                  {skus.length > 1 && (
-                    <button type="button" role="tab" aria-selected={activeTab === OVERVIEW} className={activeTab === OVERVIEW ? 'is-active' : ''} onClick={() => setActiveTab(OVERVIEW)}>
-                      <LayoutList size={14} /> {t('overview')}
+                {/* Where the page is: the overview, or one product of it, with steps to the previous and the next one in the table's order. */}
+                <nav className="inv-crumbs" aria-label={t('overview')}>
+                  {skus.length > 1 && (productTab ? (
+                    <button type="button" className="inv-crumb" onClick={() => setActiveTab(OVERVIEW)} aria-label={t('overview')} title={t('overview')}><LayoutList size={14} /> <span className="inv-crumb-label">{t('overview')}</span></button>
+                  ) : (
+                    <span className="inv-crumb is-active" aria-current="page"><LayoutList size={14} /> {t('overview')}</span>
+                  ))}
+                  {productTab && skus.length > 1 && (
+                    <>
+                      <ChevronRight className="inv-crumb-sep" size={14} aria-hidden="true" />
+                      <select className="inv-crumb is-active inv-crumb-select" value={productTab} onChange={(event) => openProduct(event.target.value)} aria-label={t('chooseProduct')} title={t('chooseProduct')}>
+                        {walk.skus.map((sku) => <option key={sku} value={sku}>{sku}</option>)}
+                      </select>
+                      <span className="inv-walk">
+                        <button type="button" disabled={walkIndex <= 0} onClick={() => openProduct(walk.skus[walkIndex - 1])} aria-label={t('previousProduct')} title={t('previousProduct')}><ChevronLeft size={16} /></button>
+                        <span className="inv-walk-count">
+                          {t.format.number(walkIndex + 1, 0, 0)} / {t.format.number(walk.skus.length, 0, 0)}
+                          {walk.filtered && <span className="inv-walk-note"> · {t('targetMissed')}</span>}
+                        </span>
+                        <button type="button" disabled={walkIndex >= walk.skus.length - 1} onClick={() => openProduct(walk.skus[walkIndex + 1])} aria-label={t('nextProduct')} title={t('nextProduct')}><ChevronRight size={16} /></button>
+                      </span>
+                    </>
+                  )}
+                  {productTab && skus.length === 1 && <span className="inv-crumb is-active" aria-current="page">{productTab}</span>}
+                  {productTab && skus.length > 1 && (
+                    <button type="button" className="inv-crumb inv-crumb-action" onClick={() => setProductParamsOpen(true)} aria-label={t('productParameters')} title={t('productParametersOf', productTab)}>
+                      <SlidersHorizontal size={14} /> <span className="inv-crumb-label">{t('productParameters')}</span>
+                      {Object.keys(ownParams(productTab, ownState)).length > 0 && <i className="inv-dot is-own" title={t('originOwnHint')} aria-hidden="true" />}
                     </button>
                   )}
-                  {openTabs.map((sku) => (
-                    <span key={sku} className={`inv-tab ${activeTab === sku ? 'is-active' : ''}`}>
-                      <button type="button" role="tab" aria-selected={activeTab === sku} onClick={() => openProduct(sku)} title={sku}>{sku}</button>
-                      {skus.length > 1 && <button type="button" className="inv-tab-close" onClick={() => closeTab(sku)} aria-label={`${t('closeTab')}: ${sku}`}><X size={12} /></button>}
-                    </span>
-                  ))}
-                </div>
+                </nav>
                 <ActionsMenu canExport={hasResults && !busy} exporting={exporting} canReset={!busy} onExport={exportResults} onSaveAs={() => setSaveDialogOpen(true)} onUpdateForecast={askForecastUpdate} onReset={resetAll} t={t} />
               </div>
             )}
-            {hasFile && activeTab === OVERVIEW && <KpiBar rows={summaryRows} t={t} />}
+            {hasFile && activeTab === OVERVIEW && <KpiBar rows={summaryRows} filtered={belowTargetShown} onFilter={() => setBelowTargetOnly(!belowTargetShown)} t={t} />}
           </>
         )}
       >
@@ -860,7 +970,7 @@ export default function App() {
           />
           </Suspense>
         ) : (
-          <Overview products={products} selected={selected} onToggle={toggleSelected} onToggleAll={toggleAllSelected} onOpen={openProduct} onFixStock={() => setParametersOpen(true)} t={t} />
+          <Overview all={products} products={shown} sort={sort} onSort={sortBy} selected={selected} onToggle={toggleSelected} onToggleAll={toggleAllSelected} filtered={belowTargetShown} onClearFilter={() => setBelowTargetOnly(false)} onOpen={openProduct} onFixStock={() => setParametersOpen(true)} t={t} />
         )}
       </AppShell>
 
@@ -895,11 +1005,17 @@ export default function App() {
           onClose={() => setLibraryOpen(false)}
         />
       )}
+      {productParamsOpen && productTab && skus.length > 1 && (
+        <ProductParametersDialog product={productTab} form={parameterForm(productTab)} onClose={() => setProductParamsOpen(false)} t={t} />
+      )}
       {parametersOpen && hasFile && (
-        <Modal title={t('parameterTableTitle')} onClose={() => setParametersOpen(false)} closeLabel={t('close')} width={1040}>
+        <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor) setParametersOpen(false); }} closeLabel={t('close')} width={1040}>
           <div className="inv-param-modal">
             <ParameterTable
               rows={parameterRows}
+              shared={defaults}
+              onSharedChange={changeSharedParameter}
+              onEditLeadTime={(sku) => setLeadTimeFor({ sku })}
               onChange={changeParameter}
               onOpen={(sku) => { setParametersOpen(false); openProduct(sku); }}
               onDownload={downloadSheet}
@@ -910,6 +1026,38 @@ export default function App() {
           </div>
         </Modal>
       )}
+      {leadTimeFor && (() => {
+        // One editor for every lead time of the table: the default's, or a product's own.
+        const { sku } = leadTimeFor;
+        const hasOwn = sku !== null && ownParams(sku, ownState).leadTimeConfig !== undefined;
+        return (
+          <Modal
+            title={sku === null ? t('defaultLeadTime') : t('leadTimeOf', sku)}
+            onClose={() => setLeadTimeFor(null)}
+            closeLabel={t('close')}
+            width={380}
+            footer={(
+              <>
+                {hasOwn && (
+                  <button className="ops-button is-quiet" type="button" onClick={() => sku !== null && resetProductValue(sku, 'leadTime')}>{t('useDefaultValue')}</button>
+                )}
+                <button className="ops-button is-primary" type="button" onClick={() => setLeadTimeFor(null)}>{t('done')}</button>
+              </>
+            )}
+          >
+            <div className="inv-product-params" key={sku ?? ''}>
+              <p className="inv-hint">{t(sku === null ? 'defaultLeadTimeHint' : hasOwn ? 'leadTimeOwnHint' : 'leadTimeInheritedHint')}</p>
+              <LeadTimeEditor
+                config={sku === null ? defaults.leadTimeConfig : paramsFor(sku).leadTimeConfig}
+                lock={undefined}
+                t={t}
+                // As with a number typed into the table: the product gets a value of its own.
+                onChange={(leadTimeConfig) => (sku === null ? updateParams(null, { leadTimeConfig }) : takeOwnState(setOwn(ownState, sku, 'leadTimeConfig', leadTimeConfig), [sku]))}
+              />
+            </div>
+          </Modal>
+        );
+      })()}
       {saveDialogOpen && (
         <SaveInputDialog
           suggested={(saved ? `${saved.name} (2)` : (filename || '').replace(/\.[A-Za-z0-9]+$/, '')).slice(0, 120)}

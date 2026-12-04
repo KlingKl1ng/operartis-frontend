@@ -305,6 +305,8 @@ function PolicyCard({ policy, t }: { policy: OptimizationResult; t: Translator }
           ? <strong><CircleCheck size={14} aria-hidden="true" />{t('optimalPolicyFound')}</strong>
           : <strong className="is-warn" title={t(policy.status === 'forecast_too_short' ? 'forecastTooShortHint' : 'targetNotReachableHint')}><TriangleAlert size={14} aria-hidden="true" />{t(policy.status === 'forecast_too_short' ? 'forecastTooShort' : 'targetNotReachable')}</strong>}
         {fewCycles && <span className="inv-policy-note" title={t('fewCyclesHint')}>{t('fewCycles', t.format.number(policy.judgedCyclesPerRun, 0, 1))}</span>}
+        {/* What the figures below are: averages, unlike the single run played back further down. */}
+        <span className="inv-policy-basis">{t('avgOfRuns', t.format.number(MONTE_CARLO_RUNS, 0, 0))}</span>
       </div>
       {/* Labels keep their case: (s) and (S) are different things. */}
       <dl>
@@ -319,12 +321,16 @@ function PolicyCard({ policy, t }: { policy: OptimizationResult; t: Translator }
   );
 }
 
+/** The view last chosen for the run: kept while stepping from product to product. The chart comes first. */
+let lastView: 'chart' | 'table' = 'chart';
+
 /** One product: the policy found, today's figures, the run as a chart or table, and playback. */
 export function ProductView({ t, dark, result, policy, running, failure, onReload, reloading }: ProductViewProps) {
   const [currentDay, setCurrentDay] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(200);
-  const [view, setView] = useState<'chart' | 'table'>('table');
+  const [view, setViewState] = useState<'chart' | 'table'>(lastView);
+  const setView = (next: 'chart' | 'table') => { lastView = next; setViewState(next); };
   const timeline = result?.timeline;
   const days = timeline?.length || 0;
 
@@ -386,12 +392,14 @@ export function ProductView({ t, dark, result, policy, running, failure, onReloa
           {metrics && (
             <div className="inv-run-metrics" title={metrics.warmup_days == null ? t('thisRunHint') : `${t('thisRunHint')}. ${t('warmupExcluded', metrics.warmup_days)}`}>
               {/* Figures of this run after the warm-up, counted as the optimizer and the policy card count them: Alpha per replenishment cycle, Beta per unit of demand. */}
+              {/* Named as one run, so that they are not read as the averages in the policy card above. */}
+              <em className="inv-run-label">{t('oneRunLabel')}</em>
               {share('Alpha', metrics.alpha_cycle ?? metrics.alpha_steady)}
               {share('Beta', metrics.beta_steady)}
               <div><span>{t('avgInv')}:</span><strong>{t.format.number(metrics.avgInventory, 0, 0)}</strong></div>
             </div>
           )}
-          <Segmented value={view} onChange={setView} options={[{ value: 'table', label: t('table') }, { value: 'chart', label: t('chart') }]} ariaLabel={t('view')} />
+          <Segmented value={view} onChange={setView} options={[{ value: 'chart', label: t('chart') }, { value: 'table', label: t('table') }]} ariaLabel={t('view')} />
         </div>
         {/* The day the playback bar points at. */}
         <DayTiles day={day} t={t} />

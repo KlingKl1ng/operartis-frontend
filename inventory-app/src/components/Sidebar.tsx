@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { FolderOpen, Lock, LockOpen, Plus, Save, Table2, Trash2, Upload } from 'lucide-react';
+import { FolderOpen, Lock, LockOpen, Plus, Save, Table2, Trash2, Undo2, Upload } from 'lucide-react';
 import { SectionLabel } from '../../../app-shared/ui';
-import { ERROR_PERSISTENCE, leadTimeProbabilitySum, leadTimeValuesValid, ORDER_INTERVALS, REVIEW_PERIODS, SERVICE_LEVEL } from '../domain/params';
+import { ERROR_PERSISTENCE, leadTimeMean, leadTimeProbabilitySum, leadTimeValuesValid, ORDER_INTERVALS, REVIEW_PERIODS, SERVICE_LEVEL } from '../domain/params';
 import type { LeadTimeConfig, LeadTimeType, Params } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
@@ -128,12 +128,41 @@ function FromFile({ t }: { t: Translator }) {
   return <input className="ops-input" value={t('fromFile')} disabled readOnly />;
 }
 
-function Field({ label, lock, t, children }: { label: string; lock?: FileLock; t?: Translator; children: ReactNode }) {
+/** The parameters a product can have of its own, as the form groups them. */
+export type OriginField = 'initialStock' | 'moq' | 'leadTime' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel';
+
+/** For one product: which values are its own, and how one goes back to the value for all products. */
+export interface ProductOrigin {
+  own: (field: OriginField) => boolean;
+  onReset: (field: OriginField) => void;
+}
+
+/**
+ * On a product's form, says where a value comes from: the product's own, or
+ * the one for all products. An own value that is not locked can be given up.
+ */
+function OriginMark({ field, origin, locked, t }: { field: OriginField; origin?: ProductOrigin; locked?: boolean; t: Translator }) {
+  if (!origin) return null;
+  if (!origin.own(field)) return <em className="inv-origin" title={t('originSharedHint')}>{t('originShared')}</em>;
+  return (
+    <em className="inv-origin is-own" title={t('originOwnHint')}>
+      {t('originOwn')}
+      {!locked && (
+        <button type="button" title={t('useSharedValue')} aria-label={t('useSharedValue')} onClick={(event) => { event.preventDefault(); origin.onReset(field); }}>
+          <Undo2 size={11} />
+        </button>
+      )}
+    </em>
+  );
+}
+
+function Field({ label, lock, t, origin, children }: { label: string; lock?: FileLock; t?: Translator; origin?: ReactNode; children: ReactNode }) {
   return (
     <label className="ops-field">
       <span>
         {upper(label)}
         {t && <LockMark lock={lock} t={t} />}
+        {origin}
       </span>
       {children}
     </label>
@@ -148,22 +177,18 @@ const LEAD_TIME_TYPES: Array<{ type: LeadTimeType; label: TextKey }> = [
   { type: 'uniform', label: 'discreteUniform' },
 ];
 
-function LeadTimeEditor({ config, onChange, lock, t }: { config: LeadTimeConfig; onChange: (config: LeadTimeConfig) => void; lock: FileLock; t: Translator }) {
+export function LeadTimeEditor({ config, onChange, lock, origin, t }: { config: LeadTimeConfig; onChange: (config: LeadTimeConfig) => void; lock: FileLock; origin?: ReactNode; t: Translator }) {
   const disabled = lock === 'locked';
   const set = (patch: Partial<LeadTimeConfig>) => onChange({ ...config, ...patch });
-  const expected = config.type === 'binomial'
-    ? config.binomialN * config.binomialP
-    : config.type === 'uniform'
-      ? (config.uniformMin + config.uniformMax) / 2
-      : config.type === 'value'
-        ? config.values.reduce((sum, item) => sum + item.value * item.probability, 0)
-        : null;
+  // A fixed lead time and a Poisson one state their days themselves.
+  const expected = config.type === 'binomial' || config.type === 'uniform' || config.type === 'value' ? leadTimeMean(config) : null;
 
   return (
     <div className="inv-leadtime">
       <div className="ops-field-label">
         {t('leadTime')}
         <LockMark lock={lock} t={t} />
+        {origin}
       </div>
       {/* A type that needs one number shares its row with it. */}
       <div className={config.type === 'deterministic' || config.type === 'poisson' ? 'inv-grid-2' : undefined}>
@@ -270,6 +295,7 @@ function Slider({
   step,
   presets,
   format,
+  valueLabel,
   disabled,
   ariaLabel,
 }: {
@@ -280,12 +306,17 @@ function Slider({
   step: number;
   presets: readonly number[];
   format: (value: number) => string;
+  /** The set value in figures, shown at the end of the slider. */
+  valueLabel?: string;
   disabled?: boolean;
   ariaLabel: string;
 }) {
   return (
     <div className="inv-slider">
-      <input type="range" min={min} max={max} step={step} value={value} disabled={disabled} aria-label={ariaLabel} onChange={(event) => onChange(parseFloat(event.target.value))} />
+      <div className="inv-slider-row">
+        <input type="range" min={min} max={max} step={step} value={value} disabled={disabled} aria-label={ariaLabel} onChange={(event) => onChange(parseFloat(event.target.value))} />
+        {valueLabel && <b className="inv-field-value">{valueLabel}</b>}
+      </div>
       <div className="inv-presets">
         {presets.map((preset) => (
           <button key={preset} type="button" className={Math.abs(preset - value) < 1e-9 ? 'is-active' : ''} disabled={disabled} onClick={() => onChange(preset)}>
@@ -323,10 +354,26 @@ export interface SidebarProps {
   onOpenParameters: () => void;
   busy: boolean;
   hasFile: boolean;
+  /** The policy parameters below the source card. */
+  form: ParameterFormProps;
+}
+
+export interface ParameterFormProps {
+  t: Translator;
   /** The product whose parameters are shown; null means the values for all products. */
   product: string | null;
+  /** For a product: which values are its own. Without it the form shows no origin marks. */
+  origin?: ProductOrigin;
+  /**
+   * Which values the form shows: all of them (one product), or only the policy
+   * settings that are normally the same for all products (the sidebar). The
+   * defaults for product data are the first row of the parameter table.
+   */
+  fields?: 'all' | 'policy';
   params: Params;
   onParamsChange: (patch: Partial<Params>) => void;
+  /** What an empty stock box shows (the form for all products): the figures are given per product. */
+  stockPlaceholder?: string;
   /** The parameters the uploaded file gives; they differ per product. */
   fileFields: FieldFlags;
   /** The error persistence estimated from the forecast report's past forecast errors, if it has any. */
@@ -341,15 +388,159 @@ export interface SidebarProps {
   onDiscardChanges: () => void;
 }
 
-export function Sidebar(props: SidebarProps) {
-  const { t, params, fileFields, unlocked, edited, product } = props;
-  const anyFromFile = Object.values(fileFields).some(Boolean);
+/**
+ * The policy parameters as a form: the values for all products (in the sidebar),
+ * or the ones of a single product (in its popup), where each value says whether
+ * it is the product's own.
+ */
+export function ParameterForm(props: ParameterFormProps) {
+  const { t, params, fileFields, unlocked, edited, product, origin } = props;
+  const fields = props.fields ?? 'all';
+  const showData = fields !== 'policy';
+  // On a product's form: whether a value is the product's own or the shared one.
+  const mark = (field: OriginField, locked?: boolean) => <OriginMark field={field} origin={origin} locked={locked} t={t} />;
+  const shownFileFields: Array<keyof FieldFlags> = [
+    ...(showData ? ['initialStock', 'moq', 'leadTime'] as const : []),
+    'reviewPeriod', 'serviceLevel',
+  ];
+  const anyFromFile = shownFileFields.some((field) => fileFields[field]);
+  // In the sidebar every setting takes a full row, so its name and its reach fit on one line.
+  const pair = fields === 'policy' ? 'inv-stack' : 'inv-grid-2';
   const anyLocked = (Object.keys(fileFields) as Array<keyof FieldFlags>).some((field) => fileFields[field] && props.lockedFields[field]);
   const lock = (field: keyof FieldFlags): FileLock => (
     !fileFields[field] ? undefined : !product ? 'file' : props.lockedFields[field] && !unlocked ? 'locked' : 'open'
   );
   const fixed = (field: keyof FieldFlags) => lock(field) === 'locked' || lock(field) === 'file';
   const perProduct = (field: keyof FieldFlags) => lock(field) === 'file';
+
+  return (
+    <>
+        {!product && anyFromFile && (
+          <div className="inv-lock-hint">
+            <Lock size={12} />
+            <span>{t('fileValuesHint')}</span>
+          </div>
+        )}
+        {product && (anyLocked || edited) && (
+          <div className={`inv-lock-hint ${unlocked || edited ? 'is-open' : ''}`}>
+            {unlocked || !anyLocked ? <LockOpen size={12} /> : <Lock size={12} />}
+            <span>{t(unlocked ? 'unlockedHint' : anyLocked ? 'lockedHint' : 'editedHint')}</span>
+            {anyLocked && !unlocked && (
+              <button className="ops-button is-quiet is-small" type="button" onClick={props.onUnlock} title={t('unlockValuesHint')}>{t('unlockValues')}</button>
+            )}
+            {(unlocked || edited) && (
+              <button className="ops-button is-quiet is-small" type="button" onClick={props.onDiscardChanges} title={t('discardChangesHint')}>{t('discardChanges')}</button>
+            )}
+          </div>
+        )}
+
+        {showData && (
+        <>
+        <div className="inv-grid-2">
+          <Field label={t('initialStock')} lock={lock('initialStock')} t={t} origin={mark('initialStock', fixed('initialStock'))}>
+            {perProduct('initialStock')
+              ? <FromFile t={t} />
+              : <OptionalNumberField value={params.initialStock} min={0} disabled={fixed('initialStock')} placeholder={props.stockPlaceholder ?? '—'} title={product ? undefined : t('perProduct')} onCommit={(initialStock) => props.onParamsChange({ initialStock })} />}
+          </Field>
+          <Field label={t('minOrderQty')} lock={lock('moq')} t={t} origin={mark('moq', fixed('moq'))}>
+            {perProduct('moq')
+              ? <FromFile t={t} />
+              : <NumberField value={params.moqValue} min={0} disabled={fixed('moq')} onCommit={(moqValue) => props.onParamsChange({ moqValue })} />}
+          </Field>
+        </div>
+
+        {perProduct('leadTime') ? (
+          <div className="inv-leadtime">
+            <div className="ops-field-label">
+              {t('leadTime')}
+              <LockMark lock="file" t={t} />
+            </div>
+            <FromFile t={t} />
+          </div>
+        ) : (
+          <LeadTimeEditor config={params.leadTimeConfig} lock={lock('leadTime')} origin={mark('leadTime', fixed('leadTime'))} t={t} onChange={(leadTimeConfig) => props.onParamsChange({ leadTimeConfig })} />
+        )}
+        </>
+        )}
+
+        <div className={pair}>
+          <Field label={t('reviewPeriodShort')} lock={lock('reviewPeriod')} t={t} origin={perProduct('reviewPeriod') ? null : mark('reviewPeriod', fixed('reviewPeriod'))}>
+            {perProduct('reviewPeriod') ? <FromFile t={t} /> : (
+              <select className="ops-select" value={params.reviewPeriod} disabled={fixed('reviewPeriod')} onChange={(event) => props.onParamsChange({ reviewPeriod: parseInt(event.target.value, 10) })}>
+                {/* A period read from the file that is not one of the four choices is still shown. */}
+                {[...new Set([...REVIEW_PERIODS, params.reviewPeriod])].sort((a, b) => a - b).map((days) => (
+                  <option key={days} value={days}>{daysLabel(days, t)}</option>
+                ))}
+              </select>
+            )}
+          </Field>
+          {/* How often to order: a whole number of reviews, shown in days. It sets the order size, the gap between s and S. */}
+          <Field label={t('orderInterval')} lock={undefined} t={t} origin={mark('orderInterval')}>
+            {perProduct('reviewPeriod') ? (
+              <select className="ops-select" value={params.orderInterval} title={t('orderIntervalHint')} onChange={(event) => props.onParamsChange({ orderInterval: parseInt(event.target.value, 10) })}>
+                {/* The review period R differs per product, so the interval cannot be given in days here. */}
+                {[...new Set([...ORDER_INTERVALS, params.orderInterval])].sort((a, b) => a - b).map((reviews) => (
+                  <option key={reviews} value={reviews}>{`${t.format.number(reviews, 0, 0)} × R`}</option>
+                ))}
+              </select>
+            ) : (
+              <select className="ops-select" value={params.orderInterval} title={t('orderIntervalHint')} onChange={(event) => props.onParamsChange({ orderInterval: parseInt(event.target.value, 10) })}>
+                {[...new Set([...ORDER_INTERVALS, params.orderInterval])].sort((a, b) => a - b).map((reviews) => (
+                  <option key={reviews} value={reviews}>{daysLabel(reviews * params.reviewPeriod, t)}</option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
+
+        {/* How strongly a day's forecast error carries over into the next day. */}
+        <Field label={t('errorPersistence')} lock={undefined} t={t} origin={mark('errorPersistence')}>
+          <select className="ops-select" value={params.errorPersistence} title={t('errorPersistenceHint')} onChange={(event) => props.onParamsChange({ errorPersistence: parseFloat(event.target.value) })}>
+            {[...new Set([...ERROR_PERSISTENCE, params.errorPersistence, ...(props.reportPersistence != null ? [props.reportPersistence] : [])])].sort((a, b) => a - b).map((share) => (
+              <option key={share} value={share}>
+                {share === props.reportPersistence ? t('persistenceFromReport') : PERSISTENCE_LABEL[share] ? t(PERSISTENCE_LABEL[share]) : t('persistenceOwn')}
+                {share > 0 || share === props.reportPersistence ? ` (${t.format.number(share, 0, 2)})` : ''}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <div className="ops-field">
+          <span>
+            {upper(t('targetServiceLevelPlain'))}
+            {/* What the target counts: cycles without a stockout (α) or demand delivered from stock (β). */}
+            <span className="inv-measure" role="group" aria-label={t('targetMeasure')}>
+              {(['cycle', 'fill'] as const).map((measure) => (
+                <button key={measure} type="button" className={params.serviceMeasure === measure ? 'is-active' : ''} aria-pressed={params.serviceMeasure === measure} title={t(measure === 'cycle' ? 'measureCycleHint' : 'measureFillHint')} onClick={() => props.onParamsChange({ serviceMeasure: measure })}>
+                  {measure === 'cycle' ? 'α' : 'β'}
+                </button>
+              ))}
+            </span>
+            <LockMark lock={lock('serviceLevel')} t={t} />
+            {perProduct('serviceLevel') ? null : mark('serviceLevel', fixed('serviceLevel'))}
+          </span>
+          {perProduct('serviceLevel') ? <FromFile t={t} /> : (
+            <Slider
+              value={Math.round(params.serviceLevel * 1000) / 10}
+              min={SERVICE_LEVEL.min}
+              max={SERVICE_LEVEL.max}
+              step={SERVICE_LEVEL.step}
+              presets={SERVICE_LEVEL.presets}
+              format={(value) => `${t.format.number(value, 0, 1)}%`}
+              valueLabel={`${t.format.fixed(params.serviceLevel * 100, 1)}%`}
+              disabled={fixed('serviceLevel')}
+              ariaLabel={t('targetServiceLevel')}
+              onChange={(value) => props.onParamsChange({ serviceLevel: value / 100 })}
+            />
+          )}
+        </div>
+    </>
+  );
+}
+
+export function Sidebar(props: SidebarProps) {
+  const { t } = props;
+  const { product } = props.form;
 
   return (
     <>
@@ -378,14 +569,17 @@ export function Sidebar(props: SidebarProps) {
                 </span>
               </div>
               <div className="inv-source-actions">
-                <button className="inv-source-action" type="button" onClick={props.onOpenLibrary} disabled={props.busy} title={t('inputData')} aria-label={t('inputData')}>
-                  <FolderOpen size={14} />
+                <button className="inv-source-action" type="button" onClick={props.onOpenLibrary} disabled={props.busy} title={t('inputData')}>
+                  <FolderOpen size={14} aria-hidden="true" />
+                  <span>{t('sourceActionData')}</span>
                 </button>
-                <button className="inv-source-action" type="button" onClick={props.onOpenParameters} title={t('parameterTableTitle')} aria-label={t('parameterTableTitle')}>
-                  <Table2 size={14} />
+                <button className="inv-source-action" type="button" onClick={props.onOpenParameters} title={t('parameterTableTitle')}>
+                  <Table2 size={14} aria-hidden="true" />
+                  <span>{t('parameters')}</span>
                 </button>
-                <button className="inv-source-action" type="button" onClick={props.onSave} disabled={props.busy || props.saving || (props.saved !== null && !props.dirty)} title={t('save')} aria-label={t('save')}>
-                  <Save size={14} />
+                <button className="inv-source-action" type="button" onClick={props.onSave} disabled={props.busy || props.saving || (props.saved !== null && !props.dirty)} title={t('save')}>
+                  <Save size={14} aria-hidden="true" />
+                  <span>{t('save')}</span>
                 </button>
               </div>
             </>
@@ -403,128 +597,14 @@ export function Sidebar(props: SidebarProps) {
       // Remounted per product so a half-typed number never carries over to another product.
       <section key={product ?? ''}>
         <SectionLabel>{t('parameters')}</SectionLabel>
-        {props.hasFile && props.productCount > 1 && (
-          <div className={`inv-scope ${product ? 'is-product' : ''}`}>
+        {props.productCount > 1 && (
+          <div className="inv-scope">
             <span>{t('appliesTo')}</span>
-            <strong title={product ?? undefined}>{product ?? t('allProducts')}</strong>
+            <strong>{t('allProducts')}</strong>
           </div>
         )}
         <div className="inv-policy-pill">{t('stochasticPolicy')}</div>
-
-        {!product && anyFromFile && (
-          <div className="inv-lock-hint">
-            <Lock size={12} />
-            <span>{t('fileValuesHint')}</span>
-          </div>
-        )}
-        {product && (anyLocked || edited) && (
-          <div className={`inv-lock-hint ${unlocked || edited ? 'is-open' : ''}`}>
-            {unlocked || !anyLocked ? <LockOpen size={12} /> : <Lock size={12} />}
-            <span>{t(unlocked ? 'unlockedHint' : anyLocked ? 'lockedHint' : 'editedHint')}</span>
-            {anyLocked && !unlocked && (
-              <button className="ops-button is-quiet is-small" type="button" onClick={props.onUnlock} title={t('unlockValuesHint')}>{t('unlockValues')}</button>
-            )}
-            {(unlocked || edited) && (
-              <button className="ops-button is-quiet is-small" type="button" onClick={props.onDiscardChanges} title={t('discardChangesHint')}>{t('discardChanges')}</button>
-            )}
-          </div>
-        )}
-
-        <div className="inv-grid-2">
-          <Field label={t('initialStock')} lock={lock('initialStock')} t={t}>
-            {perProduct('initialStock')
-              ? <FromFile t={t} />
-              : <OptionalNumberField value={params.initialStock} min={0} disabled={fixed('initialStock')} placeholder="—" title={product ? undefined : t('perProduct')} onCommit={(initialStock) => props.onParamsChange({ initialStock })} />}
-          </Field>
-          <Field label={t('minOrderQty')} lock={lock('moq')} t={t}>
-            {perProduct('moq')
-              ? <FromFile t={t} />
-              : <NumberField value={params.moqValue} min={0} disabled={fixed('moq')} onCommit={(moqValue) => props.onParamsChange({ moqValue })} />}
-          </Field>
-        </div>
-
-        {perProduct('leadTime') ? (
-          <div className="inv-leadtime">
-            <div className="ops-field-label">
-              {t('leadTime')}
-              <LockMark lock="file" t={t} />
-            </div>
-            <FromFile t={t} />
-          </div>
-        ) : (
-          <LeadTimeEditor config={params.leadTimeConfig} lock={lock('leadTime')} t={t} onChange={(leadTimeConfig) => props.onParamsChange({ leadTimeConfig })} />
-        )}
-
-        <div className="inv-grid-2">
-          <Field label={t('reviewPeriodShort')} lock={lock('reviewPeriod')} t={t}>
-            {perProduct('reviewPeriod') ? <FromFile t={t} /> : (
-              <select className="ops-select" value={params.reviewPeriod} disabled={fixed('reviewPeriod')} onChange={(event) => props.onParamsChange({ reviewPeriod: parseInt(event.target.value, 10) })}>
-                {/* A period read from the file that is not one of the four choices is still shown. */}
-                {[...new Set([...REVIEW_PERIODS, params.reviewPeriod])].sort((a, b) => a - b).map((days) => (
-                  <option key={days} value={days}>{daysLabel(days, t)}</option>
-                ))}
-              </select>
-            )}
-          </Field>
-          {/* How often to order: a whole number of reviews, shown in days. It sets the order size, the gap between s and S. */}
-          <Field label={t('orderInterval')} lock={undefined} t={t}>
-            {perProduct('reviewPeriod') ? (
-              <select className="ops-select" value={params.orderInterval} title={t('orderIntervalHint')} onChange={(event) => props.onParamsChange({ orderInterval: parseInt(event.target.value, 10) })}>
-                {/* The review period R differs per product, so the interval cannot be given in days here. */}
-                {[...new Set([...ORDER_INTERVALS, params.orderInterval])].sort((a, b) => a - b).map((reviews) => (
-                  <option key={reviews} value={reviews}>{`${t.format.number(reviews, 0, 0)} × R`}</option>
-                ))}
-              </select>
-            ) : (
-              <select className="ops-select" value={params.orderInterval} title={t('orderIntervalHint')} onChange={(event) => props.onParamsChange({ orderInterval: parseInt(event.target.value, 10) })}>
-                {[...new Set([...ORDER_INTERVALS, params.orderInterval])].sort((a, b) => a - b).map((reviews) => (
-                  <option key={reviews} value={reviews}>{daysLabel(reviews * params.reviewPeriod, t)}</option>
-                ))}
-              </select>
-            )}
-          </Field>
-        </div>
-
-        {/* How strongly a day's forecast error carries over into the next day. */}
-        <Field label={t('errorPersistence')} lock={undefined} t={t}>
-          <select className="ops-select" value={params.errorPersistence} title={t('errorPersistenceHint')} onChange={(event) => props.onParamsChange({ errorPersistence: parseFloat(event.target.value) })}>
-            {[...new Set([...ERROR_PERSISTENCE, params.errorPersistence, ...(props.reportPersistence != null ? [props.reportPersistence] : [])])].sort((a, b) => a - b).map((share) => (
-              <option key={share} value={share}>
-                {share === props.reportPersistence ? t('persistenceFromReport') : PERSISTENCE_LABEL[share] ? t(PERSISTENCE_LABEL[share]) : t('persistenceOwn')}
-                {share > 0 || share === props.reportPersistence ? ` (${t.format.number(share, 0, 2)})` : ''}
-              </option>
-            ))}
-          </select>
-        </Field>
-
-        <div className="ops-field">
-          <span>
-            {upper(t('targetServiceLevelPlain'))}
-            {/* What the target counts: cycles without a stockout (α) or demand delivered from stock (β). */}
-            <span className="inv-measure" role="group" aria-label={t('targetMeasure')}>
-              {(['cycle', 'fill'] as const).map((measure) => (
-                <button key={measure} type="button" className={params.serviceMeasure === measure ? 'is-active' : ''} aria-pressed={params.serviceMeasure === measure} title={t(measure === 'cycle' ? 'measureCycleHint' : 'measureFillHint')} onClick={() => props.onParamsChange({ serviceMeasure: measure })}>
-                  {measure === 'cycle' ? 'α' : 'β'}
-                </button>
-              ))}
-            </span>
-            <LockMark lock={lock('serviceLevel')} t={t} />
-            {!perProduct('serviceLevel') && <b className="inv-field-value">{t.format.fixed(params.serviceLevel * 100, 1)}%</b>}
-          </span>
-          {perProduct('serviceLevel') ? <FromFile t={t} /> : (
-            <Slider
-              value={Math.round(params.serviceLevel * 1000) / 10}
-              min={SERVICE_LEVEL.min}
-              max={SERVICE_LEVEL.max}
-              step={SERVICE_LEVEL.step}
-              presets={SERVICE_LEVEL.presets}
-              format={(value) => `${t.format.number(value, 0, 1)}%`}
-              disabled={fixed('serviceLevel')}
-              ariaLabel={t('targetServiceLevel')}
-              onChange={(value) => props.onParamsChange({ serviceLevel: value / 100 })}
-            />
-          )}
-        </div>
+        <ParameterForm {...props.form} />
       </section>
       )}
     </>

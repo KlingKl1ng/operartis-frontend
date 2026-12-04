@@ -108,6 +108,17 @@ export function leadTimeProbabilitySum(config: LeadTimeConfig): number {
   return config.values.reduce((sum, item) => sum + (Number(item.probability) || 0), 0);
 }
 
+/** The lead time in days a product can expect: the fixed value, or the mean of the distribution. */
+export function leadTimeMean(config: LeadTimeConfig): number {
+  switch (config.type) {
+    case 'poisson': return config.poissonLambda;
+    case 'binomial': return config.binomialN * config.binomialP;
+    case 'uniform': return (config.uniformMin + config.uniformMax) / 2;
+    case 'value': return config.values.reduce((sum, item) => sum + (Number(item.value) || 0) * (Number(item.probability) || 0), 0);
+    default: return config.deterministicValue;
+  }
+}
+
 export function leadTimeValuesValid(config: LeadTimeConfig): boolean {
   return config.type !== 'value' || Math.abs(leadTimeProbabilitySum(config) - 1) < 0.01;
 }
