@@ -51,7 +51,7 @@
         };
     </script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Roboto+Mono:wght@400;500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;600&display=swap');
 
         @media (min-width: 1024px) {
             .fc-sidebar[data-collapsed="true"] .fc-sidebar-expanded {
@@ -74,36 +74,6 @@
             top: 2rem;
             transform: translateY(-50%);
             z-index: 60;
-        }
-
-        .fc-kpi-bar {
-            display: flex;
-            align-items: stretch;
-            width: 100%;
-            min-width: 0;
-        }
-
-        @media (max-width: 639px) {
-            .fc-kpi-bar {
-                min-height: 3rem;
-            }
-        }
-
-        .fc-kpi-metrics {
-            flex: 1 1 0%;
-            min-width: 0;
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            align-items: stretch;
-        }
-
-        .fc-kpi-metric {
-            min-width: 0;
-            overflow: hidden;
-        }
-
-        .fc-kpi-search {
-            flex: 0 0 auto;
         }
 
         .fc-module-header {
@@ -183,124 +153,211 @@
             background: #0f172a;
         }
 
-        /* Interface tab buttons — match dashboard .nav-btn / .nav-btn.active */
-        .fc-iface-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            min-height: 44px;
-            padding: 0 12px 0 8px;
-            border: 1px solid transparent;
-            border-radius: 10px;
-            background: transparent;
-            color: #64748b;
-            text-align: left;
-            font-size: 13px;
-            font-weight: 600;
-            transition: background .18s ease, border-color .18s ease, color .18s ease;
-        }
-
-        .dark .fc-iface-btn {
-            color: #94a3b8;
-        }
-
-        .fc-iface-btn:hover:not(:disabled) {
-            background: rgba(148, 163, 184, .08);
-            color: #334155;
-        }
-
-        .dark .fc-iface-btn:hover:not(:disabled) {
-            color: #cbd5e1;
-        }
-
-        .fc-iface-btn-ico {
-            width: 30px;
-            height: 30px;
-            display: grid;
-            place-items: center;
-            border-radius: 8px;
-            background: rgba(148, 163, 184, .1);
-            color: inherit;
-            flex-shrink: 0;
-            transition: background .18s ease, color .18s ease;
-        }
-
-        .fc-iface-btn.active {
-            border-color: rgba(245, 158, 11, .35);
-            background: linear-gradient(90deg, rgba(245, 158, 11, .14), rgba(245, 158, 11, .06));
-            color: #0f172a;
-        }
-
-        .dark .fc-iface-btn.active {
-            color: #f8fafc;
-        }
-
-        .fc-iface-btn.active .fc-iface-btn-ico {
-            background: rgba(245, 158, 11, .22);
-            color: #b45309;
-        }
-
-        .dark .fc-iface-btn.active .fc-iface-btn-ico {
-            color: #fde68a;
-        }
-
-        .fc-iface-btn:disabled,
-        .fc-iface-btn.is-disabled {
-            background: #f1f5f9;
-            color: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        .dark .fc-iface-btn:disabled,
-        .dark .fc-iface-btn.is-disabled {
-            background: #1e293b;
-            color: #64748b;
-        }
-
-        .fc-iface-btn:disabled .fc-iface-btn-ico,
-        .fc-iface-btn.is-disabled .fc-iface-btn-ico {
-            background: rgba(148, 163, 184, .12);
-            color: inherit;
-        }
-
         /* Modal Backdrop Blur */
         .modal-backdrop {
             backdrop-filter: blur(4px);
         }
 
-        input[type=range] {
-            -webkit-appearance: none;
-            appearance: none;
-            background: transparent;
+        /* ---------- House design tokens and controls ----------
+           Values follow app-shared/tokens.css, app-shared/shell.css and the inventory
+           module's styles, so this page reads like the Vite-built modules.
+           Prefixed --ax- because the access shell defines its own --text and --muted. */
+        :root {
+            --ax-font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+            --ax-gold: #f59e0b;
+            --ax-gold-deep: #b45309;
+            --ax-gold-text: #b45309;
+            --ax-gold-tint: rgba(245, 158, 11, 0.1);
+            --ax-gold-line: rgba(245, 158, 11, 0.35);
+            --ax-bg-soft: #f8fafc;
+            --ax-surface: #ffffff;
+            --ax-surface-muted: #f1f5f9;
+            --ax-text: #0f172a;
+            --ax-text-soft: #334155;
+            --ax-muted: #64748b;
+            --ax-muted-2: #94a3b8;
+            --ax-border: #e2e8f0;
+            --ax-border-soft: #f1f5f9;
+            --ax-border-strong: #cbd5e1;
+            --ax-good: #059669;
+            --ax-bad: #dc2626;
+            --ax-bad-tint: rgba(239, 68, 68, 0.12);
+            --ax-shadow-flat: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --ax-shadow-float: 0 18px 55px rgba(15, 23, 42, 0.16);
         }
 
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 16px;
-            width: 16px;
-            border-radius: 50%;
-            background: #f59e0b;
-            cursor: pointer;
-            margin-top: -6px;
-            border: 2px solid white;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        .dark {
+            --ax-gold-text: #fbbf24;
+            --ax-gold-tint: rgba(245, 158, 11, 0.14);
+            --ax-bg-soft: #0b1220;
+            --ax-surface: #0f172a;
+            --ax-surface-muted: #1e293b;
+            --ax-text: #f8fafc;
+            --ax-text-soft: #cbd5e1;
+            --ax-muted: #94a3b8;
+            --ax-muted-2: #64748b;
+            --ax-border: #1e293b;
+            --ax-border-soft: #1e293b;
+            --ax-border-strong: #334155;
+            --ax-good: #34d399;
+            --ax-bad: #f87171;
+            --ax-shadow-flat: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --ax-shadow-float: 0 22px 70px rgba(0, 0, 0, 0.46);
         }
 
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: #e2e8f0;
-            border-radius: 2px;
+        .ax-mono { font-family: var(--ax-font-mono); font-variant-numeric: tabular-nums; }
+        .ax-spin { animation: ax-spin 0.9s linear infinite; }
+        @keyframes ax-spin { to { transform: rotate(360deg); } }
+
+        /* ---------- Sidebar ---------- */
+
+        .ax-sidebar-scroll { display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 12px 12px 16px; }
+        .ax-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+        .ax-section-label { display: flex; align-items: center; gap: 8px; margin: 0 2px; color: var(--ax-gold); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+        .ax-section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(245, 158, 11, 0.5), transparent); }
+
+        /* The source card: empty it invites a click; loaded it shows the name, a status, what was read, then the buttons. */
+        .ax-source-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px 12px; border: 1px solid var(--ax-border-soft); border-radius: 12px; background: var(--ax-bg-soft); text-align: center; }
+        .dark .ax-source-card { background: rgba(30, 41, 59, 0.5); }
+        .ax-source-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ax-muted); font-size: 12px; font-weight: 500; cursor: pointer; }
+        .ax-source-empty svg { color: var(--ax-border-strong); }
+        .ax-source-empty:hover svg { color: var(--ax-gold); }
+        .ax-source-card:has(.ax-source-empty):hover { background: var(--ax-surface-muted); }
+        .ax-source-file { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-width: 0; }
+        .ax-source-name { max-width: 100%; margin-bottom: 4px; padding: 0 8px; overflow: hidden; border: 0; background: transparent; color: var(--ax-text-soft); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+        .ax-source-name:hover { text-decoration: underline; }
+        .ax-source-status { padding: 0; border: 0; background: transparent; color: var(--ax-good); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+        .ax-source-status.is-warning { color: var(--ax-gold-text); cursor: pointer; }
+        .ax-source-status.is-warning:hover { text-decoration: underline; }
+        .ax-source-meta { color: var(--ax-muted); font-size: 11px; }
+        .ax-source-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 10px; }
+        .ax-source-action { display: grid; place-items: center; min-width: 0; padding: 8px 2px; border: 0; border-radius: 8px; background: var(--ax-surface-muted); color: var(--ax-muted); cursor: pointer; }
+        .ax-source-action:hover { background: var(--ax-surface); color: var(--ax-gold-text); }
+
+        /* A group of settings: its name, then one slider per class limit. */
+        .ax-group { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--ax-border); border-radius: 12px; }
+        .ax-field-label { display: flex; align-items: center; gap: 4px; color: var(--ax-muted); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+        .ax-slider { display: grid; gap: 0; }
+        .ax-slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .ax-class-letter { font-size: 13px; font-weight: 900; line-height: 1; }
+        .ax-field-value { color: var(--ax-gold-text); font-family: var(--ax-font-mono); font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; }
+        .ax-slider input[type='range'] { width: 100%; height: 6px; margin: 6px 0; accent-color: var(--ax-gold); cursor: pointer; }
+
+        /* Above the brand footer: where things stand, and the run button. */
+        .ax-sidebar-actions { display: grid; flex: 0 0 auto; gap: 8px; padding: 12px; border-top: 1px solid var(--ax-border); }
+        .ax-run-status { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 0 4px; color: var(--ax-muted); font-size: 11px; font-weight: 500; line-height: 14px; }
+        .ax-run-status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ax-run-status i { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--ax-muted-2); }
+        .ax-run-status.is-ok i { background: var(--ax-good); }
+        .ax-run-status.is-warning { color: var(--ax-gold-text); }
+        .ax-run-status.is-warning i, .ax-run-status.is-running i { background: var(--ax-gold); }
+        .ax-run-status.is-bad { color: var(--ax-bad); }
+        .ax-run-status.is-bad i { background: var(--ax-bad); }
+        .ax-run-status.is-running i { animation: ax-run-pulse 1.2s ease-in-out infinite; }
+        @keyframes ax-run-pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
+        .ax-run-button { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: linear-gradient(135deg, #fbbf24, var(--ax-gold)); color: #3c2600; font-size: 13px; font-weight: 650; white-space: nowrap; box-shadow: 0 6px 14px -6px rgba(245, 158, 11, 0.55); cursor: pointer; transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+        .ax-run-button:hover:not(:disabled) { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 8px 18px -6px rgba(245, 158, 11, 0.65); }
+        .ax-run-button:disabled { cursor: not-allowed; opacity: 0.55; box-shadow: none; }
+        .ax-run-button span { overflow: hidden; text-overflow: ellipsis; }
+        .ax-brand-footer { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 2px; padding: 10px 12px 12px; border-top: 1px solid var(--ax-border); background: var(--ax-surface); text-align: center; }
+        .ax-brand-footer strong { color: var(--ax-text); font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+        .ax-brand-footer em { color: var(--ax-gold-text); font-size: 9px; font-weight: 600; }
+
+        /* The collapsed sidebar: icon buttons only. */
+        .ax-rail { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 8px; min-height: 0; padding: 14px 0; overflow-y: auto; }
+        .ax-rail-button { position: relative; display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid var(--ax-border); border-radius: 12px; background: var(--ax-surface); color: var(--ax-muted); cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
+        .ax-rail-button:hover:not(:disabled) { border-color: var(--ax-gold-line); background: var(--ax-gold-tint); color: var(--ax-gold-text); }
+        .ax-rail-button.is-primary { border-color: transparent; background: var(--ax-gold); color: #fff; }
+        .ax-rail-button.is-primary:hover:not(:disabled) { background: var(--ax-gold-deep); color: #fff; }
+        .ax-rail-button:disabled { cursor: not-allowed; opacity: 0.5; }
+        .ax-rail-dot { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border: 2px solid var(--ax-surface); border-radius: 50%; background: var(--ax-gold); }
+        .ax-rail-dot.is-ok { background: var(--ax-good); }
+
+        /* ---------- Under the header: the views, search and actions, then the KPIs ---------- */
+
+        .ax-tab-row { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 8px 16px 0; }
+        .ax-crumbs { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; }
+        .ax-crumb { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: 0; height: 34px; padding: 0 12px; border: 1px solid var(--ax-border); border-radius: 8px; background: var(--ax-surface); color: var(--ax-muted); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+        .ax-crumb svg { flex: 0 0 auto; width: 14px; height: 14px; }
+        .ax-crumb:hover:not(:disabled):not(.is-active) { border-color: var(--ax-border-strong); color: var(--ax-text-soft); }
+        .ax-crumb.is-active { border-color: var(--ax-gold-line); background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.06)); color: var(--ax-gold-text); }
+        .ax-crumb:disabled { cursor: not-allowed; opacity: 0.5; }
+        .ax-search { display: flex; flex: 0 1 220px; align-items: center; gap: 6px; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--ax-border); border-radius: 8px; background: var(--ax-surface); color: var(--ax-muted-2); transition: border-color 0.15s ease; }
+        .ax-search:focus-within { border-color: var(--ax-gold); color: var(--ax-gold-text); }
+        .ax-search svg { flex: 0 0 auto; width: 14px; height: 14px; }
+        .ax-search input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; color: var(--ax-text); font-size: 12px; font-weight: 500; }
+        .ax-search input::placeholder { color: var(--ax-muted-2); }
+
+        /* Export and Reset, behind one button at the end of the row (as in the inventory and routing modules). */
+        .ax-actions { position: relative; flex: 0 0 auto; }
+        .ax-icon-button { display: inline-grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid var(--ax-border); border-radius: 8px; background: var(--ax-surface); color: var(--ax-muted); cursor: pointer; }
+        .ax-icon-button:hover { background: var(--ax-surface-muted); color: var(--ax-text); }
+        .ax-icon-button[aria-expanded='true'] { border-color: var(--ax-gold-line); color: var(--ax-gold-text); }
+        .ax-actions-panel { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: 220px; padding: 4px; border: 1px solid var(--ax-border); border-radius: 10px; background: var(--ax-surface); box-shadow: var(--ax-shadow-float); }
+        .ax-actions-panel button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--ax-text); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+        .ax-actions-panel button svg { flex-shrink: 0; width: 15px; height: 15px; color: var(--ax-muted); }
+        .ax-actions-panel button:hover:not(:disabled) { background: var(--ax-surface-muted); }
+        .ax-actions-panel button:disabled { color: var(--ax-muted-2); cursor: not-allowed; }
+        .ax-actions-panel button:disabled svg { color: var(--ax-muted-2); }
+        .ax-actions-panel button.is-danger:not(:disabled), .ax-actions-panel button.is-danger:not(:disabled) svg { color: var(--ax-bad); }
+        .ax-actions-panel button.is-danger:hover:not(:disabled), .ax-actions-panel button.is-confirm { background: var(--ax-bad-tint); }
+        .ax-actions-panel hr { margin: 4px 2px; border: 0; border-top: 1px solid var(--ax-border); }
+
+        .ax-kpi-bar { display: grid; flex: 0 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px 16px 0; }
+        .ax-kpi { display: grid; gap: 2px; min-width: 0; padding: 10px 12px; border: 1px solid var(--ax-border); border-radius: 8px; background: var(--ax-surface); box-shadow: var(--ax-shadow-flat); }
+        .ax-kpi span { overflow: hidden; color: var(--ax-muted); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+        .ax-kpi strong { overflow: hidden; color: var(--ax-text); font-family: var(--ax-font-mono); font-size: 18px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* ---------- Working area ---------- */
+
+        .ax-main { flex: 1; min-height: 0; overflow: auto; padding: 8px 16px 16px; }
+        .ax-main.is-fill { display: flex; flex-direction: column; overflow: hidden; }
+        .ax-card { border: 1px solid var(--ax-border); border-radius: 8px; background: var(--ax-surface); box-shadow: var(--ax-shadow-flat); }
+        .ax-card-head { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--ax-border-soft); }
+        .ax-card-head h2 { margin: 0; color: var(--ax-text); font-size: 14px; font-weight: 700; }
+        .ax-card-head > svg { flex: 0 0 auto; color: var(--ax-gold-text); }
+        .ax-card-note { margin-left: auto; color: var(--ax-muted); font-size: 12px; }
+        .ax-card-body { padding: 12px 16px 16px; }
+        .ax-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 0; border-radius: 999px; background: var(--ax-surface-muted); color: var(--ax-muted); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+        .ax-filter-chip { background: var(--ax-gold-tint); color: var(--ax-gold-text); cursor: pointer; }
+        .ax-filter-chip:hover { filter: brightness(0.96); }
+        .ax-filter-chip svg { width: 11px; height: 11px; }
+        .ax-axis-label { color: var(--ax-muted); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-align: center; text-transform: uppercase; }
+
+        /* The SKU list: one card, the table scrolls inside it. */
+        .ax-table-card { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
+        .ax-table-scroll { flex: 1; min-height: 0; overflow: auto; }
+        .ax-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .ax-table thead th { position: sticky; top: 0; z-index: 1; padding: 0; border-bottom: 1px solid var(--ax-border); background: var(--ax-bg-soft); text-align: left; }
+        .dark .ax-table thead th { background: var(--ax-surface-muted); }
+        .ax-table thead th button { display: inline-flex; align-items: center; gap: 4px; padding: 10px 12px; border: 0; background: transparent; color: var(--ax-muted); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+        .ax-table thead th button:hover, .ax-table thead th button[aria-sort='ascending'], .ax-table thead th button[aria-sort='descending'] { color: var(--ax-gold-text); }
+        .ax-table th.is-number, .ax-table td.is-number { text-align: right; }
+        .ax-table td { padding: 10px 12px; border-bottom: 1px solid var(--ax-border-soft); color: var(--ax-text-soft); vertical-align: middle; }
+        .ax-table td.is-number { font-family: var(--ax-font-mono); font-variant-numeric: tabular-nums; }
+        .ax-table th:first-child button, .ax-table td:first-child { padding-left: 16px; }
+        .ax-table tbody tr:hover { background: var(--ax-bg-soft); }
+        .dark .ax-table tbody tr:hover { background: rgba(30, 41, 59, 0.5); }
+        .ax-table td.ax-cell-sku { color: var(--ax-text); font-family: var(--ax-font-mono); font-weight: 600; white-space: nowrap; }
+        .ax-table td.ax-cell-chart { width: 128px; height: 44px; padding: 4px 12px; }
+        .ax-table-note { margin: 0; padding: 12px 16px; color: var(--ax-muted); font-size: 12px; text-align: center; }
+
+        @media (max-width: 1023px) {
+            .ax-tab-row, .ax-kpi-bar { padding-right: 8px; padding-left: 8px; }
+            .ax-main { padding: 8px; }
         }
 
-        .dark input[type=range]::-webkit-slider-runnable-track {
-            background: #334155;
+        @media (max-width: 639px) {
+            /* The open view keeps its name; the other one is its icon alone. */
+            .ax-crumb:not(.is-active) .ax-crumb-label { display: none; }
+            .ax-search { flex: 1 1 96px; }
+            .ax-kpi strong { font-size: 15px; }
+            .ax-card-head { padding: 10px 12px; }
+            .ax-card-body { padding: 10px 12px 12px; }
         }
 
-        .dark input[type=range]::-webkit-slider-thumb {
-            border: 2px solid #1e293b;
+        @media (prefers-reduced-motion: reduce) {
+            .ax-spin, .ax-run-status.is-running i { animation: none; }
         }
     </style>
 
@@ -366,10 +423,8 @@
         const MoonIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>;
         const UploadIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>;
         const RefreshIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 21h5v-5" /></svg>;
-        const TrashIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg>;
         const GridIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>;
         const ListIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>;
-        const EyeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>;
         const ColumnsIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="M15 3v18" /></svg>;
         const ChevronLeftIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>;
         const ChevronRightIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>;
@@ -380,6 +435,8 @@
         const PlayIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>;
         const SearchIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>;
         const ServerIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>;
+        const MoreIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></svg>;
+        const ResetIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>;
         const InfoIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>;
 
         const getDeploymentEnvironment = () => {
@@ -411,22 +468,6 @@
         const clampPct = (val) => Math.min(100, Math.max(0, Number(val) || 0));
         const fmtAxisPct = (val) => String(Math.round(clampPct(val)));
 
-        const MetricTile = memo(({ label, shortLabel, value }) => {
-            const mobileLabel = shortLabel || label;
-            return (
-                <div
-                    className="fc-kpi-metric flex flex-col justify-center items-center h-full border-r border-white/20 dark:border-white/10 last:border-r-0 bg-white/40 dark:bg-white/5 backdrop-blur-md px-1 py-1.5 sm:px-2 md:px-4 transition-all duration-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
-                    title={label}
-                >
-                    <span className="sm:hidden text-[7px] uppercase font-bold text-slate-500/80 dark:text-slate-400 tracking-wide mb-0.5 text-center leading-[1.1] w-full min-w-0 truncate px-0.5">{mobileLabel}</span>
-                    <span className="hidden sm:block text-[9px] uppercase font-bold text-slate-500/80 dark:text-slate-400 tracking-wider mb-0.5 text-center leading-[1.1] w-full min-w-0 truncate px-0.5">{label}</span>
-                    <div className="flex items-baseline gap-1 justify-center min-w-0 max-w-full">
-                        <span className="text-xs sm:text-base md:text-lg font-bold font-mono leading-none truncate text-slate-700 dark:text-white drop-shadow-sm">{value}</span>
-                    </div>
-                </div>
-            );
-        });
-
         const TRANSLATIONS = {
             en: {
                 sidebar: {
@@ -448,6 +489,11 @@
                     export_btn: "Export Report",
                     run_engine_btn: "Run Analysis",
                     run_engine_processing: "Processing...",
+                    status_done: "{n} SKUs classified",
+                    actions: "Actions",
+                    reset_confirm: "Click again to reset",
+                    meta_rows: "rows",
+                    meta_periods: "periods",
                     collapse_sidebar: "Collapse sidebar",
                     expand_sidebar: "Expand sidebar",
                     footer_title: "Operartis Analytics",
@@ -481,8 +527,8 @@
                     val_label: "Val",
                     qty_label: "Qty",
                     guide: {
-                        title: "How to use this tool",
-                        intro: "Every SKU is ranked by inventory value (ABC) and demand regularity (XYZ), then placed in one of nine policy groups. The matrix and Pareto curve above show where value sits; this guide explains how to read them and what to do with each class.",
+                        title: "What the classes mean",
+                        intro: "Every SKU is ranked by inventory value (ABC) and demand regularity (XYZ). Together, the two letters place it in one of the nine cells of the matrix above.",
                         abc_title: "ABC — value (Pareto)",
                         abc_desc: "SKUs are sorted from highest to lowest total value (demand × unit cost). Class is assigned by cumulative share of that total, using the limits in Configuration.",
                         a_name: "Class A — high value",
@@ -589,6 +635,11 @@
                     export_btn: "Xuất báo cáo",
                     run_engine_btn: "Chạy phân tích",
                     run_engine_processing: "Đang xử lý...",
+                    status_done: "Đã phân loại {n} SKU",
+                    actions: "Thao tác",
+                    reset_confirm: "Bấm lần nữa để đặt lại",
+                    meta_rows: "dòng",
+                    meta_periods: "kỳ",
                     collapse_sidebar: "Thu gọn thanh bên",
                     expand_sidebar: "Mở rộng thanh bên",
                     footer_title: "Operartis Analytics",
@@ -622,8 +673,8 @@
                     val_label: "Giá trị",
                     qty_label: "SL",
                     guide: {
-                        title: "Cách dùng công cụ này",
-                        intro: "Mỗi SKU được xếp theo giá trị tồn kho (ABC) và độ ổn định nhu cầu (XYZ), rồi đặt vào một trong chín nhóm chính sách. Ma trận và đường cong Pareto phía trên cho thấy giá trị nằm ở đâu; phần này giải thích cách đọc chúng và cách xử lý từng nhóm.",
+                        title: "Ý nghĩa các nhóm phân loại",
+                        intro: "Mỗi SKU được xếp theo giá trị tồn kho (ABC) và độ ổn định nhu cầu (XYZ). Hai chữ cái này cùng xác định ô của SKU trong ma trận chín ô phía trên.",
                         abc_title: "ABC — giá trị (Pareto)",
                         abc_desc: "SKU được sắp từ giá trị cao nhất đến thấp nhất (nhu cầu × đơn giá vốn). Nhóm được gán theo phần trăm tích lũy trên tổng giá trị, theo ngưỡng trong Cấu hình.",
                         a_name: "Nhóm A — giá trị cao",
@@ -726,6 +777,11 @@
                     export_btn: "Bericht exportieren",
                     run_engine_btn: "Analyse starten",
                     run_engine_processing: "Verarbeitung...",
+                    status_done: "{n} SKUs klassifiziert",
+                    actions: "Aktionen",
+                    reset_confirm: "Zum Zurücksetzen erneut klicken",
+                    meta_rows: "Zeilen",
+                    meta_periods: "Perioden",
                     collapse_sidebar: "Seitenleiste einklappen",
                     expand_sidebar: "Seitenleiste ausklappen",
                     footer_title: "Operartis Analytics",
@@ -759,8 +815,8 @@
                     val_label: "Wert",
                     qty_label: "Menge",
                     guide: {
-                        title: "So nutzen Sie dieses Tool",
-                        intro: "Jeder SKU wird nach Bestandswert (ABC) und Nachfragestabilität (XYZ) eingestuft und einer von neun Politikgruppen zugeordnet. Matrix und Pareto-Kurve oben zeigen, wo der Wert liegt; diese Anleitung erklärt, wie Sie sie lesen und jede Klasse steuern.",
+                        title: "Was die Klassen bedeuten",
+                        intro: "Jeder SKU wird nach Bestandswert (ABC) und Nachfragestabilität (XYZ) eingestuft. Beide Buchstaben zusammen ordnen ihn einem der neun Felder der Matrix oben zu.",
                         abc_title: "ABC — Wert (Pareto)",
                         abc_desc: "SKUs werden vom höchsten zum niedrigsten Gesamtwert sortiert (Nachfrage × Stückkosten). Die Klasse folgt dem kumulierten Anteil an diesem Gesamtwert gemäß den Grenzwerten in der Konfiguration.",
                         a_name: "Klasse A — hoher Wert",
@@ -1147,7 +1203,9 @@
         const MATRIX_ABC_HEX = { A: '#10b981', B: '#3b82f6', C: '#64748b' };
         const MATRIX_XYZ_HEX = { X: '#06b6d4', Y: '#f59e0b', Z: '#f43f5e' };
 
-        const GUIDE_CELL_BG = {
+
+        // A = emerald, B = blue, C = slate; X = cyan, Y = amber, Z = rose.
+        const MATRIX_CELL_BG = {
             AX: 'bg-gradient-to-br from-emerald-100 to-cyan-200 dark:from-emerald-900/40 dark:to-cyan-800/40',
             AY: 'bg-gradient-to-br from-emerald-50 to-amber-100 dark:from-emerald-900/20 dark:to-amber-900/20',
             AZ: 'bg-gradient-to-br from-emerald-50 to-rose-100 dark:from-emerald-900/10 dark:to-rose-900/20',
@@ -1157,6 +1215,72 @@
             CX: 'bg-gradient-to-br from-slate-200 to-cyan-100 dark:from-slate-800 dark:to-cyan-900/20',
             CY: 'bg-gradient-to-br from-slate-200 to-amber-100 dark:from-slate-800 dark:to-amber-900/20',
             CZ: 'bg-gradient-to-br from-slate-200 to-rose-100 dark:from-slate-800 dark:to-rose-900/20',
+        };
+
+        /** One class limit in the sidebar: the class letter, the limit in figures, the slider. */
+        const ClassSlider = ({ letter, tone, label, min, max, step, value, onChange }) => (
+            <label className="ax-slider">
+                <span className="ax-slider-head">
+                    <b className={`ax-class-letter ${tone}`}>{letter}</b>
+                    <span className="ax-field-value">{label}</span>
+                </span>
+                <input type="range" min={min} max={max} step={step} value={value} aria-label={`${letter}: ${label}`} onChange={(e) => onChange(e.target.value)} />
+            </label>
+        );
+
+        /** Export and Reset, behind one button at the end of the view row. Reset asks for a second click. */
+        const ActionsMenu = ({ canExport, onExport, onReset, t }) => {
+            const [open, setOpen] = useState(false);
+            const [confirmReset, setConfirmReset] = useState(false);
+            const root = useRef(null);
+
+            useEffect(() => {
+                if (!open) return;
+                const close = () => { setOpen(false); setConfirmReset(false); };
+                const onPointer = (event) => { if (root.current && !root.current.contains(event.target)) close(); };
+                const onKey = (event) => { if (event.key === 'Escape') close(); };
+                document.addEventListener('pointerdown', onPointer);
+                document.addEventListener('keydown', onKey);
+                return () => {
+                    document.removeEventListener('pointerdown', onPointer);
+                    document.removeEventListener('keydown', onKey);
+                };
+            }, [open]);
+
+            const choose = (action) => { setOpen(false); setConfirmReset(false); action(); };
+
+            return (
+                <div className="ax-actions" ref={root}>
+                    <button
+                        type="button"
+                        className="ax-icon-button"
+                        aria-label={t('sidebar.actions')}
+                        title={t('sidebar.actions')}
+                        aria-haspopup="menu"
+                        aria-expanded={open}
+                        onClick={() => { setOpen((value) => !value); setConfirmReset(false); }}
+                    >
+                        <MoreIcon />
+                    </button>
+                    {open && (
+                        <div className="ax-actions-panel" role="menu">
+                            <button type="button" role="menuitem" disabled={!canExport} onClick={() => choose(onExport)}>
+                                <DownloadIcon /> {t('sidebar.export_btn')}
+                            </button>
+                            <hr />
+                            {confirmReset ? (
+                                <button type="button" role="menuitem" className="is-danger is-confirm" onClick={() => choose(onReset)} autoFocus>
+                                    <ResetIcon /> {t('sidebar.reset_confirm')}
+                                </button>
+                            ) : (
+                                <button type="button" role="menuitem" className="is-danger" onClick={() => setConfirmReset(true)}>
+                                    <ResetIcon /> {t('sidebar.reset_btn')}
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
         };
 
         const GuideLetter = ({ letter, tone }) => (
@@ -1187,20 +1311,17 @@
                 { letter: 'Y', tone: 'text-brand-gold', name: 'y_name', desc: 'y_desc' },
                 { letter: 'Z', tone: 'text-rose-500', name: 'z_name', desc: 'z_desc' },
             ];
-            const paretoSteps = ['pareto_1', 'pareto_2', 'pareto_3', 'pareto_4'];
-            const workflowSteps = ['use_1', 'use_2', 'use_3', 'use_4'];
 
             return (
-                <section className="mt-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 md:p-6">
-                    <div className="flex items-start gap-3 mb-3">
-                        <span className="mt-0.5 text-brand-gold"><InfoIcon /></span>
-                        <div>
-                            <h3 className="text-lg font-bold">{t('dashboard.guide.title')}</h3>
-                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-4xl">{t('dashboard.guide.intro')}</p>
-                        </div>
+                <section className="ax-card mt-2">
+                    <div className="ax-card-head">
+                        <InfoIcon width="16" height="16" />
+                        <h2>{t('dashboard.guide.title')}</h2>
                     </div>
+                    <div className="ax-card-body">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-4xl">{t('dashboard.guide.intro')}</p>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-3">
                         {[{ title: 'abc_title', desc: 'abc_desc', rows: abcRows }, { title: 'xyz_title', desc: 'xyz_desc', rows: xyzRows }].map((block) => (
                             <div key={block.title} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4">
                                 <h4 className="text-sm font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">{t(`dashboard.guide.${block.title}`)}</h4>
@@ -1219,60 +1340,6 @@
                             </div>
                         ))}
                     </div>
-
-                    <div className="mt-6">
-                        <div className="mb-3">
-                            <h4 className="text-sm font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">{t('dashboard.guide.combo_title')}</h4>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-3">
-                            {['A', 'B', 'C'].flatMap((abc) => ['X', 'Y', 'Z'].map((xyz) => {
-                                const key = `${abc}${xyz}`;
-                                return (
-                                    <div
-                                        key={key}
-                                        className={`rounded-lg border p-3 ${GUIDE_CELL_BG[key]}`}
-                                        style={{
-                                            borderTopColor: MATRIX_ABC_HEX[abc],
-                                            borderLeftColor: MATRIX_ABC_HEX[abc],
-                                            borderRightColor: MATRIX_XYZ_HEX[xyz],
-                                            borderBottomColor: MATRIX_XYZ_HEX[xyz],
-                                        }}
-                                    >
-                                        <div className="flex items-baseline gap-0">
-                                            <GuideLetter letter={abc} tone={abc === 'A' ? 'text-emerald-500' : abc === 'B' ? 'text-blue-500' : 'text-slate-600 dark:text-slate-400'} />
-                                            <GuideLetter letter={xyz} tone={xyz === 'X' ? 'text-cyan-500' : xyz === 'Y' ? 'text-brand-gold' : 'text-rose-500'} />
-                                        </div>
-                                        <div className="mt-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">{t(`dashboard.guide.${key.toLowerCase()}_title`)}</div>
-                                        <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{t(`dashboard.guide.${key.toLowerCase()}_desc`)}</p>
-                                    </div>
-                                );
-                            }))}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
-                        <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4">
-                            <h4 className="text-sm font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">{t('dashboard.guide.pareto_how_title')}</h4>
-                            <ol className="mt-3 space-y-2.5">
-                                {paretoSteps.map((step, i) => (
-                                    <li key={step} className="flex gap-3 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                                        <span className="shrink-0 w-5 h-5 rounded-full bg-brand-gold/15 text-brand-gold text-[10px] font-bold flex items-center justify-center">{i + 1}</span>
-                                        <span>{t(`dashboard.guide.${step}`, vars)}</span>
-                                    </li>
-                                ))}
-                            </ol>
-                        </div>
-                        <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4">
-                            <h4 className="text-sm font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">{t('dashboard.guide.use_title')}</h4>
-                            <ol className="mt-3 space-y-2.5">
-                                {workflowSteps.map((step, i) => (
-                                    <li key={step} className="flex gap-3 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                                        <span className="shrink-0 w-5 h-5 rounded-full bg-brand-gold/15 text-brand-gold text-[10px] font-bold flex items-center justify-center">{i + 1}</span>
-                                        <span>{t(`dashboard.guide.${step}`)}</span>
-                                    </li>
-                                ))}
-                            </ol>
-                        </div>
                     </div>
                 </section>
             );
@@ -1336,7 +1403,6 @@
             // UI State
             const [activeTab, setActiveTab] = useState('dashboard'); // dashboard, list
             const [searchTerm, setSearchTerm] = useState('');
-            const [searchActive, setSearchActive] = useState(false);
             const searchInputRef = useRef(null);
             const [filterClass, setFilterClass] = useState(null);
             const [sortKey, setSortKey] = useState('class');
@@ -1394,13 +1460,11 @@
 
             const SortHeader = ({ columnKey, label, align = 'left', thClassName = '' }) => {
                 const active = sortKey === columnKey;
-                const alignClass = align === 'right' ? 'justify-end text-right' : 'justify-start text-left';
                 return (
-                    <th className={`px-6 py-3 ${align === 'right' ? 'text-right' : ''} ${thClassName}`}>
+                    <th className={`${align === 'right' ? 'is-number' : ''} ${thClassName}`}>
                         <button
                             type="button"
                             onClick={() => handleSort(columnKey)}
-                            className={`inline-flex items-center gap-1 max-w-full uppercase ${alignClass} hover:text-brand-gold transition-colors ${active ? 'text-brand-gold' : ''}`}
                             aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         >
                             <span>{label}</span>
@@ -1774,6 +1838,20 @@
 
 
 
+            const totalSkus = summary.totalSkus ?? analysisData.length;
+            const canRun = !!mappingConfig && rawJson.length > 0 && !isAnalyzing;
+            // Where things stand, shown above the run button.
+            const runState = isAnalyzing ? 'running' : analysisError ? 'bad' : !mappingConfig ? 'warning' : interfaceReady ? 'ok' : 'idle';
+            const runStatusText = isAnalyzing ? t('sidebar.run_engine_processing')
+                : analysisError ? analysisError
+                    : !mappingConfig ? t('sidebar.action_required')
+                        : interfaceReady ? t('sidebar.status_done', { n: t.format.number(totalSkus, 0, 0) })
+                            : t('dashboard.empty_title');
+            const sourceMeta = [
+                `${t.format.number(rawJson.length, 0, 0)} ${t('sidebar.meta_rows')}`,
+                mappingConfig ? `${t.format.number(mappingConfig.dataCols.length, 0, 0)} ${t('sidebar.meta_periods')}` : null,
+            ].filter(Boolean).join(' · ');
+
             return (
                 <div className="flex h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300">
 
@@ -1788,8 +1866,8 @@
                         >
                             {isSidebarCollapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}
                         </button>
-                        <aside data-collapsed={isSidebarCollapsed ? 'true' : 'false'} className="fc-sidebar flex w-full h-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-r border-white/20 dark:border-white/10 flex-col shadow-2xl lg:shadow-none">
-                            <div className="h-16 flex items-center justify-center px-4 border-b border-white/20 dark:border-white/10 shrink-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md gap-2 relative sticky top-0 z-20">
+                        <aside data-collapsed={isSidebarCollapsed ? 'true' : 'false'} className="fc-sidebar flex w-full h-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-r border-slate-200 dark:border-slate-800 flex-col shadow-2xl lg:shadow-none">
+                            <div className="h-16 flex items-center justify-center px-4 border-b border-slate-200 dark:border-slate-800 shrink-0 gap-2 relative">
                                 <a href="./">
                                     <img src="./icononly_transparent_nobuffer.png" className="h-8 w-8 md:h-10 md:w-10 object-contain cursor-pointer transition-transform hover:scale-110" onError={(e) => e.target.style.display = 'none'} />
                                 </a>
@@ -1797,255 +1875,135 @@
                                 <button onClick={() => setIsSidebarOpen(false)} className="lg:hidden absolute right-4 text-slate-400"><XIcon /></button>
                             </div>
 
+                            {/* Collapsed: the data, its mapping and the run, as icons. The views and the export are in the working area. */}
                             {isLargeScreen && isSidebarCollapsed && (
-                                <div className="relative z-10 flex flex-1 flex-col items-center gap-3 pt-5 pb-4 min-h-0 pointer-events-auto">
+                                <div className="ax-rail scroller">
                                     <button
                                         type="button"
+                                        className="ax-rail-button"
                                         onClick={openFilePicker}
-                                        className={`relative flex items-center justify-center h-11 w-11 rounded-xl border transition-all ${file ? (mappingConfig ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500' : 'border-brand-gold/40 bg-amber-500/10 text-brand-gold') : 'border-slate-200 dark:border-slate-700 text-slate-400 hover:text-brand-gold hover:border-brand-gold'}`}
                                         title={file ? file.name : t('sidebar.upload_placeholder')}
+                                        aria-label={file ? t('sidebar.reupload_file') : t('sidebar.upload_placeholder')}
                                     >
                                         <UploadIcon width="18" height="18" />
-                                        {file && <span className={`absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-slate-900 ${mappingConfig ? 'bg-emerald-500' : 'bg-brand-gold'}`}></span>}
+                                        {file && <i className={`ax-rail-dot ${mappingConfig ? 'is-ok' : ''}`} aria-hidden="true"></i>}
                                     </button>
                                     {file && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsMappingOpen(true)}
-                                            className="flex items-center justify-center h-11 w-11 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-brand-gold hover:border-brand-gold transition-all"
-                                            title={t('sidebar.edit_mapping')}
-                                        >
+                                        <button type="button" className="ax-rail-button" onClick={() => setIsMappingOpen(true)} title={t('sidebar.edit_mapping')} aria-label={t('sidebar.edit_mapping')}>
                                             <ColumnsIcon width="18" height="18" />
                                         </button>
                                     )}
-                                    <div className="h-px w-8 bg-slate-200 dark:bg-slate-700 my-1"></div>
-                                    <button
-                                        type="button"
-                                        onClick={() => interfaceReady && setActiveTab('dashboard')}
-                                        disabled={!interfaceReady}
-                                        className={`flex items-center justify-center h-11 w-11 rounded-xl border transition-all ${!interfaceReady ? 'border-transparent bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : activeTab === 'dashboard' ? 'border-brand-gold/40 bg-brand-gold/10 text-brand-gold' : 'border-slate-200 dark:border-slate-700 text-slate-400 hover:text-brand-gold hover:border-brand-gold'}`}
-                                        title={t('tabs.dashboard')}
-                                    >
-                                        <GridIcon />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => interfaceReady && setActiveTab('list')}
-                                        disabled={!interfaceReady}
-                                        className={`flex items-center justify-center h-11 w-11 rounded-xl border transition-all ${!interfaceReady ? 'border-transparent bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : activeTab === 'list' ? 'border-brand-gold/40 bg-brand-gold/10 text-brand-gold' : 'border-slate-200 dark:border-slate-700 text-slate-400 hover:text-brand-gold hover:border-brand-gold'}`}
-                                        title={t('tabs.list')}
-                                    >
-                                        <EyeIcon />
-                                    </button>
-                                    <div className="h-px w-8 bg-slate-200 dark:bg-slate-700 my-1"></div>
-                                    <button
-                                        type="button"
-                                        onClick={handleRunEngine}
-                                        disabled={!mappingConfig || rawJson.length === 0 || isAnalyzing}
-                                        className={`flex items-center justify-center h-11 w-11 rounded-xl shadow-sm transition-all ${!mappingConfig || rawJson.length === 0 || isAnalyzing ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-brand-gold text-white hover:bg-brand-dark'}`}
-                                        title={isAnalyzing ? t('sidebar.run_engine_processing') : t('sidebar.run_engine_btn')}
-                                    >
-                                        {isAnalyzing ? <span className="animate-spin inline-flex"><RefreshIcon /></span> : <PlayIcon />}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={handleExport}
-                                        disabled={analysisData.length === 0}
-                                        className={`flex items-center justify-center h-11 w-11 rounded-xl shadow-sm transition-all ${analysisData.length === 0 ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-emerald-500 text-white hover:bg-emerald-600'}`}
-                                        title={t('sidebar.export_btn')}
-                                    >
-                                        <DownloadIcon width="18" height="18" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={handleReset}
-                                        className="mt-auto flex items-center justify-center h-11 w-11 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm text-slate-400 hover:text-red-500 hover:border-red-200 dark:hover:border-red-900/30 hover:bg-red-50/50 dark:hover:bg-red-950/20 transition-all box-border"
-                                        title={t('sidebar.reset_btn')}
-                                    >
-                                        <TrashIcon width="18" height="18" />
-                                    </button>
+                                    {file && (
+                                        <button
+                                            type="button"
+                                            className="ax-rail-button is-primary"
+                                            onClick={handleRunEngine}
+                                            disabled={!canRun}
+                                            title={isAnalyzing ? t('sidebar.run_engine_processing') : t('sidebar.run_engine_btn')}
+                                            aria-label={t('sidebar.run_engine_btn')}
+                                        >
+                                            {isAnalyzing ? <span className="ax-spin inline-flex"><RefreshIcon /></span> : <PlayIcon />}
+                                        </button>
+                                    )}
                                 </div>
                             )}
 
                             {showExpandedSidebarContent && (
                             <>
-                            <div className="fc-sidebar-expanded flex-1 overflow-y-auto scroller px-3 pt-3 pb-0 gap-6 min-h-0 relative flex flex-col">
+                            <div className="fc-sidebar-expanded ax-sidebar-scroll scroller">
 
-                            {/* File Upload Section */}
-                            <div>
-                                <h3 className="text-xxs font-bold text-brand-gold uppercase tracking-widest mb-2 flex items-center gap-2">{t('sidebar.import_title')}<span className="h-px flex-1 bg-gradient-to-r from-brand-gold to-transparent"></span></h3>
-                                <div className={`relative border border-dashed rounded-lg px-3 py-6 text-center transition-colors group ${file ? (mappingConfig ? 'border-emerald-500 bg-gradient-to-br from-emerald-500/10 to-teal-500/10' : 'border-brand-gold bg-amber-50/10') : 'border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer'}`}>
-                                    <div onClick={() => !file && openFilePicker()} className={!file ? "cursor-pointer flex flex-col items-center justify-center gap-2" : ""}>
+                                {/* Source data: the name re-uploads, the status says whether the columns are mapped, the buttons sit below. */}
+                                <section className="ax-section">
+                                    <h3 className="ax-section-label">{t('sidebar.import_title')}</h3>
+                                    <div className="ax-source-card">
                                         {file ? (
-                                            <div className="flex flex-col items-center gap-1">
-                                                <div onClick={openFilePicker} className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate px-2 cursor-pointer hover:underline mb-1">{file.name}</div>
-                                                <div className={`text-[10px] font-bold uppercase ${mappingConfig ? 'text-emerald-500' : 'text-brand-gold'}`}>{mappingConfig ? t('sidebar.uploaded_mapped') : t('sidebar.action_required')}</div>
-                                                <div className="flex gap-2 mt-2 justify-center">
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => { e.stopPropagation(); openFilePicker(); }}
-                                                        className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-brand-gold hover:bg-white dark:hover:bg-slate-700 shadow-sm transition-all"
-                                                        title={t('sidebar.reupload_file')}
-                                                    >
-                                                        <UploadIcon width="14" height="14" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => { e.stopPropagation(); setIsMappingOpen(true); }}
-                                                        className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-brand-gold hover:bg-white dark:hover:bg-slate-700 shadow-sm transition-all"
-                                                        title={t('sidebar.edit_mapping')}
-                                                    >
-                                                        <ColumnsIcon width="14" height="14" />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ) : (
                                             <>
-                                                <UploadIcon className="w-8 h-8 text-slate-300 dark:text-slate-600 mb-1" />
-                                                <div className="text-xs text-slate-500 font-medium">{t('sidebar.upload_placeholder')}</div>
+                                                <div className="ax-source-file">
+                                                    <button type="button" className="ax-source-name" onClick={openFilePicker} title={file.name}>{file.name}</button>
+                                                    {mappingConfig ? (
+                                                        <span className="ax-source-status">{t('sidebar.uploaded_mapped')}</span>
+                                                    ) : (
+                                                        <button type="button" className="ax-source-status is-warning" onClick={() => setIsMappingOpen(true)}>{t('sidebar.action_required')}</button>
+                                                    )}
+                                                    <span className="ax-source-meta">{sourceMeta}</span>
+                                                </div>
+                                                <div className="ax-source-actions">
+                                                    <button type="button" className="ax-source-action" onClick={openFilePicker} title={t('sidebar.reupload_file')} aria-label={t('sidebar.reupload_file')}>
+                                                        <UploadIcon width="15" height="15" />
+                                                    </button>
+                                                    <button type="button" className="ax-source-action" onClick={() => setIsMappingOpen(true)} title={t('sidebar.edit_mapping')} aria-label={t('sidebar.edit_mapping')}>
+                                                        <ColumnsIcon width="15" height="15" />
+                                                    </button>
+                                                </div>
                                             </>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Interface Section — always visible, between Import and Configuration */}
-                            <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
-                                <h3 className="text-xxs font-bold text-brand-gold uppercase tracking-widest mb-3 flex items-center gap-2">{t('sidebar.interface_title')}<span className="h-px flex-1 bg-gradient-to-r from-brand-gold to-transparent"></span></h3>
-                                <div className="space-y-2 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
-                                    <button
-                                        type="button"
-                                        onClick={() => interfaceReady && setActiveTab('dashboard')}
-                                        disabled={!interfaceReady}
-                                        className={`fc-iface-btn ${!interfaceReady ? 'is-disabled' : activeTab === 'dashboard' ? 'active' : ''}`}
-                                    >
-                                        <span className="fc-iface-btn-ico" aria-hidden="true"><GridIcon /></span>
-                                        <span>{t('tabs.dashboard')}</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => interfaceReady && setActiveTab('list')}
-                                        disabled={!interfaceReady}
-                                        className={`fc-iface-btn ${!interfaceReady ? 'is-disabled' : activeTab === 'list' ? 'active' : ''}`}
-                                    >
-                                        <span className="fc-iface-btn-ico" aria-hidden="true"><EyeIcon /></span>
-                                        <span>{t('tabs.list')}</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Configuration Section — always available */}
-                            <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
-                                <h3 className="text-xxs font-bold text-brand-gold uppercase tracking-widest mb-3 flex items-center gap-2">{t('sidebar.config_title')}<span className="h-px flex-1 bg-gradient-to-r from-brand-gold to-transparent"></span></h3>
-
-                                <div className="space-y-3">
-                                    {/* ABC Settings */}
-                                    <div className="space-y-3 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
-                                        <h3 className="text-[10px] font-bold text-slate-500 uppercase block">{t('sidebar.abc_class')}</h3>
-                                        <div className="space-y-3">
-                                            <div>
-                                                <div className="flex justify-between text-xxs font-bold mb-1">
-                                                    <span className="text-emerald-500">A</span>
-                                                    <span className="text-slate-600 dark:text-slate-300">{t('sidebar.top')} {t.format.number(abcThresholds.a)}%</span>
-                                                </div>
-                                                <input
-                                                    type="range" min="10" max="90" step="1"
-                                                    value={abcThresholds.a}
-                                                    onChange={e => setAbcThresholds({ ...abcThresholds, a: parseInt(e.target.value) })}
-                                                    className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer dark:bg-slate-700"
-                                                />
-                                            </div>
-                                            <div>
-                                                <div className="flex justify-between text-xxs font-bold mb-1">
-                                                    <span className="text-blue-500">B</span>
-                                                    <span className="text-slate-600 dark:text-slate-300">{t('sidebar.next')} {t.format.number(abcThresholds.b - abcThresholds.a)}%</span>
-                                                </div>
-                                                <input
-                                                    type="range" min={abcThresholds.a + 1} max="99" step="1"
-                                                    value={abcThresholds.b}
-                                                    onChange={e => setAbcThresholds({ ...abcThresholds, b: parseInt(e.target.value) })}
-                                                    className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer dark:bg-slate-700"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* XYZ Settings */}
-                                    <div className="space-y-3 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
-                                        <h3 className="text-[10px] font-bold text-slate-500 uppercase block">{t('sidebar.xyz_class')}</h3>
-                                        <div className="space-y-3">
-                                            <div>
-                                                <div className="flex justify-between text-xxs font-bold mb-1">
-                                                    <span className="text-cyan-500">X</span>
-                                                    <span className="text-slate-600 dark:text-slate-300">CV &lt; {t.format.number(xyzThresholds.x)}</span>
-                                                </div>
-                                                <input
-                                                    type="range" min="0.1" max="1.5" step="0.05"
-                                                    value={xyzThresholds.x}
-                                                    onChange={e => setXyzThresholds({ ...xyzThresholds, x: parseFloat(e.target.value) })}
-                                                    className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer dark:bg-slate-700"
-                                                />
-                                            </div>
-                                            <div>
-                                                <div className="flex justify-between text-xxs font-bold mb-1">
-                                                    <span className="text-rose-500">Z</span>
-                                                    <span className="text-slate-600 dark:text-slate-300">CV &gt; {t.format.number(xyzThresholds.y)}</span>
-                                                </div>
-                                                <input
-                                                    type="range" min={xyzThresholds.x + 0.1} max="3.0" step="0.05"
-                                                    value={xyzThresholds.y}
-                                                    onChange={e => setXyzThresholds({ ...xyzThresholds, y: parseFloat(e.target.value) })}
-                                                    className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer dark:bg-slate-700"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Action Section */}
-                            <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
-                                <h3 className="text-xxs font-bold text-brand-gold uppercase tracking-widest mb-3 flex items-center gap-2">{t('sidebar.action_title')}<span className="h-px flex-1 bg-gradient-to-r from-brand-gold to-transparent"></span></h3>
-                                <div className="space-y-2 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
-                                    <button
-                                        type="button"
-                                        onClick={handleRunEngine}
-                                        disabled={!mappingConfig || rawJson.length === 0 || isAnalyzing}
-                                        className={`w-full py-3 rounded-lg text-xs font-bold uppercase tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 ${!mappingConfig || rawJson.length === 0 || isAnalyzing ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-brand-gold text-white shadow-lg shadow-brand-gold/20 hover:shadow-brand-gold/40 hover:bg-amber-600 hover:scale-[1.02] transform active:scale-95'}`}
-                                    >
-                                        {isAnalyzing ? (
-                                            <span className="animate-spin inline-flex"><RefreshIcon /></span>
                                         ) : (
-                                            <PlayIcon />
+                                            <button type="button" className="ax-source-empty" onClick={openFilePicker}>
+                                                <UploadIcon width="32" height="32" />
+                                                <span>{t('sidebar.upload_placeholder')}</span>
+                                            </button>
                                         )}
-                                        {isAnalyzing ? t('sidebar.run_engine_processing') : t('sidebar.run_engine_btn')}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={handleExport}
-                                        disabled={analysisData.length === 0}
-                                        className={`w-full py-3 rounded-lg text-xs font-bold uppercase tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 ${analysisData.length === 0 ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-emerald-500 text-white hover:bg-emerald-600 hover:scale-[1.02] shadow-emerald-500/20 hover:shadow-emerald-500/40'}`}
-                                    >
-                                        <DownloadIcon width="16" height="16" /> {t('sidebar.export_btn')}
-                                    </button>
-                                </div>
+                                    </div>
+                                </section>
+
+                                {/* Like the other modules, the settings appear once there is data to apply them to. */}
+                                {file && (
+                                <section className="ax-section">
+                                    <h3 className="ax-section-label">{t('sidebar.config_title')}</h3>
+                                    <div className="ax-group">
+                                        <div className="ax-field-label">{t('sidebar.abc_class')}</div>
+                                        <ClassSlider
+                                            letter="A" tone="text-emerald-500"
+                                            label={`${t('sidebar.top')} ${t.format.number(abcThresholds.a)}%`}
+                                            min="10" max="90" step="1"
+                                            value={abcThresholds.a}
+                                            onChange={(value) => setAbcThresholds({ ...abcThresholds, a: parseInt(value) })}
+                                        />
+                                        <ClassSlider
+                                            letter="B" tone="text-blue-500"
+                                            label={`${t('sidebar.next')} ${t.format.number(abcThresholds.b - abcThresholds.a)}%`}
+                                            min={abcThresholds.a + 1} max="99" step="1"
+                                            value={abcThresholds.b}
+                                            onChange={(value) => setAbcThresholds({ ...abcThresholds, b: parseInt(value) })}
+                                        />
+                                    </div>
+                                    <div className="ax-group">
+                                        <div className="ax-field-label">{t('sidebar.xyz_class')}</div>
+                                        <ClassSlider
+                                            letter="X" tone="text-cyan-500"
+                                            label={`CV < ${t.format.number(xyzThresholds.x)}`}
+                                            min="0.1" max="1.5" step="0.05"
+                                            value={xyzThresholds.x}
+                                            onChange={(value) => setXyzThresholds({ ...xyzThresholds, x: parseFloat(value) })}
+                                        />
+                                        <ClassSlider
+                                            letter="Z" tone="text-rose-500"
+                                            label={`CV > ${t.format.number(xyzThresholds.y)}`}
+                                            min={xyzThresholds.x + 0.1} max="3.0" step="0.05"
+                                            value={xyzThresholds.y}
+                                            onChange={(value) => setXyzThresholds({ ...xyzThresholds, y: parseFloat(value) })}
+                                        />
+                                    </div>
+                                </section>
+                                )}
                             </div>
 
-                            {/* Reset Button Area - Inside Body, Pushed to Bottom */}
-                            <div className="pt-4 pb-1 !mt-auto">
-                                <div className="p-2">
-                                    <button type="button" onClick={handleReset} className="w-full py-3 rounded-lg text-xs font-bold uppercase tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 text-slate-400 hover:text-red-500 border border-transparent hover:border-red-200 dark:hover:border-red-900/30 hover:bg-red-50/50 dark:hover:bg-red-950/20"><TrashIcon width="16" height="16" /> {t('sidebar.reset_btn')}</button>
+                            {/* Pinned above the brand footer: where things stand, and the run button. */}
+                            {file && (
+                            <div className="fc-sidebar-expanded ax-sidebar-actions">
+                                <div className={`ax-run-status is-${runState}`} role="status" aria-live="polite" title={runStatusText}>
+                                    <i aria-hidden="true"></i>
+                                    <span>{runStatusText}</span>
                                 </div>
+                                <button type="button" className="ax-run-button" onClick={handleRunEngine} disabled={!canRun}>
+                                    {isAnalyzing ? <span className="ax-spin inline-flex"><RefreshIcon /></span> : <PlayIcon />}
+                                    <span>{isAnalyzing ? t('sidebar.run_engine_processing') : t('sidebar.run_engine_btn')}</span>
+                                </button>
                             </div>
+                            )}
 
-                            </div>
-
-                            {/* Sticky Bottom Area */}
-                            <div className="fc-sidebar-expanded sticky bottom-0 z-20 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-white/20 dark:border-white/10 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)]">
-                                <div className="p-4 text-center">
-                                    <p className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wide">Operartis Analytics</p>
-                                    <p className="text-[10px] text-brand-gold mt-1 font-medium italic">Optimizing Today, Growing Tomorrow</p>
-                                </div>
+                            <div className="fc-sidebar-expanded ax-brand-footer">
+                                <strong>{t('sidebar.footer_title')}</strong>
+                                <em>{t('sidebar.footer_slogan')}</em>
                             </div>
                             </>
                             )}
@@ -2056,9 +2014,9 @@
                     {isSidebarOpen && <div className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm transition-opacity" onClick={() => setIsSidebarOpen(false)}></div>}
 
                     {/* MAIN CONTENT */}
-                    <main className="flex-1 flex flex-col overflow-hidden relative">
+                    <main className="flex-1 flex flex-col overflow-hidden relative min-w-0">
                         {/* TOP Header - Always Visible */}
-                        <header className="fc-module-header h-16 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border-b border-white/20 dark:border-white/10 shrink-0 shadow-sm relative z-20">
+                        <header className="fc-module-header h-16 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shrink-0 relative z-20">
                             <div className="flex items-center justify-start min-h-[2.5rem]">
                                 <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="lg:hidden text-slate-500"><MenuIcon /></button>
                             </div>
@@ -2073,60 +2031,70 @@
                             </div>
                         </header>
 
-                        {/* KPI BAR — only after analysis finishes with results */}
-                        {interfaceReady && (
-                        <div className="fc-kpi-shell min-h-12 sm:min-h-16 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b border-white/20 dark:border-white/10 w-full shrink-0 shadow-sm overflow-hidden relative z-10">
-                            <div className="fc-kpi-bar min-h-12 sm:min-h-16">
-                                <div className="fc-kpi-metrics min-h-12 sm:min-h-16">
-                                    <MetricTile
-                                        label={t('tabs.total_skus')}
-                                        shortLabel={t('tabs.total_skus_short')}
-                                        value={t.format.number(summary.totalSkus ?? analysisData.length, 0, 0)}
-                                    />
-                                    <MetricTile
-                                        label={t('tabs.total_val')}
-                                        shortLabel={t('tabs.total_val_short')}
-                                        value={t.format.number(summary.totalValue, 0, 0)}
-                                    />
-                                </div>
-
-                                <div className="fc-kpi-search flex items-center justify-center sm:justify-end gap-2 border-l border-white/20 dark:border-white/10 px-2 sm:px-4">
-                                    {filterClass && (
-                                        <button
-                                            type="button"
-                                            className="hidden sm:flex items-center gap-1 bg-brand-gold/10 text-brand-gold px-2 py-1 rounded text-[10px] font-bold uppercase hover:bg-rose-50 hover:text-rose-500 transition-colors shrink-0"
-                                            onClick={() => setFilterClass(null)}
-                                            title={`Class: ${filterClass}`}
-                                        >
-                                            <span className="truncate max-w-[4.5rem]">{filterClass}</span>
-                                            <XIcon />
-                                        </button>
-                                    )}
-                                    <form
-                                        onSubmit={(e) => {
-                                            e.preventDefault();
+                        {/* The two views, the search and the actions: one row under the header, once there is a file. */}
+                        {file && (
+                        <div className="ax-tab-row">
+                            <nav className="ax-crumbs" aria-label={t('sidebar.interface_title')}>
+                                <button
+                                    type="button"
+                                    className={`ax-crumb ${interfaceReady && activeTab === 'dashboard' ? 'is-active' : ''}`}
+                                    disabled={!interfaceReady}
+                                    aria-current={interfaceReady && activeTab === 'dashboard' ? 'page' : undefined}
+                                    title={t('tabs.dashboard')}
+                                    onClick={() => setActiveTab('dashboard')}
+                                >
+                                    <GridIcon /> <span className="ax-crumb-label">{t('tabs.dashboard')}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`ax-crumb ${interfaceReady && activeTab === 'list' ? 'is-active' : ''}`}
+                                    disabled={!interfaceReady}
+                                    aria-current={interfaceReady && activeTab === 'list' ? 'page' : undefined}
+                                    title={t('tabs.list')}
+                                    onClick={() => setActiveTab('list')}
+                                >
+                                    <ListIcon /> <span className="ax-crumb-label">{t('tabs.list')}</span>
+                                </button>
+                            </nav>
+                            {interfaceReady && (
+                                <form
+                                    className="ax-search"
+                                    role="search"
+                                    onSubmit={(e) => {
+                                        e.preventDefault();
+                                        if (activeTab !== 'list') setActiveTab('list');
+                                        searchInputRef.current?.blur();
+                                    }}
+                                    onClick={() => searchInputRef.current?.focus()}
+                                >
+                                    <SearchIcon />
+                                    <input
+                                        ref={searchInputRef}
+                                        type="text"
+                                        value={searchTerm}
+                                        onChange={(e) => {
+                                            setSearchTerm(e.target.value);
                                             if (activeTab !== 'list') setActiveTab('list');
-                                            searchInputRef.current?.blur();
                                         }}
-                                        onClick={() => searchInputRef.current?.focus()}
-                                        className={`flex items-center rounded-lg border transition-all duration-300 cursor-pointer overflow-hidden shrink-0 ${searchActive || searchTerm ? 'w-[7.5rem] sm:w-48 md:w-64 px-2 sm:px-3 py-1.5 bg-white dark:bg-slate-900 border-brand-gold shadow-sm' : 'w-9 h-9 sm:w-8 sm:h-8 justify-center bg-slate-100 dark:bg-slate-800 border-transparent hover:bg-slate-200 dark:hover:bg-slate-700'}`}
-                                    >
-                                        <SearchIcon className={`shrink-0 transition-colors ${searchActive || searchTerm ? 'text-brand-gold w-4 h-4' : 'text-slate-500 dark:text-slate-400 w-4 h-4'}`} />
-                                        <input
-                                            ref={searchInputRef}
-                                            type="text"
-                                            className={`bg-transparent border-none outline-none font-sans font-medium text-xs text-slate-700 dark:text-white placeholder-slate-400 transition-all duration-300 ${searchActive || searchTerm ? 'w-full ml-2 opacity-100' : 'w-0 opacity-0'}`}
-                                            value={searchTerm}
-                                            onChange={(e) => {
-                                                setSearchTerm(e.target.value);
-                                                if (activeTab !== 'list') setActiveTab('list');
-                                            }}
-                                            onFocus={() => setSearchActive(true)}
-                                            onBlur={() => setSearchActive(false)}
-                                            placeholder={t('tabs.search_placeholder')}
-                                        />
-                                    </form>
-                                </div>
+                                        placeholder={t('tabs.search_placeholder')}
+                                        aria-label={t('tabs.search_placeholder')}
+                                    />
+                                </form>
+                            )}
+                            <ActionsMenu canExport={interfaceReady && !isAnalyzing} onExport={handleExport} onReset={handleReset} t={t} />
+                        </div>
+                        )}
+
+                        {/* KPIs — on the overview, once the analysis has results */}
+                        {interfaceReady && activeTab === 'dashboard' && (
+                        <div className="ax-kpi-bar">
+                            <div className="ax-kpi">
+                                <span>{t('tabs.total_skus')}</span>
+                                <strong>{t.format.number(totalSkus, 0, 0)}</strong>
+                            </div>
+                            <div className="ax-kpi">
+                                <span>{t('tabs.total_val')}</span>
+                                <strong>{t.format.number(summary.totalValue, 0, 0)}</strong>
                             </div>
                         </div>
                         )}
@@ -2143,87 +2111,74 @@
                             </div>
                         ) : (
                             <>
-                                {/* Dashboard View */}
+                                {/* Overview */}
                                 {activeTab === 'dashboard' && (
-                                    <div className="flex-1 overflow-y-auto p-4 md:p-8 scroller">
-                                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                    <div className="ax-main scroller">
+                                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
 
                                             {/* THE MATRIX */}
-                                            <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 md:p-6">
-                                                <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
-                                                    {t('dashboard.matrix_title')}
-                                                    <span className="text-xs font-normal text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">{t('dashboard.matrix_subtitle')}</span>
-                                                </h3>
-                                                <div className="grid grid-cols-3 gap-2 md:gap-4 h-[300px] md:h-[400px]">
-                                                    {['A', 'B', 'C'].map(row => (
-                                                        ['X', 'Y', 'Z'].map(col => {
-                                                            const key = `${row}${col}`;
-                                                            const data = matrix[key] || { count: 0, pctValue: 0, pctCount: 0 };
-
-                                                            // Gradient Logic for Matrix Cards
-                                                            // A=Emerald, B=Blue, C=Slate
-                                                            // X=Cyan, Y=Amber, Z=Rose
-                                                            let bgClass = 'bg-white dark:bg-slate-800'; // Default
-
-                                                            if (key === 'AX') bgClass = 'bg-gradient-to-br from-emerald-100 to-cyan-200 dark:from-emerald-900/40 dark:to-cyan-800/40';
-                                                            else if (key === 'AY') bgClass = 'bg-gradient-to-br from-emerald-50 to-amber-100 dark:from-emerald-900/20 dark:to-amber-900/20';
-                                                            else if (key === 'AZ') bgClass = 'bg-gradient-to-br from-emerald-50 to-rose-100 dark:from-emerald-900/10 dark:to-rose-900/20';
-
-                                                            else if (key === 'BX') bgClass = 'bg-gradient-to-br from-blue-100 to-cyan-100 dark:from-blue-900/30 dark:to-cyan-900/20';
-                                                            else if (key === 'BY') bgClass = 'bg-gradient-to-br from-blue-50 to-amber-100 dark:from-blue-900/20 dark:to-amber-900/20';
-                                                            else if (key === 'BZ') bgClass = 'bg-gradient-to-br from-blue-50 to-rose-100 dark:from-blue-900/20 dark:to-rose-900/20';
-
-                                                            else if (key === 'CX') bgClass = 'bg-gradient-to-br from-slate-200 to-cyan-100 dark:from-slate-800 dark:to-cyan-900/20';
-                                                            else if (key === 'CY') bgClass = 'bg-gradient-to-br from-slate-200 to-amber-100 dark:from-slate-800 dark:to-amber-900/20';
-                                                            else if (key === 'CZ') bgClass = 'bg-gradient-to-br from-slate-200 to-rose-100 dark:from-slate-800 dark:to-rose-900/20';
-
-                                                            return (
-                                                                <div
-                                                                    key={key}
-                                                                    onClick={() => { setFilterClass(key); setActiveTab('list'); }}
-                                                                    className={`rounded-lg border p-2 md:p-4 flex flex-col justify-between relative overflow-hidden transition-all hover:scale-[1.02] hover:shadow-md cursor-pointer ${bgClass}`}
-                                                                    style={{
-                                                                        borderTopColor: MATRIX_ABC_HEX[row],
-                                                                        borderLeftColor: MATRIX_ABC_HEX[row],
-                                                                        borderRightColor: MATRIX_XYZ_HEX[col],
-                                                                        borderBottomColor: MATRIX_XYZ_HEX[col],
-                                                                    }}
-                                                                >
-                                                                    <div className="absolute top-1 right-1 md:top-2 md:right-2 text-xl md:text-2xl font-black pointer-events-none flex">
-                                                                        <span className={row === 'A' ? 'text-emerald-500' : row === 'B' ? 'text-blue-500' : 'text-slate-600 dark:text-slate-400'}>{row}</span>
-                                                                        <span className={col === 'X' ? 'text-cyan-500' : col === 'Y' ? 'text-brand-gold' : 'text-rose-500'}>{col}</span>
-                                                                    </div>
-                                                                    <div>
-                                                                        <div className="text-xl md:text-3xl font-bold text-slate-800 dark:text-slate-100">{t.format.number(data.count, 0, 0)}</div>
-                                                                        <div className="text-[10px] md:text-xs text-slate-500 uppercase font-bold tracking-wider">{t('dashboard.sku_label')}</div>
-                                                                    </div>
-                                                                    <div className="mt-2 md:mt-4">
-                                                                        <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mb-1 overflow-hidden">
-                                                                            <div className="h-full bg-brand-gold" style={{ width: `${data.pctValue}%` }}></div>
+                                            <section className="ax-card lg:col-span-2 min-w-0">
+                                                <div className="ax-card-head">
+                                                    <h2>{t('dashboard.matrix_title')}</h2>
+                                                    <span className="ax-pill">{t('dashboard.matrix_subtitle')}</span>
+                                                </div>
+                                                <div className="ax-card-body">
+                                                    <div className="grid grid-cols-3 gap-2 md:gap-3 h-[300px] md:h-[400px]">
+                                                        {['A', 'B', 'C'].map(row => (
+                                                            ['X', 'Y', 'Z'].map(col => {
+                                                                const key = `${row}${col}`;
+                                                                const data = matrix[key] || { count: 0, pctValue: 0, pctCount: 0 };
+                                                                return (
+                                                                    <div
+                                                                        key={key}
+                                                                        onClick={() => { setFilterClass(key); setActiveTab('list'); }}
+                                                                        className={`rounded-lg border p-2 md:p-4 flex flex-col justify-between relative overflow-hidden transition-all hover:scale-[1.02] hover:shadow-md cursor-pointer ${MATRIX_CELL_BG[key]}`}
+                                                                        style={{
+                                                                            borderTopColor: MATRIX_ABC_HEX[row],
+                                                                            borderLeftColor: MATRIX_ABC_HEX[row],
+                                                                            borderRightColor: MATRIX_XYZ_HEX[col],
+                                                                            borderBottomColor: MATRIX_XYZ_HEX[col],
+                                                                        }}
+                                                                    >
+                                                                        <div className="absolute top-1 right-1 md:top-2 md:right-2 text-xl md:text-2xl font-black pointer-events-none flex">
+                                                                            <span className={row === 'A' ? 'text-emerald-500' : row === 'B' ? 'text-blue-500' : 'text-slate-600 dark:text-slate-400'}>{row}</span>
+                                                                            <span className={col === 'X' ? 'text-cyan-500' : col === 'Y' ? 'text-brand-gold' : 'text-rose-500'}>{col}</span>
                                                                         </div>
-                                                                        <div className="flex flex-col md:flex-row justify-between text-[8px] md:text-[10px] font-mono font-bold text-slate-500">
-                                                                            <span>{t('dashboard.val_label')}: {t.format.number(data.pctValue, 0, 1)}%</span>
-                                                                            <span>{t('dashboard.qty_label')}: {t.format.number(data.pctCount, 0, 1)}%</span>
+                                                                        <div>
+                                                                            <div className="ax-mono text-xl md:text-3xl font-semibold text-slate-900 dark:text-slate-50">{t.format.number(data.count, 0, 0)}</div>
+                                                                            <div className="text-[10px] md:text-xxs text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider">{t('dashboard.sku_label')}</div>
+                                                                        </div>
+                                                                        <div className="mt-2 md:mt-4">
+                                                                            <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mb-1 overflow-hidden">
+                                                                                <div className="h-full bg-brand-gold" style={{ width: `${data.pctValue}%` }}></div>
+                                                                            </div>
+                                                                            <div className="ax-mono flex flex-col md:flex-row justify-between text-[8px] md:text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                                                                <span>{t('dashboard.val_label')}: {t.format.number(data.pctValue, 0, 1)}%</span>
+                                                                                <span>{t('dashboard.qty_label')}: {t.format.number(data.pctCount, 0, 1)}%</span>
+                                                                            </div>
                                                                         </div>
                                                                     </div>
-                                                                </div>
-                                                            );
-                                                        })
-                                                    ))}
-                                                </div>
+                                                                );
+                                                            })
+                                                        ))}
+                                                    </div>
 
-                                                {/* Matrix Labels */}
-                                                <div className="flex justify-between mt-4 text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest px-2 md:px-4">
-                                                    <span>{t('dashboard.legend_stable')}</span>
-                                                    <span>{t('dashboard.legend_fluctuating')}</span>
-                                                    <span>{t('dashboard.legend_volatile')}</span>
+                                                    {/* Each name sits under its column. */}
+                                                    <div className="grid grid-cols-3 gap-2 md:gap-3 mt-3">
+                                                        <span className="ax-axis-label">{t('dashboard.legend_stable')}</span>
+                                                        <span className="ax-axis-label">{t('dashboard.legend_fluctuating')}</span>
+                                                        <span className="ax-axis-label">{t('dashboard.legend_volatile')}</span>
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            </section>
 
                                             {/* Pareto Chart */}
-                                            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 md:p-6 flex flex-col">
-                                                <h3 className="text-lg font-bold mb-4">{t('dashboard.pareto_title')}</h3>
-                                                <div className="flex-1 w-full min-h-[300px]">
+                                            <section className="ax-card flex flex-col min-w-0">
+                                                <div className="ax-card-head">
+                                                    <h2>{t('dashboard.pareto_title')}</h2>
+                                                    <span className="ax-card-note">{t('dashboard.pareto_caption')}</span>
+                                                </div>
+                                                <div className="flex-1 w-full min-h-[300px] p-3 md:p-4">
                                                     <ResponsiveContainer width="100%" height="100%">
                                                         <LineChart
                                                             data={paretoChartData}
@@ -2276,10 +2231,7 @@
                                                         </LineChart>
                                                     </ResponsiveContainer>
                                                 </div>
-                                                <div className="mt-4 text-xs text-slate-500 text-center">
-                                                    {t('dashboard.pareto_caption')}
-                                                </div>
-                                            </div>
+                                            </section>
 
                                         </div>
 
@@ -2291,58 +2243,71 @@
                                     </div>
                                 )}
 
-                                {/* List View */}
+                                {/* Detailed view: the SKU list as one card, the table scrolls inside it */}
                                 {activeTab === 'list' && (
-                                    <div className="flex-1 flex flex-col overflow-hidden">
-
-                                        <div className="flex-1 overflow-auto scroller">
-                                            <table className="w-full text-left text-sm min-w-0 sm:min-w-[600px]">
-                                                <thead className="bg-slate-100 dark:bg-slate-900 sticky top-0 z-10 text-xs font-bold uppercase text-slate-500">
-                                                    <tr>
-                                                        <SortHeader columnKey="class" label={t('list.col_class')} />
-                                                        <SortHeader columnKey="sku" label={t('list.col_sku')} />
-                                                        <SortHeader columnKey="totalValue" label={t('list.col_val')} align="right" />
-                                                        <SortHeader columnKey="cv" label={t('list.col_cv')} align="right" thClassName="hidden sm:table-cell" />
-                                                        <SortHeader columnKey="avgDemand" label={t('list.col_avg')} align="right" />
-                                                        <SortHeader columnKey="pattern" label={t('list.col_pattern')} />
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-950">
-                                                    {filteredSortedRows
-                                                        .slice(0, 100)
-                                                        .map((item) => (
-                                                            <tr key={item.sku} className="hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
-                                                                <td className="px-6 py-3">
-                                                                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${item.abc === 'A' ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800' :
-                                                                        item.abc === 'B' ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-800' :
-                                                                            'bg-slate-50 border-slate-200 dark:bg-slate-800 dark:border-slate-700'
-                                                                        }`}>
-                                                                        <span className={item.abc === 'A' ? 'text-emerald-600 dark:text-emerald-400' : item.abc === 'B' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}>{item.abc}</span>
-                                                                        <span className={item.xyz === 'X' ? 'text-cyan-600 dark:text-cyan-400' : item.xyz === 'Y' ? 'text-amber-600 dark:text-amber-400' : 'text-rose-500 dark:text-rose-400'}>{item.xyz}</span>
-                                                                    </span>
-                                                                </td>
-                                                                <td className="px-6 py-3 font-mono text-slate-700 dark:text-slate-300 font-bold">{item.sku}</td>
-                                                                <td className="px-6 py-3 text-right font-mono">{t.format.number(item.totalValue, 0, 0)}</td>
-                                                                <td className="hidden sm:table-cell px-6 py-3 text-right font-mono text-slate-500">{t.format.fixed(item.cv, 2)}</td>
-                                                                <td className="px-6 py-3 text-right font-mono text-slate-500">{t.format.number(item.avgDemand, 0, 1)}</td>
-                                                                <td className="px-6 py-3 w-32 h-12">
-                                                                    {/* Micro Chart */}
-                                                                    <ResponsiveContainer width="100%" height="100%">
-                                                                        <LineChart data={item.demandHistory.map((d, i) => ({ v: d }))}>
-                                                                            <Line type="monotone" dataKey="v" stroke={item.xyz === 'X' ? '#06b6d4' : item.xyz === 'Y' ? '#f59e0b' : '#ef4444'} strokeWidth={1.5} dot={false} />
-                                                                        </LineChart>
-                                                                    </ResponsiveContainer>
-                                                                </td>
-                                                            </tr>
-                                                        ))}
-                                                </tbody>
-                                            </table>
-                                            {filteredSortedRows.length > 100 && (
-                                                <div className="p-4 text-center text-xs text-slate-400 italic">
-                                                    {t('list.showing_msg')} 100 {t('list.items_msg')} {t.format.number(filteredSortedRows.length, 0, 0)}
-                                                </div>
-                                            )}
-                                        </div>
+                                    <div className="ax-main is-fill">
+                                        <section className="ax-card ax-table-card">
+                                            <div className="ax-card-head">
+                                                <h2>{t('tabs.list')}</h2>
+                                                {filterClass && (
+                                                    <button type="button" className="ax-pill ax-filter-chip" onClick={() => setFilterClass(null)} title={`${t('list.col_class')}: ${filterClass}`}>
+                                                        {filterClass} <XIcon />
+                                                    </button>
+                                                )}
+                                                <span className="ax-card-note">
+                                                    {filteredSortedRows.length !== analysisData.length && `${t.format.number(filteredSortedRows.length, 0, 0)} / `}
+                                                    {t.format.number(analysisData.length, 0, 0)} {t('dashboard.sku_label')}
+                                                </span>
+                                            </div>
+                                            <div className="ax-table-scroll scroller">
+                                                <table className="ax-table min-w-0 sm:min-w-[600px]">
+                                                    <thead>
+                                                        <tr>
+                                                            <SortHeader columnKey="class" label={t('list.col_class')} />
+                                                            <SortHeader columnKey="sku" label={t('list.col_sku')} />
+                                                            <SortHeader columnKey="totalValue" label={t('list.col_val')} align="right" />
+                                                            <SortHeader columnKey="cv" label={t('list.col_cv')} align="right" thClassName="hidden sm:table-cell" />
+                                                            <SortHeader columnKey="avgDemand" label={t('list.col_avg')} align="right" />
+                                                            <SortHeader columnKey="pattern" label={t('list.col_pattern')} />
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {filteredSortedRows
+                                                            .slice(0, 100)
+                                                            .map((item) => (
+                                                                <tr key={item.sku}>
+                                                                    <td>
+                                                                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${item.abc === 'A' ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800' :
+                                                                            item.abc === 'B' ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-800' :
+                                                                                'bg-slate-50 border-slate-200 dark:bg-slate-800 dark:border-slate-700'
+                                                                            }`}>
+                                                                            <span className={item.abc === 'A' ? 'text-emerald-600 dark:text-emerald-400' : item.abc === 'B' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}>{item.abc}</span>
+                                                                            <span className={item.xyz === 'X' ? 'text-cyan-600 dark:text-cyan-400' : item.xyz === 'Y' ? 'text-amber-600 dark:text-amber-400' : 'text-rose-500 dark:text-rose-400'}>{item.xyz}</span>
+                                                                        </span>
+                                                                    </td>
+                                                                    <td className="ax-cell-sku">{item.sku}</td>
+                                                                    <td className="is-number">{t.format.number(item.totalValue, 0, 0)}</td>
+                                                                    <td className="is-number hidden sm:table-cell">{t.format.fixed(item.cv, 2)}</td>
+                                                                    <td className="is-number">{t.format.number(item.avgDemand, 0, 1)}</td>
+                                                                    <td className="ax-cell-chart">
+                                                                        {/* Micro Chart */}
+                                                                        <ResponsiveContainer width="100%" height="100%">
+                                                                            <LineChart data={item.demandHistory.map((d, i) => ({ v: d }))}>
+                                                                                <Line type="monotone" dataKey="v" stroke={item.xyz === 'X' ? '#06b6d4' : item.xyz === 'Y' ? '#f59e0b' : '#ef4444'} strokeWidth={1.5} dot={false} />
+                                                                            </LineChart>
+                                                                        </ResponsiveContainer>
+                                                                    </td>
+                                                                </tr>
+                                                            ))}
+                                                    </tbody>
+                                                </table>
+                                                {filteredSortedRows.length > 100 && (
+                                                    <p className="ax-table-note">
+                                                        {t('list.showing_msg')} {t.format.number(filteredSortedRows.length, 0, 0)} {t('list.items_msg')}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </section>
                                     </div>
                                 )}
                             </>
