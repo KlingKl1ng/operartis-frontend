@@ -76,6 +76,21 @@
             z-index: 60;
         }
 
+        /* Sidebar surface, as in the shared module shell (app-shared/shell.css). */
+        .fc-sidebar { border-right: 1px solid var(--ax-border); background: color-mix(in srgb, var(--ax-surface) 80%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); font-size: 14px; line-height: 1.4; }
+        .ax-sidebar-toggle { width: 24px; height: 24px; padding: 0; border: 1px solid var(--ax-border); border-radius: 999px; background: var(--ax-surface); color: var(--ax-muted); box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.1); cursor: pointer; transition: color 0.2s ease, border-color 0.2s ease; }
+        .dark .ax-sidebar-toggle { background: var(--ax-surface-muted); border-color: var(--ax-border-strong); }
+        .ax-sidebar-toggle:hover { border-color: var(--ax-gold); color: var(--ax-gold); }
+        .ax-menu-button { display: inline-grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid var(--ax-border); border-radius: 9px; background: var(--ax-surface); color: var(--ax-muted); cursor: pointer; }
+        .ax-menu-button:hover { background: var(--ax-surface-muted); color: var(--ax-text); }
+        .ax-sidebar-backdrop { position: fixed; z-index: 45; inset: 0; border: 0; background: rgba(2, 6, 23, 0.45); }
+
+        @media (max-width: 1023px) {
+            .fc-sidebar-shell { width: min(300px, 86vw) !important; transform: translateX(-102%); transition: transform 0.22s ease; }
+            .fc-sidebar-shell.is-mobile-open { transform: none; box-shadow: var(--ax-shadow-float); }
+            .fc-sidebar { background: var(--ax-surface); }
+        }
+
         .fc-module-header {
             position: relative;
             display: flex;
@@ -229,19 +244,39 @@
         .ax-source-status { padding: 0; border: 0; background: transparent; color: var(--ax-good); font-size: 10px; font-weight: 700; text-transform: uppercase; }
         .ax-source-status.is-warning { color: var(--ax-gold-text); cursor: pointer; }
         .ax-source-status.is-warning:hover { text-decoration: underline; }
-        .ax-source-meta { color: var(--ax-muted); font-size: 11px; }
+        .ax-source-meta { color: var(--ax-muted); font-size: 11px; font-weight: 600; }
         .ax-source-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 10px; }
         .ax-source-action { display: grid; place-items: center; min-width: 0; padding: 8px 2px; border: 0; border-radius: 8px; background: var(--ax-surface-muted); color: var(--ax-muted); cursor: pointer; }
         .ax-source-action:hover { background: var(--ax-surface); color: var(--ax-gold-text); }
 
-        /* A group of settings: its name, then one slider per class limit. */
-        .ax-group { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--ax-border); border-radius: 12px; }
-        .ax-field-label { display: flex; align-items: center; gap: 4px; color: var(--ax-muted); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
-        .ax-slider { display: grid; gap: 0; }
-        .ax-slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-        .ax-class-letter { font-size: 13px; font-weight: 900; line-height: 1; }
-        .ax-field-value { color: var(--ax-gold-text); font-family: var(--ax-font-mono); font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; }
-        .ax-slider input[type='range'] { width: 100%; height: 6px; margin: 6px 0; accent-color: var(--ax-gold); cursor: pointer; }
+        /* Settings, in the forecaster's style: each group in a soft box, the class letter and its limit on one line, the slider below. */
+        .ax-config { gap: 12px; border-top: 1px solid var(--ax-border-soft); padding-top: 16px; }
+        .ax-config-group { display: grid; gap: 12px; padding: 8px; border: 1px solid #f1f5f9; border-radius: 12px; background: #f8fafc; }
+        .dark .ax-config-group { border-color: #1e293b; background: rgba(30, 41, 59, 0.5); }
+        .ax-config-title { margin: 0; color: #64748b; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+        /* One bar per axis: the coloured zones are the classes, the two handles are the limits between them. */
+        .ax-zone { position: relative; height: 26px; }
+        .ax-zone-bar { position: absolute; top: 7px; right: 4px; left: 4px; display: flex; height: 12px; overflow: hidden; border-radius: 6px; background: #e2e8f0; }
+        .dark .ax-zone-bar { background: #334155; }
+        .ax-zone-bar > span { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; color: #0f172a; font-size: 9px; font-weight: 900; line-height: 1; transition: width 0.12s ease; }
+        .ax-zone-bar > span + span { box-shadow: inset 1px 0 0 rgba(15, 23, 42, 0.35); }
+        .ax-zone input[type='range'] { position: absolute; inset: 0; width: 100%; height: 26px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none; }
+        .ax-zone input[type='range']::-webkit-slider-runnable-track { height: 26px; background: transparent; }
+        .ax-zone input[type='range']::-moz-range-track { height: 26px; background: transparent; }
+        .ax-zone input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 22px; margin-top: 2px; border: 2px solid #0f172a; border-radius: 4px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); cursor: ew-resize; pointer-events: auto; }
+        .ax-zone input[type='range']::-moz-range-thumb { width: 4px; height: 18px; border: 2px solid #0f172a; border-radius: 4px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); cursor: ew-resize; pointer-events: auto; }
+        .ax-zone input[type='range']:focus { outline: none; }
+        .ax-zone input[type='range']:focus-visible::-webkit-slider-thumb { border-color: var(--ax-gold); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35); }
+        .ax-zone input[type='range']:focus-visible::-moz-range-thumb { border-color: var(--ax-gold); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35); }
+        .ax-zone-legend { display: flex; justify-content: space-between; gap: 6px; color: #475569; font-family: var(--ax-font-mono); font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .dark .ax-zone-legend { color: #cbd5e1; }
+        .ax-zone-legend b { font-weight: 900; }
+        .ax-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+        .ax-preset { min-width: 0; padding: 4px 0; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; color: #64748b; font-family: var(--ax-font-mono); font-size: 10px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .dark .ax-preset { border-color: #334155; background: #1e293b; color: #94a3b8; }
+        .ax-preset:hover { border-color: var(--ax-gold); color: var(--ax-gold-text); }
+        .ax-preset[aria-pressed='true'] { border-color: var(--ax-gold); background: rgba(245, 158, 11, 0.12); color: var(--ax-gold-text); }
+        .ax-preset:focus-visible { outline: 2px solid var(--ax-gold); outline-offset: 1px; }
 
         /* Above the brand footer: where things stand, and the run button. */
         .ax-sidebar-actions { display: grid; flex: 0 0 auto; gap: 8px; padding: 12px; border-top: 1px solid var(--ax-border); }
@@ -359,6 +394,132 @@
         @media (prefers-reduced-motion: reduce) {
             .ax-spin, .ax-run-status.is-running i { animation: none; }
         }
+
+        /* Input data popup, as in the forecaster: the Operartis template, an own file, or a dataset saved earlier. */
+        .ax-src-overlay { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .ax-src-backdrop { position: absolute; inset: 0; background: rgb(2 6 23 / .62); backdrop-filter: blur(6px); }
+        .ax-src-dialog { --src-bg: #fff; --src-soft: #f8fafc; --src-line: #e2e8f0; --src-text: #1e293b; --src-muted: #64748b; position: relative; display: flex; flex-direction: column; width: min(100%, 1040px); height: min(820px, calc(100dvh - 48px)); color: var(--src-text); background: var(--src-bg); border: 1px solid var(--src-line); border-radius: 18px; box-shadow: 0 28px 90px rgb(0 0 0 / .35); overflow: hidden; }
+        .dark .ax-src-dialog { --src-bg: #101827; --src-soft: #172132; --src-line: #2b374b; --src-text: #e2e8f0; --src-muted: #94a3b8; }
+        .ax-src-dialog button { cursor: pointer; }
+        .ax-src-dialog button:disabled { opacity: .45; cursor: not-allowed; }
+        .ax-src-dialog :focus-visible { outline: 2px solid #f59e0b; outline-offset: 3px; }
+        .ax-src-header { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--src-line); flex-shrink: 0; }
+        .ax-src-heading { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; }
+        .ax-src-icon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; color: #d68b00; background: rgb(245 158 11 / .12); }
+        .ax-src-heading h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.025em; }
+        .ax-src-heading p { margin: 2px 0 0; color: var(--src-muted); font-size: 12px; }
+        .ax-src-close { padding: 8px; border-radius: 8px; color: var(--src-muted); }
+        .ax-src-close:hover { background: var(--src-soft); }
+        .ax-src-body { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 12px 18px; overflow-y: auto; }
+        .ax-src-body > * { flex-shrink: 0; }
+        .ax-src-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 10px; }
+        .ax-src-tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--src-line); border-radius: 10px; background: var(--src-soft); }
+        .ax-src-tab { display: flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--src-muted); font-size: 12px; font-weight: 650; line-height: 18px; white-space: nowrap; }
+        .ax-src-tab:hover { color: var(--src-text); }
+        .ax-src-tab[aria-selected="true"] { border-color: #f59e0b; background: rgb(245 158 11 / .08); color: var(--src-text); }
+        .ax-src-tab svg { width: 16px; height: 16px; }
+        .ax-src-tab[aria-selected="true"] svg { color: #d68b00; }
+        .ax-src-link { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 0; border: 0; background: transparent; color: #a16207; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+        .dark .ax-src-link { color: #fbbf24; }
+        .ax-src-link svg { width: 14px; height: 14px; }
+        .ax-src-note { margin: 0 0 6px; color: var(--src-muted); font-size: 12px; line-height: 1.5; }
+        .ax-src-note strong { color: var(--src-text); font-weight: 650; }
+        .ax-src-upload { display: flex; flex: 1 0 200px; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 24px; border: 1px dashed var(--src-muted); border-radius: 12px; background: var(--src-soft); color: var(--src-text); text-align: center; }
+        .ax-src-upload:not(:disabled):hover { border-color: #f59e0b; background: rgb(245 158 11 / .08); }
+        .ax-src-upload svg { color: var(--src-muted); }
+        .ax-src-upload strong { font-size: 14px; }
+        .ax-src-upload span { color: var(--src-muted); font-size: 13px; }
+        .ax-src-file { display: flex; align-items: center; gap: 8px; max-width: 320px; min-width: 0; padding: 7px 8px 7px 12px; border: 1px dashed var(--src-muted); border-radius: 8px; background: var(--src-soft); font-size: 12px; font-weight: 650; }
+        .ax-src-file > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ax-src-file button { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 5px; color: var(--src-muted); }
+        .ax-src-file button:hover { background: rgb(148 163 184 / .18); color: var(--src-text); }
+        .ax-src-file svg { width: 14px; height: 14px; }
+        .ax-src-mapping { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 6px 0 10px; }
+        .ax-src-mapping label, .ax-src-periods-head label { display: block; margin-bottom: 6px; color: var(--src-muted); font-size: 12px; font-weight: 600; }
+        .ax-src-select { width: 100%; padding: 8px 10px; border: 1px solid var(--src-line); border-radius: 8px; background-color: var(--src-soft); color: var(--src-text); font-size: 13px; }
+        .ax-src-select:disabled, .ax-src-periods[aria-disabled="true"] { color: var(--src-muted); box-shadow: inset 0 2px 5px rgb(15 23 42 / 12%); cursor: not-allowed; opacity: 1; }
+        .ax-src-periods-head { display: flex; align-items: baseline; gap: 12px; }
+        .ax-src-periods-head label { margin-right: auto; }
+        .ax-src-periods-head button { padding: 0; border: 0; background: transparent; color: #a16207; font-size: 12px; }
+        .dark .ax-src-periods-head button { color: #fbbf24; }
+        .ax-src-periods-head span { color: var(--src-muted); font-size: 12px; }
+        .ax-src-periods { display: flex; flex-wrap: wrap; gap: 6px; max-height: 92px; margin-bottom: 12px; padding: 8px; overflow-y: auto; border: 1px solid var(--src-line); border-radius: 8px; background: var(--src-soft); }
+        .ax-src-chip { padding: 4px 9px; border: 1px solid var(--src-line); border-radius: 999px; background: var(--src-bg); color: var(--src-muted); font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; font-weight: 600; }
+        .ax-src-chip:not(:disabled):hover { border-color: #f59e0b; color: var(--src-text); }
+        .ax-src-chip[aria-pressed="true"] { border-color: #f59e0b; background: #f59e0b; color: #1c1405; }
+        .ax-src-periods[aria-disabled="true"] .ax-src-chip:disabled { opacity: 1; }
+        .ax-src-foldout { margin-bottom: 12px; border: 1px solid var(--src-line); border-radius: 10px; }
+        .ax-src-foldout summary { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 12px; font-weight: 650; cursor: pointer; }
+        .ax-src-foldout summary span { color: var(--src-muted); font-weight: 400; }
+        .ax-src-save { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 12px; }
+        .ax-src-save input { flex: 1 1 220px; min-width: 0; padding: 8px 10px; border: 1px solid var(--src-line); border-radius: 8px; background: var(--src-bg); color: var(--src-text); font-size: 13px; }
+        .ax-src-save input:disabled { color: var(--src-muted); }
+        .ax-src-help { margin: 0; padding: 0 12px 12px; color: var(--src-muted); font-size: 12px; }
+        .ax-src-preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 2px 0 8px; }
+        .ax-src-preview-head h3 { margin: 0; font-size: 13px; font-weight: 650; }
+        .ax-src-preview-head span { color: var(--src-muted); font-size: 12px; }
+        .ax-src-table-wrap { flex: 1 0 300px; min-height: 300px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--src-line); border-radius: 10px; }
+        .ax-src-table { min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+        .ax-src-table th, .ax-src-table td { padding: 8px 12px; border-bottom: 1px solid var(--src-line); }
+        .ax-src-table th { position: sticky; top: 0; z-index: 2; background: var(--src-soft); font-weight: 600; vertical-align: bottom; }
+        .ax-src-table th small { display: block; color: #d68b00; font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+        .ax-src-table td { background: var(--src-bg); }
+        .ax-src-table tr:nth-child(even) td { background: var(--src-soft); }
+        .ax-src-table tr:last-child td { border-bottom: 0; }
+        .ax-src-table [data-role="sku"] { position: sticky; left: 0; z-index: 1; border-right: 1px solid var(--src-line); font-weight: 600; text-align: left; }
+        .ax-src-table th[data-role="sku"] { z-index: 3; }
+        .ax-src-table [data-role="none"] { color: var(--src-muted); opacity: .55; text-align: left; }
+        .ax-src-pager { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; color: var(--src-muted); font-size: 12px; }
+        .ax-src-pager > div { display: flex; gap: 8px; }
+        .ax-src-pager button { padding: 6px; border: 1px solid var(--src-line); border-radius: 6px; }
+        .ax-src-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-top: 1px solid var(--src-line); background: var(--src-soft); flex-shrink: 0; }
+        .ax-src-footer > p { margin: 0; color: var(--src-muted); font-size: 12px; }
+        .ax-src-footer > div { display: flex; gap: 10px; flex-shrink: 0; }
+        .ax-src-secondary { padding: 9px 14px; border: 1px solid var(--src-line); border-radius: 8px; background: var(--src-bg); color: var(--src-text); font-size: 13px; font-weight: 600; }
+        .ax-src-secondary:not(:disabled):hover { border-color: var(--src-muted); }
+        .ax-src-primary { padding: 10px 18px; border: 1px solid #f59e0b; border-radius: 8px; background: #f59e0b; color: #1c1405; font-size: 13px; font-weight: 700; }
+        .ax-src-primary:not(:disabled):hover { background: #fbbf24; }
+        .ax-src-message { padding: 40px 16px; color: var(--src-muted); font-size: 14px; text-align: center; }
+        .ax-src-error { margin-bottom: 12px; padding: 10px 12px; border: 1px solid rgb(239 68 68 / .35); border-radius: 8px; color: #dc2626; font-size: 13px; }
+        .dark .ax-src-error { color: #fca5a5; }
+        /* My datasets: the saved files on the left, the versions of the chosen one on the right. */
+        .ax-lib-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+        .ax-lib-head h3 { margin: 0; font-size: 14px; font-weight: 650; }
+        .ax-lib-head small { color: var(--src-muted); font-size: 12px; }
+        .ax-lib-grid { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr); gap: 18px; margin-top: 14px; }
+        .ax-lib-list { display: flex; flex-direction: column; gap: 8px; }
+        .ax-lib-empty { display: grid; place-items: center; min-height: 136px; padding: 18px; border: 1px dashed var(--src-line); border-radius: 10px; color: var(--src-muted); font-size: 12px; line-height: 1.6; text-align: center; }
+        .ax-lib-card { position: relative; min-width: 0; border: 1px solid var(--src-line); border-radius: 10px; background: var(--src-soft); }
+        .ax-lib-card[data-selected="true"] { border-color: #f59e0b; }
+        .ax-lib-card-row { display: flex; align-items: center; }
+        .ax-lib-select { flex: 1; min-width: 0; padding: 12px; border-radius: 10px; color: var(--src-text); text-align: left; overflow-wrap: anywhere; }
+        .ax-lib-list strong, .ax-lib-version strong { display: block; font-size: 13px; }
+        .ax-lib-list small, .ax-lib-version small { display: block; margin-top: 4px; color: var(--src-muted); font-size: 12px; }
+        .ax-lib-more { display: grid; place-items: center; width: 30px; height: 32px; margin-right: 7px; flex-shrink: 0; border-radius: 6px; color: var(--src-muted); }
+        .ax-lib-more:hover, .ax-lib-more[aria-expanded="true"] { background: rgb(148 163 184 / .16); color: var(--src-text); }
+        .ax-lib-menu { position: absolute; z-index: 8; top: 44px; right: 7px; min-width: 132px; padding: 4px; border: 1px solid var(--src-line); border-radius: 8px; background: var(--src-bg); box-shadow: 0 8px 24px rgb(0 0 0 / .14); }
+        .ax-lib-menu button { display: block; width: 100%; padding: 8px 10px; border-radius: 5px; color: var(--src-text); font-size: 12px; text-align: left; }
+        .ax-lib-menu button:hover { background: var(--src-soft); }
+        .ax-lib-danger { color: #be123c !important; }
+        .dark .ax-lib-danger { color: #fda4af !important; }
+        .ax-lib-inline { padding: 10px 12px 12px; border-top: 1px solid var(--src-line); font-size: 12px; }
+        .ax-lib-inline input { width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--src-line); border-radius: 6px; background: var(--src-bg); color: var(--src-text); }
+        .ax-lib-inline p { margin: 5px 0 0; color: var(--src-muted); line-height: 1.5; }
+        .ax-lib-inline > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 9px; }
+        .ax-lib-detail h4 { margin: 0; font-size: 13px; font-weight: 650; }
+        .ax-lib-version { margin-top: 12px; padding: 14px; border: 1px solid var(--src-line); border-radius: 10px; }
+        .ax-lib-version > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        @media (max-width: 700px) {
+            .ax-src-overlay { padding: 10px; }
+            .ax-src-dialog { height: calc(100dvh - 20px); }
+            .ax-src-header, .ax-src-body, .ax-src-footer { padding: 12px; }
+            .ax-src-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+            .ax-src-tab { justify-content: center; padding: 8px 4px; white-space: normal; text-align: center; }
+            .ax-src-tab svg { display: none; }
+            .ax-src-mapping, .ax-lib-grid { grid-template-columns: 1fr; }
+            .ax-src-footer { flex-wrap: wrap; gap: 10px; }
+            .ax-src-footer > div { width: 100%; justify-content: flex-end; }
+        }
     </style>
 
     <script src="./operartis-theme.js?v=20260623-theme-sync"></script>
@@ -473,7 +634,7 @@
                 sidebar: {
                     import_title: "Source Data",
                     upload_placeholder: "Upload Data",
-                    uploaded_mapped: "Uploaded & Mapped",
+                    uploaded_mapped: "Data ready",
                     action_required: "Action Required",
                     reupload_file: "Re-upload File",
                     loaded: "Loaded",
@@ -485,6 +646,10 @@
                     xyz_class: "XYZ Class (CV)",
                     top: "Top",
                     next: "Next",
+                    presets: "Common splits",
+                    choose_data: "Choose Data",
+                    saved_in_library: "Saved in My datasets",
+                    not_saved: "Not saved",
                     reset_btn: "Reset",
                     export_btn: "Export Report",
                     run_engine_btn: "Run Analysis",
@@ -601,11 +766,76 @@
                     // I will provide full VI translation for generic parts.
                     language: "Language"
                 },
+                source: {
+                    title: "Input data",
+                    subtitle: "Choose the data, check the columns, then confirm.",
+                    tab_template: "Operartis template",
+                    tab_upload: "Your own file",
+                    tab_library: "My datasets",
+                    download_template: "Download template",
+                    template_note: "Example data: 36 items of an industrial spare-parts store with twelve months of demand. Confirm to use it as input, or download it as a template to fill in.",
+                    template_error: "The template could not be loaded. Try again in a moment.",
+                    upload_prompt: "Upload your Excel or CSV file",
+                    upload_formats: ".xlsx or .csv · one row per item · one column per period",
+                    choose_file: "Choose a file",
+                    replace_file: "Choose another file",
+                    remove_file: "Remove file",
+                    read_error: "The file could not be read.",
+                    loading: "Reading the data…",
+                    select_column: "Choose a column",
+                    period_cols: "Demand per period",
+                    select_numbers: "Select all number columns",
+                    clear: "Clear",
+                    periods_selected: "{n} selected",
+                    mapping_incomplete: "Choose the item column, the unit value column and at least one period column; each column can have one role only.",
+                    role_sku: "Item",
+                    role_cost: "Unit value",
+                    role_period: "Period",
+                    preview: "Data preview",
+                    previous: "Previous rows",
+                    next: "Next rows",
+                    save_title: "Save to My datasets",
+                    save_hint: "Keep the file and its columns privately, to reuse later",
+                    dataset_name: "Dataset name",
+                    rename_in_library: "Rename it in My datasets",
+                    save_dataset: "Save to My datasets",
+                    save_version: "Save as new version",
+                    saving: "Saving…",
+                    saved_dataset: "Saved to My datasets as “{name}”.",
+                    saved_version: "Saved as a new version.",
+                    save_error: "The dataset could not be saved.",
+                    from_library: "From My datasets: {name}",
+                    mapping_changed: "columns changed, not saved yet",
+                    confirm_hint: "Only the data shown is used. Nothing changes until you confirm.",
+                    use_template: "Confirm & use template",
+                    library_title: "My datasets",
+                    library_limits: "Private to your account · 100 MB · 50 datasets",
+                    library_hint: "Open a saved version to analyse exactly the same file with the same columns again.",
+                    library_empty: "No saved datasets yet. Upload a file, check its columns, then save it.",
+                    library_loading: "Loading datasets…",
+                    library_error: "My datasets could not be loaded.",
+                    library_actions: "Actions for {name}",
+                    library_footer: "Private files and version history",
+                    rename: "Rename",
+                    delete: "Delete",
+                    delete_question: "Delete “{name}”?",
+                    delete_hint: "This removes the file and all its versions. Past analyses stay in your history.",
+                    keep: "Keep dataset",
+                    delete_permanently: "Delete permanently",
+                    versions: "Version history",
+                    versions_pick: "Choose a dataset to see its saved versions.",
+                    versions_empty: "Saved versions will appear here.",
+                    version_n: "Version {n}",
+                    version_columns: "Item: {sku} · Value: {cost} · Periods: {first} – {last}",
+                    version_runs: "{n} analyses run from this version",
+                    open_version: "Open version",
+                    original_file: "Original file"
+                },
                 mapping: {
                     title: "Map Your Data Columns",
                     subtitle: "Select which columns represent what data.",
                     sku_col: "Item ID / SKU Column",
-                    cost_col: "Unit Cost Column",
+                    cost_col: "Unit Value Column (cost or price)",
                     demand_cols: "Demand Data Columns (Select all that apply)",
                     select_all: "Select All Remaining",
                     selected_msg: "*Selected:",
@@ -619,7 +849,7 @@
                 sidebar: {
                     import_title: "Dữ liệu nguồn",
                     upload_placeholder: "Tải lên dữ liệu",
-                    uploaded_mapped: "Đã tải lên & Chọn dữ liệu",
+                    uploaded_mapped: "Dữ liệu sẵn sàng",
                     action_required: "Cần hành động",
                     reupload_file: "Tải lại tệp",
                     loaded: "Đã tải",
@@ -631,6 +861,10 @@
                     xyz_class: "Phân loại XYZ (CV)",
                     top: "Top",
                     next: "Tiếp",
+                    presets: "Cách chia thường dùng",
+                    choose_data: "Chọn dữ liệu",
+                    saved_in_library: "Đã lưu trong Dữ liệu của tôi",
+                    not_saved: "Chưa lưu",
                     reset_btn: "Đặt lại",
                     export_btn: "Xuất báo cáo",
                     run_engine_btn: "Chạy phân tích",
@@ -743,11 +977,76 @@
                     system: "Mặc định hệ thống",
                     language: "Ngôn ngữ"
                 },
+                source: {
+                    title: "Dữ liệu đầu vào",
+                    subtitle: "Chọn dữ liệu, kiểm tra các cột rồi xác nhận.",
+                    tab_template: "Mẫu Operartis",
+                    tab_upload: "Tệp của bạn",
+                    tab_library: "Dữ liệu của tôi",
+                    download_template: "Tải xuống mẫu",
+                    template_note: "Dữ liệu minh họa: 36 mặt hàng của một kho phụ tùng công nghiệp với nhu cầu 12 tháng. Xác nhận để dùng làm dữ liệu đầu vào, hoặc tải xuống làm mẫu để điền dữ liệu của bạn.",
+                    template_error: "Không thể tải mẫu. Hãy thử lại sau giây lát.",
+                    upload_prompt: "Tải lên tệp Excel hoặc CSV của bạn",
+                    upload_formats: ".xlsx hoặc .csv · mỗi dòng một mặt hàng · mỗi cột một kỳ",
+                    choose_file: "Chọn tệp",
+                    replace_file: "Chọn tệp khác",
+                    remove_file: "Bỏ tệp",
+                    read_error: "Không thể đọc tệp.",
+                    loading: "Đang đọc dữ liệu…",
+                    select_column: "Chọn một cột",
+                    period_cols: "Nhu cầu theo kỳ",
+                    select_numbers: "Chọn tất cả cột số",
+                    clear: "Bỏ chọn",
+                    periods_selected: "Đã chọn {n}",
+                    mapping_incomplete: "Hãy chọn cột mã hàng, cột đơn giá và ít nhất một cột kỳ; mỗi cột chỉ có một vai trò.",
+                    role_sku: "Mã hàng",
+                    role_cost: "Đơn giá",
+                    role_period: "Kỳ",
+                    preview: "Xem trước dữ liệu",
+                    previous: "Các dòng trước",
+                    next: "Các dòng tiếp",
+                    save_title: "Lưu vào Dữ liệu của tôi",
+                    save_hint: "Giữ tệp và các cột của nó ở chế độ riêng tư để dùng lại",
+                    dataset_name: "Tên bộ dữ liệu",
+                    rename_in_library: "Đổi tên trong Dữ liệu của tôi",
+                    save_dataset: "Lưu vào Dữ liệu của tôi",
+                    save_version: "Lưu thành phiên bản mới",
+                    saving: "Đang lưu…",
+                    saved_dataset: "Đã lưu vào Dữ liệu của tôi với tên “{name}”.",
+                    saved_version: "Đã lưu thành phiên bản mới.",
+                    save_error: "Không thể lưu bộ dữ liệu.",
+                    from_library: "Từ Dữ liệu của tôi: {name}",
+                    mapping_changed: "các cột đã thay đổi, chưa lưu",
+                    confirm_hint: "Chỉ dữ liệu hiển thị được sử dụng. Không có gì thay đổi cho đến khi bạn xác nhận.",
+                    use_template: "Xác nhận dùng mẫu",
+                    library_title: "Dữ liệu của tôi",
+                    library_limits: "Riêng tư trong tài khoản · Tối đa 100 MB · 50 bộ dữ liệu",
+                    library_hint: "Mở một phiên bản đã lưu để phân tích lại đúng tệp đó với đúng các cột đó.",
+                    library_empty: "Chưa có bộ dữ liệu nào. Tải lên một tệp, kiểm tra các cột rồi lưu lại.",
+                    library_loading: "Đang tải bộ dữ liệu…",
+                    library_error: "Không thể tải Dữ liệu của tôi.",
+                    library_actions: "Thao tác với {name}",
+                    library_footer: "Tệp riêng tư và lịch sử phiên bản",
+                    rename: "Đổi tên",
+                    delete: "Xóa",
+                    delete_question: "Xóa “{name}”?",
+                    delete_hint: "Thao tác này xóa tệp và mọi phiên bản của nó. Các phân tích trước đây vẫn còn trong lịch sử.",
+                    keep: "Giữ bộ dữ liệu",
+                    delete_permanently: "Xóa vĩnh viễn",
+                    versions: "Lịch sử phiên bản",
+                    versions_pick: "Chọn một bộ dữ liệu để xem các phiên bản đã lưu.",
+                    versions_empty: "Các phiên bản đã lưu sẽ hiển thị ở đây.",
+                    version_n: "Phiên bản {n}",
+                    version_columns: "Mã hàng: {sku} · Đơn giá: {cost} · Kỳ: {first} – {last}",
+                    version_runs: "{n} lần phân tích từ phiên bản này",
+                    open_version: "Mở phiên bản",
+                    original_file: "Tệp gốc"
+                },
                 mapping: {
                     title: "Ánh xạ cột dữ liệu",
                     subtitle: "Chọn cột đại diện cho dữ liệu nào.",
                     sku_col: "Cột Mã hàng / SKU",
-                    cost_col: "Cột Đơn giá vốn",
+                    cost_col: "Cột Đơn giá (giá vốn hoặc giá bán)",
                     demand_cols: "Cột Dữ liệu Nhu cầu (Chọn tất cả các cột liên quan)",
                     select_all: "Chọn tất cả còn lại",
                     selected_msg: "*Đã chọn:",
@@ -761,7 +1060,7 @@
                 sidebar: {
                     import_title: "Quelldaten",
                     upload_placeholder: "Daten hochladen",
-                    uploaded_mapped: "Hochgeladen & zugeordnet",
+                    uploaded_mapped: "Daten bereit",
                     action_required: "Aktion erforderlich",
                     reupload_file: "Datei erneut hochladen",
                     loaded: "Geladen",
@@ -773,6 +1072,10 @@
                     xyz_class: "XYZ-Klasse (CV)",
                     top: "Top",
                     next: "Nächste",
+                    presets: "Übliche Aufteilungen",
+                    choose_data: "Daten wählen",
+                    saved_in_library: "In Meine Datensätze gespeichert",
+                    not_saved: "Nicht gespeichert",
                     reset_btn: "Zurücksetzen",
                     export_btn: "Bericht exportieren",
                     run_engine_btn: "Analyse starten",
@@ -885,11 +1188,76 @@
                     system: "Systemstandard",
                     language: "Sprache"
                 },
+                source: {
+                    title: "Eingabedaten",
+                    subtitle: "Daten wählen, Spalten prüfen, dann bestätigen.",
+                    tab_template: "Operartis-Vorlage",
+                    tab_upload: "Eigene Datei",
+                    tab_library: "Meine Datensätze",
+                    download_template: "Vorlage herunterladen",
+                    template_note: "Beispieldaten: 36 Artikel eines Ersatzteillagers mit zwölf Monaten Nachfrage. Bestätigen Sie, um sie als Eingabe zu verwenden, oder laden Sie sie als Vorlage zum Ausfüllen herunter.",
+                    template_error: "Die Vorlage konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+                    upload_prompt: "Excel- oder CSV-Datei hochladen",
+                    upload_formats: ".xlsx oder .csv · eine Zeile je Artikel · eine Spalte je Periode",
+                    choose_file: "Datei wählen",
+                    replace_file: "Andere Datei wählen",
+                    remove_file: "Datei entfernen",
+                    read_error: "Die Datei konnte nicht gelesen werden.",
+                    loading: "Daten werden gelesen…",
+                    select_column: "Spalte wählen",
+                    period_cols: "Nachfrage je Periode",
+                    select_numbers: "Alle Zahlenspalten wählen",
+                    clear: "Leeren",
+                    periods_selected: "{n} gewählt",
+                    mapping_incomplete: "Wählen Sie die Artikelspalte, die Stückwertspalte und mindestens eine Periodenspalte; jede Spalte hat nur eine Rolle.",
+                    role_sku: "Artikel",
+                    role_cost: "Stückwert",
+                    role_period: "Periode",
+                    preview: "Datenvorschau",
+                    previous: "Vorherige Zeilen",
+                    next: "Nächste Zeilen",
+                    save_title: "In Meine Datensätze speichern",
+                    save_hint: "Datei und Spalten privat behalten, um sie wiederzuverwenden",
+                    dataset_name: "Name des Datensatzes",
+                    rename_in_library: "In Meine Datensätze umbenennen",
+                    save_dataset: "In Meine Datensätze speichern",
+                    save_version: "Als neue Version speichern",
+                    saving: "Wird gespeichert…",
+                    saved_dataset: "In Meine Datensätze als „{name}“ gespeichert.",
+                    saved_version: "Als neue Version gespeichert.",
+                    save_error: "Der Datensatz konnte nicht gespeichert werden.",
+                    from_library: "Aus Meine Datensätze: {name}",
+                    mapping_changed: "Spalten geändert, noch nicht gespeichert",
+                    confirm_hint: "Verwendet werden nur die angezeigten Daten. Nichts ändert sich, bevor Sie bestätigen.",
+                    use_template: "Vorlage bestätigen",
+                    library_title: "Meine Datensätze",
+                    library_limits: "Privat in Ihrem Konto · 100 MB · 50 Datensätze",
+                    library_hint: "Öffnen Sie eine gespeicherte Version, um genau dieselbe Datei mit denselben Spalten erneut zu analysieren.",
+                    library_empty: "Noch keine Datensätze gespeichert. Laden Sie eine Datei hoch, prüfen Sie die Spalten und speichern Sie sie.",
+                    library_loading: "Datensätze werden geladen…",
+                    library_error: "Meine Datensätze konnten nicht geladen werden.",
+                    library_actions: "Aktionen für {name}",
+                    library_footer: "Private Dateien und Versionsverlauf",
+                    rename: "Umbenennen",
+                    delete: "Löschen",
+                    delete_question: "„{name}“ löschen?",
+                    delete_hint: "Damit werden die Datei und alle Versionen entfernt. Frühere Analysen bleiben im Verlauf.",
+                    keep: "Datensatz behalten",
+                    delete_permanently: "Endgültig löschen",
+                    versions: "Versionsverlauf",
+                    versions_pick: "Wählen Sie einen Datensatz, um seine Versionen zu sehen.",
+                    versions_empty: "Gespeicherte Versionen erscheinen hier.",
+                    version_n: "Version {n}",
+                    version_columns: "Artikel: {sku} · Wert: {cost} · Perioden: {first} – {last}",
+                    version_runs: "{n} Analysen aus dieser Version",
+                    open_version: "Version öffnen",
+                    original_file: "Originaldatei"
+                },
                 mapping: {
                     title: "Datenspalten zuordnen",
                     subtitle: "Wählen Sie, welche Spalten welche Daten repräsentieren.",
                     sku_col: "Artikel-ID / SKU-Spalte",
-                    cost_col: "Stückkosten-Spalte",
+                    cost_col: "Stückwert-Spalte (Kosten oder Preis)",
                     demand_cols: "Nachfragedaten-Spalten (alle zutreffenden auswählen)",
                     select_all: "Alle verbleibenden auswählen",
                     selected_msg: "*Ausgewählt:",
@@ -1104,97 +1472,450 @@
         };
 
         // Column Mapping Modal
-        const MappingModal = ({ headers, isOpen, onClose, onConfirm, t }) => {
-            const [skuCol, setSkuCol] = useState('');
-            const [costCol, setCostCol] = useState('');
-            const [dataCols, setDataCols] = useState([]);
+        // --- INPUT DATA: the Operartis template, an own file, or a dataset saved to "My datasets" (as in the forecaster) ---
+        const AX_TEMPLATE_ID = 'example';
+        const AX_TEMPLATE_FILENAME = 'Operartis_ABC_XYZ_Template.xlsx';
+        const AX_PREVIEW_ROWS = 20;
+        const FolderIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg>;
+        const FileSheetIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M8 13h2" /><path d="M14 13h2" /><path d="M8 17h2" /><path d="M14 17h2" /></svg>;
+        const DotsIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>;
+
+        const axCellText = (value) => (value == null ? '' : String(value).trim());
+        const axIsNumber = (value) => value !== '' && value != null && typeof value !== 'boolean' && Number.isFinite(Number(value));
+
+        /** The first sheet of a file: headers as the sheet shows them (dates stay readable), values raw for the arithmetic. */
+        const readTableFile = async (file) => {
+            window.OperartisSecurity.validateUploadFile(file, { allowedExtensions: ['.xlsx', '.csv'] });
+            const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+            window.OperartisSecurity.validateWorkbook(workbook);
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            const shown = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
+            const raw = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            const first = shown.findIndex(row => row.some(value => axCellText(value)));
+            if (first < 0) throw new Error('The file is empty.');
+            const seen = new Map();
+            // Every column gets a distinct name, so a mapping by name always finds the right one.
+            const headers = shown[first].map((value, index) => {
+                const base = axCellText(value) || `Column ${index + 1}`;
+                const count = (seen.get(base) || 0) + 1;
+                seen.set(base, count);
+                return count === 1 ? base : `${base} (${count})`;
+            });
+            const rows = raw.slice(first + 1).filter(row => row.some(value => axCellText(value)));
+            if (!rows.length) throw new Error('The file needs a header row and at least one data row.');
+            return { headers, rows };
+        };
+
+        /** A first guess at the mapping: the item and unit value by their names, the periods as the other number columns. */
+        const guessMapping = ({ headers, rows }) => {
+            const sample = rows.slice(0, 200);
+            const numeric = (index) => sample.length > 0 && sample.filter(row => axIsNumber(row[index])).length / sample.length >= 0.8;
+            let sku = headers.findIndex(header => /sku|item|product|part|article|artikel|code|mã|(^|[^a-z])id([^a-z]|$)/i.test(header));
+            if (sku < 0) sku = 0;
+            let cost = headers.findIndex((header, index) => index !== sku && /cost|price|value|unit|eur|usd|vnd|giá|preis|wert|kosten/i.test(header) && numeric(index));
+            if (cost < 0) cost = headers.findIndex((_, index) => index !== sku && numeric(index));
+            const data = headers.map((_, index) => index).filter(index => index !== sku && index !== cost && numeric(index));
+            return { sku, cost: cost < 0 ? null : cost, data };
+        };
+
+        const sameMapping = (a, b) => !!a && !!b && a.sku === b.sku && a.cost === b.cost && a.data.length === b.data.length && a.data.every((value, index) => value === b.data[index]);
+        const toServerMapping = (mapping) => ({ sku_col: mapping.sku, cost_col: mapping.cost, data_cols: mapping.data });
+        const fromServerMapping = (settings) => ({ sku: settings.sku_col, cost: settings.cost_col, data: [...settings.data_cols] });
+
+        const readApiError = async (response, fallback) => {
+            const data = await response.json().catch(() => ({}));
+            if (typeof data.detail === 'string') return data.detail;
+            if (Array.isArray(data.detail)) return data.detail.map(item => item.msg || item.message).filter(Boolean).join(' ') || fallback;
+            return data.message || fallback;
+        };
+
+        const apiOrThrow = async (path, init, fallback) => {
+            const response = await window.OperartisApi.apiFetch(path, init);
+            if (!response.ok) throw new Error(await readApiError(response, fallback));
+            return response;
+        };
+
+        /** My datasets: private files with their saved column mappings, as in the forecaster. */
+        const DatasetLibrary = ({ t, onOpen, busy: outerBusy }) => {
+            const [datasets, setDatasets] = useState(null);
+            const [detail, setDetail] = useState(null);
+            const [menuId, setMenuId] = useState(null);
+            const [editId, setEditId] = useState(null);
+            const [rename, setRename] = useState('');
+            const [deleteId, setDeleteId] = useState(null);
+            const [busy, setBusy] = useState(false);
+            const [error, setError] = useState('');
+
+            const action = async (work) => {
+                setBusy(true); setError('');
+                try { await work(); } catch (err) { setError(err.message || t('source.library_error')); } finally { setBusy(false); }
+            };
+            const refresh = async () => {
+                const listing = await (await apiOrThrow('/abcxyz/datasets', undefined, t('source.library_error'))).json();
+                setDatasets(listing.datasets);
+                return listing.datasets;
+            };
+            const select = (item) => action(async () => {
+                setDetail(await (await apiOrThrow(`/abcxyz/datasets/${item.id}/versions`, undefined, t('source.library_error'))).json());
+                setMenuId(null); setEditId(null); setDeleteId(null);
+            });
+            useEffect(() => {
+                action(async () => {
+                    const list = await refresh();
+                    if (list.length) setDetail(await (await apiOrThrow(`/abcxyz/datasets/${list[0].id}/versions`, undefined, t('source.library_error'))).json());
+                });
+            }, []);
+            useEffect(() => {
+                if (!menuId) return undefined;
+                const dismiss = (event) => { if (!event.target.closest('.ax-lib-card-menu')) setMenuId(null); };
+                document.addEventListener('pointerdown', dismiss);
+                return () => document.removeEventListener('pointerdown', dismiss);
+            }, [menuId]);
+            const downloadOriginal = () => action(async () => {
+                const response = await apiOrThrow(`/abcxyz/datasets/${detail.id}/original`, undefined, t('source.library_error'));
+                window.OperartisSecurity.downloadBlob(await response.blob(), detail.filename);
+            });
+            const disabled = busy || outerBusy;
+
+            return (
+                <section aria-label={t('source.library_title')}>
+                    <div className="ax-lib-head"><h3>{t('source.library_title')}</h3><small>{t('source.library_limits')}</small></div>
+                    <p className="ax-src-note" style={{ marginTop: 6 }}>{t('source.library_hint')}</p>
+                    {error && <p role="alert" className="ax-src-error">{error}</p>}
+                    <div className="ax-lib-grid">
+                        <div className="ax-lib-list">
+                            {datasets && !datasets.length && <p className="ax-lib-empty">{t('source.library_empty')}</p>}
+                            {!datasets && <p className="ax-lib-empty" role="status">{t('source.library_loading')}</p>}
+                            {(datasets || []).map(item => (
+                                <div className="ax-lib-card" data-selected={detail?.id === item.id} key={item.id}>
+                                    <div className="ax-lib-card-row">
+                                        <button type="button" className="ax-lib-select" disabled={disabled} aria-pressed={detail?.id === item.id} onClick={() => select(item)}>
+                                            <strong>{item.name}</strong><small>{item.filename}</small>
+                                        </button>
+                                        <div className="ax-lib-card-menu">
+                                            <button type="button" className="ax-lib-more" aria-label={t('source.library_actions', { name: item.name })} aria-expanded={menuId === item.id} disabled={disabled} onClick={() => setMenuId(current => current === item.id ? null : item.id)}><DotsIcon /></button>
+                                            {menuId === item.id && (
+                                                <div className="ax-lib-menu" role="group">
+                                                    <button type="button" onClick={() => { setEditId(item.id); setRename(item.name); setDeleteId(null); setMenuId(null); }}>{t('source.rename')}</button>
+                                                    <button type="button" className="ax-lib-danger" onClick={() => { setDeleteId(item.id); setEditId(null); setMenuId(null); }}>{t('source.delete')}</button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    {editId === item.id && (
+                                        <form className="ax-lib-inline" onSubmit={(event) => {
+                                            event.preventDefault();
+                                            const name = rename.trim();
+                                            if (!name || disabled) return;
+                                            action(async () => {
+                                                await apiOrThrow(`/abcxyz/datasets/${item.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) }, t('source.library_error'));
+                                                setDetail(current => current?.id === item.id ? { ...current, name } : current);
+                                                setEditId(null);
+                                                await refresh();
+                                            });
+                                        }}>
+                                            <input aria-label={t('source.dataset_name')} maxLength={120} value={rename} onChange={event => setRename(event.target.value)} autoFocus />
+                                            <div><button type="button" className="ax-src-secondary" onClick={() => setEditId(null)}>{t('mapping.cancel')}</button><button type="submit" className="ax-src-secondary" disabled={disabled || !rename.trim()}>{t('source.rename')}</button></div>
+                                        </form>
+                                    )}
+                                    {deleteId === item.id && (
+                                        <div className="ax-lib-inline" role="alert">
+                                            <strong>{t('source.delete_question', { name: item.name })}</strong>
+                                            <p>{t('source.delete_hint')}</p>
+                                            <div>
+                                                <button type="button" className="ax-src-secondary" disabled={disabled} onClick={() => setDeleteId(null)}>{t('source.keep')}</button>
+                                                <button type="button" className="ax-src-secondary ax-lib-danger" disabled={disabled} onClick={() => action(async () => {
+                                                    await apiOrThrow(`/abcxyz/datasets/${item.id}`, { method: 'DELETE' }, t('source.library_error'));
+                                                    if (detail?.id === item.id) setDetail(null);
+                                                    setDeleteId(null);
+                                                    await refresh();
+                                                })}>{t('source.delete_permanently')}</button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                        <div className="ax-lib-detail" role="region" aria-label={t('source.versions')}>
+                            <h4>{t('source.versions')}</h4>
+                            {!detail && <p className="ax-lib-empty" style={{ marginTop: 12 }}>{datasets?.length ? t('source.versions_pick') : t('source.versions_empty')}</p>}
+                            {detail && detail.versions.map((version, index) => (
+                                <article className="ax-lib-version" key={version.id}>
+                                    <strong>{t('source.version_n', { n: detail.versions.length - index })}</strong>
+                                    <small>{t.format.dateTime(version.created_at)} · {t.format.number(version.items, 0, 0)} {t('sidebar.meta_rows')} · {t.format.number(version.periods, 0, 0)} {t('sidebar.meta_periods')}</small>
+                                    <small>{t('source.version_columns', { sku: version.sku_col, cost: version.cost_col, first: version.first_period, last: version.last_period })}</small>
+                                    {version.runs?.length > 0 && <small>{t('source.version_runs', { n: t.format.number(version.runs.length, 0, 0) })}</small>}
+                                    <div>
+                                        <button type="button" className="ax-src-primary" disabled={disabled} onClick={() => action(() => onOpen(detail, version))}>{t('source.open_version')}</button>
+                                        <button type="button" className="ax-src-secondary" disabled={disabled} onClick={downloadOriginal}>{t('source.original_file')}</button>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        /**
+         * The input data popup. Three tabs, as in the other modules: the Operartis template, an own file, and My datasets.
+         * A source is { mode, fileName, file, headers, rows, mapping: { sku, cost, data }, datasetId, datasetName, versionId, savedMapping }.
+         */
+        const SourceModal = ({ isOpen, initialSource, initialTab, onClose, onConfirm, t }) => {
+            const [tab, setTab] = useState('template');
+            const [sources, setSources] = useState({});
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState('');
+            const [page, setPage] = useState(0);
+            const [datasetName, setDatasetName] = useState('');
+            const [saving, setSaving] = useState(false);
+            const [saveMessage, setSaveMessage] = useState('');
+            const inputRef = useRef(null);
+            const dialogRef = useRef(null);
+
+            // Each opening starts from what is in use now.
+            useEffect(() => {
+                if (!isOpen) return;
+                const mode = initialSource?.mode === 'template' ? 'template' : initialSource ? 'custom' : null;
+                setSources(mode ? { [mode]: initialSource } : {});
+                setTab(initialTab || mode || 'template');
+                setError(''); setSaveMessage(''); setPage(0);
+                setDatasetName(initialSource?.datasetName || '');
+            }, [isOpen]);
 
             useEffect(() => {
-                if (isOpen && headers.length > 0) {
-                    // Smart Defaults
-                    const skuPotential = headers.find(h => /sku|id|code|item|part/i.test(h));
-                    const costPotential = headers.find(h => /cost|price|value|eur|usd/i.test(h));
+                if (!isOpen) return undefined;
+                const onKey = (event) => { if (event.key === 'Escape') { event.preventDefault(); onClose(); } };
+                document.addEventListener('keydown', onKey);
+                return () => document.removeEventListener('keydown', onKey);
+            }, [isOpen, onClose]);
 
-                    setSkuCol(skuPotential || headers[0]);
-                    setCostCol(costPotential || headers[1]);
-                    // Default data cols are all except sku and cost (simplified)
-                    setDataCols([]);
-                }
-            }, [isOpen, headers]);
-
-            const toggleDataCol = (col) => {
-                if (dataCols.includes(col)) setDataCols(dataCols.filter(c => c !== col));
-                else setDataCols([...dataCols, col]);
+            const loadTemplate = async () => {
+                const response = await apiOrThrow(`/abcxyz/templates/${AX_TEMPLATE_ID}/download`, undefined, t('source.template_error'));
+                const file = new File([await response.blob()], AX_TEMPLATE_FILENAME, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const table = await readTableFile(file);
+                return { mode: 'template', fileName: file.name, file, ...table, mapping: { sku: 0, cost: 2, data: table.headers.map((_, index) => index).filter(index => index >= 3) } };
             };
 
-            const selectAllData = () => {
-                const nonMeta = headers.filter(h => h !== skuCol && h !== costCol);
-                setDataCols(nonMeta);
-            };
+            useEffect(() => {
+                if (!isOpen || tab !== 'template' || sources.template) return undefined;
+                let live = true;
+                setLoading(true); setError('');
+                loadTemplate()
+                    .then(source => { if (live) setSources(prev => ({ ...prev, template: source })); })
+                    .catch(err => { if (live) setError(err.message || t('source.template_error')); })
+                    .finally(() => { if (live) setLoading(false); });
+                return () => { live = false; };
+            }, [isOpen, tab, sources.template]);
 
             if (!isOpen) return null;
 
-            return (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-                    <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh] border border-slate-200 dark:border-slate-700">
-                        {/* Header */}
-                        <div className="p-6 border-b border-slate-200 dark:border-slate-800">
-                            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">{t('mapping.title')}</h2>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{t('mapping.subtitle')}</p>
-                        </div>
-                        <div className="p-6 overflow-y-auto space-y-6">
-                            <div className="grid grid-cols-2 gap-6">
-                                <div>
-                                    <label className="block text-xs font-bold uppercase text-slate-500 mb-2">{t('mapping.sku_col')}</label>
-                                    <select value={skuCol} onChange={e => setSkuCol(e.target.value)} className="w-full p-2 border rounded bg-slate-50 dark:bg-slate-800 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm">
-                                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold uppercase text-slate-500 mb-2">{t('mapping.cost_col')}</label>
-                                    <select value={costCol} onChange={e => setCostCol(e.target.value)} className="w-full p-2 border rounded bg-slate-50 dark:bg-slate-800 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm">
-                                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
-                                    </select>
-                                </div>
-                            </div>
+            const source = tab === 'library' ? null : sources[tab];
+            const mapping = source?.mapping;
+            const isTemplate = tab === 'template';
+            const valid = !!mapping && mapping.sku != null && mapping.cost != null && mapping.data.length > 0 && mapping.sku !== mapping.cost && !mapping.data.includes(mapping.sku) && !mapping.data.includes(mapping.cost);
+            const changed = !!source?.datasetId && !sameMapping(mapping, source.savedMapping);
 
-                            <div>
-                                <div className="flex justify-between items-center mb-2">
-                                    <label className="block text-xs font-bold uppercase text-slate-500">{t('mapping.demand_cols')}</label>
-                                    <button onClick={selectAllData} className="text-xs text-brand-gold hover:underline">{t('mapping.select_all')}</button>
-                                </div>
-                                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 border p-3 rounded bg-slate-50 dark:bg-slate-800/50 dark:border-slate-700 max-h-48 overflow-y-auto">
-                                    {headers.map(h => (
-                                        <button
-                                            key={h}
-                                            onClick={() => toggleDataCol(h)}
-                                            className={`text-xs px-2 py-1.5 rounded text-left truncate transition-colors ${dataCols.includes(h)
-                                                ? 'bg-brand-gold text-white shadow-sm'
-                                                : (h === skuCol || h === costCol)
-                                                    ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 cursor-not-allowed opacity-50'
-                                                    : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-gold'
-                                                }`}
-                                            disabled={h === skuCol || h === costCol}
-                                        >
-                                            {h}
-                                        </button>
+            const chooseTab = (value) => { setTab(value); setError(''); setPage(0); setSaveMessage(''); };
+            const updateMapping = (next) => setSources(prev => {
+                const current = prev[tab];
+                const merged = { ...current.mapping, ...next };
+                // Period columns follow the file's order; the item and value columns are never periods.
+                merged.data = [...new Set(merged.data)].filter(index => index !== merged.sku && index !== merged.cost).sort((a, b) => a - b);
+                return { ...prev, [tab]: { ...current, mapping: merged, versionId: sameMapping(merged, current.savedMapping) ? current.savedVersionId : null } };
+            });
+            const togglePeriod = (index) => updateMapping({ data: mapping.data.includes(index) ? mapping.data.filter(value => value !== index) : [...mapping.data, index] });
+            const numberColumns = () => {
+                const sample = source.rows.slice(0, 200);
+                return source.headers.map((_, index) => index).filter(index => index !== mapping.sku && index !== mapping.cost && sample.length > 0 && sample.filter(row => axIsNumber(row[index])).length / sample.length >= 0.8);
+            };
+
+            const upload = async (event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (!file) return;
+                setLoading(true); setError(''); setSaveMessage(''); setPage(0);
+                try {
+                    const table = await readTableFile(file);
+                    setSources(prev => ({ ...prev, custom: { mode: 'custom', fileName: file.name, file, ...table, mapping: guessMapping(table) } }));
+                    setDatasetName(file.name.replace(/\.[^.]+$/, ''));
+                } catch (err) {
+                    setError(err.message || t('source.read_error'));
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const openVersion = async (dataset, version) => {
+                const response = await apiOrThrow(`/abcxyz/datasets/${dataset.id}/original`, undefined, t('source.library_error'));
+                const file = new File([await response.blob()], dataset.filename);
+                const table = await readTableFile(file);
+                const saved = fromServerMapping(version.settings);
+                setSources(prev => ({ ...prev, custom: { mode: 'custom', fileName: dataset.filename, file, ...table, mapping: saved, savedMapping: saved, datasetId: dataset.id, datasetName: dataset.name, versionId: version.id, savedVersionId: version.id } }));
+                setDatasetName(dataset.name);
+                setTab('custom'); setPage(0); setSaveMessage('');
+            };
+
+            const save = async () => {
+                if (!valid || saving) return;
+                setSaving(true); setError(''); setSaveMessage('');
+                try {
+                    let result;
+                    if (source.datasetId) {
+                        result = await (await apiOrThrow(`/abcxyz/datasets/${source.datasetId}/versions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mapping: toServerMapping(mapping) }) }, t('source.save_error'))).json();
+                    } else {
+                        const form = new FormData();
+                        form.append('file', source.file, source.fileName);
+                        form.append('name', datasetName.trim() || source.fileName);
+                        form.append('mapping', JSON.stringify(toServerMapping(mapping)));
+                        result = await (await apiOrThrow('/abcxyz/datasets', { method: 'POST', body: form }, t('source.save_error'))).json();
+                    }
+                    const saved = fromServerMapping(result.version.settings);
+                    setSources(prev => ({ ...prev, [tab]: { ...prev[tab], datasetId: result.id, datasetName: result.name, versionId: result.version.id, savedVersionId: result.version.id, savedMapping: saved } }));
+                    setDatasetName(result.name);
+                    setSaveMessage(source.datasetId ? t('source.saved_version') : t('source.saved_dataset', { name: result.name }));
+                } catch (err) {
+                    setError(err.message || t('source.save_error'));
+                } finally {
+                    setSaving(false);
+                }
+            };
+
+            const downloadTemplate = () => {
+                if (sources.template?.file) window.OperartisSecurity.downloadBlob(sources.template.file, AX_TEMPLATE_FILENAME);
+            };
+
+            const roleOf = (index) => index === mapping?.sku ? 'sku' : index === mapping?.cost ? 'cost' : mapping?.data.includes(index) ? 'period' : 'none';
+            const roleLabel = { sku: t('source.role_sku'), cost: t('source.role_cost'), period: t('source.role_period') };
+            const pageCount = source ? Math.max(1, Math.ceil(source.rows.length / AX_PREVIEW_ROWS)) : 1;
+            const visibleRows = source ? source.rows.slice(page * AX_PREVIEW_ROWS, (page + 1) * AX_PREVIEW_ROWS) : [];
+            const showCell = (value) => value instanceof Date ? value.toLocaleDateString() : axIsNumber(value) && typeof value === 'number' ? t.format.number(value, 0, 2) : String(value ?? '');
+            const tabs = [
+                { id: 'template', label: t('source.tab_template'), icon: <FileSheetIcon /> },
+                { id: 'custom', label: t('source.tab_upload'), icon: <UploadIcon /> },
+                { id: 'library', label: t('source.tab_library'), icon: <FolderIcon /> },
+            ];
+
+            return (
+                <div className="ax-src-overlay">
+                    <div className="ax-src-backdrop" onClick={onClose} />
+                    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="ax-src-title" className="ax-src-dialog">
+                        <header className="ax-src-header">
+                            <div className="ax-src-heading">
+                                <span className="ax-src-icon"><ColumnsIcon width="18" height="18" /></span>
+                                <div><h2 id="ax-src-title">{t('source.title')}</h2><p>{t('source.subtitle')}</p></div>
+                            </div>
+                            <button type="button" className="ax-src-close" onClick={onClose} aria-label={t('mapping.cancel')}><XIcon /></button>
+                        </header>
+                        <div className="ax-src-body scroller">
+                            <div className="ax-src-toolbar">
+                                <div className="ax-src-tabs" role="tablist" aria-label={t('source.title')}>
+                                    {tabs.map(item => (
+                                        <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} className="ax-src-tab" onClick={() => chooseTab(item.id)}>{item.icon}{item.label}</button>
                                     ))}
                                 </div>
-                                <p className="text-xs text-slate-400 mt-2">
-                                    {t('mapping.selected_msg')} {t.format.number(dataCols.length, 0, 0)} {t('mapping.cols_msg')}
-                                </p>
+                                {isTemplate && sources.template && <button type="button" className="ax-src-link" onClick={downloadTemplate}><DownloadIcon />{t('source.download_template')}</button>}
+                                {tab === 'custom' && source && (
+                                    <div className="ax-src-file" title={source.fileName}>
+                                        <span>{source.fileName}</span>
+                                        <button type="button" onClick={() => inputRef.current?.click()} disabled={loading || saving} aria-label={t('source.replace_file')} title={t('source.replace_file')}><UploadIcon /></button>
+                                        <button type="button" onClick={() => { setSources(prev => ({ ...prev, custom: null })); setSaveMessage(''); setError(''); }} disabled={loading || saving} aria-label={t('source.remove_file')} title={t('source.remove_file')}><XIcon /></button>
+                                    </div>
+                                )}
                             </div>
+                            <input ref={inputRef} type="file" accept=".xlsx,.csv" hidden onChange={upload} aria-label={t('source.choose_file')} />
+
+                            {error && <p role="alert" className="ax-src-error">{error}</p>}
+                            {tab === 'library' && <DatasetLibrary t={t} onOpen={openVersion} busy={loading} />}
+                            {tab === 'custom' && !source && !loading && (
+                                <button type="button" className="ax-src-upload" onClick={() => inputRef.current?.click()}>
+                                    <UploadIcon width="32" height="32" />
+                                    <strong>{t('source.upload_prompt')}</strong>
+                                    <span>{t('source.upload_formats')}</span>
+                                </button>
+                            )}
+                            {loading && <div role="status" className="ax-src-message">{t('source.loading')}</div>}
+
+                            {source && !loading && (
+                                <>
+                                    {isTemplate && <p className="ax-src-note">{t('source.template_note')}</p>}
+                                    {source.datasetId && <p className="ax-src-note">{t('source.from_library', { name: source.datasetName })}{changed ? ` · ${t('source.mapping_changed')}` : ''}</p>}
+                                    <div className="ax-src-mapping">
+                                        <div>
+                                            <label htmlFor="ax-src-sku">{t('mapping.sku_col')}</label>
+                                            <select id="ax-src-sku" className="ax-src-select" value={mapping.sku ?? ''} disabled={isTemplate} onChange={event => updateMapping({ sku: event.target.value === '' ? null : Number(event.target.value) })}>
+                                                <option value="">{t('source.select_column')}</option>
+                                                {source.headers.map((header, index) => <option key={index} value={index}>{header}</option>)}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label htmlFor="ax-src-cost">{t('mapping.cost_col')}</label>
+                                            <select id="ax-src-cost" className="ax-src-select" value={mapping.cost ?? ''} disabled={isTemplate} onChange={event => updateMapping({ cost: event.target.value === '' ? null : Number(event.target.value) })}>
+                                                <option value="">{t('source.select_column')}</option>
+                                                {source.headers.map((header, index) => <option key={index} value={index}>{header}</option>)}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div className="ax-src-periods-head">
+                                        <label id="ax-src-periods-label">{t('source.period_cols')}</label>
+                                        {!isTemplate && <button type="button" onClick={() => updateMapping({ data: numberColumns() })}>{t('source.select_numbers')}</button>}
+                                        {!isTemplate && mapping.data.length > 0 && <button type="button" onClick={() => updateMapping({ data: [] })}>{t('source.clear')}</button>}
+                                        <span>{t('source.periods_selected', { n: t.format.number(mapping.data.length, 0, 0) })}</span>
+                                    </div>
+                                    <div className="ax-src-periods" role="group" aria-labelledby="ax-src-periods-label" aria-disabled={isTemplate}>
+                                        {source.headers.map((header, index) => index === mapping.sku || index === mapping.cost ? null : (
+                                            <button key={index} type="button" className="ax-src-chip" aria-pressed={mapping.data.includes(index)} disabled={isTemplate} onClick={() => togglePeriod(index)}>{header}</button>
+                                        ))}
+                                    </div>
+                                    {!valid && <p className="ax-src-note" role="status">{t('source.mapping_incomplete')}</p>}
+
+                                    {!isTemplate && (
+                                        <details className="ax-src-foldout" open={!!saveMessage || undefined}>
+                                            <summary>{t('source.save_title')}<span>{t('source.save_hint')}</span></summary>
+                                            <div className="ax-src-save">
+                                                <input aria-label={t('source.dataset_name')} placeholder={t('source.dataset_name')} maxLength={120} value={datasetName} disabled={!!source.datasetId} title={source.datasetId ? t('source.rename_in_library') : undefined} onChange={event => setDatasetName(event.target.value)} />
+                                                <button type="button" className="ax-src-secondary" disabled={!valid || saving || (!!source.datasetId && !changed)} onClick={save}>
+                                                    {saving ? t('source.saving') : source.datasetId ? t('source.save_version') : t('source.save_dataset')}
+                                                </button>
+                                            </div>
+                                            {saveMessage && <p className="ax-src-help" role="status">{saveMessage}</p>}
+                                        </details>
+                                    )}
+
+                                    <div className="ax-src-preview-head">
+                                        <h3>{t('source.preview')}</h3>
+                                        <span>{t.format.number(source.rows.length, 0, 0)} {t('sidebar.meta_rows')} · {t.format.number(mapping.data.length, 0, 0)} {t('sidebar.meta_periods')}</span>
+                                    </div>
+                                    <div className="ax-src-table-wrap scroller" tabIndex={0} role="region" aria-label={t('source.preview')}>
+                                        <table className="ax-src-table">
+                                            <thead><tr>{source.headers.map((header, index) => {
+                                                const role = roleOf(index);
+                                                return <th key={index} scope="col" data-role={role}>{role !== 'none' && <small>{roleLabel[role]}</small>}{header}</th>;
+                                            })}</tr></thead>
+                                            <tbody>{visibleRows.map((row, rowIndex) => (
+                                                <tr key={page * AX_PREVIEW_ROWS + rowIndex}>{source.headers.map((_, index) => <td key={index} data-role={roleOf(index)}>{showCell(row[index])}</td>)}</tr>
+                                            ))}</tbody>
+                                        </table>
+                                    </div>
+                                    <div className="ax-src-pager">
+                                        <span>{source.rows.length ? page * AX_PREVIEW_ROWS + 1 : 0}–{Math.min((page + 1) * AX_PREVIEW_ROWS, source.rows.length)} / {t.format.number(source.rows.length, 0, 0)} {t('sidebar.meta_rows')}</span>
+                                        {pageCount > 1 && <div>
+                                            <button type="button" disabled={page === 0} onClick={() => setPage(p => p - 1)} aria-label={t('source.previous')}><ChevronLeftIcon /></button>
+                                            <button type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(p => p + 1)} aria-label={t('source.next')}><ChevronRightIcon /></button>
+                                        </div>}
+                                    </div>
+                                </>
+                            )}
                         </div>
-                        <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex justify-end gap-3 rounded-b-xl">
-                            <button onClick={onClose} className="px-4 py-2 text-sm text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200">{t('mapping.cancel')}</button>
-                            <button
-                                onClick={() => onConfirm(skuCol, costCol, dataCols)}
-                                disabled={!skuCol || !costCol || dataCols.length === 0}
-                                className="px-6 py-2 bg-brand-gold hover:bg-brand-dark text-white text-sm font-bold rounded shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                            >
-                                {t('mapping.confirm')}
-                            </button>
-                        </div>
+                        <footer className="ax-src-footer">
+                            <p>{tab === 'library' ? t('source.library_footer') : t('source.confirm_hint')}</p>
+                            <div>
+                                <button type="button" className="ax-src-secondary" onClick={onClose}>{t('mapping.cancel')}</button>
+                                <button type="button" className="ax-src-primary" disabled={tab === 'library' || !source || loading || saving || !valid} onClick={() => onConfirm(source)}>
+                                    {isTemplate ? t('source.use_template') : t('mapping.confirm')}
+                                </button>
+                            </div>
+                        </footer>
                     </div>
                 </div>
             );
@@ -1217,16 +1938,51 @@
             CZ: 'bg-gradient-to-br from-slate-200 to-rose-100 dark:from-slate-800 dark:to-rose-900/20',
         };
 
-        /** One class limit in the sidebar: the class letter, the limit in figures, the slider. */
-        const ClassSlider = ({ letter, tone, label, min, max, step, value, onChange }) => (
-            <label className="ax-slider">
-                <span className="ax-slider-head">
-                    <b className={`ax-class-letter ${tone}`}>{letter}</b>
-                    <span className="ax-field-value">{label}</span>
-                </span>
-                <input type="range" min={min} max={max} step={step} value={value} aria-label={`${letter}: ${label}`} onChange={(e) => onChange(e.target.value)} />
-            </label>
-        );
+        /**
+         * One axis of the classification as a single bar: three coloured zones (the classes) and two handles (the limits).
+         * Moving one handle past the other pushes it along, so the order of the limits always holds.
+         */
+        const ZoneSlider = ({ axisMax, step, gap, low, high, zones, legend, presets, presetsLabel, onChange }) => {
+            const round = (v) => Math.round(v / step) * step;
+            const clean = (v) => Math.round(v * 100) / 100;
+            const setLow = (raw) => {
+                const l = clean(Math.min(Math.max(round(raw), low.min), low.max));
+                onChange(l, clean(Math.min(Math.max(high.value, l + gap), high.max)));
+            };
+            const setHigh = (raw) => {
+                const h = clean(Math.min(Math.max(round(raw), high.min), high.max));
+                onChange(clean(Math.max(Math.min(low.value, h - gap), low.min)), h);
+            };
+            const share = (v) => `${(v / axisMax) * 100}%`;
+            const widths = [low.value, high.value - low.value, axisMax - high.value];
+            return (
+                <>
+                    <div className="ax-zone">
+                        <div className="ax-zone-bar" aria-hidden="true">
+                            {zones.map((zone, i) => (
+                                <span key={zone.letter} style={{ width: share(widths[i]), background: zone.color }}>{zone.letter}</span>
+                            ))}
+                        </div>
+                        <input type="range" min="0" max={axisMax} step={step} value={low.value} aria-label={low.label} aria-valuetext={low.label} onChange={(e) => setLow(Number(e.target.value))} />
+                        <input type="range" min="0" max={axisMax} step={step} value={high.value} aria-label={high.label} aria-valuetext={high.label} onChange={(e) => setHigh(Number(e.target.value))} />
+                    </div>
+                    <div className="ax-zone-legend">{legend}</div>
+                    <div className="ax-presets" role="group" aria-label={presetsLabel}>
+                        {presets.map((preset) => (
+                            <button
+                                key={preset.label}
+                                type="button"
+                                className="ax-preset"
+                                aria-pressed={preset.low === low.value && preset.high === high.value}
+                                onClick={() => onChange(preset.low, preset.high)}
+                            >
+                                {preset.label}
+                            </button>
+                        ))}
+                    </div>
+                </>
+            );
+        };
 
         /** Export and Reset, behind one button at the end of the view row. Reset asks for a second click. */
         const ActionsMenu = ({ canExport, onExport, onReset, t }) => {
@@ -1355,11 +2111,14 @@
                 observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
                 return () => observer.disconnect();
             }, [theme]);
-            const [file, setFile] = useState(null);
+            // The input in use: from the template, an own file or My datasets (see SourceModal).
+            const [source, setSource] = useState(null);
+            const file = useMemo(() => (source ? { name: source.fileName } : null), [source]);
             const [rawJson, setRawJson] = useState([]);
             const [headers, setHeaders] = useState([]);
             const [mappingConfig, setMappingConfig] = useState(null);
-            const [isMappingOpen, setIsMappingOpen] = useState(false);
+            // The tab the input popup opens on; null while it is closed.
+            const [sourceDialogTab, setSourceDialogTab] = useState(null);
             const [isSettingsOpen, setIsSettingsOpen] = useState(false);
             const [isSidebarOpen, setIsSidebarOpen] = useState(false);
             const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => localStorage.getItem('ax-sidebar-collapsed') === '1');
@@ -1407,7 +2166,6 @@
             const [filterClass, setFilterClass] = useState(null);
             const [sortKey, setSortKey] = useState('class');
             const [sortDir, setSortDir] = useState('asc');
-            const fileInputRef = useRef(null);
 
             const paretoChartData = useMemo(
                 () => buildParetoChartData(analysisData, abcThresholds.a, abcThresholds.b),
@@ -1513,54 +2271,21 @@
                 window.persistOperartisLang(lang);
             }, [lang]);
 
-            // File Handler — clear input after each pick so the same file can be chosen again
-            const openFilePicker = () => {
-                if (!fileInputRef.current) return;
-                fileInputRef.current.value = '';
-                fileInputRef.current.click();
-            };
+            // Every way in to the data goes through the input popup, as in the other modules.
+            const openSourceDialog = (tab = 'current') => setSourceDialogTab(tab);
+            const closeSourceDialog = useCallback(() => setSourceDialogTab(null), []);
 
-            const handleFileUpload = (e) => {
-                const f = e.target.files[0];
-                e.target.value = '';
-                if (!f) return;
-                try {
-                    window.OperartisSecurity.validateUploadFile(f, { allowedExtensions: ['.xlsx', '.xls', '.csv'] });
-                } catch (err) {
-                    alert(err.message);
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = (evt) => {
-                    try {
-                        const bstr = evt.target.result;
-                        const wb = XLSX.read(bstr, { type: 'binary', cellDates: true });
-                        window.OperartisSecurity.validateWorkbook(wb);
-                        const wsname = wb.SheetNames[0];
-                        const ws = wb.Sheets[wsname];
-
-                        // Pass 1: Get Headers with formatting (preserves dates like "Jan 25")
-                        const formattedData = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false });
-
-                        // Pass 2: Get Data with raw values (for numbers/math)
-                        const rawData = XLSX.utils.sheet_to_json(ws, { header: 1 });
-
-                        if (rawData.length > 1) {
-                            setHeaders(formattedData[0]); // UI gets nice headers
-                            setRawJson(rawData.slice(1)); // Logic gets raw numbers
-                            setFile(f);
-                            setMappingConfig(null);
-                            setAnalysisData([]);
-                            setMatrix({});
-                            setSummary({});
-                            setAnalysisError('');
-                            setIsMappingOpen(true);
-                        }
-                    } catch (err) {
-                        alert(err.message || 'Failed to read file.');
-                    }
-                };
-                reader.readAsBinaryString(f);
+            const applySource = (next) => {
+                const columns = next.headers;
+                setSource(next);
+                setHeaders(columns);
+                setRawJson(next.rows);
+                setMappingConfig({ skuCol: columns[next.mapping.sku], costCol: columns[next.mapping.cost], dataCols: next.mapping.data.map(index => columns[index]) });
+                setSourceDialogTab(null);
+                setAnalysisData([]);
+                setMatrix({});
+                setSummary({});
+                setAnalysisError('');
             };
 
             const readBackendError = async (response) => {
@@ -1591,6 +2316,7 @@
                             abc_thresholds: abcThresholds,
                             xyz_thresholds: xyzThresholds,
                             input_filename: file?.name || null,
+                            dataset_version_id: source?.versionId || null,
                             record_job: options.recordJob === true
                         })
                     });
@@ -1617,12 +2343,7 @@
                         setIsAnalyzing(false);
                     }
                 }
-            }, [headers, rawJson, file, abcThresholds, xyzThresholds]);
-
-            const confirmMapping = (skuCol, costCol, dataCols) => {
-                setMappingConfig({ skuCol, costCol, dataCols });
-                setIsMappingOpen(false);
-            };
+            }, [headers, rawJson, file, source, abcThresholds, xyzThresholds]);
 
             const handleRunEngine = () => {
                 if (!mappingConfig || rawJson.length === 0 || isAnalyzing) return;
@@ -1631,11 +2352,11 @@
             };
 
             const handleReset = () => {
-                setFile(null);
+                setSource(null);
                 setRawJson([]);
                 setHeaders([]);
                 setMappingConfig(null);
-                setIsMappingOpen(false);
+                setSourceDialogTab(null);
                 setAbcThresholds({ a: 80, b: 95 });
                 setXyzThresholds({ x: 0.5, y: 1.0 });
                 setAnalysisData([]);
@@ -1647,7 +2368,6 @@
                 setSearchTerm('');
                 setSortKey('class');
                 setSortDir('asc');
-                if (fileInputRef.current) fileInputRef.current.value = "";
                 setIsSidebarOpen(false);
             };
 
@@ -1856,23 +2576,22 @@
                 <div className="flex h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300">
 
                     {/* SIDEBAR */}
-                    <div className={`fc-sidebar-shell fixed lg:relative inset-y-0 left-0 z-50 w-64 ${isSidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-64'} transform transition-all duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-                        <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept=".xlsx,.xls,.csv" />
+                    <div className={`fc-sidebar-shell fixed lg:relative inset-y-0 left-0 z-50 ${isSidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-64'} lg:transition-all lg:duration-300 ${isSidebarOpen ? 'is-mobile-open' : ''}`}>
                         <button
                             type="button"
                             onClick={() => setIsSidebarCollapsed(prev => !prev)}
-                            className="fc-sidebar-toggle hidden lg:flex items-center justify-center h-6 w-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-brand-gold hover:border-brand-gold shadow-md transition-colors"
+                            className="fc-sidebar-toggle ax-sidebar-toggle hidden lg:flex items-center justify-center"
                             title={isSidebarCollapsed ? t('sidebar.expand_sidebar') : t('sidebar.collapse_sidebar')}
                         >
                             {isSidebarCollapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}
                         </button>
-                        <aside data-collapsed={isSidebarCollapsed ? 'true' : 'false'} className="fc-sidebar flex w-full h-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-r border-slate-200 dark:border-slate-800 flex-col shadow-2xl lg:shadow-none">
+                        <aside data-collapsed={isSidebarCollapsed ? 'true' : 'false'} className="fc-sidebar flex w-full h-full flex-col">
                             <div className="h-16 flex items-center justify-center px-4 border-b border-slate-200 dark:border-slate-800 shrink-0 gap-2 relative">
                                 <a href="./">
                                     <img src="./icononly_transparent_nobuffer.png" className="h-8 w-8 md:h-10 md:w-10 object-contain cursor-pointer transition-transform hover:scale-110" onError={(e) => e.target.style.display = 'none'} />
                                 </a>
                                 <h1 className={`font-bold text-slate-800 dark:text-slate-100 tracking-tight text-base ${isSidebarCollapsed ? 'lg:hidden' : ''}`}>OPERARTIS</h1>
-                                <button onClick={() => setIsSidebarOpen(false)} className="lg:hidden absolute right-4 text-slate-400"><XIcon /></button>
+                                <button type="button" onClick={() => setIsSidebarOpen(false)} className="ax-menu-button lg:hidden absolute right-3" aria-label={t('sidebar.collapse_sidebar')}><XIcon /></button>
                             </div>
 
                             {/* Collapsed: the data, its mapping and the run, as icons. The views and the export are in the working area. */}
@@ -1881,16 +2600,16 @@
                                     <button
                                         type="button"
                                         className="ax-rail-button"
-                                        onClick={openFilePicker}
-                                        title={file ? file.name : t('sidebar.upload_placeholder')}
-                                        aria-label={file ? t('sidebar.reupload_file') : t('sidebar.upload_placeholder')}
+                                        onClick={() => openSourceDialog()}
+                                        title={file ? `${source.datasetName || file.name} · ${t('source.title')}` : t('sidebar.choose_data')}
+                                        aria-label={file ? t('source.title') : t('sidebar.choose_data')}
                                     >
-                                        <UploadIcon width="18" height="18" />
+                                        {file ? <FolderIcon width="18" height="18" /> : <UploadIcon width="18" height="18" />}
                                         {file && <i className={`ax-rail-dot ${mappingConfig ? 'is-ok' : ''}`} aria-hidden="true"></i>}
                                     </button>
                                     {file && (
-                                        <button type="button" className="ax-rail-button" onClick={() => setIsMappingOpen(true)} title={t('sidebar.edit_mapping')} aria-label={t('sidebar.edit_mapping')}>
-                                            <ColumnsIcon width="18" height="18" />
+                                        <button type="button" className="ax-rail-button" onClick={() => openSourceDialog('library')} title={t('source.tab_library')} aria-label={t('source.tab_library')}>
+                                            <FileSheetIcon width="18" height="18" />
                                         </button>
                                     )}
                                     {file && (
@@ -1912,34 +2631,31 @@
                             <>
                             <div className="fc-sidebar-expanded ax-sidebar-scroll scroller">
 
-                                {/* Source data: the name re-uploads, the status says whether the columns are mapped, the buttons sit below. */}
+                                {/* Source data, as in the other modules: the name opens the data popup, a status, where the data comes from, the buttons below. */}
                                 <section className="ax-section">
                                     <h3 className="ax-section-label">{t('sidebar.import_title')}</h3>
                                     <div className="ax-source-card">
                                         {file ? (
                                             <>
                                                 <div className="ax-source-file">
-                                                    <button type="button" className="ax-source-name" onClick={openFilePicker} title={file.name}>{file.name}</button>
-                                                    {mappingConfig ? (
-                                                        <span className="ax-source-status">{t('sidebar.uploaded_mapped')}</span>
-                                                    ) : (
-                                                        <button type="button" className="ax-source-status is-warning" onClick={() => setIsMappingOpen(true)}>{t('sidebar.action_required')}</button>
-                                                    )}
+                                                    <button type="button" className="ax-source-name" onClick={() => openSourceDialog()} title={`${source.datasetName || file.name} · ${t('source.title')}`}>{source.datasetName || file.name}</button>
+                                                    <span className="ax-source-status">{t('sidebar.uploaded_mapped')}</span>
+                                                    <span className="ax-source-meta">{source.mode === 'template' ? t('source.tab_template') : source.versionId ? t('sidebar.saved_in_library') : t('sidebar.not_saved')}</span>
                                                     <span className="ax-source-meta">{sourceMeta}</span>
                                                 </div>
                                                 <div className="ax-source-actions">
-                                                    <button type="button" className="ax-source-action" onClick={openFilePicker} title={t('sidebar.reupload_file')} aria-label={t('sidebar.reupload_file')}>
-                                                        <UploadIcon width="15" height="15" />
-                                                    </button>
-                                                    <button type="button" className="ax-source-action" onClick={() => setIsMappingOpen(true)} title={t('sidebar.edit_mapping')} aria-label={t('sidebar.edit_mapping')}>
+                                                    <button type="button" className="ax-source-action" onClick={() => openSourceDialog()} title={t('source.title')} aria-label={t('source.title')}>
                                                         <ColumnsIcon width="15" height="15" />
+                                                    </button>
+                                                    <button type="button" className="ax-source-action" onClick={() => openSourceDialog('library')} title={t('source.tab_library')} aria-label={t('source.tab_library')}>
+                                                        <FolderIcon width="15" height="15" />
                                                     </button>
                                                 </div>
                                             </>
                                         ) : (
-                                            <button type="button" className="ax-source-empty" onClick={openFilePicker}>
+                                            <button type="button" className="ax-source-empty" onClick={() => openSourceDialog()}>
                                                 <UploadIcon width="32" height="32" />
-                                                <span>{t('sidebar.upload_placeholder')}</span>
+                                                <span>{t('sidebar.choose_data')}</span>
                                             </button>
                                         )}
                                     </div>
@@ -1947,40 +2663,40 @@
 
                                 {/* Like the other modules, the settings appear once there is data to apply them to. */}
                                 {file && (
-                                <section className="ax-section">
+                                <section className="ax-section ax-config">
                                     <h3 className="ax-section-label">{t('sidebar.config_title')}</h3>
-                                    <div className="ax-group">
-                                        <div className="ax-field-label">{t('sidebar.abc_class')}</div>
-                                        <ClassSlider
-                                            letter="A" tone="text-emerald-500"
-                                            label={`${t('sidebar.top')} ${t.format.number(abcThresholds.a)}%`}
-                                            min="10" max="90" step="1"
-                                            value={abcThresholds.a}
-                                            onChange={(value) => setAbcThresholds({ ...abcThresholds, a: parseInt(value) })}
-                                        />
-                                        <ClassSlider
-                                            letter="B" tone="text-blue-500"
-                                            label={`${t('sidebar.next')} ${t.format.number(abcThresholds.b - abcThresholds.a)}%`}
-                                            min={abcThresholds.a + 1} max="99" step="1"
-                                            value={abcThresholds.b}
-                                            onChange={(value) => setAbcThresholds({ ...abcThresholds, b: parseInt(value) })}
+                                    <div className="ax-config-group">
+                                        <h4 className="ax-config-title">{t('sidebar.abc_class')}</h4>
+                                        <ZoneSlider
+                                            axisMax={100} step={1} gap={1}
+                                            low={{ value: abcThresholds.a, min: 10, max: 90, label: `A: ${t('sidebar.top')} ${t.format.number(abcThresholds.a)}%` }}
+                                            high={{ value: abcThresholds.b, min: 11, max: 99, label: `B: ${t('sidebar.next')} ${t.format.number(abcThresholds.b - abcThresholds.a)}%` }}
+                                            zones={[{ letter: 'A', color: '#34d399' }, { letter: 'B', color: '#60a5fa' }, { letter: 'C', color: '#94a3b8' }]}
+                                            legend={<>
+                                                <span><b className="text-emerald-500">A</b> {t.format.number(abcThresholds.a)}%</span>
+                                                <span><b className="text-blue-500">B</b> {t.format.number(abcThresholds.b - abcThresholds.a)}%</span>
+                                                <span><b className="text-slate-400">C</b> {t.format.number(100 - abcThresholds.b)}%</span>
+                                            </>}
+                                            presets={[{ label: '70/20/10', low: 70, high: 90 }, { label: '80/15/5', low: 80, high: 95 }, { label: '90/8/2', low: 90, high: 98 }]}
+                                            presetsLabel={t('sidebar.presets')}
+                                            onChange={(a, b) => setAbcThresholds({ a, b })}
                                         />
                                     </div>
-                                    <div className="ax-group">
-                                        <div className="ax-field-label">{t('sidebar.xyz_class')}</div>
-                                        <ClassSlider
-                                            letter="X" tone="text-cyan-500"
-                                            label={`CV < ${t.format.number(xyzThresholds.x)}`}
-                                            min="0.1" max="1.5" step="0.05"
-                                            value={xyzThresholds.x}
-                                            onChange={(value) => setXyzThresholds({ ...xyzThresholds, x: parseFloat(value) })}
-                                        />
-                                        <ClassSlider
-                                            letter="Z" tone="text-rose-500"
-                                            label={`CV > ${t.format.number(xyzThresholds.y)}`}
-                                            min={xyzThresholds.x + 0.1} max="3.0" step="0.05"
-                                            value={xyzThresholds.y}
-                                            onChange={(value) => setXyzThresholds({ ...xyzThresholds, y: parseFloat(value) })}
+                                    <div className="ax-config-group">
+                                        <h4 className="ax-config-title">{t('sidebar.xyz_class')}</h4>
+                                        <ZoneSlider
+                                            axisMax={3} step={0.05} gap={0.1}
+                                            low={{ value: xyzThresholds.x, min: 0.1, max: 1.5, label: `X: CV < ${t.format.number(xyzThresholds.x)}` }}
+                                            high={{ value: xyzThresholds.y, min: 0.2, max: 3, label: `Z: CV > ${t.format.number(xyzThresholds.y)}` }}
+                                            zones={[{ letter: 'X', color: '#22d3ee' }, { letter: 'Y', color: '#fbbf24' }, { letter: 'Z', color: '#fb7185' }]}
+                                            legend={<>
+                                                <span><b className="text-cyan-500">X</b> &lt; {t.format.number(xyzThresholds.x)}</span>
+                                                <span><b className="text-amber-500">Y</b> {t.format.number(xyzThresholds.x)}–{t.format.number(xyzThresholds.y)}</span>
+                                                <span><b className="text-rose-500">Z</b> &gt; {t.format.number(xyzThresholds.y)}</span>
+                                            </>}
+                                            presets={[[0.25, 0.5], [0.5, 1], [0.75, 1.5]].map(([low, high]) => ({ label: `${t.format.number(low)} · ${t.format.number(high)}`, low, high }))}
+                                            presetsLabel={t('sidebar.presets')}
+                                            onChange={(x, y) => setXyzThresholds({ x, y })}
                                         />
                                     </div>
                                 </section>
@@ -2011,14 +2727,14 @@
                     </div>
 
                     {/* Backdrop for mobile sidebar */}
-                    {isSidebarOpen && <div className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm transition-opacity" onClick={() => setIsSidebarOpen(false)}></div>}
+                    {isSidebarOpen && <button type="button" className="ax-sidebar-backdrop lg:hidden" aria-label={t('sidebar.collapse_sidebar')} onClick={() => setIsSidebarOpen(false)}></button>}
 
                     {/* MAIN CONTENT */}
                     <main className="flex-1 flex flex-col overflow-hidden relative min-w-0">
                         {/* TOP Header - Always Visible */}
                         <header className="fc-module-header h-16 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shrink-0 relative z-20">
                             <div className="flex items-center justify-start min-h-[2.5rem]">
-                                <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="lg:hidden text-slate-500"><MenuIcon /></button>
+                                <button type="button" onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="ax-menu-button lg:hidden" aria-label={t('sidebar.expand_sidebar')}><MenuIcon /></button>
                             </div>
                             <div className="fc-module-title text-[11px] sm:text-sm md:text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-brand-gold to-brand-dark uppercase tracking-widest">{t('header.title')}</div>
                             <div className="flex items-center justify-end gap-4 shrink-0 relative z-10">
@@ -2277,12 +2993,17 @@
                                                             .map((item) => (
                                                                 <tr key={item.sku}>
                                                                     <td>
-                                                                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${item.abc === 'A' ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800' :
-                                                                            item.abc === 'B' ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-800' :
-                                                                                'bg-slate-50 border-slate-200 dark:bg-slate-800 dark:border-slate-700'
-                                                                            }`}>
-                                                                            <span className={item.abc === 'A' ? 'text-emerald-600 dark:text-emerald-400' : item.abc === 'B' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}>{item.abc}</span>
-                                                                            <span className={item.xyz === 'X' ? 'text-cyan-600 dark:text-cyan-400' : item.xyz === 'Y' ? 'text-amber-600 dark:text-amber-400' : 'text-rose-500 dark:text-rose-400'}>{item.xyz}</span>
+                                                                        <span
+                                                                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${MATRIX_CELL_BG[item.abc + item.xyz] || ''}`}
+                                                                            style={{
+                                                                                borderTopColor: MATRIX_ABC_HEX[item.abc],
+                                                                                borderLeftColor: MATRIX_ABC_HEX[item.abc],
+                                                                                borderRightColor: MATRIX_XYZ_HEX[item.xyz],
+                                                                                borderBottomColor: MATRIX_XYZ_HEX[item.xyz],
+                                                                            }}
+                                                                        >
+                                                                            <span className={item.abc === 'A' ? 'text-emerald-500' : item.abc === 'B' ? 'text-blue-500' : 'text-slate-600 dark:text-slate-400'}>{item.abc}</span>
+                                                                            <span className={item.xyz === 'X' ? 'text-cyan-500' : item.xyz === 'Y' ? 'text-brand-gold' : 'text-rose-500'}>{item.xyz}</span>
                                                                         </span>
                                                                     </td>
                                                                     <td className="ax-cell-sku">{item.sku}</td>
@@ -2313,21 +3034,13 @@
                             </>
                         )}
 
-                        {/* Mapping Modal */}
-                        <MappingModal
-                            headers={headers}
-                            isOpen={isMappingOpen}
-                            onClose={() => {
-                                setIsMappingOpen(false);
-                                // Discard only when mapping was never confirmed (first upload / re-upload cancel)
-                                if (!mappingConfig) {
-                                    setFile(null);
-                                    setRawJson([]);
-                                    setHeaders([]);
-                                    if (fileInputRef.current) fileInputRef.current.value = '';
-                                }
-                            }}
-                            onConfirm={confirmMapping}
+                        {/* Input data: the Operartis template, an own file, or My datasets */}
+                        <SourceModal
+                            isOpen={sourceDialogTab !== null}
+                            initialSource={source}
+                            initialTab={sourceDialogTab === 'current' ? null : sourceDialogTab}
+                            onClose={closeSourceDialog}
+                            onConfirm={applySource}
                             t={t}
                         />
 
