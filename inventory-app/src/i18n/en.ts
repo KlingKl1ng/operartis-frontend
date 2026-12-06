@@ -1,7 +1,14 @@
 // English texts. The other languages must define exactly these keys.
 export const en = {
   inventoryOptimizer: "Inventory Optimizer",
-  stochasticPolicy: "STOCHASTIC (r, s, S) POLICY",
+  policyRsS: "(r, s, S)",
+  policyRsq: "(r, s, q)",
+  policyRsSHint: "Review every r days; at or below s, order up to S",
+  policyRsqHint: "Review every r days; at or below s, order the fixed quantity q, in as many lots as needed",
+  orderQuantity: "Order Quantity (q)",
+  orderQuantityHint: "The fixed quantity of one order (a pallet, a lot). Empty: the forecast demand of one order interval.",
+  orderQuantityAuto: "auto",
+  orderTodayLots: "{0}: position {1} ≤ s {2}, order {3} × {4}",
   dataSource: "Source Data",
   inputData: "Input Data",
   uploadInputData: "Upload Input Data",
@@ -371,6 +378,7 @@ export const en = {
   inputName: "Name",
   saveInputHint: "Forecasts and parameters are saved together. Every later save adds a version; earlier versions stay.",
   save: "Save",
+  showSettings: "Policy and parameters",
   saving: "Saving…",
   saveAsNew: "Save as new input",
   saveAsNewHint: "Creates a separate saved input; the current one stays as it is",

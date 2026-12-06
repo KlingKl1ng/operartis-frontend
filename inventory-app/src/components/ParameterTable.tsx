@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { leadTimeMean, MEASURE_SYMBOL } from '../domain/params';
-import type { LeadTimeConfig, LeadTimeType, OpenOrder, Params, ServiceMeasure } from '../domain/types';
+import type { LeadTimeConfig, LeadTimeType, OpenOrder, Params, Policy, ServiceMeasure } from '../domain/types';
 import { label as symbols } from './Label';
 import { MEASURE_HINT, MeasureDropdown } from './MeasureToggle';
 import { openOrdersTotal } from './OpenOrders';
@@ -17,7 +17,7 @@ export interface ParameterRow {
 
 /** A change of one cell: the new value, or null to take the product's own value away. */
 export type ParameterChange =
-  | { key: 'initialStock' | 'backorders' | 'moqValue' | 'reviewPeriod' | 'serviceLevel'; value: number | null }
+  | { key: 'initialStock' | 'backorders' | 'moqValue' | 'orderQuantity' | 'reviewPeriod' | 'serviceLevel'; value: number | null }
   | { key: 'leadTimeDays'; value: number | null }
   | { key: 'serviceMeasure'; value: ServiceMeasure | null };
 
@@ -29,6 +29,10 @@ interface Column {
   hint?: TextKey;
   /** A fact of each product: there is no default to fall back on. */
   productOnly?: boolean;
+  /** Shown only for this policy. */
+  policy?: Policy;
+  /** What an empty cell means where there is no default either. */
+  empty?: TextKey;
   /** The value as shown in the cell (the service level in percent). */
   shown: (params: Partial<Params>) => number | undefined;
   /** What the user typed, as the value to keep; null if it is not acceptable. */
@@ -46,6 +50,8 @@ const COLUMNS: Column[] = [
     shown: (params) => (params.leadTimeConfig?.type === 'deterministic' ? params.leadTimeConfig.deterministicValue : undefined),
     accept: whole(1, 3650),
   },
+  // (r, s, q): the fixed quantity of one order. Empty: the forecast demand of one order interval.
+  { key: 'orderQuantity', label: 'orderQuantity', hint: 'orderQuantityHint', policy: 'rsq', empty: 'orderQuantityAuto', shown: (params) => params.orderQuantity || undefined, accept: (typed) => (typed > 0 ? typed : null) },
   { key: 'moqValue', label: 'minOrderQty', shown: (params) => params.moqValue, accept: (typed) => (typed >= 0 ? typed : null) },
   { key: 'reviewPeriod', label: 'reviewPeriod', shown: (params) => params.reviewPeriod, accept: whole(1, 365) },
   {
@@ -218,6 +224,8 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
   working: boolean;
   t: Translator;
 }) {
+  // The columns of the policy the input runs with.
+  const columns = COLUMNS.filter((column) => !column.policy || column.policy === shared.policy);
   const fileInput = useRef<HTMLInputElement>(null);
   const withStock = rows.filter((row) => row.own.initialStock != null).length;
   const withoutStock = rows.filter((row) => row.own.initialStock == null && row.shared.initialStock == null).length;
@@ -256,7 +264,7 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
           <thead>
             <tr>
               <th>{t('skuId')}</th>
-              {COLUMNS.map((column) => <th key={column.key} className="is-number" title={column.hint ? t(column.hint) : undefined}>{t(column.label)}</th>)}
+              {columns.map((column) => <th key={column.key} className="is-number" title={column.hint ? t(column.hint) : undefined}>{symbols(t(column.label))}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -268,7 +276,7 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                   <span>{t('defaultRowHint')}</span>
                 </div>
               </td>
-              {COLUMNS.map((column) => (
+              {columns.map((column) => (
                 <td key={column.key} className="is-number">
                   {column.productOnly ? (
                     // No default: every product has its own, or none.
@@ -290,9 +298,9 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                       )}
                       <Cell
                         own={column.shown(shared)}
-                        placeholder="—"
+                        placeholder={column.empty ? t(column.empty) : '—'}
                         missing={false}
-                        required={column.key !== 'initialStock'}
+                        required={column.key !== 'initialStock' && column.key !== 'orderQuantity'}
                         column={column as NumericColumn}
                         sku=""
                         onChange={(_sku, change) => onSharedChange(change)}
@@ -310,7 +318,7 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                     <button type="button" onClick={() => onOpen(sku)}>{sku}</button>
                   </div>
                 </td>
-                {COLUMNS.map((column) => {
+                {columns.map((column) => {
                   const sharedShown = column.shown(fallback);
                   return (
                     <td key={column.key} className="is-number">
@@ -341,7 +349,7 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                       ) : (
                         <Cell
                           own={column.shown(own)}
-                          placeholder={sharedShown !== undefined ? t.format.number(sharedShown, 0, 2) : '—'}
+                          placeholder={sharedShown !== undefined ? t.format.number(sharedShown, 0, 2) : column.empty ? t(column.empty) : '—'}
                           missing={column.key === 'initialStock' && sharedShown === undefined && column.shown(own) === undefined}
                           column={column as NumericColumn}
                           sku={sku}

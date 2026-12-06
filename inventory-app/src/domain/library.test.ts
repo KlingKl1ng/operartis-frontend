@@ -138,7 +138,7 @@ describe('open orders and backorders', () => {
       A: { success: true, status: 'tuned', achieved_alpha: 0.95, order_today: { date: '2026-11-30', stock: 100, open_orders: 50, backorders: 10, inventory_position: 140, reorder_point: 200, order_up_to: 320, order_qty: 180 } },
       B: { success: true, status: 'tuned', achieved_alpha: 0.95 },
     });
-    expect(results.A.orderToday).toEqual({ date: '2026-11-30', stock: 100, openOrders: 50, backorders: 10, inventoryPosition: 140, reorderPoint: 200, orderUpTo: 320, orderQty: 180 });
+    expect(results.A.orderToday).toEqual({ date: '2026-11-30', stock: 100, openOrders: 50, backorders: 10, inventoryPosition: 140, reorderPoint: 200, orderUpTo: 320, lotSize: null, orderQty: 180 });
     // A result stored before the engine gave it does not say.
     expect(results.B.orderToday).toBeNull();
   });

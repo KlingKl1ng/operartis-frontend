@@ -32,8 +32,16 @@ export interface OpenOrder {
   arrivalDate: string;
 }
 
+/**
+ * The policy: 'rsS' orders up to S when the position is at or below s; 'rsq'
+ * orders a fixed quantity q, in as many lots as bring the position back above s.
+ */
+export type Policy = 'rsS' | 'rsq';
+
 /** The parameters shown in the sidebar. */
 export interface Params {
+  /** One policy for the whole input: only the value for all products counts. */
+  policy: Policy;
   /**
    * Stock on hand at the end of the decision day (the day before the forecast starts), after that day's sales.
    * Null when none is given: it is a fact of each product, so there is no value to assume.
@@ -49,6 +57,8 @@ export interface Params {
   serviceLevel: number;
   /** Minimum order quantity; 0 means none. */
   moqValue: number;
+  /** (r, s, q) only: the fixed quantity of one order; 0 means the forecast demand of one order interval. */
+  orderQuantity: number;
   /** Wanted number of reviews between two orders; sets the order size S − s from the forecast. */
   orderInterval: number;
   /** Share of one day's forecast error that carries over into the next day; 0 means independent days. */
@@ -198,6 +208,8 @@ export interface OrderDecision {
   inventoryPosition: number;
   reorderPoint: number;
   orderUpTo: number;
+  /** The fixed order quantity q of an (r, s, q) policy; null for (r, s, S). */
+  lotSize: number | null;
   /** 0: no order is due. */
   orderQty: number;
 }
@@ -246,6 +258,9 @@ export interface OptimizationResult {
   status: OptimizationStatus;
   /** The measure the target was set for. */
   serviceMeasure: ServiceMeasure;
+  policy: Policy;
+  /** For (r, s, q): the q the policy ran with. */
+  orderQuantity: number | null;
   /** Replenishment cycles judged per simulated run: how much the result rests on. */
   judgedCyclesPerRun: number | null;
   mcAvgInventory: number | null;

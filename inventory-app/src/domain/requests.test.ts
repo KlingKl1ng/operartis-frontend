@@ -33,10 +33,27 @@ describe('what the target counts', () => {
   });
 });
 
+describe('the policy in a request', () => {
+  const request = (params: Partial<typeof DEFAULT_PARAMS>) => batchRequest([{ sku: 'A', forecast, params: { ...DEFAULT_PARAMS, ...params } }], null).sku_params[0];
+
+  it('is (r, s, S) without a quantity unless the input says otherwise', () => {
+    expect(request({})).toMatchObject({ policy: 'rsS' });
+    // A quantity left over from (r, s, q) is not sent with (r, s, S).
+    expect(request({ orderQuantity: 500 })).not.toHaveProperty('order_quantity');
+  });
+
+  it('sends the fixed quantity of (r, s, q), or none for the engine to take the order interval', () => {
+    expect(request({ policy: 'rsq', orderQuantity: 500 })).toMatchObject({ policy: 'rsq', order_quantity: 500 });
+    expect(request({ policy: 'rsq' })).not.toHaveProperty('order_quantity');
+  });
+});
+
 describe('the order of the decision day', () => {
   it('is read from the engine\'s answer', () => {
     expect(mapOrderDecision({ date: '2026-12-06', stock: 100, open_orders: 0, backorders: 0, inventory_position: 100, reorder_point: 264, order_up_to: 333, order_qty: 233 }))
-      .toEqual({ date: '2026-12-06', stock: 100, openOrders: 0, backorders: 0, inventoryPosition: 100, reorderPoint: 264, orderUpTo: 333, orderQty: 233 });
+      .toEqual({ date: '2026-12-06', stock: 100, openOrders: 0, backorders: 0, inventoryPosition: 100, reorderPoint: 264, orderUpTo: 333, lotSize: null, orderQty: 233 });
+    // (r, s, q): the answer names the fixed quantity.
+    expect(mapOrderDecision({ order_qty: 200, lot_size: 50 })?.lotSize).toBe(50);
   });
 
   it('is missing in an answer that does not carry it', () => {

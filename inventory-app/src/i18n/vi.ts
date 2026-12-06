@@ -2,7 +2,14 @@ import type { TextKey } from './en';
 
 export const vi: Record<TextKey, string> = {
   inventoryOptimizer: "TỐI ƯU HOÁ TỒN KHO",
-  stochasticPolicy: "Chính sách (r, s, S) Ngẫu nhiên",
+  policyRsS: "(r, s, S)",
+  policyRsq: "(r, s, q)",
+  policyRsSHint: "Kiểm kho mỗi r ngày; khi bằng hoặc dưới s, đặt lên đến S",
+  policyRsqHint: "Kiểm kho mỗi r ngày; khi bằng hoặc dưới s, đặt số lượng cố định q, đủ số lô cần thiết",
+  orderQuantity: "SL mỗi đơn (q)",
+  orderQuantityHint: "Số lượng cố định của một đơn hàng (một pallet, một lô). Để trống: nhu cầu dự báo của một kỳ đặt hàng.",
+  orderQuantityAuto: "tự động",
+  orderTodayLots: "{0}: vị thế {1} ≤ s {2}, đặt {3} × {4}",
   dataSource: "Dữ liệu nguồn",
   inputData: "Dữ liệu đầu vào",
   uploadInputData: "Tải lên dữ liệu",
@@ -372,6 +379,7 @@ export const vi: Record<TextKey, string> = {
   inputName: "Tên",
   saveInputHint: "Dự báo và tham số được lưu cùng nhau. Mỗi lần lưu sau tạo thêm một phiên bản; các phiên bản trước vẫn được giữ.",
   save: "Lưu",
+  showSettings: "Chính sách và tham số",
   saving: "Đang lưu…",
   saveAsNew: "Lưu thành dữ liệu mới",
   saveAsNewHint: "Tạo một bộ dữ liệu riêng; bộ hiện tại giữ nguyên",

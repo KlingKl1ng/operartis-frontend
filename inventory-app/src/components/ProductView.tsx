@@ -308,7 +308,10 @@ function PolicyCard({ policy, t }: { policy: OptimizationResult; t: Translator }
     { label: 'achievedBeta', value: `${t.format.fixed(policy.achievedBeta * 100, 1)}%`, level: measure === 'fill' ? reached : undefined, hint: t('measureFillHint') },
     { label: 'safetyFactor', value: `${t.format.fixed(policy.optimalSafetyFactor, 2)}×` },
     { label: 'avgReorderPoint', value: t.format.fixed(policy.avgSt, 1) },
-    { label: 'avgOrderUpTo', value: t.format.fixed(policy.avgST, 1) },
+    // (r, s, q) has no level to order up to: its second figure is the fixed quantity.
+    policy.policy === 'rsq' && policy.orderQuantity != null
+      ? { label: 'orderQuantity', value: t.format.number(policy.orderQuantity, 0, 2), hint: t('orderQuantityHint') }
+      : { label: 'avgOrderUpTo', value: t.format.fixed(policy.avgST, 1) },
     { label: 'avgInv', value: policy.mcAvgInventory != null ? t.format.number(policy.mcAvgInventory, 0, 0) : '—' },
   ];
   return (

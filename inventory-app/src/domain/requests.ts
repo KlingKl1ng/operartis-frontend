@@ -32,6 +32,7 @@ export interface ApiOrderDecision {
   inventory_position: number;
   reorder_point: number;
   order_up_to: number;
+  lot_size?: number | null;
   order_qty: number;
 }
 
@@ -45,6 +46,7 @@ export function mapOrderDecision(decision: Partial<ApiOrderDecision> | null | un
     inventoryPosition: decision.inventory_position ?? 0,
     reorderPoint: decision.reorder_point ?? 0,
     orderUpTo: decision.order_up_to ?? 0,
+    lotSize: decision.lot_size ?? null,
     orderQty: decision.order_qty,
   };
 }
@@ -76,6 +78,9 @@ interface SkuRequestBase {
   /** Share of one day's forecast error carried into the next day, 0 to 0.95. */
   error_persistence: number;
   min_order_qty?: number | null;
+  policy: Params['policy'];
+  /** (r, s, q) only; left out, the engine takes the forecast demand of one order interval. */
+  order_quantity?: number | null;
 }
 
 export interface SimulationRequest extends SkuRequestBase {
@@ -138,6 +143,8 @@ function baseRequest(sku: string, forecast: ForecastPoint[], params: Params, fil
     forecast_data: toApiForecast(forecast),
     order_interval_reviews: Math.max(1, Math.round(params.orderInterval) || 1),
     error_persistence: errorPersistence(params),
+    policy: params.policy,
+    ...(params.policy === 'rsq' && params.orderQuantity > 0 ? { order_quantity: params.orderQuantity } : {}),
   };
 }
 

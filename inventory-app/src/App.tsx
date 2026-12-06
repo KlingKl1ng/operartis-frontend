@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, FolderOpen, History, LayoutList, LoaderCircle, RefreshCw, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FolderOpen, History, LayoutList, LoaderCircle, RefreshCw, Save, SlidersHorizontal, Sparkles, Table2, X } from 'lucide-react';
 import { SettingsModal } from '../../app-shared/SettingsModal';
 import { AppShell, EmptyWatermark } from '../../app-shared/Shell';
 import { useLang, useStoredFlag, useTheme } from '../../app-shared/hooks';
@@ -44,6 +44,7 @@ const OVERVIEW = '__overview__';
 const ORIGIN_KEYS: Record<OriginField, Array<OwnKey | 'errorPersistence'>> = {
   initialStock: ['initialStock'],
   moq: ['moqValue'],
+  orderQuantity: ['orderQuantity'],
   leadTime: ['leadTimeConfig'],
   reviewPeriod: ['reviewPeriod'],
   orderInterval: ['orderInterval'],
@@ -259,6 +260,9 @@ export default function App() {
     } else if (change.key === 'serviceMeasure') {
       // The same setting as the measure toggle in the sidebar.
       if (change.value !== null) updateParams(null, { serviceMeasure: change.value });
+    } else if (change.key === 'orderQuantity') {
+      // Emptied: no fixed quantity, so the order interval sets it.
+      updateParams(null, { orderQuantity: change.value ?? 0 });
     } else if (change.value !== null) {
       updateParams(null, { [change.key]: change.value });
     }
@@ -286,7 +290,7 @@ export default function App() {
     }
     setSheetWorking(true);
     try {
-      const read = await readParameterSheet(file, skus);
+      const read = await readParameterSheet(file, skus, defaults.policy);
       if (!read.ok) {
         // Nothing is taken from a sheet with cells that cannot be read.
         notify('error', t('sheetHasErrors', t.format.number(read.error_count, 0, 0)),
@@ -855,6 +859,8 @@ export default function App() {
             t={t}
             filename={filename}
             productCount={skus.length}
+            policy={defaults.policy}
+            onPolicyChange={(policy) => updateParams(null, { policy })}
             forecastDays={forecastDays}
             saved={saved && { name: saved.name, versionNumber: saved.versionNumber }}
             dirty={dirty}
@@ -887,11 +893,27 @@ export default function App() {
           </>
         )}
         rail={(
+          // The collapsed sidebar: the source card's three buttons, a way back to the settings, and Optimize at the bottom, as in the full sidebar.
           <>
             <button className="ops-rail-button" type="button" onClick={() => setLibraryOpen(true)} disabled={busy} title={t('inputData')} aria-label={t('inputData')}><FolderOpen size={18} /></button>
-            <button className="ops-rail-button is-primary" type="button" onClick={() => void runOptimization()} disabled={runDisabled} title={runHint} aria-label={runHint}>
-              <Search size={18} />
-            </button>
+            {hasFile && (
+              <>
+                <button className="ops-rail-button" type="button" onClick={() => setParametersOpen(true)} title={t('parameterTableTitle')} aria-label={t('parameterTableTitle')}><Table2 size={18} /></button>
+                {(() => {
+                  const upToDate = saved !== null && !dirty;
+                  const label = upToDate ? t('save') : `${t('save')} · ${t(saved ? 'unsavedChanges' : 'notSaved')}`;
+                  return (
+                    <button className="ops-rail-button" type="button" onClick={() => (saved ? void saveInput(null) : setSaveDialogOpen(true))} disabled={busy || saving || upToDate} title={label} aria-label={label}><Save size={18} /></button>
+                  );
+                })()}
+                <span className="inv-rail-sep" aria-hidden="true" />
+                {/* Policy and parameters need the sidebar's width: this opens it. */}
+                <button className="ops-rail-button" type="button" onClick={() => setCollapsed(false)} title={t('showSettings')} aria-label={t('showSettings')}><SlidersHorizontal size={18} /></button>
+                <button className={`ops-rail-button is-primary inv-rail-run ${outdatedHere.length > 0 && !busy ? 'is-attention' : ''}`} type="button" onClick={() => void runOptimization()} disabled={runDisabled} title={busy ? t('optimizing') : runHint} aria-label={busy ? t('optimizing') : runHint}>
+                  {busy ? <LoaderCircle className="inv-spin" size={18} /> : <Sparkles size={18} />}
+                </button>
+              </>
+            )}
           </>
         )}
         belowHeader={(
@@ -956,7 +978,6 @@ export default function App() {
                   {productTab && skus.length > 1 && (
                     <button type="button" className="inv-crumb inv-crumb-action" onClick={() => setProductParamsOpen(true)} aria-label={t('productParameters')} title={t('productParametersOf', productTab)}>
                       <SlidersHorizontal size={14} /> <span className="inv-crumb-label">{t('productParameters')}</span>
-                      {Object.keys(ownParams(productTab, ownState)).length > 0 && <i className="inv-dot is-own" title={t('originOwnHint')} aria-hidden="true" />}
                     </button>
                   )}
                 </nav>
@@ -1023,7 +1044,7 @@ export default function App() {
         <ProductParametersDialog product={productTab} form={parameterForm(productTab)} onClose={() => { if (!openOrdersFor) setProductParamsOpen(false); }} t={t} />
       )}
       {parametersOpen && hasFile && (
-        <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor && !openOrdersFor) setParametersOpen(false); }} closeLabel={t('close')} width={1200}>
+        <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor && !openOrdersFor) setParametersOpen(false); }} closeLabel={t('close')} width={defaults.policy === 'rsq' ? 1320 : 1200}>
           <div className="inv-param-modal">
             <ParameterTable
               rows={parameterRows}

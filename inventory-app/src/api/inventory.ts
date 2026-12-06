@@ -2,7 +2,7 @@
 import { createApi, ApiError, sleep } from '../../../app-shared/api';
 import type { ForecastRun, ForecastRunSummary } from '../domain/forecastRun';
 import type { LibraryInput, CheckReport, OpenedVersion, SaveAnswer, SavedInputInfo, StoredResultInfo, VersionInfo } from '../domain/library';
-import { serviceMeasureOf } from '../domain/params';
+import { policyOf, serviceMeasureOf } from '../domain/params';
 import type { SheetRead } from '../domain/parameterSheet';
 import { mapOrderDecision, type ApiOrderDecision, type BatchRequest, type SimulationRequest } from '../domain/requests';
 import type { OptimizationResult, OptimizationStatus, OrderInfo, SimResult, TimelineDay, TimelineMetrics } from '../domain/types';
@@ -55,6 +55,8 @@ interface ApiOptimization {
   sku_id: string;
   target_alpha: number;
   achieved_alpha: number;
+  policy?: string | null;
+  order_quantity?: number | null;
   achieved_alpha_period?: number | null;
   achieved_beta: number;
   optimal_safety_factor: number;
@@ -140,6 +142,8 @@ export function mapOptimization(result: ApiOptimization): OptimizationResult {
     convergenceAchieved: result.convergence_achieved,
     status: toStatus(result),
     serviceMeasure: serviceMeasureOf(result.service_measure),
+    policy: policyOf(result.policy),
+    orderQuantity: result.order_quantity ?? null,
     judgedCyclesPerRun: result.judged_cycles_per_run ?? null,
     mcAvgInventory: result.mc_avg_inventory ?? null,
     mcAvgStockoutDays: result.mc_avg_stockout_days ?? null,
@@ -256,11 +260,11 @@ export const getForecastRun = (runId: string) => api.get<ForecastRun>(`/inventor
 export const downloadParameterSheet = (body: unknown) => api.postForDownload('/inventory/parameter-sheet', body, 'Operartis_Inventory_Parameters.xlsx');
 
 /** Have the server read a filled-in sheet for the products on screen. Nothing is saved. */
-export function readParameterSheet(file: File, skus: string[]): Promise<SheetRead> {
+export function readParameterSheet(file: File, skus: string[], policy: string): Promise<SheetRead> {
   const form = new FormData();
   form.append('file', file);
   form.append('sku_ids', JSON.stringify(skus));
-  form.append('policy', 'rsS');
+  form.append('policy', policy);
   return api.postForm<SheetRead>('/inventory/parameter-sheet/read', form);
 }
 

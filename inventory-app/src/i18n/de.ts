@@ -2,7 +2,14 @@ import type { TextKey } from './en';
 
 export const de: Record<TextKey, string> = {
   inventoryOptimizer: "Bestandsoptimierung",
-  stochasticPolicy: "STOCHASTISCHE (r, s, S)-POLITIK",
+  policyRsS: "(r, s, S)",
+  policyRsq: "(r, s, q)",
+  policyRsSHint: "Prüfung alle r Tage; bei s oder darunter bis S auffüllen",
+  policyRsqHint: "Prüfung alle r Tage; bei s oder darunter die feste Menge q bestellen, in so vielen Losen wie nötig",
+  orderQuantity: "Bestellmenge (q)",
+  orderQuantityHint: "Die feste Menge einer Bestellung (eine Palette, ein Los). Leer: die Prognosenachfrage eines Bestellzyklus.",
+  orderQuantityAuto: "auto",
+  orderTodayLots: "{0}: Position {1} ≤ s {2}, {3} × {4} bestellen",
   dataSource: "Quelldaten",
   inputData: "Eingabedaten",
   uploadInputData: "Eingabedaten hochladen",
@@ -372,6 +379,7 @@ export const de: Record<TextKey, string> = {
   inputName: "Name",
   saveInputHint: "Prognosen und Parameter werden zusammen gespeichert. Jedes weitere Speichern legt eine Version an; frühere Versionen bleiben erhalten.",
   save: "Speichern",
+  showSettings: "Politik und Parameter",
   saving: "Wird gespeichert…",
   saveAsNew: "Als neue Eingabedaten speichern",
   saveAsNewHint: "Legt separate gespeicherte Eingabedaten an; die aktuellen bleiben unverändert",

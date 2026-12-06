@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight, FolderOpen, Lock, LockOpen, Plus, Save, Table2, Trash2, Undo2, Upload } from 'lucide-react';
 import { SectionLabel } from '../../../app-shared/ui';
-import { ERROR_PERSISTENCE, leadTimeMean, leadTimeProbabilitySum, leadTimeValuesValid, ORDER_INTERVALS, REVIEW_PERIODS, SERVICE_LEVEL } from '../domain/params';
-import type { LeadTimeConfig, LeadTimeType, Params } from '../domain/types';
+import { ERROR_PERSISTENCE, leadTimeMean, leadTimeProbabilitySum, leadTimeValuesValid, ORDER_INTERVALS, POLICIES, policyOf, REVIEW_PERIODS, SERVICE_LEVEL } from '../domain/params';
+import type { LeadTimeConfig, LeadTimeType, Params, Policy } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
 import { InfoButton } from './HelpPanel';
@@ -133,7 +133,7 @@ function FromFile({ t }: { t: Translator }) {
 }
 
 /** The parameters a product can have of its own, as the form groups them. */
-export type OriginField = 'initialStock' | 'moq' | 'leadTime' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel';
+export type OriginField = 'initialStock' | 'moq' | 'orderQuantity' | 'leadTime' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel';
 
 /** For one product: which values are its own, and how one goes back to the value for all products. */
 export interface ProductOrigin {
@@ -344,6 +344,9 @@ export interface SidebarProps {
   t: Translator;
   filename: string | null;
   productCount: number;
+  /** The policy the whole input runs with. */
+  policy: Policy;
+  onPolicyChange: (policy: Policy) => void;
   forecastDays: number;
   /** The saved input the page shows, if it was saved or opened from the library. */
   saved: { name: string; versionNumber: number } | null;
@@ -459,6 +462,13 @@ export function ParameterForm(props: ParameterFormProps) {
               : <NumberField value={params.moqValue} min={0} disabled={fixed('moq')} onCommit={(moqValue) => props.onParamsChange({ moqValue })} />}
           </Field>
         </div>
+
+        {/* (r, s, q): the fixed quantity of one order. Empty, the order interval sets it. */}
+        {params.policy === 'rsq' && (
+          <Field label={t('orderQuantity')} hint={t('orderQuantityHint')} origin={mark('orderQuantity')}>
+            <OptionalNumberField value={params.orderQuantity > 0 ? params.orderQuantity : null} min={0} placeholder={t('orderQuantityAuto')} ariaLabel={t('orderQuantity')} onCommit={(quantity) => props.onParamsChange({ orderQuantity: quantity ?? 0 })} />
+          </Field>
+        )}
 
         {/*
           The rest of the product's state next to its stock: what it owes and what is on its way. Only a product
@@ -616,12 +626,26 @@ export function Sidebar(props: SidebarProps) {
 
       {/* Like the other modules, the settings appear once there is data to apply them to. */}
       {props.hasFile && (
-      // Remounted per product so a half-typed number never carries over to another product.
-      <section key={product ?? ''}>
-        <SectionLabel>{t('parameters')}</SectionLabel>
-        <div className="inv-policy-pill">{t('stochasticPolicy')}</div>
-        <ParameterForm {...props.form} />
-      </section>
+      <>
+        {/* One policy for the whole input, chosen before its parameters. */}
+        <section>
+          <SectionLabel>{t('policy')}</SectionLabel>
+          <select
+            className="ops-select"
+            value={props.policy}
+            aria-label={t('policy')}
+            title={t(props.policy === 'rsq' ? 'policyRsqHint' : 'policyRsSHint')}
+            onChange={(event) => props.onPolicyChange(policyOf(event.target.value))}
+          >
+            {POLICIES.map((policy) => <option key={policy} value={policy}>{t(policy === 'rsq' ? 'policyRsq' : 'policyRsS')}</option>)}
+          </select>
+        </section>
+        {/* Remounted per product so a half-typed number never carries over to another product. */}
+        <section key={product ?? ''}>
+          <SectionLabel>{t('parameters')}</SectionLabel>
+          <ParameterForm {...props.form} />
+        </section>
+      </>
       )}
     </>
   );

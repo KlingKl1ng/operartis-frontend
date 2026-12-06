@@ -1,10 +1,10 @@
 // The library of saved inputs (backend/inventory_library.py): its shapes, and how
 // what is on the page becomes a saved input and the other way round.
 import type { SpreadBasis } from './forecastRun';
-import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS, serviceMeasureOf } from './params';
+import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS, policyOf, serviceMeasureOf } from './params';
 import { ownParams, toLibraryParameters, type OwnState } from './parameterSheet';
 import { mapOrderDecision, type ApiLeadTimeConfig, type ApiOpenOrder, type ApiOrderDecision } from './requests';
-import type { ForecastPoint, LeadTimeConfig, OptimizationResult, OptimizationStatus, Params, ServiceMeasure } from './types';
+import type { ForecastPoint, LeadTimeConfig, OptimizationResult, OptimizationStatus, Params, Policy, ServiceMeasure } from './types';
 
 // ---------- Shapes of the server ----------
 
@@ -12,6 +12,7 @@ export interface LibraryParameters {
   initial_stock?: number;
   lead_time_config?: Partial<ApiLeadTimeConfig>;
   min_order_qty?: number;
+  order_quantity?: number;
   open_orders?: ApiOpenOrder[];
   backorders?: number;
   review_period?: number;
@@ -34,7 +35,7 @@ export interface LibrarySource {
 
 export interface LibraryInput {
   schema_version?: string;
-  policy: 'rsS';
+  policy: Policy;
   source: LibrarySource;
   stock_date?: string | null;
   defaults: LibraryParameters;
@@ -111,6 +112,8 @@ export interface StoredFigures {
   error?: string;
   status?: string | null;
   service_measure?: string | null;
+  policy?: string | null;
+  order_quantity?: number | null;
   target_alpha?: number;
   achieved_alpha?: number;
   achieved_alpha_period?: number | null;
@@ -155,19 +158,19 @@ const persistence = (params: Partial<Params>) => (
   params.errorPersistence == null ? {} : { error_persistence: Math.min(Math.max(Number(params.errorPersistence) || 0, 0), 0.95) }
 );
 
-const parametersOf = (params: Partial<Params>): LibraryParameters => ({ ...toLibraryParameters(params), ...persistence(params) });
+const parametersOf = (params: Partial<Params>, policy: Policy): LibraryParameters => ({ ...toLibraryParameters(params, policy), ...persistence(params) });
 
 /** The input on the page as the library stores it. */
 export function toLibraryInput(page: PageInput): LibraryInput {
   return {
-    policy: 'rsS',
+    policy: page.defaults.policy,
     source: page.source,
-    defaults: parametersOf(page.defaults),
+    defaults: parametersOf(page.defaults, page.defaults.policy),
     products: page.skus.map((sku) => ({
       sku_id: sku,
       forecast: page.grouped[sku] || [],
       ...(page.bases[sku] ? { spread_basis: page.bases[sku] } : {}),
-      parameters: parametersOf(ownParams(sku, page.own)),
+      parameters: parametersOf(ownParams(sku, page.own), page.defaults.policy),
     })),
   };
 }
@@ -177,7 +180,8 @@ export function toLibraryInput(page: PageInput): LibraryInput {
  * are what was saved. The forecasts cannot change on the page, so they are left out.
  */
 export function parametersSignature(page: Pick<PageInput, 'skus' | 'defaults' | 'own'>): string {
-  return JSON.stringify([parametersOf(page.defaults), page.skus.map((sku) => [sku, parametersOf(ownParams(sku, page.own))])]);
+  const { policy } = page.defaults;
+  return JSON.stringify([policy, parametersOf(page.defaults, policy), page.skus.map((sku) => [sku, parametersOf(ownParams(sku, page.own), policy)])]);
 }
 
 function fromApiLeadTime(config: Partial<ApiLeadTimeConfig>): LeadTimeConfig {
@@ -198,6 +202,7 @@ function fromLibraryParameters(parameters: LibraryParameters): Partial<Params> {
   if (parameters.initial_stock != null) own.initialStock = parameters.initial_stock;
   if (parameters.lead_time_config) own.leadTimeConfig = fromApiLeadTime(parameters.lead_time_config);
   if (parameters.min_order_qty != null) own.moqValue = parameters.min_order_qty;
+  if (parameters.order_quantity != null) own.orderQuantity = parameters.order_quantity;
   if (parameters.open_orders?.length) own.openOrders = parameters.open_orders.map((order) => ({ quantity: order.quantity, arrivalDate: order.arrival_date }));
   if (parameters.backorders != null) own.backorders = parameters.backorders;
   if (parameters.review_period != null) own.reviewPeriod = parameters.review_period;
@@ -225,7 +230,7 @@ export function fromLibraryInput(input: LibraryInput): PageInput {
     grouped,
     bases,
     // Stock on hand has no value for all products unless the input gives one.
-    defaults: { ...DEFAULT_PARAMS, initialStock: null, ...fromLibraryParameters(input.defaults || {}) },
+    defaults: { ...DEFAULT_PARAMS, initialStock: null, ...fromLibraryParameters(input.defaults || {}), policy: policyOf(input.policy) },
     own: { overrides, file: {} },
   };
 }
@@ -247,6 +252,8 @@ export function storedOptimization(sku: string, figures: StoredFigures): Optimiz
     convergenceAchieved: status === 'tuned',
     status,
     serviceMeasure: serviceMeasureOf(figures.service_measure),
+    policy: policyOf(figures.policy),
+    orderQuantity: figures.order_quantity ?? null,
     judgedCyclesPerRun: figures.judged_cycles_per_run ?? null,
     mcAvgInventory: figures.mc_avg_inventory ?? null,
     mcAvgStockoutDays: figures.mc_avg_stockout_days ?? null,

@@ -1,5 +1,5 @@
 // Parameter defaults, limits, and which value wins for a product.
-import type { FileSkuParams, LeadTimeConfig, LockState, Params, ServiceMeasure } from './types';
+import type { FileSkuParams, LeadTimeConfig, LockState, Params, Policy, ServiceMeasure } from './types';
 
 /** The measures a target can be set for, in the order they are offered. */
 export const SERVICE_MEASURES: ServiceMeasure[] = ['cycle', 'period', 'fill'];
@@ -19,7 +19,12 @@ export const DEFAULT_LEAD_TIME: LeadTimeConfig = {
   uniformMax: 21,
 };
 
+/** The policy a request or a stored input names; anything else is (r, s, S), as before the others existed. */
+export const policyOf = (value: unknown): Policy => (value === 'rsq' ? 'rsq' : 'rsS');
+export const POLICIES: Policy[] = ['rsS', 'rsq'];
+
 export const DEFAULT_PARAMS: Params = {
+  policy: 'rsS',
   // No stock for all products until the user gives one: a product without stock cannot be optimized.
   initialStock: null,
   openOrders: [],
@@ -28,6 +33,7 @@ export const DEFAULT_PARAMS: Params = {
   reviewPeriod: 7,
   serviceLevel: 0.95,
   moqValue: 0,
+  orderQuantity: 0,
   orderInterval: 1,
   errorPersistence: 0,
   serviceMeasure: 'cycle',
