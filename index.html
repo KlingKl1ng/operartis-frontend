@@ -4573,7 +4573,7 @@
            LANDING V3 — calmer editorial rhythm on the Operartis DS
            (gold + slate + glass; larger type, fewer boxes)
            ============================================================ */
-        /* Hero intro: the founder quote is drawn first, then a light bar sweeps it into the headline (once per visit) */
+        /* Hero intro: the founder quote is drawn first, then a light bar sweeps it into the headline */
         .hin-root { --hin-ink: #0f172a; --hin-gold: #d97706; }
         .dark .hin-root { --hin-ink: #ffffff; --hin-gold: #fbbf24; }
         .hin-stage { position: relative; }
@@ -11311,17 +11311,14 @@
             );
         };
 
-        // Hero intro: quote first, then the sweep into the headline. Plays once per visit; ?intro=replay forces it.
-        const HERO_INTRO_SEEN_KEY = 'operartis-hero-intro-seen';
+        // Hero intro: quote first, then the sweep into the headline. Plays on every load of the home page.
         const HERO_INTRO_SWEEP_MS = 3900; // the finished quote stays readable for about 2.5 s before the sweep
         const HERO_INTRO_DONE_MS = 4800;
         const heroIntroShouldPlay = () => {
             try {
                 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-                if (new URLSearchParams(window.location.search).get('intro') === 'replay') return true;
                 // Arriving at a section link: the visitor is not looking at the hero
-                if (window.location.hash && window.location.hash.length > 1) return false;
-                return window.sessionStorage.getItem(HERO_INTRO_SEEN_KEY) !== '1';
+                return !(window.location.hash && window.location.hash.length > 1);
             } catch (e) { return true; }
         };
         const HERO_STEP_MS = 2200;
@@ -11373,7 +11370,6 @@
             const [introPhase, setIntroPhase] = useState(() => (heroIntroShouldPlay() ? 'play' : 'done'));
             useEffect(() => {
                 if (introPhase !== 'play') return undefined;
-                try { window.sessionStorage.setItem(HERO_INTRO_SEEN_KEY, '1'); } catch (e) { /* private mode */ }
                 const timers = [];
                 let finished = false;
                 // Any click, key, scroll or touch ends the intro at once
