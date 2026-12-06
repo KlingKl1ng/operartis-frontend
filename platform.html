@@ -4561,6 +4561,86 @@
            LANDING V3 — calmer editorial rhythm on the Operartis DS
            (gold + slate + glass; larger type, fewer boxes)
            ============================================================ */
+        /* Hero intro: the founder quote is drawn first, then a light bar sweeps it into the headline (once per visit) */
+        .hin-root { --hin-ink: #0f172a; --hin-gold: #d97706; }
+        .dark .hin-root { --hin-ink: #ffffff; --hin-gold: #fbbf24; }
+        .hin-stage { position: relative; }
+        .hin-overlay {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; pointer-events: none;
+        }
+        .hin-root .hin-after {
+            transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1);
+            transition-delay: var(--hin-d, 0ms);
+        }
+        .hin-root.is-play .hin-after, .hin-root.is-sweep .hin-after {
+            opacity: 0; transform: translateY(12px); pointer-events: none; transition: none;
+        }
+        @keyframes hin-in { to { opacity: 1; } }
+        .hin-by {
+            margin-top: 1rem; display: inline-flex; align-items: center; gap: .6rem;
+            font-family: 'Roboto Mono', monospace; font-size: 10px; font-weight: 700;
+            letter-spacing: .16em; text-transform: uppercase; color: #64748b;
+            opacity: 0; transition: opacity .4s ease;
+        }
+        .dark .hin-by { color: #94a3b8; }
+        .hin-rule { display: inline-block; width: 28px; height: 1px; background: #f59e0b; flex: none; }
+
+        .hin-quote { position: relative; padding: 1.1rem 1.4rem; max-width: 62rem; }
+        .hin-tick {
+            position: absolute; width: 12px; height: 12px; border: 0 solid rgba(100,116,139,.75);
+            opacity: 0; animation: hin-in .35s ease forwards;
+        }
+        .hin-tick--tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+        .hin-tick--tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+        .hin-tick--bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+        .hin-tick--br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+        .hin-line {
+            font-weight: 900; letter-spacing: -0.02em; line-height: 1.15;
+            font-size: clamp(1.4rem, 4.2vw, 2.6rem); text-wrap: balance;
+        }
+        .hin-line + .hin-line { margin-top: .3em; }
+        .hin-plot {
+            display: inline-block; color: transparent; -webkit-text-stroke: 1px var(--hin-ink);
+            clip-path: inset(-5% 100% -5% 0);
+            animation: hin-plot .55s cubic-bezier(.5,0,.3,1) var(--hin-d, 0s) forwards,
+                       hin-fill .4s ease calc(var(--hin-d, 0s) + .45s) forwards;
+        }
+        @keyframes hin-plot { to { clip-path: inset(-5% 0 -5% 0); } }
+        @keyframes hin-fill { to { color: var(--hin-ink); -webkit-text-stroke-color: transparent; } }
+        .hin-dim { animation: hin-dim .5s ease 1.4s forwards; }
+        @keyframes hin-dim { to { opacity: .38; } }
+        .hin-goldword { animation: hin-goldword .5s ease 1.4s forwards; }
+        @keyframes hin-goldword { to { color: var(--hin-gold); text-shadow: 0 0 26px rgba(245,158,11,.35); } }
+        .hin-root .hin-by { animation: hin-in .4s ease 1.5s forwards; }
+        .hin-root .hin-rule { transform: scaleX(0); transform-origin: left; animation: hin-rule .4s ease 1.5s forwards; }
+        @keyframes hin-rule { to { transform: scaleX(1); } }
+        .hin-root.is-play .hin-real { clip-path: inset(-10% 100% -10% 0); }
+        .hin-root.is-sweep .hin-real { animation: hin-reveal .85s cubic-bezier(.6,0,.3,1) both; }
+        @keyframes hin-reveal { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+        .hin-root.is-sweep .hin-overlay { animation: hin-conceal .85s cubic-bezier(.6,0,.3,1) both; }
+        @keyframes hin-conceal { from { clip-path: inset(-10% 0 -10% 0); } to { clip-path: inset(-10% 0 -10% 100%); } }
+        .hin-scanbar {
+            position: absolute; top: -8%; bottom: -8%; left: 0; width: 2px; opacity: 0; pointer-events: none;
+            background: linear-gradient(180deg, transparent, #f59e0b 15%, #fde68a 50%, #f59e0b 85%, transparent);
+            box-shadow: 0 0 18px 2px rgba(245,158,11,.55);
+        }
+        .hin-scanbar::before {
+            content: ''; position: absolute; top: 0; bottom: 0; right: 2px; width: 90px;
+            background: linear-gradient(270deg, rgba(245,158,11,.2), transparent);
+            -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+            mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+        }
+        .hin-root.is-sweep .hin-scanbar { animation: hin-bar .85s cubic-bezier(.6,0,.3,1) both; }
+        @keyframes hin-bar { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+
+        @media (max-width: 640px) {
+            .hin-by { flex-direction: column; gap: .5rem; letter-spacing: .12em; }
+        }
+
+        /* The quote stays on the page after the intro */
+        .hin-dock blockquote { text-wrap: balance; }
+
         .lp3-hero-pill {
             border: 1px solid rgba(148, 163, 184, 0.35);
             background: rgba(255, 255, 255, 0.55);
@@ -7840,6 +7920,11 @@
                     ],
                     header_title_1: "Advanced Planning",
                     header_title_2: "Scheduling System",
+                    hero_quote_1a: "Managers talk about",
+                    hero_quote_1b: "digitalization.",
+                    hero_quote_2a: "Decision-makers talk about",
+                    hero_quote_2b: "optimization.",
+                    hero_quote_by: "Linh Tran, Founder, Operartis Analytics",
                     header_desc: "Introducing the next generation of enterprise management systems: An Advanced Planning & Scheduling (APS) system focusing on data analysis, operational optimization, and decision processes.",
                     explore: "Explore",
                     quick_view: "Quick View",
@@ -8346,6 +8431,11 @@
                     ],
                     header_title_1: "Hệ Thống Lập Kế Hoạch",
                     header_title_2: "Tối Ưu Hoá Vận Hành",
+                    hero_quote_1a: "Nhà quản lý nói về",
+                    hero_quote_1b: "số hoá.",
+                    hero_quote_2a: "Người ra quyết định nói về",
+                    hero_quote_2b: "tối ưu hoá.",
+                    hero_quote_by: "Linh Tran, Nhà sáng lập Operartis Analytics",
                     header_desc: "Giới thiệu thế hệ tiếp theo của hệ thống quản trị doanh nghiệp: Hệ thống APS (Advanced Planning & Scheduling) tập trung vào phân tích dữ liệu, tối ưu hóa vận hành và quy trình ra quyết định.",
                     explore: "Khám Phá",
                     quick_view: "Xem Nhanh",
@@ -8852,6 +8942,11 @@
                     ],
                     header_title_1: "Erweiterte Planungs-",
                     header_title_2: "Terminierungssystem",
+                    hero_quote_1a: "Manager reden über",
+                    hero_quote_1b: "Digitalisierung.",
+                    hero_quote_2a: "Entscheider reden über",
+                    hero_quote_2b: "Optimierung.",
+                    hero_quote_by: "Linh Tran, Founder, Operartis Analytics",
                     header_desc: "Verwandeln Sie ERP- und Shopfloor-Daten in optimierte Pläne — Bedarf, Kapazität, Bestand und Terminierung — in einer integrierten APS-Plattform.",
                     explore: "Entdecken",
                     quick_view: "Schnellansicht",
@@ -11204,6 +11299,19 @@
             );
         };
 
+        // Hero intro: quote first, then the sweep into the headline. Plays once per visit; ?intro=replay forces it.
+        const HERO_INTRO_SEEN_KEY = 'operartis-hero-intro-seen';
+        const HERO_INTRO_SWEEP_MS = 3900; // the finished quote stays readable for about 2.5 s before the sweep
+        const HERO_INTRO_DONE_MS = 4800;
+        const heroIntroShouldPlay = () => {
+            try {
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+                if (new URLSearchParams(window.location.search).get('intro') === 'replay') return true;
+                // Arriving at a section link: the visitor is not looking at the hero
+                if (window.location.hash && window.location.hash.length > 1) return false;
+                return window.sessionStorage.getItem(HERO_INTRO_SEEN_KEY) !== '1';
+            } catch (e) { return true; }
+        };
         const HERO_STEP_MS = 2200;
 
         const HeroSection = ({ content, onExplore, onWhy }) => {
@@ -11248,6 +11356,33 @@
                 setFlowCycle(c => c + 1);
             };
             const titleRef = useRef(null);
+
+            // Intro: 'play' = quote on screen, 'sweep' = the light bar turns it into the headline, 'done' = normal hero
+            const [introPhase, setIntroPhase] = useState(() => (heroIntroShouldPlay() ? 'play' : 'done'));
+            useEffect(() => {
+                if (introPhase !== 'play') return undefined;
+                try { window.sessionStorage.setItem(HERO_INTRO_SEEN_KEY, '1'); } catch (e) { /* private mode */ }
+                const timers = [];
+                let finished = false;
+                // Any click, key, scroll or touch ends the intro at once
+                const skipEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+                const finish = () => {
+                    if (finished) return;
+                    finished = true;
+                    timers.forEach(clearTimeout);
+                    skipEvents.forEach(ev => window.removeEventListener(ev, finish));
+                    setIntroPhase('done');
+                };
+                skipEvents.forEach(ev => window.addEventListener(ev, finish, { passive: true }));
+                timers.push(setTimeout(() => setIntroPhase('sweep'), HERO_INTRO_SWEEP_MS));
+                timers.push(setTimeout(finish, HERO_INTRO_DONE_MS));
+                // Runs once: the timers stay alive across the phase changes and are only cleared on skip or unmount
+                return () => {
+                    timers.forEach(clearTimeout);
+                    skipEvents.forEach(ev => window.removeEventListener(ev, finish));
+                };
+            }, []);
+            const introLive = introPhase === 'play' || introPhase === 'sweep';
 
             // Keep the headline on exactly two lines at any width / language:
             // start from the CSS size for the breakpoint, then shrink until the widest line fits.
@@ -11304,12 +11439,14 @@
 
             return (
                 <div className="relative pt-2 sm:pt-6 md:pt-12">
-                    <div className="relative z-10 text-center max-w-5xl mx-auto">
+                    <div className={`relative z-10 text-center max-w-5xl mx-auto hin-root is-${introPhase}`}>
                         <div className="lp3-hero-pill inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 mb-6 md:mb-8">
                             <span className="h-1.5 w-1.5 rounded-full bg-brand-gold shadow-[0_0_10px_rgba(245,158,11,0.9)]" aria-hidden="true"></span>
                             {/* Brand motto — kept in English per DESIGN_SYSTEM.md */}
                             <span className="whitespace-nowrap text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.04em] sm:tracking-[0.18em] text-slate-600 dark:text-slate-300">Optimizing today, Growing tomorrow.</span>
                         </div>
+                        <div className="hin-stage">
+                        <div className="hin-real">
                         {/* Always exactly two lines: "{title_1} &" / "{title_2}" — font size auto-fits the widest line */}
                         <h1 ref={titleRef} className="text-[2.5rem] sm:text-6xl lg:text-7xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.12] sm:leading-[1.12] lg:leading-[1.12]">
                             <span className="block">
@@ -11322,8 +11459,30 @@
                         <p className="mt-6 md:mt-7 text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
                             {content.ui.header_desc}
                         </p>
+                        </div>
+                        {introLive && (
+                            <React.Fragment>
+                                <div className="hin-overlay" aria-hidden="true">
+                                    <div className="hin-quote">
+                                        <i className="hin-tick hin-tick--tl"></i>
+                                        <i className="hin-tick hin-tick--tr"></i>
+                                        <i className="hin-tick hin-tick--bl"></i>
+                                        <i className="hin-tick hin-tick--br"></i>
+                                        <p className="hin-line">
+                                            <span className="hin-plot" style={{ '--hin-d': '0.1s' }}>{content.ui.hero_quote_1a} <span className="hin-dim">{content.ui.hero_quote_1b}</span></span>
+                                        </p>
+                                        <p className="hin-line">
+                                            <span className="hin-plot" style={{ '--hin-d': '0.6s' }}>{content.ui.hero_quote_2a} <span className="hin-goldword">{content.ui.hero_quote_2b}</span></span>
+                                        </p>
+                                        <p className="hin-by"><span className="hin-rule"></span>{content.ui.hero_quote_by}</p>
+                                    </div>
+                                </div>
+                                <span className="hin-scanbar" aria-hidden="true"></span>
+                            </React.Fragment>
+                        )}
+                        </div>
                         {/* Mobile: the two buttons stack at one shared width; from sm they sit side by side */}
-                        <div className="mt-8 md:mt-10 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3">
+                        <div className="hin-after mt-8 md:mt-10 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3">
                             <button type="button" onClick={onExplore} className="op-btn-primary w-full max-w-xs sm:w-auto sm:max-w-none inline-flex items-center justify-center gap-2 border border-transparent px-7 py-3.5 rounded-xl text-sm md:text-base font-bold hover:scale-[1.02] active:scale-95 transition-all">
                                 {content.ui.cta_explore} <ArrowRightIcon />
                             </button>
@@ -11331,7 +11490,7 @@
                                 {content.ui.cta_why}
                             </button>
                         </div>
-                        <div className="mt-5 flex justify-center">
+                        <div className="hin-after mt-5 flex justify-center" style={{ '--hin-d': '120ms' }}>
                             <button
                                 type="button"
                                 onClick={() => setVideoOpen(true)}
@@ -11343,6 +11502,13 @@
                                 <span>{content.ui.cta_watch}</span>
                             </button>
                         </div>
+                        {/* The founder quote stays on the page after the intro */}
+                        <figure className="hin-after hin-dock mt-7 mx-auto max-w-xl" style={{ '--hin-d': '260ms' }}>
+                                <blockquote className="text-sm md:text-[15px] font-medium leading-relaxed text-slate-500 dark:text-slate-400">
+                                    “{content.ui.hero_quote_1a} {content.ui.hero_quote_1b} {content.ui.hero_quote_2a} <span className="font-bold text-amber-600 dark:text-amber-400">{content.ui.hero_quote_2b}</span>”
+                                </blockquote>
+                                <figcaption className="mt-2 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">{content.ui.hero_quote_by}</figcaption>
+                        </figure>
                         {videoOpen && <IntroVideoModal ui={content.ui} onClose={() => setVideoOpen(false)} />}
                     </div>
 
