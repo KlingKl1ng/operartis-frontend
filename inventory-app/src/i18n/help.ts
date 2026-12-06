@@ -2,10 +2,11 @@
 // Each language gives the same topics with the same blocks (see help.test.ts).
 // The example figures come from the optimizer for one product: 20 units a day,
 // spread 6, lead time 7 days, weekly review, 95% target, 500 runs over a year.
+// The policy example orders about every 2 weeks.
 import type { LangCode } from '../../../app-shared/hooks';
 
-export type HelpTopic = 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel';
-export const HELP_TOPICS: HelpTopic[] = ['reviewPeriod', 'orderInterval', 'errorPersistence', 'serviceLevel'];
+export type HelpTopic = 'policy' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel';
+export const HELP_TOPICS: HelpTopic[] = ['policy', 'reviewPeriod', 'orderInterval', 'errorPersistence', 'serviceLevel'];
 
 export interface HelpBlock {
   heading?: string;
@@ -37,11 +38,22 @@ const en: HelpTexts = {
   open: 'What does {0} mean?',
   close: 'Close',
   entries: {
+    policy: {
+      title: 'Policy',
+      short: 'How much is ordered once the stock position is at or below s.',
+      blocks: [
+        { text: 'Both policies check stock every R days and order when the stock position is at or below the reorder point s. They differ in how much they order.' },
+        { heading: '(r, s, S): up to S', text: 'The order brings the position back up to S. It is whatever is missing, so its size changes from order to order.' },
+        { heading: '(r, s, q): lots of q', text: 'The order is the fixed quantity q, or a multiple of it if one lot does not bring the position above s. Without a q of its own, a product’s q is the forecast demand of one order interval.' },
+        { example: 'Ordering about every 2 weeks, 95% target. (r, s, S): s ≈ 235, orders between about 245 and 333 units, 174 in stock on average. (r, s, q): q = 280, every order is 280 units, s ≈ 263 and 205 in stock.' },
+        { heading: 'How to choose', text: 'Use (r, s, q) when the supplier sells in fixed packs, pallets or containers, or when a fixed quantity is easier to handle. It costs some stock: after an order the position can be anywhere between s and s + q, so s has to be higher for the same service. Otherwise use (r, s, S).' },
+      ],
+    },
     reviewPeriod: {
       title: 'Review period R',
       short: 'How often stock is checked and an order can be placed.',
       blocks: [
-        { text: 'Orders are placed only on review days. At each review the stock position (on hand + on its way − owed) is compared with the reorder point s. At or below s, an order brings it up to S.' },
+        { text: 'Orders are placed only on review days. At each review the stock position (on hand + on its way − owed) is compared with the reorder point s. At or below s, an order is placed: up to S, or in lots of q (see Policy).' },
         { heading: 'Why it matters', text: 'Between two reviews nothing can be ordered. Stock has to last until the next review and then for the lead time: R + L days are at risk instead of L. A longer period therefore needs a higher s and more stock.' },
         { example: 'Same product, ordering at every review. Daily: s ≈ 158 and about 27 units in stock on average. Weekly: s ≈ 227 and 97. Every two weeks: s ≈ 306 and 176.' },
         { heading: 'How to choose', text: 'Use the rhythm in which you actually check stock and order from your supplier, for example every Monday = weekly.' },
@@ -51,8 +63,8 @@ const en: HelpTexts = {
       title: 'Order interval',
       short: 'About how often an order is placed, as a number of reviews. It sets the size of each order.',
       blocks: [
-        { text: 'With a weekly review and a bi-weekly order interval you order at about every second review. The gap between s and S is set so that one order lasts about that long.' },
-        { heading: 'Why it matters', text: 'Fewer, larger orders mean fewer deliveries and less ordering work, but more stock on average. The reorder point s hardly changes; S goes up.' },
+        { text: 'With a weekly review and a bi-weekly order interval you order at about every second review. The order size is set so that one order lasts about that long: the gap between s and S for (r, s, S), the lot q for (r, s, q).' },
+        { heading: 'Why it matters', text: 'Fewer, larger orders mean fewer deliveries and less ordering work, but more stock on average. The reorder point s hardly changes; S or q goes up.' },
         { example: '20 units a day, weekly review. Ordering every week: orders of about 140 units, 97 in stock on average. Every 2 weeks: about 280 units, 175 in stock. Every 4 weeks: about 560 units, 328 in stock.' },
         { heading: 'How to choose', text: 'Start from how often you want deliveries, or from the order size your supplier prefers. A minimum order quantity can make orders larger anyway.' },
       ],
@@ -88,11 +100,22 @@ const vi: HelpTexts = {
   open: '{0} nghĩa là gì?',
   close: 'Đóng',
   entries: {
+    policy: {
+      title: 'Chính sách',
+      short: 'Đặt bao nhiêu khi vị thế tồn kho bằng hoặc thấp hơn s.',
+      blocks: [
+        { text: 'Cả hai chính sách đều kiểm kho mỗi R ngày và đặt hàng khi vị thế tồn kho bằng hoặc thấp hơn điểm đặt hàng s. Chúng khác nhau ở lượng đặt.' },
+        { heading: '(r, s, S): đặt lên đến S', text: 'Đơn hàng nâng vị thế tồn kho trở lại S. Lượng đặt là phần còn thiếu, nên cỡ đơn thay đổi theo từng lần.' },
+        { heading: '(r, s, q): theo lô q', text: 'Đơn hàng là lượng cố định q, hoặc bội số của q nếu một lô chưa đưa vị thế lên trên s. Nếu sản phẩm không có q riêng, q là nhu cầu dự báo của một kỳ đặt hàng.' },
+        { example: 'Đặt hàng khoảng hai tuần một lần, mục tiêu 95%. (r, s, S): s ≈ 235, mỗi đơn khoảng 245 đến 333 đơn vị, tồn kho trung bình 174. (r, s, q): q = 280, đơn nào cũng 280 đơn vị, s ≈ 263 và tồn kho 205.' },
+        { heading: 'Chọn thế nào', text: 'Dùng (r, s, q) khi nhà cung cấp bán theo gói, pallet hoặc container cố định, hoặc khi lượng cố định dễ xử lý hơn. Đổi lại cần thêm tồn kho: sau khi đặt, vị thế có thể nằm bất kỳ đâu giữa s và s + q, nên s phải cao hơn để giữ cùng mức dịch vụ. Các trường hợp khác dùng (r, s, S).' },
+      ],
+    },
     reviewPeriod: {
       title: 'Kỳ kiểm kho R',
       short: 'Bao lâu kiểm tra tồn kho một lần, và chỉ khi đó mới có thể đặt hàng.',
       blocks: [
-        { text: 'Chỉ đặt hàng vào ngày kiểm kho. Mỗi lần kiểm, vị thế tồn kho (tồn thực tế + hàng đang về − nợ đơn) được so với điểm đặt hàng s. Nếu bằng hoặc thấp hơn s, một đơn hàng nâng nó lên đến S.' },
+        { text: 'Chỉ đặt hàng vào ngày kiểm kho. Mỗi lần kiểm, vị thế tồn kho (tồn thực tế + hàng đang về − nợ đơn) được so với điểm đặt hàng s. Nếu bằng hoặc thấp hơn s, một đơn hàng được đặt: lên đến S, hoặc theo lô q (xem Chính sách).' },
         { heading: 'Vì sao quan trọng', text: 'Giữa hai lần kiểm không thể đặt hàng. Tồn kho phải đủ đến lần kiểm sau và thêm thời gian giao hàng: rủi ro kéo dài R + L ngày thay vì L ngày. Vì vậy kỳ kiểm càng dài thì s càng cao và tồn kho càng nhiều.' },
         { example: 'Cùng sản phẩm, đặt hàng ở mỗi lần kiểm. Hằng ngày: s ≈ 158 và tồn kho trung bình khoảng 27 đơn vị. Hằng tuần: s ≈ 227 và 97. Hai tuần một lần: s ≈ 306 và 176.' },
         { heading: 'Chọn thế nào', text: 'Dùng đúng nhịp bạn thực sự kiểm kho và đặt hàng với nhà cung cấp, ví dụ mỗi thứ Hai = hằng tuần.' },
@@ -102,8 +125,8 @@ const vi: HelpTexts = {
       title: 'Kỳ đặt hàng',
       short: 'Khoảng bao lâu đặt một đơn, tính bằng số lần kiểm kho. Nó quyết định cỡ mỗi đơn hàng.',
       blocks: [
-        { text: 'Với kỳ kiểm hằng tuần và kỳ đặt hàng hai tuần, bạn đặt hàng khoảng ở mỗi lần kiểm thứ hai. Khoảng cách giữa s và S được chọn sao cho một đơn đủ dùng trong khoảng thời gian đó.' },
-        { heading: 'Vì sao quan trọng', text: 'Ít đơn hơn nhưng lớn hơn nghĩa là ít lần nhận hàng và ít công đặt hàng hơn, nhưng tồn kho trung bình cao hơn. Điểm đặt hàng s gần như không đổi; S tăng lên.' },
+        { text: 'Với kỳ kiểm hằng tuần và kỳ đặt hàng hai tuần, bạn đặt hàng khoảng ở mỗi lần kiểm thứ hai. Cỡ đơn được chọn sao cho một đơn đủ dùng trong khoảng thời gian đó: khoảng cách giữa s và S với (r, s, S), lô q với (r, s, q).' },
+        { heading: 'Vì sao quan trọng', text: 'Ít đơn hơn nhưng lớn hơn nghĩa là ít lần nhận hàng và ít công đặt hàng hơn, nhưng tồn kho trung bình cao hơn. Điểm đặt hàng s gần như không đổi; S hoặc q tăng lên.' },
         { example: '20 đơn vị mỗi ngày, kiểm hằng tuần. Đặt mỗi tuần: mỗi đơn khoảng 140 đơn vị, tồn kho trung bình 97. Mỗi 2 tuần: khoảng 280 đơn vị, tồn kho 175. Mỗi 4 tuần: khoảng 560 đơn vị, tồn kho 328.' },
         { heading: 'Chọn thế nào', text: 'Bắt đầu từ tần suất bạn muốn nhận hàng, hoặc cỡ đơn nhà cung cấp ưa thích. Số lượng đặt tối thiểu có thể làm đơn lớn hơn.' },
       ],
@@ -139,11 +162,22 @@ const de: HelpTexts = {
   open: 'Was bedeutet {0}?',
   close: 'Schließen',
   entries: {
+    policy: {
+      title: 'Politik',
+      short: 'Wie viel bestellt wird, sobald die Bestandsposition bei s oder darunter liegt.',
+      blocks: [
+        { text: 'Beide Politiken prüfen den Bestand alle R Tage und bestellen, wenn die Bestandsposition beim Bestellpunkt s oder darunter liegt. Sie unterscheiden sich darin, wie viel sie bestellen.' },
+        { heading: '(r, s, S): bis S', text: 'Die Bestellung füllt die Position wieder bis S auf. Sie ist, was fehlt, daher ändert sich ihre Größe von Bestellung zu Bestellung.' },
+        { heading: '(r, s, q): Lose von q', text: 'Die Bestellung ist die feste Menge q, oder ein Vielfaches davon, wenn ein Los die Position nicht über s bringt. Ohne eigenes q ist das q eines Produkts die prognostizierte Nachfrage eines Bestellzyklus.' },
+        { example: 'Bestellung etwa alle 2 Wochen, Ziel 95 %. (r, s, S): s ≈ 235, Bestellungen zwischen etwa 245 und 333 Stück, im Schnitt 174 am Lager. (r, s, q): q = 280, jede Bestellung 280 Stück, s ≈ 263 und 205 am Lager.' },
+        { heading: 'Wie wählen', text: 'Nehmen Sie (r, s, q), wenn der Lieferant in festen Packungen, Paletten oder Containern liefert oder eine feste Menge einfacher zu handhaben ist. Das kostet etwas Bestand: Nach einer Bestellung kann die Position irgendwo zwischen s und s + q liegen, daher muss s für denselben Service höher sein. Sonst nehmen Sie (r, s, S).' },
+      ],
+    },
     reviewPeriod: {
       title: 'Prüfintervall R',
       short: 'Wie oft der Bestand geprüft wird und bestellt werden kann.',
       blocks: [
-        { text: 'Bestellt wird nur an Prüftagen. Bei jeder Prüfung wird die Bestandsposition (Lagerbestand + unterwegs − Rückstand) mit dem Bestellpunkt s verglichen. Liegt sie bei s oder darunter, füllt eine Bestellung sie bis S auf.' },
+        { text: 'Bestellt wird nur an Prüftagen. Bei jeder Prüfung wird die Bestandsposition (Lagerbestand + unterwegs − Rückstand) mit dem Bestellpunkt s verglichen. Liegt sie bei s oder darunter, wird bestellt: bis S, oder in Losen von q (siehe Politik).' },
         { heading: 'Warum es wichtig ist', text: 'Zwischen zwei Prüfungen kann nicht bestellt werden. Der Bestand muss bis zur nächsten Prüfung und dann noch für die Lieferzeit reichen: R + L Tage sind im Risiko statt L. Ein längeres Intervall braucht daher ein höheres s und mehr Bestand.' },
         { example: 'Dasselbe Produkt, Bestellung bei jeder Prüfung. Täglich: s ≈ 158 und im Schnitt etwa 27 Stück am Lager. Wöchentlich: s ≈ 227 und 97. Alle zwei Wochen: s ≈ 306 und 176.' },
         { heading: 'Wie wählen', text: 'Nehmen Sie den Rhythmus, in dem Sie tatsächlich den Bestand prüfen und beim Lieferanten bestellen, z. B. jeden Montag = wöchentlich.' },
@@ -153,8 +187,8 @@ const de: HelpTexts = {
       title: 'Bestellzyklus',
       short: 'Etwa wie oft bestellt wird, als Anzahl Prüfungen. Er bestimmt die Größe jeder Bestellung.',
       blocks: [
-        { text: 'Bei wöchentlicher Prüfung und zweiwöchentlichem Bestellzyklus bestellen Sie etwa bei jeder zweiten Prüfung. Der Abstand zwischen s und S wird so gewählt, dass eine Bestellung etwa so lange reicht.' },
-        { heading: 'Warum es wichtig ist', text: 'Weniger, größere Bestellungen bedeuten weniger Lieferungen und weniger Bestellaufwand, aber im Schnitt mehr Bestand. Der Bestellpunkt s ändert sich kaum; S steigt.' },
+        { text: 'Bei wöchentlicher Prüfung und zweiwöchentlichem Bestellzyklus bestellen Sie etwa bei jeder zweiten Prüfung. Die Bestellgröße wird so gewählt, dass eine Bestellung etwa so lange reicht: der Abstand zwischen s und S bei (r, s, S), das Los q bei (r, s, q).' },
+        { heading: 'Warum es wichtig ist', text: 'Weniger, größere Bestellungen bedeuten weniger Lieferungen und weniger Bestellaufwand, aber im Schnitt mehr Bestand. Der Bestellpunkt s ändert sich kaum; S oder q steigt.' },
         { example: '20 Stück pro Tag, wöchentliche Prüfung. Jede Woche bestellen: Bestellungen von etwa 140 Stück, im Schnitt 97 am Lager. Alle 2 Wochen: etwa 280 Stück, 175 am Lager. Alle 4 Wochen: etwa 560 Stück, 328 am Lager.' },
         { heading: 'Wie wählen', text: 'Gehen Sie davon aus, wie oft Sie beliefert werden möchten oder welche Bestellmenge Ihr Lieferant bevorzugt. Eine Mindestbestellmenge kann Bestellungen ohnehin vergrößern.' },
       ],

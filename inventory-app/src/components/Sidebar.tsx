@@ -629,7 +629,10 @@ export function Sidebar(props: SidebarProps) {
       <>
         {/* One policy for the whole input, chosen before its parameters. */}
         <section>
-          <SectionLabel>{t('policy')}</SectionLabel>
+          <SectionLabel>
+            {t('policy')}
+            {props.form.onHelp && <InfoButton topic="policy" name={t('policy')} onOpen={props.form.onHelp} t={t} />}
+          </SectionLabel>
           <select
             className="ops-select"
             value={props.policy}

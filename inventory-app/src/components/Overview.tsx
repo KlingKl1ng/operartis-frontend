@@ -7,7 +7,7 @@ import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
 import { decisionReason } from './orderToday';
 
-export type SortKey = 'sku' | 'target' | 'orderToday' | 'alpha' | 'alphaPeriod' | 'beta';
+export type SortKey = 'sku' | 'target' | 'policy' | 'orderToday' | 'alpha' | 'alphaPeriod' | 'beta';
 
 export type ProductStatus = 'notRun' | 'running' | 'optimized' | 'untuned' | 'failed' | 'incomplete';
 
@@ -209,6 +209,7 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
               </th>
               {header('sku', t('skuId'), false)}
               {header('target', t('targetCol'), false, t('targetColHint'))}
+              {header('policy', t('policy'), false)}
               {header('orderToday', t('orderTodayCol'), true, t('orderTodayHint'), true)}
               {header('alpha', t('alphaCol'), true, t('measureCycleHint'))}
               {header('alphaPeriod', t('alphaPeriodCol'), true, t('measurePeriodHint'))}
@@ -249,6 +250,10 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                 </td>
                 {row ? (
                   <>
+                    {/* The policy the result was made with; for (r, s, q) its q is in the tooltip. */}
+                    <td title={row.policy === 'rsq' ? `${t('policyRsqHint')}. q = ${row.orderQuantity == null ? '—' : t.format.number(row.orderQuantity, 0, 0)}` : t('policyRsSHint')}>
+                      <span className="inv-policy-cell">{t(row.policy === 'rsq' ? 'policyRsq' : 'policyRsS')}</span>
+                    </td>
                     {/* What to do now: exact, unlike the simulated figures after it. */}
                     <td className="is-number" title={row.decision ? decisionReason(row.decision, t) : undefined}>
                       {row.orderToday === undefined ? '—' : row.orderToday > 0
@@ -267,7 +272,7 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                     })}
                   </>
                 ) : (
-                  <td className="inv-cell-empty" colSpan={4}>{failure ?? '—'}</td>
+                  <td className="inv-cell-empty" colSpan={5}>{failure ?? '—'}</td>
                 )}
                 <td className="inv-cell-open"><ChevronRight size={15} aria-hidden="true" /></td>
               </tr>

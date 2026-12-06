@@ -1,6 +1,6 @@
 // What the overview shows per product, and the colour bands used across the module.
 import { serviceMeasureOf } from './params';
-import type { OptimizationResult, OrderDecision, ServiceMeasure } from './types';
+import type { OptimizationResult, OrderDecision, Policy, ServiceMeasure } from './types';
 
 export type Level = 'good' | 'warn' | 'bad';
 
@@ -19,6 +19,9 @@ export interface SummaryRow {
   /** α_p: the share of days without a stockout; null where the result does not give it. */
   alphaPeriod: number | null;
   beta: number;
+  /** The policy the result was made with, and its q for (r, s, q). */
+  policy: Policy;
+  orderQuantity: number | null;
   /** What to order on the decision day (0: nothing); undefined for a result that does not say. */
   orderToday: number | undefined;
   /** The figures behind it. */
@@ -52,6 +55,8 @@ export function summaryRow(sku: string, optimum: OptimizationResult | undefined)
     alpha: optimum.achievedAlpha,
     alphaPeriod: optimum.achievedAlphaPeriod ?? null,
     beta: optimum.achievedBeta,
+    policy: optimum.policy ?? 'rsS',
+    orderQuantity: optimum.orderQuantity ?? null,
     orderToday: optimum.orderToday?.orderQty,
     decision: optimum.orderToday ?? null,
     target: optimum.targetAlpha,

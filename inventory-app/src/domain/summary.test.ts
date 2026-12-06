@@ -6,7 +6,7 @@ const optimum = { achievedAlpha: 0.951, achievedAlphaPeriod: 0.992, achievedBeta
 
 describe('overview figures', () => {
   it('shows the optimizer result, and nothing for a product that was not optimized', () => {
-    expect(summaryRow('A', optimum)).toEqual({ sku: 'A', alpha: 0.951, alphaPeriod: 0.992, beta: 0.98, orderToday: undefined, decision: null, target: 0.95, measure: 'cycle', reached: true });
+    expect(summaryRow('A', optimum)).toEqual({ sku: 'A', alpha: 0.951, alphaPeriod: 0.992, beta: 0.98, policy: 'rsS', orderQuantity: null, orderToday: undefined, decision: null, target: 0.95, measure: 'cycle', reached: true });
     expect(summaryRow('A', undefined)).toBeNull();
   });
 

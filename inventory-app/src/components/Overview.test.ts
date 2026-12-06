@@ -3,7 +3,7 @@ import type { SummaryRow } from '../domain/summary';
 import { shownProducts, type OverviewProduct } from './Overview';
 
 const row = (sku: string, alpha: number, reached: boolean): SummaryRow => ({
-  sku, alpha, alphaPeriod: 0.99, beta: 0.99, orderToday: Math.round(alpha * 1000), decision: null, measure: 'cycle', target: 0.95, reached,
+  sku, alpha, alphaPeriod: 0.99, beta: 0.99, policy: 'rsS', orderQuantity: null, orderToday: Math.round(alpha * 1000), decision: null, measure: 'cycle', target: 0.95, reached,
 });
 const products: OverviewProduct[] = [
   { sku: 'B', forecastDays: 30, status: 'optimized', row: row('B', 0.96, true) },

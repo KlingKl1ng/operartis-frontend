@@ -561,6 +561,8 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 /* In a flex label the gap spaces it; in running text the margin does. */
 .inv-info { display: inline-grid; flex: 0 0 auto; width: 16px; height: 16px; place-items: center; margin-left: 4px; border-radius: 50%; color: var(--muted-2); cursor: pointer; vertical-align: middle; }
 .ops-field > span > .inv-info { margin-left: 0; }
+/* Next to a section name: the "i" keeps the name's line and its own grey, before the gold rule. */
+.ops-section-label > .inv-info { margin: -1px 0 -1px -4px; letter-spacing: 0; }
 /* The measure toggle goes to the end of the row, so the name, its i and the toggle fit on one line. */
 .ops-field > span > .inv-info + .inv-measure-dropdown { margin-left: auto; }
 .inv-info:hover, .inv-info:focus-visible { background: var(--brand-gold-tint); color: var(--brand-gold-text); outline: none; }
@@ -593,3 +595,6 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-rail-sep { flex: 0 0 auto; width: 24px; height: 1px; margin: 4px 0; background: var(--border); }
 .ops-rail-button.inv-rail-run { margin-top: auto; }
 .ops-rail-button.inv-rail-run.is-attention { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28); }
+
+/* The overview's policy column: as quiet as the other labels, in the body font. */
+.inv-policy-cell { color: var(--text-soft); font-size: 12px; font-weight: 600; white-space: nowrap; }
