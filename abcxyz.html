@@ -357,6 +357,8 @@
         .ax-filter-chip { background: var(--ax-gold-tint); color: var(--ax-gold-text); cursor: pointer; }
         .ax-filter-chip:hover { filter: brightness(0.96); }
         .ax-filter-chip svg { width: 11px; height: 11px; }
+        /* A click on the Pareto curve lists the SKUs up to that point. */
+        .ax-pareto-chart .recharts-surface { cursor: pointer; }
         .ax-axis-label { color: var(--ax-muted); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-align: center; text-transform: uppercase; }
 
         /* The SKU list: one card, the table scrolls inside it. */
@@ -690,6 +692,7 @@
                     pareto_tip_position: "Position",
                     pareto_tip_top: "Top {n}% of SKUs",
                     pareto_tip_value: "Value:",
+                    pareto_tip_click: "{n} SKUs · Click to list them",
                     legend_stable: "Stable (X)",
                     legend_fluctuating: "Fluctuating (Y)",
                     legend_volatile: "Volatile (Z)",
@@ -750,6 +753,9 @@
                     col_class: "Class",
                     col_sku: "SKU",
                     col_val: "Total Value",
+                    col_cum: "Cum. Value",
+                    pareto_cut: "Top {n}% of SKUs · {v}% of value",
+                    pareto_cut_clear: "Show all SKUs",
                     col_cv: "Demand Vol (CV)",
                     col_avg: "Avg Demand",
                     col_pattern: "Demand Pattern",
@@ -910,6 +916,7 @@
                     pareto_tip_position: "Vị trí",
                     pareto_tip_top: "Top {n}% SKU",
                     pareto_tip_value: "Giá trị:",
+                    pareto_tip_click: "{n} SKU · Bấm để xem danh sách",
                     legend_stable: "Ổn định (X)",
                     legend_fluctuating: "Biến động (Y)",
                     legend_volatile: "Bất định (Z)",
@@ -970,6 +977,9 @@
                     col_class: "Phân loại",
                     col_sku: "SKU",
                     col_val: "Tổng giá trị",
+                    col_cum: "Giá trị tích lũy",
+                    pareto_cut: "Top {n}% SKU · {v}% giá trị",
+                    pareto_cut_clear: "Hiện tất cả SKU",
                     col_cv: "Biến động cầu (CV)",
                     col_avg: "Nhu cầu TB",
                     col_pattern: "Mô hình cầu",
@@ -1126,6 +1136,7 @@
                     pareto_tip_position: "Position",
                     pareto_tip_top: "Top {n}% der SKUs",
                     pareto_tip_value: "Wert:",
+                    pareto_tip_click: "{n} SKUs · Klicken für die Liste",
                     legend_stable: "Stabil (X)",
                     legend_fluctuating: "Schwankend (Y)",
                     legend_volatile: "Volatil (Z)",
@@ -1186,6 +1197,9 @@
                     col_class: "Klasse",
                     col_sku: "SKU",
                     col_val: "Gesamtwert",
+                    col_cum: "Kum. Wert",
+                    pareto_cut: "Top {n}% der SKUs · {v}% des Werts",
+                    pareto_cut_clear: "Alle SKUs anzeigen",
                     col_cv: "Nachfragevolatilität (CV)",
                     col_avg: "Ø Nachfrage",
                     col_pattern: "Nachfragemuster",
@@ -1349,25 +1363,33 @@
             return result;
         };
 
-        // Custom Tooltip for Pareto Chart
-        const CustomParetoTooltip = ({ active, payload, label, t }) => {
+        // Custom Tooltip for Pareto Chart. It shows the real SKU a click would cut at, and says that a click lists the SKUs up to it.
+        const CustomParetoTooltip = ({ active, payload, label, t, cutAt }) => {
             if (active && payload && payload.length) {
                 const entry = payload.find((p) => p.value != null);
                 if (!entry) return null;
+                const cut = cutAt ? cutAt(label) : null;
+                const itemPct = cut ? cut.itemPct : label;
+                const cumPct = cut ? cut.cumPct : entry.value;
                 return (
                     <div className="bg-white/95 dark:bg-slate-800/95 p-3 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl backdrop-blur-sm">
                         <p className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">
                             {t('dashboard.pareto_tip_position')}
                         </p>
                         <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">
-                            {t('dashboard.pareto_tip_top', { n: t.format.number(label, 0, 1) })}
+                            {t('dashboard.pareto_tip_top', { n: t.format.number(itemPct, 0, 1) })}
                         </p>
                         <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-brand-gold"></div>
                             <span className="text-xs text-slate-600 dark:text-slate-300">
-                                {t('dashboard.pareto_tip_value')} <span className="font-mono font-bold text-slate-900 dark:text-white">{t.format.number(entry.value, 0, 2)}%</span>
+                                {t('dashboard.pareto_tip_value')} <span className="font-mono font-bold text-slate-900 dark:text-white">{t.format.number(cumPct, 0, 2)}%</span>
                             </span>
                         </div>
+                        {cut && (
+                            <p className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400">
+                                {t('dashboard.pareto_tip_click', { n: t.format.number(cut.count, 0, 0) })}
+                            </p>
+                        )}
                     </div>
                 );
             }
@@ -2179,6 +2201,8 @@
             const [searchTerm, setSearchTerm] = useState('');
             const searchInputRef = useRef(null);
             const [filterClass, setFilterClass] = useState(null);
+            // A point clicked on the Pareto curve: the list keeps the SKUs ranked 1 to count by value.
+            const [paretoCut, setParetoCut] = useState(null);
             const [sortKey, setSortKey] = useState('class');
             const [sortDir, setSortDir] = useState('asc');
 
@@ -2186,6 +2210,34 @@
                 () => buildParetoChartData(analysisData, abcThresholds.a, abcThresholds.b),
                 [analysisData, abcThresholds.a, abcThresholds.b]
             );
+
+            // Rank 1 is the SKU with the highest value; itemPct from the backend is rank / count × 100.
+            const skuCount = analysisData.length;
+            const itemRank = (item) => Math.round((item.itemPct * skuCount) / 100);
+            const rankedItems = useMemo(
+                () => [...analysisData].sort((a, b) => a.itemPct - b.itemPct),
+                [analysisData]
+            );
+            /** The real SKU at or just before a point on the curve. The points where the curve crosses a limit lie between two SKUs. */
+            const paretoCutAt = useCallback((itemPct) => {
+                if (!rankedItems.length) return null;
+                const count = Math.min(rankedItems.length, Math.max(1, Math.floor((itemPct * rankedItems.length) / 100 + 1e-6)));
+                const item = rankedItems[count - 1];
+                return { count, itemPct: item.itemPct, cumPct: item.cumPct };
+            }, [rankedItems]);
+            // A new analysis or new limits change the ranks, so an old cut no longer means anything.
+            useEffect(() => { setParetoCut(null); }, [analysisData]);
+
+            const showParetoCut = useCallback((state) => {
+                const point = state && state.activePayload && state.activePayload[0] && state.activePayload[0].payload;
+                const cut = point ? paretoCutAt(point.itemPct) : null;
+                if (!cut) return;
+                setFilterClass(null);
+                setParetoCut(cut);
+                setSortKey('cumPct');
+                setSortDir('asc');
+                setActiveTab('list');
+            }, [paretoCutAt]);
             const interfaceReady = analysisData.length > 0;
 
             const handleSort = useCallback((key) => {
@@ -2204,7 +2256,8 @@
                 const rows = analysisData.filter((item) => {
                     const matchSearch = String(item.sku).toLowerCase().includes(q);
                     const matchFilter = filterClass ? item.class === filterClass : true;
-                    return matchSearch && matchFilter;
+                    const matchCut = paretoCut ? itemRank(item) <= paretoCut.count : true;
+                    return matchSearch && matchFilter && matchCut;
                 });
                 const dir = sortDir === 'asc' ? 1 : -1;
                 const num = (v) => {
@@ -2220,7 +2273,7 @@
                     } else if (sortKey === 'pattern') {
                         cmp = String(a.xyz || '').localeCompare(String(b.xyz || ''));
                         if (cmp === 0) cmp = num(a.cv) - num(b.cv);
-                    } else if (sortKey === 'totalValue' || sortKey === 'cv' || sortKey === 'avgDemand') {
+                    } else if (sortKey === 'totalValue' || sortKey === 'cv' || sortKey === 'avgDemand' || sortKey === 'cumPct') {
                         cmp = num(a[sortKey]) - num(b[sortKey]);
                     }
                     if (cmp === 0) {
@@ -2229,7 +2282,7 @@
                     return cmp * dir;
                 });
                 return rows;
-            }, [analysisData, searchTerm, filterClass, sortKey, sortDir]);
+            }, [analysisData, searchTerm, filterClass, paretoCut, sortKey, sortDir]);
 
             const SortHeader = ({ columnKey, label, align = 'left', thClassName = '' }) => {
                 const active = sortKey === columnKey;
@@ -2862,7 +2915,7 @@
                                                                 return (
                                                                     <div
                                                                         key={key}
-                                                                        onClick={() => { setFilterClass(key); setActiveTab('list'); }}
+                                                                        onClick={() => { setParetoCut(null); setFilterClass(key); setActiveTab('list'); }}
                                                                         className={`rounded-lg border p-2 md:p-4 flex flex-col justify-between relative overflow-hidden transition-all hover:scale-[1.02] hover:shadow-md cursor-pointer ${MATRIX_CELL_BG[key]}`}
                                                                         style={{
                                                                             borderTopColor: MATRIX_ABC_HEX[row],
@@ -2914,6 +2967,8 @@
                                                         <LineChart
                                                             data={paretoChartData}
                                                             margin={{ top: 5, right: 5, bottom: 20, left: 10 }}
+                                                            onClick={showParetoCut}
+                                                            className="ax-pareto-chart"
                                                         >
                                                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#334155' : '#e2e8f0'} strokeOpacity={isDark ? 0.55 : 0.9} />
                                                             <XAxis
@@ -2953,7 +3008,7 @@
                                                                     );
                                                                 }}
                                                             />
-                                                            <Tooltip content={<CustomParetoTooltip t={t} />} cursor={{ stroke: '#64748b', strokeWidth: 1 }} />
+                                                            <Tooltip content={<CustomParetoTooltip t={t} cutAt={paretoCutAt} />}cursor={{ stroke: '#64748b', strokeWidth: 1 }} />
                                                             <ReferenceLine y={abcThresholds.a} stroke="#10b981" strokeDasharray="3 3" label={{ value: t('dashboard.pareto_limit_a'), fill: '#10b981', fontSize: 10, position: 'insideTopLeft' }} />
                                                             <ReferenceLine y={abcThresholds.b} stroke="#3b82f6" strokeDasharray="3 3" label={{ value: t('dashboard.pareto_limit_b'), fill: '#3b82f6', fontSize: 10, position: 'insideTopLeft' }} />
                                                             <Line type="linear" dataKey="cumA" stroke="#10b981" strokeWidth={3} dot={false} connectNulls={false} isAnimationActive={false} />
@@ -2985,6 +3040,11 @@
                                                         {filterClass} <XIcon />
                                                     </button>
                                                 )}
+                                                {paretoCut && (
+                                                    <button type="button" className="ax-pill ax-filter-chip" onClick={() => setParetoCut(null)} title={t('list.pareto_cut_clear')}>
+                                                        {t('list.pareto_cut', { n: t.format.number(paretoCut.itemPct, 0, 1), v: t.format.number(paretoCut.cumPct, 0, 1) })} <XIcon />
+                                                    </button>
+                                                )}
                                                 <span className="ax-card-note">
                                                     {filteredSortedRows.length !== analysisData.length && `${t.format.number(filteredSortedRows.length, 0, 0)} / `}
                                                     {t.format.number(analysisData.length, 0, 0)} {t('dashboard.sku_label')}
@@ -2997,6 +3057,7 @@
                                                             <SortHeader columnKey="class" label={t('list.col_class')} />
                                                             <SortHeader columnKey="sku" label={t('list.col_sku')} />
                                                             <SortHeader columnKey="totalValue" label={t('list.col_val')} align="right" />
+                                                            <SortHeader columnKey="cumPct" label={t('list.col_cum')} align="right" thClassName="hidden sm:table-cell" />
                                                             <SortHeader columnKey="cv" label={t('list.col_cv')} align="right" thClassName="hidden sm:table-cell" />
                                                             <SortHeader columnKey="avgDemand" label={t('list.col_avg')} align="right" />
                                                             <SortHeader columnKey="pattern" label={t('list.col_pattern')} />
@@ -3023,6 +3084,7 @@
                                                                     </td>
                                                                     <td className="ax-cell-sku">{item.sku}</td>
                                                                     <td className="is-number">{t.format.number(item.totalValue, 0, 0)}</td>
+                                                                    <td className="is-number hidden sm:table-cell">{t.format.number(item.cumPct, 1, 1)}%</td>
                                                                     <td className="is-number hidden sm:table-cell">{t.format.fixed(item.cv, 2)}</td>
                                                                     <td className="is-number">{t.format.number(item.avgDemand, 0, 1)}</td>
                                                                     <td className="ax-cell-chart">
