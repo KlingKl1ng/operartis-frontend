@@ -4589,14 +4589,6 @@
             opacity: 0; transform: translateY(12px); pointer-events: none; transition: none;
         }
         @keyframes hin-in { to { opacity: 1; } }
-        .hin-by {
-            margin-top: 1rem; display: inline-flex; align-items: center; gap: .6rem;
-            font-family: 'Roboto Mono', monospace; font-size: 10px; font-weight: 700;
-            letter-spacing: .16em; text-transform: uppercase; color: #64748b;
-            opacity: 0; transition: opacity .4s ease;
-        }
-        .dark .hin-by { color: #94a3b8; }
-        .hin-rule { display: inline-block; width: 28px; height: 1px; background: #f59e0b; flex: none; }
 
         .hin-quote { position: relative; padding: 1.1rem 1.4rem; max-width: 62rem; }
         .hin-tick {
@@ -4624,9 +4616,6 @@
         @keyframes hin-dim { to { opacity: .38; } }
         .hin-goldword { animation: hin-goldword .5s ease 1.4s forwards; }
         @keyframes hin-goldword { to { color: var(--hin-gold); text-shadow: 0 0 26px rgba(245,158,11,.35); } }
-        .hin-root .hin-by { animation: hin-in .4s ease 1.5s forwards; }
-        .hin-root .hin-rule { transform: scaleX(0); transform-origin: left; animation: hin-rule .4s ease 1.5s forwards; }
-        @keyframes hin-rule { to { transform: scaleX(1); } }
         .hin-root.is-play .hin-real { clip-path: inset(-10% 100% -10% 0); }
         .hin-root.is-sweep .hin-real { animation: hin-reveal .85s cubic-bezier(.6,0,.3,1) both; }
         @keyframes hin-reveal { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
@@ -4646,12 +4635,8 @@
         .hin-root.is-sweep .hin-scanbar { animation: hin-bar .85s cubic-bezier(.6,0,.3,1) both; }
         @keyframes hin-bar { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
 
-        @media (max-width: 640px) {
-            .hin-by { flex-direction: column; gap: .5rem; letter-spacing: .12em; }
-        }
-
-        /* The quote stays on the page after the intro */
-        .hin-dock blockquote { text-wrap: balance; }
+        /* The statement stays on the page after the intro */
+        .hin-dock { text-wrap: balance; }
 
         .lp3-hero-pill {
             border: 1px solid rgba(148, 163, 184, 0.35);
@@ -7936,7 +7921,6 @@
                     hero_quote_1b: "digitalization.",
                     hero_quote_2a: "Decision-makers think about",
                     hero_quote_2b: "optimization.",
-                    hero_quote_by: "Linh Tran, Founder, Operartis Analytics",
                     header_desc: "Introducing the next generation of enterprise management systems: An Advanced Planning & Scheduling (APS) system focusing on data analysis, operational optimization, and decision processes.",
                     explore: "Explore",
                     quick_view: "Quick View",
@@ -8447,7 +8431,6 @@
                     hero_quote_1b: "số hoá.",
                     hero_quote_2a: "Người ra quyết định nghĩ về",
                     hero_quote_2b: "tối ưu hoá.",
-                    hero_quote_by: "Linh Tran, Nhà sáng lập Operartis Analytics",
                     header_desc: "Giới thiệu thế hệ tiếp theo của hệ thống quản trị doanh nghiệp: Hệ thống APS (Advanced Planning & Scheduling) tập trung vào phân tích dữ liệu, tối ưu hóa vận hành và quy trình ra quyết định.",
                     explore: "Khám Phá",
                     quick_view: "Xem Nhanh",
@@ -8958,7 +8941,6 @@
                     hero_quote_1b: "Digitalisierung.",
                     hero_quote_2a: "Entscheider denken an",
                     hero_quote_2b: "Optimierung.",
-                    hero_quote_by: "Linh Tran, Founder, Operartis Analytics",
                     header_desc: "Verwandeln Sie ERP- und Shopfloor-Daten in optimierte Pläne — Bedarf, Kapazität, Bestand und Terminierung — in einer integrierten APS-Plattform.",
                     explore: "Entdecken",
                     quick_view: "Schnellansicht",
@@ -11482,7 +11464,6 @@
                                         <p className="hin-line">
                                             <span className="hin-plot" style={{ '--hin-d': '0.6s' }}>{content.ui.hero_quote_2a} <span className="hin-goldword">{content.ui.hero_quote_2b}</span></span>
                                         </p>
-                                        <p className="hin-by"><span className="hin-rule"></span>{content.ui.hero_quote_by}</p>
                                     </div>
                                 </div>
                                 <span className="hin-scanbar" aria-hidden="true"></span>
@@ -11510,13 +11491,10 @@
                                 <span>{content.ui.cta_watch}</span>
                             </button>
                         </div>
-                        {/* The founder quote stays on the page after the intro */}
-                        <figure className="hin-after hin-dock mt-7 mx-auto max-w-xl" style={{ '--hin-d': '260ms' }}>
-                                <blockquote className="text-sm md:text-[15px] font-medium leading-relaxed text-slate-500 dark:text-slate-400">
-                                    “{content.ui.hero_quote_1a} {content.ui.hero_quote_1b} {content.ui.hero_quote_2a} <span className="font-bold text-amber-600 dark:text-amber-400">{content.ui.hero_quote_2b}</span>”
-                                </blockquote>
-                                <figcaption className="mt-2 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">{content.ui.hero_quote_by}</figcaption>
-                        </figure>
+                        {/* The statement stays on the page after the intro */}
+                        <p className="hin-after hin-dock mt-7 mx-auto max-w-xl text-sm md:text-[15px] font-medium leading-relaxed text-slate-500 dark:text-slate-400" style={{ '--hin-d': '260ms' }}>
+                            {content.ui.hero_quote_1a} {content.ui.hero_quote_1b} {content.ui.hero_quote_2a} <span className="font-bold text-amber-600 dark:text-amber-400">{content.ui.hero_quote_2b}</span>
+                        </p>
                         {videoOpen && <IntroVideoModal ui={content.ui} onClose={() => setVideoOpen(false)} />}
                     </div>
 
