@@ -12,7 +12,7 @@ export interface OwnState {
 }
 
 /** The parameters that can be given per product in the table and in the sheet. */
-export type OwnKey = 'initialStock' | 'openOrders' | 'backorders' | 'leadTimeConfig' | 'moqValue' | 'orderQuantity' | 'reviewPeriod' | 'orderInterval' | 'serviceLevel' | 'serviceMeasure';
+export type OwnKey = 'initialStock' | 'openOrders' | 'backorders' | 'leadTimeConfig' | 'moqValue' | 'orderQuantity' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel' | 'serviceMeasure';
 
 const fixedLeadTime = (days: number, base: LeadTimeConfig = DEFAULT_LEAD_TIME): LeadTimeConfig => ({ ...base, type: 'deterministic', deterministicValue: days });
 

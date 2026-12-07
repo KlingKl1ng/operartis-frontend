@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Upload } from 'lucide-react';
-import { leadTimeMean, MEASURE_SYMBOL } from '../domain/params';
+import { Download, Undo2, Upload } from 'lucide-react';
+import { ERROR_PERSISTENCE, leadTimeMean, ORDER_INTERVALS } from '../domain/params';
 import type { LeadTimeConfig, LeadTimeType, OpenOrder, Params, Policy, ServiceMeasure } from '../domain/types';
+import type { HelpTopic } from '../i18n/help';
+import { InfoButton } from './HelpPanel';
 import { label as symbols } from './Label';
-import { MEASURE_HINT, MeasureDropdown } from './MeasureToggle';
+import { MeasureDropdown } from './MeasureToggle';
 import { openOrdersTotal } from './OpenOrders';
 import type { TextKey, Translator } from '../i18n';
 
@@ -13,11 +15,13 @@ export interface ParameterRow {
   own: Partial<Params>;
   /** The values for all products, shown in grey in an empty cell. */
   shared: Params;
+  /** The user changed values of this product: its row offers to drop those changes. */
+  edited: boolean;
 }
 
 /** A change of one cell: the new value, or null to take the product's own value away. */
 export type ParameterChange =
-  | { key: 'initialStock' | 'backorders' | 'moqValue' | 'orderQuantity' | 'reviewPeriod' | 'serviceLevel'; value: number | null }
+  | { key: 'initialStock' | 'backorders' | 'moqValue' | 'orderQuantity' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel'; value: number | null }
   | { key: 'leadTimeDays'; value: number | null }
   | { key: 'serviceMeasure'; value: ServiceMeasure | null };
 
@@ -27,6 +31,8 @@ interface Column {
   label: TextKey;
   /** What the column means, where its name does not say it. */
   hint?: TextKey;
+  /** The explanation the "i" in its header opens. */
+  help?: HelpTopic;
   /** A fact of each product: there is no default to fall back on. */
   productOnly?: boolean;
   /** Shown only for this policy. */
@@ -53,9 +59,12 @@ const COLUMNS: Column[] = [
   // (r, s, q): the fixed quantity of one order. Empty: the forecast demand of one order interval.
   { key: 'orderQuantity', label: 'orderQuantity', hint: 'orderQuantityHint', policy: 'rsq', empty: 'orderQuantityAuto', shown: (params) => params.orderQuantity || undefined, accept: (typed) => (typed > 0 ? typed : null) },
   { key: 'moqValue', label: 'minOrderQty', shown: (params) => params.moqValue, accept: (typed) => (typed >= 0 ? typed : null) },
-  { key: 'reviewPeriod', label: 'reviewPeriod', shown: (params) => params.reviewPeriod, accept: whole(1, 365) },
+  { key: 'reviewPeriod', label: 'reviewPeriod', help: 'reviewPeriod', shown: (params) => params.reviewPeriod, accept: whole(1, 365) },
+  // Chosen from a list, as in the sidebar: a whole number of reviews, shown in days.
+  { key: 'orderInterval', label: 'orderIntervalDays', help: 'orderInterval', shown: (params) => params.orderInterval, accept: whole(1, 52) },
+  { key: 'errorPersistence', label: 'errorPersistence', help: 'errorPersistence', shown: (params) => params.errorPersistence, accept: (typed) => (typed >= 0 && typed < 1 ? typed : null) },
   {
-    key: 'serviceLevel', label: 'serviceLevelPercent',
+    key: 'serviceLevel', label: 'serviceLevelPercent', help: 'serviceLevel',
     shown: (params) => (params.serviceLevel == null ? undefined : Math.round(params.serviceLevel * 1000) / 10),
     accept: (typed) => (typed > 50 && typed < 100 ? typed / 100 : null),
   },
@@ -161,9 +170,35 @@ export function leadTimeDays(config: LeadTimeConfig, t: Translator): string {
   return `≈ ${t.format.number(leadTimeMean(config), 0, 1)}`;
 }
 
-/** A product's measure as a symbol before its service level: grey where it is the default's. */
-function MeasureMark({ measure, own, t }: { measure: ServiceMeasure; own: boolean; t: Translator }) {
-  return <span className={`inv-param-measure ${own ? '' : 'is-inherited'}`} title={t(MEASURE_HINT[measure])}>{symbols(MEASURE_SYMBOL[measure])}</span>;
+/**
+ * A setting chosen from a list (the order interval, the error persistence). A
+ * product without its own shows the default's in grey; with its own, the list
+ * ends with the way back to the default.
+ */
+function SelectCell({ value, inherited, options, label, onChange, resettable, t }: {
+  value: number;
+  inherited: boolean;
+  options: Array<{ value: number; label: string }>;
+  label: string;
+  /** The new value, or null to give the product's own value up. */
+  onChange: (value: number | null) => void;
+  /** A product's row, not the defaults: its own value can be given up. */
+  resettable: boolean;
+  t: Translator;
+}) {
+  // The value in force is always in the list, also one that is not among the usual choices.
+  const all = options.some((option) => option.value === value) ? options : [...options, { value, label: String(value) }].sort((a, b) => a.value - b.value);
+  return (
+    <select
+      className={`inv-param-select ${inherited ? 'is-inherited' : 'is-own'}`}
+      value={String(value)}
+      aria-label={label}
+      onChange={(event) => onChange(event.target.value === '' ? null : Number(event.target.value))}
+    >
+      {all.map((option) => <option key={option.value} value={String(option.value)}>{option.label}</option>)}
+      {resettable && !inherited && <option value="">{t('useDefaultValue')}</option>}
+    </select>
+  );
 }
 
 /**
@@ -207,7 +242,7 @@ function LeadTimeCell({ config, fallback, column, name, onEdit, t }: {
  * forecast cannot know. Larger lists go through the Excel sheet: download it
  * with the products listed, fill it in, upload it.
  */
-export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, onEditOpenOrders, onChange, onOpen, onDownload, onUpload, working, t }: {
+export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, onEditOpenOrders, onChange, onDiscard, onOpen, onDownload, onUpload, onHelp, highlight, reportPersistence, working, t }: {
   rows: ParameterRow[];
   /** The defaults: what a product without a value of its own runs with. They are the table's first row. */
   shared: Params;
@@ -217,9 +252,17 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
   /** Open the editor of a product's open orders. */
   onEditOpenOrders: (sku: string) => void;
   onChange: (sku: string, change: ParameterChange) => void;
+  /** Drop what the user changed for a product: it runs with its file values and the defaults again. */
+  onDiscard: (sku: string) => void;
   onOpen: (sku: string) => void;
   onDownload: () => void;
   onUpload: (file: File) => void;
+  /** Open the explanation of a setting. */
+  onHelp?: (topic: HelpTopic) => void;
+  /** The product the table was opened for, from its page: its row is marked and brought into view. */
+  highlight?: string | null;
+  /** The error persistence measured on the forecast run the input came from, offered beside the usual choices. */
+  reportPersistence?: number | null;
   /** A sheet is being created or read. */
   working: boolean;
   t: Translator;
@@ -227,8 +270,23 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
   // The columns of the policy the input runs with.
   const columns = COLUMNS.filter((column) => !column.policy || column.policy === shared.policy);
   const fileInput = useRef<HTMLInputElement>(null);
+  const marked = useRef<HTMLTableRowElement | null>(null);
   const withStock = rows.filter((row) => row.own.initialStock != null).length;
   const withoutStock = rows.filter((row) => row.own.initialStock == null && row.shared.initialStock == null).length;
+
+  useEffect(() => {
+    marked.current?.scrollIntoView({ block: 'center' });
+  }, [highlight]);
+
+  /** The choices of a list column; the order interval in days, for the row's own review period. */
+  const choices = (key: 'orderInterval' | 'errorPersistence', reviewPeriod: number) => (
+    key === 'orderInterval'
+      ? ORDER_INTERVALS.map((reviews) => ({ value: reviews, label: t.format.number(reviews * reviewPeriod, 0, 0) }))
+      : [...new Set([...ERROR_PERSISTENCE, ...(reportPersistence != null ? [reportPersistence] : [])])]
+        .sort((a, b) => a - b)
+        .map((share) => ({ value: share, label: t.format.number(share, 0, 2) }))
+  );
+  const isList = (key: Column['key']): key is 'orderInterval' | 'errorPersistence' => key === 'orderInterval' || key === 'errorPersistence';
 
   return (
     <div className="inv-overview">
@@ -264,7 +322,14 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
           <thead>
             <tr>
               <th>{t('skuId')}</th>
-              {columns.map((column) => <th key={column.key} className="is-number" title={column.hint ? t(column.hint) : undefined}>{symbols(t(column.label))}</th>)}
+              {columns.map((column) => (
+                <th key={column.key} className="is-number" title={column.hint ? t(column.hint) : undefined}>
+                  <span className="inv-param-th">
+                    {symbols(t(column.label))}
+                    {column.help && onHelp && <InfoButton topic={column.help} name={t(column.label)} onOpen={onHelp} t={t} />}
+                  </span>
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -290,6 +355,16 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                       onEdit={() => onEditLeadTime(null)}
                       t={t}
                     />
+                  ) : isList(column.key) ? (
+                    <SelectCell
+                      value={column.shown(shared) ?? 0}
+                      inherited={false}
+                      options={choices(column.key, shared.reviewPeriod)}
+                      label={`${t('defaultRow')}: ${t(column.label)}`}
+                      onChange={(value) => onSharedChange({ key: column.key as 'orderInterval', value })}
+                      resettable={false}
+                      t={t}
+                    />
                   ) : (
                     <span className="inv-param-lt">
                       {/* What the target counts, for all products: the same setting as in the sidebar. */}
@@ -311,11 +386,17 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                 </td>
               ))}
             </tr>
-            {rows.map(({ sku, own, shared: fallback }) => (
-              <tr key={sku}>
+            {rows.map(({ sku, own, shared: fallback, edited }) => (
+              <tr key={sku} className={sku === highlight ? 'is-highlighted' : undefined} ref={sku === highlight ? (node) => { marked.current = node; } : undefined}>
                 <td>
                   <div className="inv-cell-sku">
                     <button type="button" onClick={() => onOpen(sku)}>{sku}</button>
+                    {/* The user's changes to this product can be dropped as a whole. */}
+                    {edited && (
+                      <button type="button" className="inv-param-undo" onClick={() => onDiscard(sku)} title={t('discardChangesHint')} aria-label={`${sku}: ${t('discardChangesHint')}`}>
+                        <Undo2 size={13} aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 </td>
                 {columns.map((column) => {
@@ -333,9 +414,26 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                           onEdit={() => onEditLeadTime(sku)}
                           t={t}
                         />
+                      ) : isList(column.key) ? (
+                        <SelectCell
+                          value={column.shown(own) ?? column.shown(fallback) ?? 0}
+                          inherited={column.shown(own) === undefined}
+                          options={choices(column.key, own.reviewPeriod ?? fallback.reviewPeriod)}
+                          label={`${sku}: ${t(column.label)}`}
+                          onChange={(value) => onChange(sku, { key: column.key as 'orderInterval', value })}
+                          resettable
+                          t={t}
+                        />
                       ) : column.key === 'serviceLevel' ? (
                         <span className="inv-param-lt">
-                          <MeasureMark measure={own.serviceMeasure ?? fallback.serviceMeasure} own={own.serviceMeasure !== undefined} t={t} />
+                          {/* What the product's target counts: the default's in grey, or its own. */}
+                          <MeasureDropdown
+                            value={own.serviceMeasure ?? fallback.serviceMeasure}
+                            inherited={own.serviceMeasure === undefined}
+                            onChange={(measure) => onChange(sku, { key: 'serviceMeasure', value: measure })}
+                            onReset={() => onChange(sku, { key: 'serviceMeasure', value: null })}
+                            t={t}
+                          />
                           <Cell
                             own={column.shown(own)}
                             placeholder={sharedShown !== undefined ? t.format.number(sharedShown, 0, 2) : '—'}

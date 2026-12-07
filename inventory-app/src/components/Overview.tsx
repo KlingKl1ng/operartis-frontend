@@ -1,25 +1,27 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, CircleAlert, CircleCheck, History, ListFilter, PencilLine, TriangleAlert, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, CircleAlert, CircleCheck, CircleDashed, CircleX, History, ListFilter, LoaderCircle, PackageX, PencilLine, X, type LucideIcon } from 'lucide-react';
 import type { SpreadBasis } from '../domain/forecastRun';
-import { MEASURE_SYMBOL, MONTE_CARLO_RUNS, SERVICE_MEASURES } from '../domain/params';
+import { MEASURE_SYMBOL, MONTE_CARLO_RUNS } from '../domain/params';
 import { rowService, summaryTotals, targetLevel, type SummaryRow } from '../domain/summary';
+import type { Policy, ServiceMeasure } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
 import { decisionReason } from './orderToday';
 
-export type SortKey = 'sku' | 'target' | 'policy' | 'orderToday' | 'alpha' | 'alphaPeriod' | 'beta';
+export type SortKey = 'sku' | 'status' | 'target' | 'policy' | 'orderToday' | 'service';
 
 export type ProductStatus = 'notRun' | 'running' | 'optimized' | 'untuned' | 'failed' | 'incomplete';
 
-const STATUS: Record<ProductStatus, { label: TextKey; pill: string; rank: number }> = {
-  failed: { label: 'statusFailed', pill: 'is-bad', rank: 0 },
+/** Each status as a symbol, with its name in the tooltip. */
+const STATUS: Record<ProductStatus, { label: TextKey; icon: LucideIcon; tone: string; rank: number }> = {
+  failed: { label: 'statusFailed', icon: CircleX, tone: 'is-bad', rank: 0 },
   // A result whose safety factor could not be tuned to the target: forecast too short, or target out of reach.
-  untuned: { label: 'statusUntuned', pill: 'is-warn', rank: 1 },
+  untuned: { label: 'statusUntuned', icon: CircleAlert, tone: 'is-warn', rank: 1 },
   // No stock on hand is given: the product cannot be optimized until it has one.
-  incomplete: { label: 'statusNoStock', pill: 'is-bad', rank: 1.5 },
-  notRun: { label: 'noResultYet', pill: '', rank: 2 },
-  running: { label: 'running', pill: 'is-gold', rank: 3 },
-  optimized: { label: 'statusOptimized', pill: 'is-good', rank: 4 },
+  incomplete: { label: 'statusNoStock', icon: PackageX, tone: 'is-bad', rank: 1.5 },
+  notRun: { label: 'noResultYet', icon: CircleDashed, tone: '', rank: 2 },
+  running: { label: 'running', icon: LoaderCircle, tone: 'is-gold', rank: 3 },
+  optimized: { label: 'statusOptimized', icon: CircleCheck, tone: 'is-good', rank: 4 },
 };
 
 export interface OverviewProduct {
@@ -35,17 +37,17 @@ export interface OverviewProduct {
   edited?: boolean;
   /** For a forecast run: where the product's forecast error spread comes from. */
   spreadBasis?: SpreadBasis;
+  /** What the product is set to run with: shown until it has a result. */
+  preset?: { target: number; measure: ServiceMeasure; policy: Policy; orderQuantity: number | null };
 }
 
 /**
- * Where a product stands against its target, as one number to sort by: products
- * that could not be optimized first, then the untuned ones, then the others by
- * how far the achieved figure lies below (or above) the target.
+ * Where a product stands against its target, as one number to sort by: how far
+ * the achieved figure lies below (or above) the target. Without a result there
+ * is nothing to compare.
  */
-function targetRank({ status, row }: OverviewProduct): number {
-  if (!row) return STATUS[status].rank - 20;
-  const gap = rowService(row) - row.target;
-  return status === 'untuned' ? gap - 5 : gap;
+function targetGap({ row }: OverviewProduct): number | undefined {
+  return row ? rowService(row) - row.target : undefined;
 }
 
 /** The column the table is ordered by. */
@@ -60,13 +62,17 @@ export function shownProducts(all: OverviewProduct[], sort: OverviewSort | null,
   if (!sort) return products;
   const value = (product: OverviewProduct): string | number | undefined => {
     if (sort.key === 'sku') return product.sku.toLowerCase();
-    if (sort.key === 'target') return targetRank(product);
+    // The problem products first: failed, not tuned, without stock, then not run, running, optimized.
+    if (sort.key === 'status') return STATUS[product.status].rank;
+    if (sort.key === 'target') return targetGap(product);
+    if (sort.key === 'policy') return product.row?.policy ?? product.preset?.policy;
+    if (sort.key === 'service') return product.row ? rowService(product.row) : undefined;
     return product.row?.[sort.key] ?? undefined;
   };
   return [...products].sort((a, b) => {
     const left = value(a);
     const right = value(b);
-    // Products without a result stay at the bottom either way.
+    // In a result column, products without a result stay at the bottom either way.
     if (left === undefined || right === undefined) return left === right ? 0 : left === undefined ? 1 : -1;
     const order = left > right ? 1 : left < right ? -1 : 0;
     return sort.ascending ? order : -order;
@@ -167,13 +173,21 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
   }, [someTicked]);
 
   /** The target as the table states it: "β ≥ 97.5%". */
-  const targetText = (row: SummaryRow) => `${MEASURE_SYMBOL[row.measure]} ≥ ${t.format.number(row.target * 100, 0, 2)}%`;
+  const targetText = (row: { measure: ServiceMeasure; target: number }) => `${MEASURE_SYMBOL[row.measure]} ≥ ${t.format.number(row.target * 100, 0, 2)}%`;
+
+  /** The policy's name with what it does in the tooltip; for (r, s, q) also its q, or that the order interval sets it. */
+  const policyCell = (policy: Policy, quantity: number | null, auto: string) => (
+    <td title={policy === 'rsq' ? `${t('policyRsqHint')}. q = ${quantity == null ? auto : t.format.number(quantity, 0, 0)}` : t('policyRsSHint')}>
+      <span className="inv-policy-cell">{t(policy === 'rsq' ? 'policyRsq' : 'policyRsS')}</span>
+    </td>
+  );
 
   /** In words, for the tooltip and for screen readers. */
   const standing = (row: SummaryRow, status: ProductStatus) => `${t(row.reached ? 'targetReached' : 'targetMissed')}${status === 'untuned' ? ` · ${t('statusUntuned')}` : ''}`;
 
-  const header = (key: SortKey, label: string, numeric = true, hint?: string, wrap = false) => (
-    <th className={`${numeric ? 'is-number' : ''} ${wrap ? 'is-wrap' : ''}`} aria-sort={sort?.key === key ? (sort.ascending ? 'ascending' : 'descending') : 'none'}>
+  /** A sortable column title; `align` true puts it right (numbers), 'center' in the middle (symbols). */
+  const header = (key: SortKey, label: string, align: boolean | 'center' = true, hint?: string, wrap = false) => (
+    <th className={`${align === 'center' ? 'is-center' : align ? 'is-number' : ''} ${wrap ? 'is-wrap' : ''}`} aria-sort={sort?.key === key ? (sort.ascending ? 'ascending' : 'descending') : 'none'}>
       <button
         type="button"
         title={hint}
@@ -208,17 +222,15 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                 <input ref={selectAll} className="inv-check" type="checkbox" checked={allTicked} onChange={() => onToggleAll(products.map((product) => product.sku))} aria-label={t('selectAll')} title={t('selectAll')} />
               </th>
               {header('sku', t('skuId'), false)}
+              {header('status', t('status'), 'center')}
               {header('target', t('targetCol'), false, t('targetColHint'))}
               {header('policy', t('policy'), false)}
               {header('orderToday', t('orderTodayCol'), true, t('orderTodayHint'), true)}
-              {header('alpha', t('alphaCol'), true, t('measureCycleHint'))}
-              {header('alphaPeriod', t('alphaPeriodCol'), true, t('measurePeriodHint'))}
-              {header('beta', t('betaCol'), true, t('measureFillHint'))}
-              <th aria-label={t('actionCol')} />
+              {header('service', t('serviceCol'), true, t('serviceColHint'))}
             </tr>
           </thead>
           <tbody>
-            {products.map(({ sku, forecastDays, status, row, outdated, failure, edited, spreadBasis }) => (
+            {products.map(({ sku, forecastDays, status, row, outdated, failure, edited, spreadBasis, preset }) => (
               <tr key={sku} onClick={() => onOpen(sku)} className={`${ticked.has(sku) ? '' : 'is-unticked'} ${outdated ? 'is-outdated' : ''}`}>
                 {/* The whole cell toggles the tick, so a near miss does not open the product. */}
                 <td className="inv-cell-check" onClick={(event) => { event.stopPropagation(); onToggle(sku); }}>
@@ -234,47 +246,58 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                     )}
                   </div>
                 </td>
-                <td>
-                  {status === 'incomplete' ? (
-                    <button type="button" className={`ops-pill inv-pill-button ${STATUS[status].pill}`} title={t('enterStock')} onClick={(event) => { event.stopPropagation(); onFixStock(); }}>{t(STATUS[status].label)}</button>
-                  ) : !row || (status === 'untuned' && targetLevel(row) === 'warn') ? (
-                    // Only a product that stands apart says so: not run, running, failed, or untuned without being below its target.
-                    <span className={`ops-pill ${STATUS[status].pill}`} title={row ? targetText(row) : failure}>{t(STATUS[status].label)}</span>
-                  ) : (
-                    <span className={`inv-target is-${targetLevel(row)}`} title={standing(row, status)}>
-                      {row.reached ? <CircleCheck size={14} aria-hidden="true" /> : <TriangleAlert size={14} aria-hidden="true" />}
-                      <span>{upper(targetText(row))}</span>
-                      <span className="inv-sr-only">{standing(row, status)}</span>
-                    </span>
-                  )}
+                {/* Where the product stands in its run, as a symbol; a product without stock opens the place to enter it. */}
+                <td className="is-center inv-cell-status">
+                  {(() => {
+                    const { label, icon: Icon, tone } = STATUS[status];
+                    const name = t(label);
+                    const icon = <Icon size={16} className={status === 'running' ? 'inv-spin' : undefined} aria-hidden="true" />;
+                    return status === 'incomplete' ? (
+                      <button type="button" className={`inv-status-icon is-button ${tone}`} title={`${name} · ${t('enterStock')}`} aria-label={`${name} · ${t('enterStock')}`} onClick={(event) => { event.stopPropagation(); onFixStock(); }}>{icon}</button>
+                    ) : (
+                      <span className={`inv-status-icon ${tone}`} role="img" title={failure ? `${name} · ${failure}` : name} aria-label={name}>{icon}</span>
+                    );
+                  })()}
                 </td>
                 {row ? (
                   <>
-                    {/* The policy the result was made with; for (r, s, q) its q is in the tooltip. */}
-                    <td title={row.policy === 'rsq' ? `${t('policyRsqHint')}. q = ${row.orderQuantity == null ? '—' : t.format.number(row.orderQuantity, 0, 0)}` : t('policyRsSHint')}>
-                      <span className="inv-policy-cell">{t(row.policy === 'rsq' ? 'policyRsq' : 'policyRsS')}</span>
-                    </td>
+                    {/* The target the result was tuned for; whether it is reached is in the service level column. */}
+                    <td><span className="inv-target">{upper(targetText(row))}</span></td>
+                    {/* The policy the result was made with. */}
+                    {policyCell(row.policy, row.orderQuantity, '—')}
                     {/* What to do now: exact, unlike the simulated figures after it. */}
                     <td className="is-number" title={row.decision ? decisionReason(row.decision, t) : undefined}>
                       {row.orderToday === undefined ? '—' : row.orderToday > 0
                         ? <strong className="inv-order-today">{t.format.number(row.orderToday, 0, 0)}</strong>
                         : <span className="inv-status inv-no-order">{t('noOrder')}</span>}
                     </td>
-                    {/* The figure the target was set for is marked: green when the policy reaches it, red when it stays below. */}
-                    {SERVICE_MEASURES.map((measure) => {
-                      const share = measure === 'cycle' ? row.alpha : measure === 'period' ? row.alphaPeriod : row.beta;
-                      const value = share == null ? '—' : `${t.format.fixed(share * 100, 1)}%`;
-                      return (
-                        <td className="is-number" key={measure}>
-                          {row.measure === measure ? <span className={`ops-pill is-${targetLevel(row)}`}>{value}</span> : value}
-                        </td>
-                      );
-                    })}
+                    {/*
+                      The service reached, in the measure the target counts: green when it reaches the target, red when
+                      it stays below. The other measures are on the product's page.
+                    */}
+                    <td className="is-number">
+                      <span className={`inv-service is-${targetLevel(row)}`} title={standing(row, status)}>
+                        <span>{upper(`${MEASURE_SYMBOL[row.measure]} = ${t.format.fixed(rowService(row) * 100, 1)}%`)}</span>
+                        <span className="inv-sr-only">{standing(row, status)}</span>
+                      </span>
+                    </td>
                   </>
                 ) : (
-                  <td className="inv-cell-empty" colSpan={5}>{failure ?? '—'}</td>
+                  <>
+                    {/* Before a result: the target and policy the product is set to run with. */}
+                    <td>{preset && <span className="inv-target">{upper(targetText(preset))}</span>}</td>
+                    {preset ? policyCell(preset.policy, preset.orderQuantity, t('orderQuantityAuto')) : <td />}
+                    {/* No result yet: a dash under each figure, or why the run failed across both. */}
+                    {failure ? (
+                      <td className="inv-cell-empty" colSpan={2}>{failure}</td>
+                    ) : (
+                      <>
+                        <td className="is-number inv-cell-none">—</td>
+                        <td className="is-number inv-cell-none">—</td>
+                      </>
+                    )}
+                  </>
                 )}
-                <td className="inv-cell-open"><ChevronRight size={15} aria-hidden="true" /></td>
               </tr>
             ))}
           </tbody>

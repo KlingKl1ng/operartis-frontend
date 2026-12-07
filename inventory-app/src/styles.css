@@ -1,8 +1,15 @@
 /* Inventory module styles. The frame and basic controls come from app-shared/shell.css. */
 
 .ops-main { display: flex; flex-direction: column; }
+.ops-sidebar-scroll { gap: 24px; }
 .ops-sidebar-scroll > section { display: grid; gap: 8px; }
 .ops-sidebar-scroll > section > .ops-section-label { margin-bottom: 0; }
+/* The sidebar's settings as in the forecaster: a thin rule above each section, its settings in a soft box, small controls. */
+.ops-sidebar-scroll > section.inv-config-section { gap: 12px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+.inv-config-box { display: grid; gap: 16px; min-width: 0; padding: 8px; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--bg-soft); }
+.dark .inv-config-box { background: rgba(30, 41, 59, 0.5); }
+.inv-config-box .ops-select, .inv-config-box .ops-input { padding-left: 8px; font-size: 0.65rem; }
+.inv-config-box .ops-field > span, .inv-config-box .ops-field-label { letter-spacing: normal; }
 
 .inv-hint { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
 .inv-hint.is-centered { text-align: center; }
@@ -208,9 +215,8 @@
 .inv-origin button:hover { background: var(--brand-gold); color: #fff; }
 .inv-product-params { display: grid; gap: 10px; }
 .inv-product-params > .inv-hint { margin: 0; }
-.inv-crumb-action { margin-left: auto; }
 .inv-outdated { display: inline-flex; color: var(--warn); }
-.inv-table tbody tr.is-outdated td.is-number, .inv-table tbody tr.is-outdated .inv-target { opacity: 0.55; }
+.inv-table tbody tr.is-outdated td.is-number, .inv-table tbody tr.is-outdated .inv-target, .inv-table tbody tr.is-outdated .inv-service { opacity: 0.55; }
 .inv-run-button.is-attention { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28), 0 6px 14px -6px rgba(245, 158, 11, 0.55); }
 /* The policy the input runs with: a choice that reads like a heading. */
 
@@ -314,6 +320,7 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-table thead th button:hover, .inv-table thead th[aria-sort='ascending'] button, .inv-table thead th[aria-sort='descending'] button { color: var(--brand-gold-text); }
 .inv-sort-idle { opacity: 0.35; }
 .inv-table th.is-number, .inv-table td.is-number { text-align: right; }
+.inv-table thead th.is-center, .inv-table td.is-center { text-align: center; }
 .inv-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-soft); color: var(--text-soft); vertical-align: middle; }
 .inv-table td.is-number { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .inv-table tbody tr { cursor: pointer; }
@@ -369,7 +376,7 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-measure-list button.is-active { color: var(--brand-gold-text); font-weight: 600; }
 .inv-measure-list button svg { flex: 0 0 auto; }
 .inv-measure-list.is-up { top: auto; bottom: calc(100% + 6px); }
-/* In the sidebar and a product's popup: the label row is low, so the button is too; the list fits the sidebar's width. */
+/* In the sidebar: the label row is low, so the button is too; the list fits the sidebar's width. */
 .ops-field > span .inv-measure-button { height: 22px; padding: 0 6px; font-size: 12px; text-transform: none; letter-spacing: 0; }
 .ops-field > span .inv-measure-list { width: 220px; text-transform: none; letter-spacing: 0; }
 .inv-param-measure { flex: 0 0 auto; min-width: 24px; color: var(--muted); font-size: 12px; font-weight: 600; text-align: right; }
@@ -392,18 +399,47 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-param-none { display: inline-block; padding: 0 8px; color: var(--muted-2); font-family: 'Inter', sans-serif; font-size: 12px; white-space: nowrap; }
 .inv-cell-sku > button { white-space: nowrap; padding: 0; border: 0; background: transparent; color: var(--text); font-family: var(--font-mono); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
 .inv-cell-sku > button:hover { color: var(--brand-gold-text); }
+/* A column title with its help: the "i" sits after the text, on the same line. */
+.inv-param-th { display: inline-flex; align-items: center; gap: 2px; }
+.inv-param-th > .inv-info { margin: -3px 0 -3px 2px; letter-spacing: 0; text-transform: none; }
+/* A list of choices in a cell: looks like the typed cells, grey when the product uses the default. */
+.inv-param-select { width: 100%; min-width: 84px; max-width: 140px; height: 30px; padding: 0 22px 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 6px center; color: var(--text); font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; text-align-last: right; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.inv-param-select.is-own { font-weight: 600; }
+.inv-param-select.is-inherited { color: var(--muted-2); }
+.inv-param-select option { color: var(--text); font-weight: 500; }
+.inv-param-table tr:hover .inv-param-select, .inv-param-select:focus { border-color: var(--border); background-color: var(--surface); }
+.inv-param-select:focus { outline: none; border-color: var(--brand-gold-line); }
+.inv-param-default-row .inv-param-select { border-color: var(--border); background-color: var(--surface); font-weight: 500; }
+/* A product's own measure in full colour; the default's in grey. */
+.inv-measure-button.is-inherited { color: var(--muted-2); font-weight: 600; }
+.inv-measure-list button.inv-measure-reset { margin-top: 4px; border-top: 1px solid var(--border-soft); border-radius: 0 0 7px 7px; color: var(--muted); }
+/* Drop the user's changes to one product. */
+.inv-cell-sku > button.inv-param-undo { display: inline-grid; width: 22px; height: 22px; place-items: center; border-radius: 6px; color: var(--muted); }
+.inv-cell-sku > button.inv-param-undo:hover { background: var(--brand-gold-tint); color: var(--brand-gold-text); }
+/* The product the table was opened for. */
+.inv-param-table tbody tr.is-highlighted td { background: var(--brand-gold-tint); }
+.inv-param-table tbody tr.is-highlighted td:first-child { box-shadow: inset 3px 0 0 var(--brand-gold-line); }
 .inv-cell-empty { color: var(--muted-2) !important; font-size: 12px; text-align: center; }
-.inv-cell-open { width: 32px; color: var(--muted-2) !important; }
+.inv-cell-none { color: var(--muted-2) !important; }
 .inv-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* A long column title takes two lines instead of widening its column. */
 .inv-table thead th button > svg { flex: 0 0 auto; }
 .inv-table thead th.is-wrap button > span:first-child { min-width: 6.5em; max-width: 8.5em; white-space: normal; line-height: 1.35; text-align: left; }
 .inv-table thead th.is-wrap.is-number button > span:first-child { text-align: right; }
 .inv-target { display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.inv-target.is-good svg { color: var(--good); }
-.inv-target.is-warn svg { color: var(--warn); }
-.inv-target.is-warn { color: var(--warn); font-weight: 600; }
-.inv-target.is-bad, .inv-target.is-bad svg { color: var(--bad); }
+/* The service reached: written like the target, on the colour of whether it reaches it. */
+.inv-service { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: var(--surface-muted); color: var(--text-soft); font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inv-service.is-good { background: var(--good-tint); color: var(--good); }
+.inv-service.is-warn { background: var(--warn-tint); color: var(--warn); }
+.inv-service.is-bad { background: var(--bad-tint); color: var(--bad); }
+/* The status as a symbol in its colour; its name is in the tooltip. */
+.inv-status-icon { display: inline-grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; color: var(--muted-2); vertical-align: middle; }
+.inv-status-icon.is-good { color: var(--good); }
+.inv-status-icon.is-warn { color: var(--warn); }
+.inv-status-icon.is-bad { color: var(--bad); }
+.inv-status-icon.is-gold { color: var(--brand-gold-text); }
+.inv-status-icon.is-button { padding: 0; border: 0; background: transparent; cursor: pointer; }
+.inv-status-icon.is-button:hover, .inv-status-icon.is-button:focus-visible { background: var(--bad-tint); outline: none; }
 .inv-status { font-family: 'Inter', sans-serif; font-weight: 600; }
 .inv-status.is-good { color: var(--good); }
 .inv-status.is-bad { color: var(--bad); }
@@ -562,7 +598,6 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-info { display: inline-grid; flex: 0 0 auto; width: 16px; height: 16px; place-items: center; margin-left: 4px; border-radius: 50%; color: var(--muted-2); cursor: pointer; vertical-align: middle; }
 .ops-field > span > .inv-info { margin-left: 0; }
 /* Next to a section name: the "i" keeps the name's line and its own grey, before the gold rule. */
-.ops-section-label > .inv-info { margin: -1px 0 -1px -4px; letter-spacing: 0; }
 /* The measure toggle goes to the end of the row, so the name, its i and the toggle fit on one line. */
 .ops-field > span > .inv-info + .inv-measure-dropdown { margin-left: auto; }
 .inv-info:hover, .inv-info:focus-visible { background: var(--brand-gold-tint); color: var(--brand-gold-text); outline: none; }

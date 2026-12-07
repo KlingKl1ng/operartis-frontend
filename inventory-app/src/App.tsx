@@ -18,7 +18,6 @@ import { InputLibrary, SaveInputDialog } from './components/InputLibrary';
 import { MappingDialog } from './components/MappingDialog';
 import { KpiBar, Overview, shownProducts, type OverviewProduct, type OverviewSort, type ProductStatus, type SortKey } from './components/Overview';
 import { ParameterTable, type ParameterChange, type ParameterRow } from './components/ParameterTable';
-import { ProductParametersDialog } from './components/ProductParameters';
 import { LeadTimeEditor, Sidebar, type OriginField, type ParameterFormProps } from './components/Sidebar';
 import { OpenOrdersEditor } from './components/OpenOrders';
 import { fromLibraryInput, parametersSignature, storedResults, toLibraryInput, type LibrarySource, type OpenedVersion } from './domain/library';
@@ -99,8 +98,14 @@ export default function App() {
   const [bases, setBases] = useState<Record<string, SpreadBasis>>({});
   // Which of the three ways in the input came from; kept with it when it is saved.
   const [inputSource, setInputSource] = useState<LibrarySource | null>(null);
-  // The popup with the planning parameters of every product in one table.
+  // The popup with the planning parameters of every product in one table, and the product it was opened for, if any.
   const [parametersOpen, setParametersOpen] = useState(false);
+  const [parametersFor, setParametersFor] = useState<string | null>(null);
+  /** Open the parameter table; from a product's page, with that product's row marked. */
+  const openParameters = () => {
+    setParametersFor(productTab);
+    setParametersOpen(true);
+  };
 
   // The library: the saved input on screen, and the dialogs around it.
   const [saved, setSaved] = useState<SavedState | null>(null);
@@ -116,6 +121,8 @@ export default function App() {
   // Parameters: `defaults` are the values for all products; `overrides` hold what was changed for single products.
   const [defaults, setDefaults] = useState<Params>(DEFAULT_PARAMS);
   const [overrides, setOverrides] = useState<Record<string, Partial<Params>>>({});
+  // The per-product values as the source brought them: what "discard my changes" goes back to.
+  const [loaded, setLoaded] = useState<OwnState>({ overrides: {}, file: {} });
   // Products whose file values the user unlocked for editing.
   const [unlocked, setUnlocked] = useState<Record<string, boolean>>({});
   // Products ticked in the overview: the ones the next run from there optimizes.
@@ -129,8 +136,6 @@ export default function App() {
   const [failures, setFailures] = useState<Record<string, string>>({});
   /** Per product with a result: the parameters that result was made with, to tell when they have changed since. */
   const [ranWith, setRanWith] = useState<Record<string, string>>({});
-  /** The popup with the showing product's own parameters. */
-  const [productParamsOpen, setProductParamsOpen] = useState(false);
   /** The lead-time editor opened from the parameter table: for one product, or (sku null) for the default. */
   const [leadTimeFor, setLeadTimeFor] = useState<{ sku: string | null } | null>(null);
   /** The product whose open orders are being edited from the parameter table. */
@@ -184,9 +189,15 @@ export default function App() {
     else setDefaults((current) => ({ ...current, ...patch }));
   };
 
-  /** Drop what was changed for a product and lock its file values again. */
+  /** Whether the user changed a product's values since its source was shown. */
+  const changedSinceLoad = (sku: string) =>
+    JSON.stringify(overrides[sku] ?? {}) !== JSON.stringify(loaded.overrides[sku] ?? {})
+    || JSON.stringify(fileParams[sku] ?? null) !== JSON.stringify(loaded.file[sku] ?? null);
+
+  /** Drop what was changed for a product, back to the values its source brought, and lock its file values again. */
   const discardProductChanges = (sku: string) => {
-    setOverrides(({ [sku]: _own, ...rest }) => rest);
+    setOverrides(({ [sku]: _own, ...rest }) => (loaded.overrides[sku] ? { ...rest, [sku]: loaded.overrides[sku] } : rest));
+    setFileParams((current) => (loaded.file[sku] ? { ...current, [sku]: loaded.file[sku] } : current));
     setUnlocked(({ [sku]: _open, ...rest }) => rest);
   };
 
@@ -208,7 +219,7 @@ export default function App() {
 
   const ownState: OwnState = useMemo(() => ({ overrides, file: fileParams }), [overrides, fileParams]);
 
-  /** The parameter form as the sidebar or a product's popup shows it: for one product, or (null) for all. */
+  /** The parameter form as the sidebar shows it: for one product, or (null) for all. */
   const parameterForm = (sku: string | null, fields: ParameterFormProps['fields'] = 'all'): ParameterFormProps => {
     const own = sku ? ownParams(sku, ownState) : {};
     return {
@@ -225,7 +236,7 @@ export default function App() {
       reportPersistence: validation?.persistence ?? null,
       lockedFields: lockedFields(hasFile, locks),
       unlocked: Boolean(sku && unlocked[sku]),
-      edited: Boolean(sku && hasOwnValues(sku, sources)),
+      edited: Boolean(sku && changedSinceLoad(sku)),
       onUnlock: () => sku && setUnlocked((current) => ({ ...current, [sku]: true })),
       onDiscardChanges: () => sku && discardProductChanges(sku),
       // Origin marks only where there are values for all products to inherit from.
@@ -311,10 +322,7 @@ export default function App() {
     }
   };
 
-  const parameterRows: ParameterRow[] = useMemo(
-    () => skus.map((sku) => ({ sku, own: ownParams(sku, ownState), shared: defaults })),
-    [skus, ownState, defaults],
-  );
+  const parameterRows: ParameterRow[] = skus.map((sku) => ({ sku, own: ownParams(sku, ownState), shared: defaults, edited: changedSinceLoad(sku) }));
 
   const openProduct = (sku: string) => {
     setActiveTab(sku);
@@ -391,6 +399,7 @@ export default function App() {
     setSkus(source.skus);
     setForecasts(source.grouped);
     setFileParams(source.skuParams);
+    setLoaded({ overrides: source.overrides ?? {}, file: source.skuParams });
     setLocks(source.locks);
     setForecastRun(source.run);
     // The persistence estimated from past forecast errors becomes the value for all products.
@@ -585,6 +594,8 @@ export default function App() {
         inputId: answer.saved_input.id, name: answer.saved_input.name, versionId: answer.version.id,
         versionNumber: answer.version.version_number, signature,
       });
+      // What is saved is what a product's changes are discarded back to from now on.
+      setLoaded(ownState);
       setSaveDialogOpen(false);
       const missing = answer.report.missing.initial_stock;
       notify(missing ? 'warning' : 'success',
@@ -788,8 +799,10 @@ export default function App() {
       // The parameters were changed after this result was made: it no longer belongs to what the page shows.
       const outdated = row !== null && ranWith[sku] !== undefined && ranWith[sku] !== JSON.stringify(paramsFor(sku));
       const status: ProductStatus = running.has(sku) ? 'running' : failures[sku] ? 'failed' : !hasStock(sku) ? 'incomplete' : !row ? 'notRun' : tuned ? 'optimized' : 'untuned';
+      const params = paramsFor(sku);
       return {
         sku, forecastDays: forecastSpanDays(forecasts[sku] || []), status, row, outdated, failure: running.has(sku) ? undefined : failures[sku],
+        preset: { target: params.serviceLevel, measure: params.serviceMeasure, policy: params.policy, orderQuantity: params.orderQuantity > 0 ? params.orderQuantity : null },
         // "Edited" means: differs from what the file gave. Without file values there is nothing to differ from.
         edited: Object.keys(fileParams).length > 0 && hasOwnValues(sku, sources), spreadBasis: bases[sku],
       };
@@ -868,7 +881,7 @@ export default function App() {
             saving={saving}
             onSave={() => (saved ? void saveInput(null) : setSaveDialogOpen(true))}
             onOpenLibrary={() => setLibraryOpen(true)}
-            onOpenParameters={() => setParametersOpen(true)}
+            onOpenParameters={() => openParameters()}
             busy={busy}
             hasFile={hasFile}
             form={parameterForm(sidebarProduct, sidebarProduct ? 'all' : 'policy')}
@@ -898,7 +911,7 @@ export default function App() {
             <button className="ops-rail-button" type="button" onClick={() => setLibraryOpen(true)} disabled={busy} title={t('inputData')} aria-label={t('inputData')}><FolderOpen size={18} /></button>
             {hasFile && (
               <>
-                <button className="ops-rail-button" type="button" onClick={() => setParametersOpen(true)} title={t('parameterTableTitle')} aria-label={t('parameterTableTitle')}><Table2 size={18} /></button>
+                <button className="ops-rail-button" type="button" onClick={() => openParameters()} title={t('parameterTableTitle')} aria-label={t('parameterTableTitle')}><Table2 size={18} /></button>
                 {(() => {
                   const upToDate = saved !== null && !dirty;
                   const label = upToDate ? t('save') : `${t('save')} · ${t(saved ? 'unsavedChanges' : 'notSaved')}`;
@@ -975,11 +988,6 @@ export default function App() {
                     </>
                   )}
                   {productTab && skus.length === 1 && <span className="inv-crumb is-active" aria-current="page">{productTab}</span>}
-                  {productTab && skus.length > 1 && (
-                    <button type="button" className="inv-crumb inv-crumb-action" onClick={() => setProductParamsOpen(true)} aria-label={t('productParameters')} title={t('productParametersOf', productTab)}>
-                      <SlidersHorizontal size={14} /> <span className="inv-crumb-label">{t('productParameters')}</span>
-                    </button>
-                  )}
                 </nav>
                 <ActionsMenu canExport={hasResults && !busy} exporting={exporting} canReset={!busy} onExport={exportResults} onSaveAs={saved ? () => setSaveDialogOpen(true) : null} onUpdateForecast={askForecastUpdate} onReset={resetAll} t={t} />
               </div>
@@ -1005,7 +1013,7 @@ export default function App() {
           />
           </Suspense>
         ) : (
-          <Overview all={products} products={shown} sort={sort} onSort={sortBy} selected={selected} onToggle={toggleSelected} onToggleAll={toggleAllSelected} filtered={belowTargetShown} onClearFilter={() => setBelowTargetOnly(false)} onOpen={openProduct} onFixStock={() => setParametersOpen(true)} t={t} />
+          <Overview all={products} products={shown} sort={sort} onSort={sortBy} selected={selected} onToggle={toggleSelected} onToggleAll={toggleAllSelected} filtered={belowTargetShown} onClearFilter={() => setBelowTargetOnly(false)} onOpen={openProduct} onFixStock={() => openParameters()} t={t} />
         )}
       </AppShell>
 
@@ -1040,11 +1048,8 @@ export default function App() {
           onClose={() => setLibraryOpen(false)}
         />
       )}
-      {productParamsOpen && productTab && skus.length > 1 && (
-        <ProductParametersDialog product={productTab} form={parameterForm(productTab)} onClose={() => { if (!openOrdersFor) setProductParamsOpen(false); }} t={t} />
-      )}
       {parametersOpen && hasFile && (
-        <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor && !openOrdersFor) setParametersOpen(false); }} closeLabel={t('close')} width={defaults.policy === 'rsq' ? 1320 : 1200}>
+        <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor && !openOrdersFor && !helpTopic) setParametersOpen(false); }} closeLabel={t('close')} width={defaults.policy === 'rsq' ? 1480 : 1380}>
           <div className="inv-param-modal">
             <ParameterTable
               rows={parameterRows}
@@ -1053,6 +1058,10 @@ export default function App() {
               onEditLeadTime={(sku) => setLeadTimeFor({ sku })}
               onEditOpenOrders={setOpenOrdersFor}
               onChange={changeParameter}
+              onDiscard={discardProductChanges}
+              onHelp={setHelpTopic}
+              highlight={parametersFor}
+              reportPersistence={validation?.persistence ?? null}
               onOpen={(sku) => { setParametersOpen(false); openProduct(sku); }}
               onDownload={downloadSheet}
               onUpload={uploadSheet}

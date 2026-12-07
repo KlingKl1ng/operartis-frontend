@@ -628,25 +628,26 @@ export function Sidebar(props: SidebarProps) {
       {props.hasFile && (
       <>
         {/* One policy for the whole input, chosen before its parameters. */}
-        <section>
-          <SectionLabel>
-            {t('policy')}
-            {props.form.onHelp && <InfoButton topic="policy" name={t('policy')} onOpen={props.form.onHelp} t={t} />}
-          </SectionLabel>
-          <select
-            className="ops-select"
-            value={props.policy}
-            aria-label={t('policy')}
-            title={t(props.policy === 'rsq' ? 'policyRsqHint' : 'policyRsSHint')}
-            onChange={(event) => props.onPolicyChange(policyOf(event.target.value))}
-          >
-            {POLICIES.map((policy) => <option key={policy} value={policy}>{t(policy === 'rsq' ? 'policyRsq' : 'policyRsS')}</option>)}
-          </select>
-        </section>
-        {/* Remounted per product so a half-typed number never carries over to another product. */}
-        <section key={product ?? ''}>
+        {/*
+          As in the forecaster: the settings under a thin rule, in a soft box. The policy comes first, as one
+          setting for the whole input, chosen before its parameters. Remounted per product so a half-typed
+          number never carries over to another product.
+        */}
+        <section className="inv-config-section" key={product ?? ''}>
           <SectionLabel>{t('parameters')}</SectionLabel>
-          <ParameterForm {...props.form} />
+          <div className="inv-config-box">
+            <Field label={t('policy')} info={props.form.onHelp ? <InfoButton topic="policy" name={t('policy')} onOpen={props.form.onHelp} t={t} /> : undefined}>
+              <select
+                className="ops-select"
+                value={props.policy}
+                title={t(props.policy === 'rsq' ? 'policyRsqHint' : 'policyRsSHint')}
+                onChange={(event) => props.onPolicyChange(policyOf(event.target.value))}
+              >
+                {POLICIES.map((policy) => <option key={policy} value={policy}>{t(policy === 'rsq' ? 'policyRsq' : 'policyRsS')}</option>)}
+              </select>
+            </Field>
+            <ParameterForm {...props.form} />
+          </div>
         </section>
       </>
       )}

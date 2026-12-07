@@ -20,8 +20,8 @@ describe('the list the overview table shows and the product page steps through',
   });
 
   it('orders by a column, with products without a result at the bottom either way', () => {
-    expect(skus(shownProducts(products, { key: 'alpha', ascending: true }, false))).toBe('ACBDE');
-    expect(skus(shownProducts(products, { key: 'alpha', ascending: false }, false))).toBe('BCADE');
+    expect(skus(shownProducts(products, { key: 'service', ascending: true }, false))).toBe('ACBDE');
+    expect(skus(shownProducts(products, { key: 'service', ascending: false }, false))).toBe('BCADE');
     expect(skus(shownProducts(products, { key: 'sku', ascending: false }, false))).toBe('EDCBA');
   });
 
@@ -29,9 +29,24 @@ describe('the list the overview table shows and the product page steps through',
     expect(skus(shownProducts(products, { key: 'orderToday', ascending: false }, false))).toBe('BCADE');
   });
 
-  it('puts the problem products first when ordered by the target', () => {
-    // Failed, not run, untuned and below target, then by how far above the target.
-    expect(skus(shownProducts(products, { key: 'target', ascending: true }, false))).toBe('EDACB');
+  it('orders by the target from the product furthest below it, with products without a result at the bottom', () => {
+    expect(skus(shownProducts(products, { key: 'target', ascending: true }, false))).toBe('ACBDE');
+    expect(skus(shownProducts(products, { key: 'target', ascending: false }, false))).toBe('BCADE');
+  });
+
+  it('puts the problem products first when ordered by the status', () => {
+    // Failed, not tuned, not run, then the optimized ones.
+    expect(skus(shownProducts(products, { key: 'status', ascending: true }, false))).toBe('EADBC');
+  });
+
+  it('orders by the policy also the products that have no result yet, by the one they are set to', () => {
+    const preset = (policy: 'rsS' | 'rsq') => ({ target: 0.95, measure: 'cycle' as const, policy, orderQuantity: null });
+    const mixed: OverviewProduct[] = [
+      { sku: 'X', forecastDays: 30, status: 'notRun', row: null, preset: preset('rsq') },
+      { sku: 'Y', forecastDays: 30, status: 'optimized', row: row('Y', 0.96, true), preset: preset('rsS') },
+      { sku: 'Z', forecastDays: 30, status: 'notRun', row: null, preset: preset('rsS') },
+    ];
+    expect(skus(shownProducts(mixed, { key: 'policy', ascending: false }, false))).toBe('XYZ');
   });
 
   it('lists only the products below target when that filter is on', () => {

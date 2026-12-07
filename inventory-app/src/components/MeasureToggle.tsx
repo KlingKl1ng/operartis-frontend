@@ -10,16 +10,19 @@ export const MEASURE_HINT: Record<ServiceMeasure, TextKey> = { cycle: 'measureCy
 /**
  * What a service target counts: cycles without a stockout (α_c), days without
  * one (α_p), or demand delivered from stock (β). One choice for all products,
- * set in the sidebar or the parameter table; a product's own in its popup.
- * As a dropdown, in the sidebar, a product's popup and the parameter
- * table: the chosen symbol on a small button, and the three measures with what
- * they count in its list.
+ * set in the sidebar or the parameter table's first row; a product's own in its
+ * row of the table. A small button with the chosen symbol, and the three
+ * measures with what they count in its list.
  */
-export function MeasureDropdown({ value, onChange, up = false, t }: {
+export function MeasureDropdown({ value, onChange, up = false, inherited = false, onReset, t }: {
   value: ServiceMeasure;
   onChange: (measure: ServiceMeasure) => void;
   /** Open the list above the button: for the end of the sidebar, where there is no room below. */
   up?: boolean;
+  /** A product's row that uses the default's measure: shown in grey, as the table's other inherited values. */
+  inherited?: boolean;
+  /** A product's own measure can be given up again: the list ends with the way back to the default. */
+  onReset?: () => void;
   t: Translator;
 }) {
   const [open, setOpen] = useState(false);
@@ -42,7 +45,7 @@ export function MeasureDropdown({ value, onChange, up = false, t }: {
     <span className="inv-measure-dropdown" ref={root}>
       <button
         type="button"
-        className="inv-measure-button"
+        className={`inv-measure-button ${inherited ? 'is-inherited' : ''}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${t('targetMeasure')}: ${MEASURE_SYMBOL[value]}`}
@@ -64,9 +67,14 @@ export function MeasureDropdown({ value, onChange, up = false, t }: {
               onClick={() => { onChange(measure); setOpen(false); }}
             >
               <span>{symbols(t(MEASURE_HINT[measure]))}</span>
-              {measure === value && <Check size={13} aria-hidden="true" />}
+              {measure === value && !inherited && <Check size={13} aria-hidden="true" />}
             </button>
           ))}
+          {onReset && !inherited && (
+            <button type="button" className="inv-measure-reset" onClick={() => { onReset(); setOpen(false); }}>
+              <span>{t('useDefaultValue')}</span>
+            </button>
+          )}
         </span>
       )}
     </span>
