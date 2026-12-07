@@ -685,6 +685,11 @@
                     pareto_xlabel: "Cumulative SKUs (%)",
                     pareto_ylabel: "Cumulative Value (%)",
                     pareto_caption: "Cumulative Value Distribution",
+                    pareto_limit_a: "A Limit",
+                    pareto_limit_b: "B Limit",
+                    pareto_tip_position: "Position",
+                    pareto_tip_top: "Top {n}% of SKUs",
+                    pareto_tip_value: "Value:",
                     legend_stable: "Stable (X)",
                     legend_fluctuating: "Fluctuating (Y)",
                     legend_volatile: "Volatile (Z)",
@@ -900,6 +905,11 @@
                     pareto_xlabel: "SKU tích lũy (%)",
                     pareto_ylabel: "Giá trị tích lũy (%)",
                     pareto_caption: "Phân phối giá trị tích lũy",
+                    pareto_limit_a: "Ngưỡng A",
+                    pareto_limit_b: "Ngưỡng B",
+                    pareto_tip_position: "Vị trí",
+                    pareto_tip_top: "Top {n}% SKU",
+                    pareto_tip_value: "Giá trị:",
                     legend_stable: "Ổn định (X)",
                     legend_fluctuating: "Biến động (Y)",
                     legend_volatile: "Bất định (Z)",
@@ -1111,6 +1121,11 @@
                     pareto_xlabel: "Kumulierte SKUs (%)",
                     pareto_ylabel: "Kumulierter Wert (%)",
                     pareto_caption: "Kumulative Wertverteilung",
+                    pareto_limit_a: "A-Grenze",
+                    pareto_limit_b: "B-Grenze",
+                    pareto_tip_position: "Position",
+                    pareto_tip_top: "Top {n}% der SKUs",
+                    pareto_tip_value: "Wert:",
                     legend_stable: "Stabil (X)",
                     legend_fluctuating: "Schwankend (Y)",
                     legend_volatile: "Volatil (Z)",
@@ -1342,15 +1357,15 @@
                 return (
                     <div className="bg-white/95 dark:bg-slate-800/95 p-3 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl backdrop-blur-sm">
                         <p className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">
-                            Position
+                            {t('dashboard.pareto_tip_position')}
                         </p>
                         <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">
-                            Top {t.format.number(label, 0, 1)}% of SKUs
+                            {t('dashboard.pareto_tip_top', { n: t.format.number(label, 0, 1) })}
                         </p>
                         <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-brand-gold"></div>
                             <span className="text-xs text-slate-600 dark:text-slate-300">
-                                Value: <span className="font-mono font-bold text-slate-900 dark:text-white">{t.format.number(entry.value, 0, 2)}%</span>
+                                {t('dashboard.pareto_tip_value')} <span className="font-mono font-bold text-slate-900 dark:text-white">{t.format.number(entry.value, 0, 2)}%</span>
                             </span>
                         </div>
                     </div>
@@ -2939,8 +2954,8 @@
                                                                 }}
                                                             />
                                                             <Tooltip content={<CustomParetoTooltip t={t} />} cursor={{ stroke: '#64748b', strokeWidth: 1 }} />
-                                                            <ReferenceLine y={abcThresholds.a} stroke="#10b981" strokeDasharray="3 3" label={{ value: 'A Limit', fill: '#10b981', fontSize: 10, position: 'insideTopLeft' }} />
-                                                            <ReferenceLine y={abcThresholds.b} stroke="#3b82f6" strokeDasharray="3 3" label={{ value: 'B Limit', fill: '#3b82f6', fontSize: 10, position: 'insideTopLeft' }} />
+                                                            <ReferenceLine y={abcThresholds.a} stroke="#10b981" strokeDasharray="3 3" label={{ value: t('dashboard.pareto_limit_a'), fill: '#10b981', fontSize: 10, position: 'insideTopLeft' }} />
+                                                            <ReferenceLine y={abcThresholds.b} stroke="#3b82f6" strokeDasharray="3 3" label={{ value: t('dashboard.pareto_limit_b'), fill: '#3b82f6', fontSize: 10, position: 'insideTopLeft' }} />
                                                             <Line type="linear" dataKey="cumA" stroke="#10b981" strokeWidth={3} dot={false} connectNulls={false} isAnimationActive={false} />
                                                             <Line type="linear" dataKey="cumB" stroke="#3b82f6" strokeWidth={3} dot={false} connectNulls={false} isAnimationActive={false} />
                                                             <Line type="linear" dataKey="cumC" stroke="#64748b" strokeWidth={3} dot={false} connectNulls={false} isAnimationActive={false} />
