@@ -624,9 +624,24 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
   /* The page already scrolls: the day table shows all its rows instead of scrolling up and down inside it. */
   .inv-stat-scroll { flex: 0 0 auto; }
   .inv-kpi strong { font-size: 15px; }
-  .inv-playback { flex-wrap: wrap; }
-  .inv-playback input[type='range'] { order: 5; flex-basis: 100%; }
-  .inv-playback-speed { margin-left: auto; padding-left: 0; border-left: 0; }
+  /*
+    The playback bar as a media player: the slider across the top, the day under it, then reload on the left,
+    back · play · step in the middle (play larger) and the speed on the right.
+  */
+  /* The two outer columns are equal, so play sits in the middle of the bar whatever the speed box measures. */
+  .inv-playback { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); grid-template-areas: 'range range range range range' 'day day day day day' 'reload back play step speed'; align-items: center; gap: 4px 8px; padding: 10px 12px 12px; }
+  .inv-pb-reload { justify-self: start; }
+  .inv-playback-speed { justify-self: end; }
+  .inv-playback input[type='range'] { grid-area: range; min-width: 0; margin: 4px 0 0; }
+  .inv-playback-day { grid-area: day; justify-self: center; min-width: 0 !important; text-align: center; }
+  .inv-pb-reload { grid-area: reload; }
+  .inv-pb-back { grid-area: back; }
+  .inv-playback .inv-play { grid-area: play; width: 44px; height: 44px; border-radius: 50%; }
+  .inv-pb-step { grid-area: step; }
+  .inv-playback-speed { grid-area: speed; padding-left: 0; border-left: 0; }
+  /* The select says "2×" on its own; the word stays for screen readers. */
+  .inv-playback-speed span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .inv-playback-speed .ops-select { height: 36px; }
   .inv-map-grid { grid-template-columns: 1fr; }
   .inv-dialog-tabs { grid-template-columns: repeat(2, 1fr); }
   .inv-lib { grid-template-columns: 1fr; }

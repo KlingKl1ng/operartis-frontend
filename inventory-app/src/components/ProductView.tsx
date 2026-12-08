@@ -445,14 +445,15 @@ export function ProductView({ t, dark, result, policy, running, failure, onReloa
       </div>
 
       <div className="inv-playback ops-card">
-        <button className="ops-icon-button" type="button" onClick={onReload} disabled={reloading} title={t('reload')} aria-label={t('reload')}>
+        {/* On a phone the bar is three rows (styles.css): the slider, the day, then the buttons with play in the middle. */}
+        <button className="ops-icon-button inv-pb-reload" type="button" onClick={onReload} disabled={reloading} title={t('reload')} aria-label={t('reload')}>
           <RefreshCw size={15} className={reloading ? 'inv-spin' : ''} />
         </button>
-        <button className="ops-icon-button" type="button" onClick={() => { setCurrentDay(0); setPlaying(false); }} title={t('resetToDay1')} aria-label={t('resetToDay1')}><SkipBack size={15} /></button>
+        <button className="ops-icon-button inv-pb-back" type="button" onClick={() => { setCurrentDay(0); setPlaying(false); }} title={t('resetToDay1')} aria-label={t('resetToDay1')}><SkipBack size={15} /></button>
         <button className="ops-icon-button inv-play" type="button" onClick={() => setPlaying(!playing)} title={t(playing ? 'pause' : 'play')} aria-label={t(playing ? 'pause' : 'play')}>
           {playing ? <Pause size={16} /> : <Play size={16} />}
         </button>
-        <button className="ops-icon-button" type="button" onClick={() => setCurrentDay((value) => Math.min(value + 1, days - 1))} disabled={currentDay >= days - 1} title={t('stepForward')} aria-label={t('stepForward')}><StepForward size={15} /></button>
+        <button className="ops-icon-button inv-pb-step" type="button" onClick={() => setCurrentDay((value) => Math.min(value + 1, days - 1))} disabled={currentDay >= days - 1} title={t('stepForward')} aria-label={t('stepForward')}><StepForward size={15} /></button>
         <input type="range" min={0} max={Math.max(1, days - 1)} value={currentDay} disabled={days < 2} aria-label={t('day')} onChange={(event) => setCurrentDay(parseInt(event.target.value, 10))} />
         {/* As wide as the label gets on the last day (the font is monospaced), so the slider keeps its length while playing. */}
         <span className="inv-playback-day" style={{ minWidth: `${`${t.format.date(day.date)} · ${dayLabel(days - 1, true)} / ${t.format.number(days - decisionDays, 0, 0)}`.length + 1}ch` }}>
