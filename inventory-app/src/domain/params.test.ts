@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS, fileGivenFields, hasOwnValues, leadTimeMean, leadTimeValuesValid, lockedFields, resolveSkuParams, withFileParams } from './params';
 import { batchRequest, exportRequest, simulationRequest } from './requests';
-import type { FileSkuParams, Params, SimResult, TimelineDay } from './types';
+import type { FileSkuParams, OptimizationResult, Params, SimResult, TimelineDay } from './types';
 
 const fromFile: FileSkuParams = { initialStock: 120, leadTime: 21, leadTimeStd: 0, reviewPeriod: 14, moqValue: 25, serviceLevel: 0.9 };
 const forecast = [{ date: '2026-01-01', p50: 10, p90: 13 }];
@@ -114,6 +114,24 @@ describe('requests to the engine', () => {
     expect(body.sku_results.map((item) => item.sku_id)).toEqual(['A']);
     expect(body.sku_results[0]).toMatchObject({ initial_stock: 77, achieved_alpha: 0.9, avg_s_t: 35, avg_S_t: 60, total_days: 2 });
     expect(body.sku_results[0].forecast_data).toEqual([{ date: '2026-01-01', p50: 10, resid_std: 2, horizon_index: 1 }]);
+    // Without a result that says otherwise, the policy is the one in the parameters.
+    expect(body.sku_results[0]).toMatchObject({ policy: 'rsS', order_quantity: null });
+  });
+
+  it('exports the policy and order quantity the result was made with', () => {
+    const day = { day: 0, date: '2026-01-01', p50: 10, p90: 13, s_t: 30, S_t: 50, actualDemand: 9, invAfterDemand: 41, inTransit: 0, inventoryPosition: 41, orderPlaced: null, arrivedQty: 0, stockoutEvent: false, backlog: 0 } as TimelineDay;
+    const body = exportRequest({
+      skus: ['A'],
+      // The sidebar has gone back to (r, s, S) since the run.
+      paramsFor: () => DEFAULT_PARAMS,
+      forecasts: { A: forecast },
+      simResults: { A: { timeline: [day], metrics: null, policy: 'rsq' } },
+      optimizationResults: { A: { policy: 'rsq', orderQuantity: 20, optimalSafetyFactor: 1.1 } as OptimizationResult },
+      sourceJobId: null,
+      filename: null,
+      language: 'en',
+    });
+    expect(body.sku_results[0]).toMatchObject({ policy: 'rsq', order_quantity: 20 });
   });
 });
 

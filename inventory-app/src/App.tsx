@@ -724,7 +724,7 @@ export default function App() {
         ...others(current),
         ...Object.fromEntries(Object.entries(outcome.results)
           .filter(([, result]) => result.timeline)
-          .map(([sku, result]) => [sku, { skuId: result.skuId, timeline: result.timeline!, metrics: result.metrics }])),
+          .map(([sku, result]) => [sku, { skuId: result.skuId, timeline: result.timeline!, metrics: result.metrics, policy: result.policy }])),
       }));
       setFailures((current) => ({ ...others(current), ...outcome.failures }));
       setRanWith((current) => ({ ...others(current), ...Object.fromEntries(Object.keys(outcome.results).map((sku) => [sku, madeWith[sku]])) }));
@@ -761,9 +761,10 @@ export default function App() {
     setReloading(true);
     try {
       // The run uses the safety factor the optimizer found.
-      const result = await simulateTimeline(simulationRequest(sku, forecasts[sku], paramsFor(sku), optimum.optimalSafetyFactor, filename));
+      const params = paramsFor(sku);
+      const result = await simulateTimeline(simulationRequest(sku, forecasts[sku], params, optimum.optimalSafetyFactor, filename));
       if (result.jobId) setLatestJobId(result.jobId);
-      setSimResults((current) => ({ ...current, [sku]: result }));
+      setSimResults((current) => ({ ...current, [sku]: { ...result, policy: params.policy } }));
     } catch (error) {
       failed('reloadFailed', error);
     } finally {

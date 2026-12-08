@@ -17,13 +17,14 @@ function niceStep(raw: number): number {
 /**
  * From zero up to a round number above the highest value of the run. Below zero
  * (a backlog is drawn there) only as much room as the largest backlog needs,
- * with a small minimum so it stays visible.
+ * with a small minimum so it stays visible. An (r, s, q) policy has no
+ * order-up-to level, so `withOrderUpTo` is false there and S is left out.
  */
-export function chartScale(timeline: TimelineDay[]): ChartScale {
+export function chartScale(timeline: TimelineDay[], withOrderUpTo = true): ChartScale {
   let highest = 0;
   let lowest = 0;
   for (const day of timeline) {
-    highest = Math.max(highest, day.S_t, day.s_t, day.invAfterDemand, day.inventoryPosition, day.actualDemand, day.arrivedQty);
+    highest = Math.max(highest, withOrderUpTo ? day.S_t : 0, day.s_t, day.invAfterDemand, day.inventoryPosition, day.actualDemand, day.arrivedQty);
     lowest = Math.min(lowest, day.invAfterDemand, -day.backlog);
   }
   const step = niceStep(Math.max(highest, 1) / 5);

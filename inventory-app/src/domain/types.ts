@@ -234,6 +234,8 @@ export interface SimResult {
   skuId?: string;
   timeline: TimelineDay[];
   metrics: TimelineMetrics | null;
+  /** The policy the run was simulated with: an (r, s, q) run has no order-up-to level to show. */
+  policy?: Policy;
 }
 
 export type OptimizationStatus = 'tuned' | 'target_not_reachable' | 'forecast_too_short';

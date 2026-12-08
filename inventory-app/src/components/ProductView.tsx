@@ -52,10 +52,14 @@ const LEGEND: Array<{ key: SeriesKey; label: TextKey; color: keyof typeof SERIES
   { key: 'backlogNeg', label: 'backlog', color: 'shortage', shape: 'area' },
 ];
 
-/** The simulated days up to "now", with the policy levels of the days still to come shown faintly. */
-function LiveChart({ timeline, currentDay, warmupDays, dark, t }: { timeline: TimelineDay[]; currentDay: number; warmupDays: number; dark: boolean; t: Translator }) {
+/**
+ * The simulated days up to "now", with the policy levels of the days still to come shown faintly.
+ * `fixedLot`: an (r, s, q) run. It orders q and has no level S to order up to, so that line is left out.
+ */
+function LiveChart({ timeline, currentDay, warmupDays, fixedLot, dark, t }: { timeline: TimelineDay[]; currentDay: number; warmupDays: number; fixedLot: boolean; dark: boolean; t: Translator }) {
   const [picked, setPicked] = useState<Set<SeriesKey>>(new Set());
   const colors = dark ? SERIES.dark : SERIES.light;
+  const legend = fixedLot ? LEGEND.filter((item) => item.key !== 'S_t') : LEGEND;
   const shown = (key: SeriesKey) => picked.size === 0 || picked.has(key);
   const opacity = (key: SeriesKey, normal = 1) => (shown(key) ? normal : 0.12);
 
@@ -76,7 +80,7 @@ function LiveChart({ timeline, currentDay, warmupDays, dark, t }: { timeline: Ti
   } : { date: day.date, s_t_future: day.s_t, S_t_future: day.S_t })), [timeline, currentDay, warmupDays]);
 
   // From the whole run, not the days played so far: the lines must not move during playback.
-  const scale = useMemo(() => chartScale(timeline), [timeline]);
+  const scale = useMemo(() => chartScale(timeline, !fixedLot), [timeline, fixedLot]);
 
   const toggle = (key: SeriesKey) => setPicked((current) => {
     const next = new Set(current);
@@ -88,7 +92,7 @@ function LiveChart({ timeline, currentDay, warmupDays, dark, t }: { timeline: Ti
   return (
     <div className="inv-chart">
       <div className="inv-legend" role="group" aria-label={t('inventorySimulation')}>
-        {LEGEND.map((item) => (
+        {legend.map((item) => (
           <button key={item.key} type="button" className={picked.has(item.key) ? 'is-picked' : picked.size ? 'is-faded' : ''} aria-pressed={picked.has(item.key)} onClick={() => toggle(item.key)}>
             <i className={`inv-swatch is-${item.shape}`} style={{ color: colors[item.color] }} aria-hidden="true" />
             {t(item.label)}
@@ -149,11 +153,11 @@ function LiveChart({ timeline, currentDay, warmupDays, dark, t }: { timeline: Ti
                 );
               }}
             />
-            <Line type="stepAfter" dataKey="S_t_future" stroke={colors.S_t} strokeWidth={1} strokeDasharray="4 4" strokeOpacity={opacity('S_t', 0.35)} dot={false} legendType="none" isAnimationActive={false} />
+            {!fixedLot && <Line type="stepAfter" dataKey="S_t_future" stroke={colors.S_t} strokeWidth={1} strokeDasharray="4 4" strokeOpacity={opacity('S_t', 0.35)} dot={false} legendType="none" isAnimationActive={false} />}
             <Line type="stepAfter" dataKey="s_t_future" stroke={colors.s_t} strokeWidth={1} strokeDasharray="4 4" strokeOpacity={opacity('s_t', 0.35)} dot={false} legendType="none" isAnimationActive={false} />
             <Bar dataKey="demand" fill={colors.demand} fillOpacity={opacity('demand', 0.55)} barSize={4} radius={[2, 2, 0, 0]} name={t('demand')} isAnimationActive={false} />
             <Bar dataKey="arrival" fill={colors.arrival} fillOpacity={opacity('arrival', 0.9)} barSize={6} radius={[2, 2, 0, 0]} name={t('orderArrival')} isAnimationActive={false} />
-            <Line type="stepAfter" dataKey="S_t" stroke={colors.S_t} strokeWidth={2} strokeDasharray="6 4" strokeOpacity={opacity('S_t')} dot={false} name={t('targetSt')} isAnimationActive={false} />
+            {!fixedLot && <Line type="stepAfter" dataKey="S_t" stroke={colors.S_t} strokeWidth={2} strokeDasharray="6 4" strokeOpacity={opacity('S_t')} dot={false} name={t('targetSt')} isAnimationActive={false} />}
             <Line type="stepAfter" dataKey="s_t" stroke={colors.s_t} strokeWidth={2} strokeDasharray="2 3" strokeOpacity={opacity('s_t')} dot={false} name={t('reorderSt')} isAnimationActive={false} />
             <Line type="stepAfter" dataKey="inventoryPosition" stroke={colors.inventoryPosition} strokeWidth={2} strokeDasharray="10 4" strokeOpacity={opacity('inventoryPosition')} dot={false} name={t('invPosition')} isAnimationActive={false} />
             <Area type="stepAfter" dataKey="inventory" stroke={colors.inventory} strokeWidth={2.5} strokeOpacity={opacity('inventory')} fill="url(#inv-on-hand-fill)" fillOpacity={shown('inventory') ? 1 : 0} dot={false} name={t('onHand')} isAnimationActive={false} />
@@ -210,8 +214,8 @@ function DayTiles({ day, t }: { day: TimelineDay; t: Translator }) {
 const COLUMN_WIDTH = 92;
 const LABEL_WIDTH = 168;
 
-/** Every day of the run as a column; the current day stays in view. */
-function StatTable({ timeline, currentDay, warmupDays, t }: { timeline: TimelineDay[]; currentDay: number; warmupDays: number; t: Translator }) {
+/** Every day of the run as a column; the current day stays in view. An (r, s, q) run (`fixedLot`) has no order-up-to row. */
+function StatTable({ timeline, currentDay, warmupDays, fixedLot, t }: { timeline: TimelineDay[]; currentDay: number; warmupDays: number; fixedLot: boolean; t: Translator }) {
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = scroller.current;
@@ -224,7 +228,7 @@ function StatTable({ timeline, currentDay, warmupDays, t }: { timeline: Timeline
   const positive = (value: number) => (value > 0 ? whole(value) : '—');
   const rows: Array<{ label: TextKey; cell: (day: TimelineDay) => string; flag?: (day: TimelineDay) => string }> = [
     { label: 'reorderPoint', cell: (day) => whole(day.s_t) },
-    { label: 'orderUpTo', cell: (day) => whole(day.S_t) },
+    ...(fixedLot ? [] : [{ label: 'orderUpTo' as const, cell: (day: TimelineDay) => whole(day.S_t) }]),
     { label: 'demand', cell: (day) => whole(day.actualDemand) },
     { label: 'orderPlaced', cell: (day) => (day.orderPlaced ? whole(day.orderPlaced.qty ?? day.orderPlaced.quantity) : '—'), flag: (day) => (day.orderPlaced ? 'is-good' : '') },
     { label: 'arrivedOrders', cell: (day) => positive(day.arrivedQty), flag: (day) => (day.arrivedQty > 0 ? 'is-good' : '') },
@@ -393,6 +397,8 @@ export function ProductView({ t, dark, result, policy, running, failure, onReloa
     !total && decisionDays && index === 0 ? t('today') : `${t('day')} ${t.format.number(index + 1 - decisionDays, 0, 0)}`
   );
   const metrics = result?.metrics;
+  // The policy of the run on screen; a result from before the run carried it falls back to the optimizer's.
+  const fixedLot = (result?.policy ?? policy?.policy) === 'rsq';
   // Days at the start that Alpha and Beta leave out.
   const warmupDays = metrics?.warmup_days ?? 0;
   const share = (label: string, value: number | null | undefined) => (value == null ? null : (
@@ -426,8 +432,8 @@ export function ProductView({ t, dark, result, policy, running, failure, onReloa
         {/* The day the playback bar points at. */}
         <DayTiles day={day} t={t} />
         {view === 'chart'
-          ? <LiveChart timeline={timeline} currentDay={currentDay} warmupDays={warmupDays} dark={dark} t={t} />
-          : <StatTable timeline={timeline} currentDay={currentDay} warmupDays={warmupDays} t={t} />}
+          ? <LiveChart timeline={timeline} currentDay={currentDay} warmupDays={warmupDays} fixedLot={fixedLot} dark={dark} t={t} />
+          : <StatTable timeline={timeline} currentDay={currentDay} warmupDays={warmupDays} fixedLot={fixedLot} t={t} />}
       </div>
 
       <div className="inv-playback ops-card">

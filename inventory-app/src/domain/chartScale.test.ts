@@ -14,6 +14,11 @@ describe('chartScale', () => {
     expect(scale.ticks).toEqual([0, 200, 400, 600]);
   });
 
+  it('leaves the order-up-to level out for a policy that has none', () => {
+    const scale = chartScale([day({ s_t: 280, S_t: 560 }), day({ inventoryPosition: 390 })], false);
+    expect(scale.domain).toEqual([0, 400]);
+  });
+
   it('gives a small backlog a thin band below zero instead of a whole step', () => {
     const scale = chartScale([day({ S_t: 560 }), day({ backlog: 5 })]);
     expect(scale.domain).toEqual([-48, 600]);
