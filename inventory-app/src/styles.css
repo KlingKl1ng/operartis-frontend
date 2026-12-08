@@ -448,10 +448,15 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 
 /* ---------- One product ---------- */
 
-.inv-product { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; }
+/* Fills the page, and is never shorter than its cards need: a short screen scrolls instead of squeezing the chart away. */
+.inv-product { display: flex; flex: 1 0 auto; flex-direction: column; gap: 8px; }
 /* The run's figures sit in the card heading, between the title and the Chart/Table switch. */
-.inv-run-metrics { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 2px 16px; min-width: 0; margin-left: 8px; }
+/* At the right end, in a soft box like the sidebar's settings, so they read as one group apart from the title. */
+.inv-run-metrics { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 2px 16px; min-width: 0; margin-left: auto; padding: 5px 12px; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--bg-soft); }
+.dark .inv-run-metrics { background: rgba(30, 41, 59, 0.5); }
 .inv-run-metrics > div { display: flex; align-items: baseline; gap: 5px; }
+/* The colon belongs to the one-line form only; a phone stacks the label over the value. */
+.inv-run-metrics > div > span::after { content: ':'; }
 .inv-run-metrics span { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .inv-run-metrics strong { display: flex; align-items: center; color: var(--text); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
 .inv-policy { display: grid; flex: 0 0 auto; gap: 10px; padding: 10px 14px; }
@@ -460,7 +465,6 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-policy-note { color: var(--warn); font-size: 11px; }
 .inv-policy-basis { margin-left: auto; color: var(--muted); font-size: 11px; }
 /* What to order now: the one exact figure of the card, set apart from the averages below it. */
-.inv-run-label { padding: 2px 8px; border-radius: 999px; background: var(--surface-muted); color: var(--text-soft); font-size: 10px; font-style: normal; font-weight: 700; white-space: nowrap; }
 .inv-policy-head strong { display: inline-flex; align-items: center; gap: 6px; color: var(--good); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 .inv-policy dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
 .inv-policy dl > div { display: grid; gap: 2px; min-width: 0; }
@@ -487,14 +491,20 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-tile.is-arrival strong { color: var(--good); }
 .inv-tile.is-below strong { color: var(--warn); }
 
-.inv-run-card { display: flex; flex: 1; flex-direction: column; min-height: 260px; overflow: hidden; }
+.inv-run-card { display: flex; flex: 1 0 auto; flex-direction: column; overflow: hidden; }
 .inv-run-card-head { display: flex; flex: 0 0 auto; align-items: center; gap: 6px 10px; padding: 8px 12px; border-bottom: 1px solid var(--border-soft); }
 .inv-run-card-head h3 { flex: 0 0 auto; margin: 0; color: var(--text); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.inv-run-card-head .ops-segmented { flex: 0 0 auto; margin-left: auto; }
-.inv-run-card-head .ops-segmented button { min-height: 28px; padding: 0 12px; font-size: 11px; }
+/* The view picker inside the title: it reads as part of the title, in gold, with a chevron. */
+.inv-run-view { display: inline-block; height: 26px; margin: 0 4px; padding: 0 24px 0 8px; border: 1px solid var(--brand-gold-line); border-radius: 6px; background: var(--brand-gold-tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23d97706' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center; color: var(--brand-gold-text); font: inherit; letter-spacing: inherit; text-transform: uppercase; vertical-align: middle; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.inv-run-view:hover { border-color: var(--brand-gold); }
+.inv-run-view:focus-visible { outline: 2px solid var(--brand-gold-line); outline-offset: 1px; }
+.inv-run-view option { background: var(--surface); color: var(--text); text-transform: none; }
+.inv-run-card-head h3 > .inv-run-view:first-child { margin-left: 0; }
 
-.inv-chart { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 8px 12px 12px; }
-.inv-chart-plot { flex: 1; min-height: 0; }
+.inv-chart { display: flex; flex: 1 0 auto; flex-direction: column; padding: 8px 12px 12px; }
+/* At least 220px tall, more where there is room. The chart is laid over the box so that it always has a height to fill. */
+.inv-chart-plot { position: relative; flex: 1 0 220px; }
+.inv-chart-plot > .recharts-responsive-container { position: absolute; inset: 0; }
 .inv-legend { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 4px 2px; padding-bottom: 4px; }
 .inv-legend button, .inv-legend-note { display: inline-flex; align-items: center; gap: 5px; padding: 3px 6px; border: 1px solid transparent; border-radius: 99px; background: transparent; color: var(--text-soft); font-size: 11px; font-weight: 500; }
 .inv-legend button { cursor: pointer; }
@@ -516,7 +526,7 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-tooltip-alert { color: var(--bad) !important; font-weight: 700; }
 .inv-tooltip-note { font-style: italic; }
 
-.inv-stat-scroll { flex: 1; min-height: 0; overflow: auto; }
+.inv-stat-scroll { flex: 1 0 220px; overflow: auto; }
 .inv-stat-table { border-collapse: separate; border-spacing: 0; font-size: 12px; }
 .inv-stat-table th, .inv-stat-table td { min-width: 92px; padding: 8px 10px; border-right: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); text-align: center; white-space: nowrap; }
 .inv-stat-table thead th { position: sticky; top: 0; z-index: 2; background: var(--bg-soft); color: var(--muted-2); font-family: var(--font-mono); font-size: 10px; font-weight: 600; }
@@ -570,9 +580,49 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
   .inv-crumb-select { flex: 1 1 96px; min-width: 96px; }
   .inv-walk { margin-left: 0; }
   .inv-kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /*
+    The overview on a phone: the table is too wide for the screen, so each product becomes a two-line row.
+    Line 1: tick, name, service level reached, status. Line 2: target, policy, what to order today.
+    The headings stay as a strip of sort buttons that scrolls sideways.
+  */
+  .ops-main > .inv-overview .inv-overview-count { flex-basis: 100%; margin-left: 0; }
+  .inv-summary, .inv-summary thead, .inv-summary tbody { display: block; }
+  .inv-summary thead { position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--border); background: var(--bg-soft); }
+  .dark .inv-summary thead { background: var(--surface-muted); }
+  .inv-summary thead tr { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 8px 12px; scrollbar-width: none; }
+  .inv-summary thead tr::-webkit-scrollbar { display: none; }
+  .inv-summary thead th { position: static; flex: 0 0 auto; border-bottom: 0; background: transparent; }
+  .inv-summary th.inv-cell-check { display: flex; align-items: center; width: 30px; padding: 0; }
+  .inv-summary thead th button { padding: 5px 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); }
+  .inv-summary thead th[aria-sort='ascending'] button, .inv-summary thead th[aria-sort='descending'] button { border-color: var(--brand-gold-line); background: var(--brand-gold-tint); }
+  .inv-summary thead th.is-wrap button > span:first-child { min-width: 0; max-width: none; white-space: nowrap; }
+  .inv-summary tbody tr { display: grid; grid-template-columns: 28px auto minmax(0, 1fr) auto auto; grid-template-areas: 'check name name service status' 'check target policy order order'; align-items: center; gap: 4px 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-soft); }
+  .inv-summary td { min-width: 0; padding: 0; border-bottom: 0; }
+  .inv-summary td.inv-cell-check { display: flex; grid-area: check; align-items: center; align-self: stretch; width: auto; padding: 0; }
+  .inv-summary td.inv-cell-name { grid-area: name; }
+  .inv-summary td.inv-cell-service { grid-area: service; }
+  .inv-summary td.inv-cell-status { grid-area: status; }
+  .inv-summary td.inv-cell-target { grid-area: target; }
+  .inv-summary td.inv-cell-policy { grid-area: policy; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inv-summary td.inv-cell-policy:not(:empty)::before { content: '·'; margin-right: 8px; color: var(--muted-2); }
+  .inv-summary td.inv-cell-order { grid-area: order; font-size: 12px; white-space: nowrap; }
+  .inv-summary .inv-order-today::before { content: attr(data-label); margin-right: 6px; color: var(--muted); font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  /* Before a result there is nothing to show in these two places; a failed run says why on a line of its own. */
+  .inv-summary td.inv-cell-none { display: none; }
+  .inv-summary td.inv-cell-empty { grid-row: 3; grid-column: 2 / -1; text-align: left; }
   .inv-policy dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* What the averages are of goes under the status, on the left, instead of wrapping to the right edge. */
+  .inv-policy-basis { flex-basis: 100%; margin-left: 0; }
+  /* Title and Chart/Table share the first row; the run's figures follow as one row, label over value. */
   .inv-run-card-head { flex-wrap: wrap; }
-  .inv-run-metrics { flex-basis: 100%; order: 3; margin-left: 0; }
+  .inv-run-card-head h3 { flex: 1 1 0; min-width: 0; letter-spacing: 0.02em; }
+  .inv-run-metrics { flex: 1 1 100%; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; order: 3; gap: 8px; margin-left: 0; }
+  .inv-run-metrics > div { flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+  .inv-run-metrics > div > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .inv-run-metrics > div > span::after { content: none; }
+  .inv-run-metrics strong { font-size: 13px; }
+  /* The page already scrolls: the day table shows all its rows instead of scrolling up and down inside it. */
+  .inv-stat-scroll { flex: 0 0 auto; }
   .inv-kpi strong { font-size: 15px; }
   .inv-playback { flex-wrap: wrap; }
   .inv-playback input[type='range'] { order: 5; flex-basis: 100%; }

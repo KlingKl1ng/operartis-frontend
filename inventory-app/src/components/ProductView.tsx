@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Area, Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CircleCheck, Pause, Play, RefreshCw, SkipBack, StepForward, TriangleAlert } from 'lucide-react';
-import { Segmented } from '../../../app-shared/ui';
 import { bandLabelFit, chartScale } from '../domain/chartScale';
 import { FEW_CYCLES, MEASURE_SYMBOL, MONTE_CARLO_RUNS } from '../domain/params';
 import { targetReached } from '../domain/summary';
@@ -91,7 +90,7 @@ function LiveChart({ timeline, currentDay, warmupDays, fixedLot, dark, t }: { ti
 
   return (
     <div className="inv-chart">
-      <div className="inv-legend" role="group" aria-label={t('inventorySimulation')}>
+      <div className="inv-legend" role="group" aria-label={t('runTitle', t('viewSimulation'))}>
         {legend.map((item) => (
           <button key={item.key} type="button" className={picked.has(item.key) ? 'is-picked' : picked.size ? 'is-faded' : ''} aria-pressed={picked.has(item.key)} onClick={() => toggle(item.key)}>
             <i className={`inv-swatch is-${item.shape}`} style={{ color: colors[item.color] }} aria-hidden="true" />
@@ -397,13 +396,15 @@ export function ProductView({ t, dark, result, policy, running, failure, onReloa
     !total && decisionDays && index === 0 ? t('today') : `${t('day')} ${t.format.number(index + 1 - decisionDays, 0, 0)}`
   );
   const metrics = result?.metrics;
+  // The card title around the view picker; where the picker sits ({0}) depends on the language.
+  const [titleBefore, titleAfter = ''] = t('runTitle').split('{0}');
   // The policy of the run on screen; a result from before the run carried it falls back to the optimizer's.
   const fixedLot = (result?.policy ?? policy?.policy) === 'rsq';
   // Days at the start that Alpha and Beta leave out.
   const warmupDays = metrics?.warmup_days ?? 0;
   const share = (label: string, value: number | null | undefined) => (value == null ? null : (
     <div key={label}>
-      <span>{upper(label)}:</span>
+      <span>{upper(label)}</span>
       <strong>{t.format.fixed(value * 100, 1)}%</strong>
     </div>
   ));
@@ -415,19 +416,26 @@ export function ProductView({ t, dark, result, policy, running, failure, onReloa
       {/* Everything in this card describes the one simulated run that is played back. */}
       <div className="inv-run-card ops-card">
         <div className="inv-run-card-head">
-          <h3>{t(view === 'chart' ? 'inventorySimulation' : 'inventorySimulationStats')}</h3>
+          {/* Named as a single run, so that its figures are not read as the averages in the policy card above. */}
+          {/* The view is picked in the title itself: "Single Inventory [Simulation ▾]", with the chart as Simulation and the day table as Stats. */}
+          {/* Named after the chosen view only; read from its content, the heading would name both options. */}
+          <h3 aria-label={t('runTitle', t(view === 'chart' ? 'viewSimulation' : 'viewStats'))}>
+            {titleBefore}
+            <select className="inv-run-view" value={view} onChange={(event) => setView(event.target.value === 'table' ? 'table' : 'chart')} aria-label={t('view')}>
+              <option value="chart">{t('viewSimulation')}</option>
+              <option value="table">{t('viewStats')}</option>
+            </select>
+            {titleAfter}
+          </h3>
           {metrics && (
             <div className="inv-run-metrics" title={metrics.warmup_days == null ? t('thisRunHint') : `${t('thisRunHint')}. ${t('warmupExcluded', metrics.warmup_days)}`}>
               {/* Figures of this run after the warm-up, counted as the optimizer and the policy card count them: per replenishment cycle, per day, per unit of demand. */}
-              {/* Named as one run, so that they are not read as the averages in the policy card above. */}
-              <em className="inv-run-label">{t('oneRunLabel')}</em>
               {share(MEASURE_SYMBOL.cycle, metrics.alpha_cycle)}
               {share(MEASURE_SYMBOL.period, metrics.alpha_steady)}
               {share(MEASURE_SYMBOL.fill, metrics.beta_steady)}
-              <div><span>{t('avgInv')}:</span><strong>{t.format.number(metrics.avgInventory, 0, 0)}</strong></div>
+              <div><span>{t('avgInv')}</span><strong>{t.format.number(metrics.avgInventory, 0, 0)}</strong></div>
             </div>
           )}
-          <Segmented value={view} onChange={setView} options={[{ value: 'chart', label: t('chart') }, { value: 'table', label: t('table') }]} ariaLabel={t('view')} />
         </div>
         {/* The day the playback bar points at. */}
         <DayTiles day={day} t={t} />

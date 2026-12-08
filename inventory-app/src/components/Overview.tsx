@@ -177,7 +177,7 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
 
   /** The policy's name with what it does in the tooltip; for (r, s, q) also its q, or that the order interval sets it. */
   const policyCell = (policy: Policy, quantity: number | null, auto: string) => (
-    <td title={policy === 'rsq' ? `${t('policyRsqHint')}. q = ${quantity == null ? auto : t.format.number(quantity, 0, 0)}` : t('policyRsSHint')}>
+    <td className="inv-cell-policy" title={policy === 'rsq' ? `${t('policyRsqHint')}. q = ${quantity == null ? auto : t.format.number(quantity, 0, 0)}` : t('policyRsSHint')}>
       <span className="inv-policy-cell">{t(policy === 'rsq' ? 'policyRsq' : 'policyRsS')}</span>
     </td>
   );
@@ -215,7 +215,8 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
         </span>
       </div>
       <div className="inv-table-scroll ops-scroller">
-        <table className="inv-table">
+        {/* On a phone the rows of this table are laid out as a list (inv-summary in styles.css): the cells carry classes for that. */}
+        <table className="inv-table inv-summary">
           <thead>
             <tr>
               <th className="inv-cell-check">
@@ -236,7 +237,7 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                 <td className="inv-cell-check" onClick={(event) => { event.stopPropagation(); onToggle(sku); }}>
                   <input className="inv-check" type="checkbox" checked={ticked.has(sku)} onChange={() => undefined} aria-label={t('selectProduct', sku)} />
                 </td>
-                <td>
+                <td className="inv-cell-name">
                   <div className="inv-cell-sku">
                     <button type="button" title={`${sku} · ${t.format.number(forecastDays, 0, 0)} ${t('days')}`} onClick={(event) => { event.stopPropagation(); onOpen(sku); }}>{sku}</button>
                     {outdated && <span className="inv-outdated" title={t('outdatedRow')} aria-label={t('outdatedRow')}><History size={12} /></span>}
@@ -262,20 +263,21 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                 {row ? (
                   <>
                     {/* The target the result was tuned for; whether it is reached is in the service level column. */}
-                    <td><span className="inv-target">{upper(targetText(row))}</span></td>
+                    <td className="inv-cell-target"><span className="inv-target">{upper(targetText(row))}</span></td>
                     {/* The policy the result was made with. */}
                     {policyCell(row.policy, row.orderQuantity, '—')}
                     {/* What to do now: exact, unlike the simulated figures after it. */}
-                    <td className="is-number" title={row.decision ? decisionReason(row.decision, t) : undefined}>
+                    <td className="is-number inv-cell-order" title={row.decision ? decisionReason(row.decision, t) : undefined}>
                       {row.orderToday === undefined ? '—' : row.orderToday > 0
-                        ? <strong className="inv-order-today">{t.format.number(row.orderToday, 0, 0)}</strong>
+                        // The label is shown in front of the number where there is no column heading above it (phones).
+                        ? <strong className="inv-order-today" data-label={t('orderTodayCol')}>{t.format.number(row.orderToday, 0, 0)}</strong>
                         : <span className="inv-status inv-no-order">{t('noOrder')}</span>}
                     </td>
                     {/*
                       The service reached, in the measure the target counts: green when it reaches the target, red when
                       it stays below. The other measures are on the product's page.
                     */}
-                    <td className="is-number">
+                    <td className="is-number inv-cell-service">
                       <span className={`inv-service is-${targetLevel(row)}`} title={standing(row, status)}>
                         <span>{upper(`${MEASURE_SYMBOL[row.measure]} = ${t.format.fixed(rowService(row) * 100, 1)}%`)}</span>
                         <span className="inv-sr-only">{standing(row, status)}</span>
@@ -285,8 +287,8 @@ export function Overview({ all: allProducts, products, sort, onSort, selected, o
                 ) : (
                   <>
                     {/* Before a result: the target and policy the product is set to run with. */}
-                    <td>{preset && <span className="inv-target">{upper(targetText(preset))}</span>}</td>
-                    {preset ? policyCell(preset.policy, preset.orderQuantity, t('orderQuantityAuto')) : <td />}
+                    <td className="inv-cell-target">{preset && <span className="inv-target">{upper(targetText(preset))}</span>}</td>
+                    {preset ? policyCell(preset.policy, preset.orderQuantity, t('orderQuantityAuto')) : <td className="inv-cell-policy" />}
                     {/* No result yet: a dash under each figure, or why the run failed across both. */}
                     {failure ? (
                       <td className="inv-cell-empty" colSpan={2}>{failure}</td>
