@@ -2,13 +2,15 @@
 // what is on the page becomes a saved input and the other way round.
 import type { SpreadBasis } from './forecastRun';
 import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS, policyOf, serviceMeasureOf } from './params';
-import { ownParams, toLibraryParameters, type OwnState } from './parameterSheet';
+import { ownParams, toLibraryParameters, toProductParameters, type OwnState } from './parameterSheet';
 import { mapOrderDecision, type ApiLeadTimeConfig, type ApiOpenOrder, type ApiOrderDecision } from './requests';
 import type { ForecastPoint, LeadTimeConfig, OptimizationResult, OptimizationStatus, Params, Policy, ServiceMeasure } from './types';
 
 // ---------- Shapes of the server ----------
 
 export interface LibraryParameters {
+  /** A product's own policy; the input's policy applies to the products without one. */
+  policy?: Policy;
   initial_stock?: number;
   lead_time_config?: Partial<ApiLeadTimeConfig>;
   min_order_qty?: number;
@@ -158,19 +160,21 @@ const persistence = (params: Partial<Params>) => (
   params.errorPersistence == null ? {} : { error_persistence: Math.min(Math.max(Number(params.errorPersistence) || 0, 0), 0.95) }
 );
 
-const parametersOf = (params: Partial<Params>, policy: Policy): LibraryParameters => ({ ...toLibraryParameters(params, policy), ...persistence(params) });
+/** The values for all products; a product's own (with its own policy, if it has one). */
+const defaultsOf = (params: Params): LibraryParameters => ({ ...toLibraryParameters(params), ...persistence(params) });
+const parametersOf = (own: Partial<Params>): LibraryParameters => ({ ...toProductParameters(own), ...persistence(own) });
 
 /** The input on the page as the library stores it. */
 export function toLibraryInput(page: PageInput): LibraryInput {
   return {
     policy: page.defaults.policy,
     source: page.source,
-    defaults: parametersOf(page.defaults, page.defaults.policy),
+    defaults: defaultsOf(page.defaults),
     products: page.skus.map((sku) => ({
       sku_id: sku,
       forecast: page.grouped[sku] || [],
       ...(page.bases[sku] ? { spread_basis: page.bases[sku] } : {}),
-      parameters: parametersOf(ownParams(sku, page.own), page.defaults.policy),
+      parameters: parametersOf(ownParams(sku, page.own)),
     })),
   };
 }
@@ -181,7 +185,7 @@ export function toLibraryInput(page: PageInput): LibraryInput {
  */
 export function parametersSignature(page: Pick<PageInput, 'skus' | 'defaults' | 'own'>): string {
   const { policy } = page.defaults;
-  return JSON.stringify([policy, parametersOf(page.defaults, policy), page.skus.map((sku) => [sku, parametersOf(ownParams(sku, page.own), policy)])]);
+  return JSON.stringify([policy, defaultsOf(page.defaults), page.skus.map((sku) => [sku, parametersOf(ownParams(sku, page.own))])]);
 }
 
 function fromApiLeadTime(config: Partial<ApiLeadTimeConfig>): LeadTimeConfig {
@@ -199,6 +203,7 @@ function fromApiLeadTime(config: Partial<ApiLeadTimeConfig>): LeadTimeConfig {
 
 function fromLibraryParameters(parameters: LibraryParameters): Partial<Params> {
   const own: Partial<Params> = {};
+  if (parameters.policy) own.policy = policyOf(parameters.policy);
   if (parameters.initial_stock != null) own.initialStock = parameters.initial_stock;
   if (parameters.lead_time_config) own.leadTimeConfig = fromApiLeadTime(parameters.lead_time_config);
   if (parameters.min_order_qty != null) own.moqValue = parameters.min_order_qty;

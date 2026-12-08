@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applySheet, ownParams, setOwn, sheetRequest, type OwnState, type SheetRead } from './parameterSheet';
+import { applySheet, applyToTicked, ownParams, setOwn, sheetRequest, sidebarValues, type OwnState, type SheetRead } from './parameterSheet';
 import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS, resolveSkuParams } from './params';
 import type { FileSkuParams } from './types';
 
@@ -125,5 +125,45 @@ describe('backorders in the sheet', () => {
     // A sheet has no column for open orders, so reading one back leaves them alone.
     const { state: next } = applySheet(start, read({ B: { backorders: 3 } }), () => DEFAULT_LEAD_TIME);
     expect(ownParams('B', next).openOrders).toEqual([{ quantity: 5, arrivalDate: '2026-12-09' }]);
+  });
+});
+
+describe('applyToTicked', () => {
+  const skus = ['A', 'B', 'C'];
+  const own = (): OwnState => ({ overrides: { A: { serviceLevel: 0.9 }, C: { serviceLevel: 0.97, orderInterval: 3 } }, file: {} });
+
+  it('gives each ticked product the value as its own and leaves the others alone', () => {
+    const { state: next, defaults } = applyToTicked(own(), DEFAULT_PARAMS, skus, ['A', 'B'], { serviceLevel: 0.99 });
+    expect(defaults).toBe(DEFAULT_PARAMS);
+    expect(next.overrides.A.serviceLevel).toBe(0.99);
+    expect(next.overrides.B.serviceLevel).toBe(0.99);
+    expect(next.overrides.C).toEqual({ serviceLevel: 0.97, orderInterval: 3 });
+  });
+
+  it('with every product ticked sets the value for all and drops their own values of it', () => {
+    const { state: next, defaults } = applyToTicked(own(), DEFAULT_PARAMS, skus, ['C', 'B', 'A'], { serviceLevel: 0.99 });
+    expect(defaults.serviceLevel).toBe(0.99);
+    expect(next.overrides.A.serviceLevel).toBeUndefined();
+    expect(next.overrides.C).toEqual({ orderInterval: 3 });
+    const sources = { defaults, overrides: next.overrides, file: next.file };
+    expect(skus.map((sku) => resolveSkuParams(sku, sources).serviceLevel)).toEqual([0.99, 0.99, 0.99]);
+  });
+
+  it('changes nothing with no product ticked', () => {
+    const { state: next, defaults } = applyToTicked(own(), DEFAULT_PARAMS, skus, [], { serviceLevel: 0.99 });
+    expect(next).toEqual(own());
+    expect(defaults).toBe(DEFAULT_PARAMS);
+  });
+});
+
+describe('sidebarValues', () => {
+  it('shows the first ticked product and says which settings differ', () => {
+    const a = { ...DEFAULT_PARAMS, serviceLevel: 0.9 };
+    const b = { ...DEFAULT_PARAMS, serviceLevel: 0.95 };
+    const { params, mixed } = sidebarValues([a, b], DEFAULT_PARAMS);
+    expect(params).toBe(a);
+    expect(mixed.serviceLevel).toBe(true);
+    expect(mixed.reviewPeriod).toBe(false);
+    expect(sidebarValues([], DEFAULT_PARAMS).params).toBe(DEFAULT_PARAMS);
   });
 });

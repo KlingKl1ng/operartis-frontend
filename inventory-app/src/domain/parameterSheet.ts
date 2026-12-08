@@ -12,7 +12,7 @@ export interface OwnState {
 }
 
 /** The parameters that can be given per product in the table and in the sheet. */
-export type OwnKey = 'initialStock' | 'openOrders' | 'backorders' | 'leadTimeConfig' | 'moqValue' | 'orderQuantity' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel' | 'serviceMeasure';
+export type OwnKey = 'policy' | 'initialStock' | 'openOrders' | 'backorders' | 'leadTimeConfig' | 'moqValue' | 'orderQuantity' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel' | 'serviceMeasure';
 
 const fixedLeadTime = (days: number, base: LeadTimeConfig = DEFAULT_LEAD_TIME): LeadTimeConfig => ({ ...base, type: 'deterministic', deterministicValue: days });
 
@@ -56,6 +56,38 @@ export function setOwn<K extends OwnKey>(state: OwnState, sku: string, key: K, v
   return { overrides, file: { ...state.file, [sku]: { ...row, [field]: null } } };
 }
 
+// ---------- The sidebar: settings for the products ticked in the overview ----------
+
+/** The settings in the sidebar, the policy first. On the overview they apply to the ticked products. */
+export const SIDEBAR_KEYS = ['policy', 'reviewPeriod', 'orderInterval', 'errorPersistence', 'serviceLevel', 'serviceMeasure'] as const;
+export type SidebarKey = typeof SIDEBAR_KEYS[number];
+
+/**
+ * A sidebar change for the ticked products. With every product ticked it becomes the value for all
+ * products, and their own values of it go; otherwise each ticked product gets it as its own, and the
+ * products not ticked keep what they have.
+ */
+export function applyToTicked(state: OwnState, defaults: Params, skus: string[], ticked: string[], patch: Partial<Params>): { state: OwnState; defaults: Params } {
+  const keys = SIDEBAR_KEYS.filter((key) => patch[key] !== undefined);
+  const put = <K extends SidebarKey>(current: OwnState, sku: string, key: K, value: Params[K] | null) => setOwn(current, sku, key, value);
+  let next = state;
+  if (skus.length > 0 && skus.every((sku) => ticked.includes(sku))) {
+    skus.forEach((sku) => keys.forEach((key) => {
+      if (ownParams(sku, next)[key] !== undefined) next = put(next, sku, key, null);
+    }));
+    return { state: next, defaults: { ...defaults, ...Object.fromEntries(keys.map((key) => [key, patch[key]])) } };
+  }
+  ticked.forEach((sku) => keys.forEach((key) => { next = put(next, sku, key, patch[key] as Params[typeof key]); }));
+  return { state: next, defaults };
+}
+
+/** What the sidebar shows for the ticked products: the first one's values, and which settings differ between them. */
+export function sidebarValues(ticked: Params[], fallback: Params): { params: Params; mixed: Record<SidebarKey, boolean> } {
+  const params = ticked[0] ?? fallback;
+  const mixed = Object.fromEntries(SIDEBAR_KEYS.map((key) => [key, ticked.some((other) => other[key] !== params[key])])) as Record<SidebarKey, boolean>;
+  return { params, mixed };
+}
+
 // ---------- The sheet ----------
 
 interface SheetLeadTime { type?: string; deterministic_value?: number }
@@ -71,6 +103,7 @@ export interface SheetValues {
   order_interval_reviews?: number | null;
   target_service_level?: number | null;
   service_measure?: ServiceMeasure | null;
+  policy?: Policy | null;
 }
 
 /** POST /inventory/parameter-sheet/read. */
@@ -87,14 +120,17 @@ export interface SheetRead {
   error_count: number;
 }
 
-/** Parameter values in the server's names (the sheet's columns; the library adds the error persistence). */
-export function toLibraryParameters(own: Partial<Params>, policy: Policy) {
+/**
+ * Parameter values in the server's names (the sheet's columns; the library adds the error persistence).
+ * The policy is not among them: the input has one for all products, a product's own goes in toProductParameters.
+ */
+export function toLibraryParameters(own: Partial<Params>) {
   const out: Record<string, unknown> = {};
   if (own.initialStock != null) out.initial_stock = own.initialStock;
   if (own.leadTimeConfig) out.lead_time_config = toApiLeadTime(own.leadTimeConfig);
   if (own.moqValue != null) out.min_order_qty = own.moqValue;
-  // The fixed order quantity belongs to (r, s, q) only; 0 means none is given.
-  if (policy === 'rsq' && own.orderQuantity != null && own.orderQuantity > 0) out.order_quantity = own.orderQuantity;
+  // The fixed order quantity: only (r, s, q) uses it, the products with (r, s, S) leave it be. 0 means none is given.
+  if (own.orderQuantity != null && own.orderQuantity > 0) out.order_quantity = own.orderQuantity;
   // None on its way and nothing owed are not stored: that is what a product has without them.
   const openOrders = toApiOpenOrders(own.openOrders);
   if (openOrders.length) out.open_orders = openOrders;
@@ -106,13 +142,18 @@ export function toLibraryParameters(own: Partial<Params>, policy: Policy) {
   return out;
 }
 
+/** A product's own values in the server's names, with its own policy if it has one. */
+export function toProductParameters(own: Partial<Params>) {
+  return { ...(own.policy ? { policy: own.policy } : {}), ...toLibraryParameters(own) };
+}
+
 /** Body for POST /inventory/parameter-sheet: the products with their own values, and the values for all. */
 export function sheetRequest(skus: string[], state: OwnState, defaults: Params, name: string | null) {
   return {
     policy: defaults.policy,
     name: name ? name.replace(/\.[A-Za-z0-9]+$/, '').slice(0, 120) : null,
-    defaults: { ...toLibraryParameters(defaults, defaults.policy), error_persistence: Math.min(Math.max(defaults.errorPersistence || 0, 0), 0.95) },
-    products: skus.map((sku) => ({ sku_id: sku, parameters: toLibraryParameters(ownParams(sku, state), defaults.policy) })),
+    defaults: { ...toLibraryParameters(defaults), error_persistence: Math.min(Math.max(defaults.errorPersistence || 0, 0), 0.95) },
+    products: skus.map((sku) => ({ sku_id: sku, parameters: toProductParameters(ownParams(sku, state)) })),
   };
 }
 
@@ -125,6 +166,7 @@ export function applySheet(state: OwnState, read: SheetRead, resolvedLeadTime: (
   let next = state;
   const changed: string[] = [];
   Object.entries(read.products).forEach(([sku, values]) => {
+    if ('policy' in values) next = setOwn(next, sku, 'policy', values.policy ?? null);
     if ('initial_stock' in values) next = setOwn(next, sku, 'initialStock', values.initial_stock ?? null);
     if ('lead_time_config' in values) {
       const days = values.lead_time_config?.deterministic_value;

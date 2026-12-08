@@ -39,6 +39,20 @@ describe('toLibraryInput', () => {
   });
 });
 
+describe('a product with its own policy', () => {
+  it('keeps it, with its order quantity, through a save and an open; the input keeps the policy for all', () => {
+    const own = page();
+    own.own.overrides.B = { policy: 'rsq', orderQuantity: 80 };
+    const input = toLibraryInput(own);
+    expect(input.policy).toBe('rsS');
+    expect(input.defaults).not.toHaveProperty('policy');
+    expect(input.products[1].parameters).toEqual({ policy: 'rsq', order_quantity: 80 });
+    const opened = fromLibraryInput(input);
+    expect(resolveSkuParams('B', { defaults: opened.defaults, overrides: opened.own.overrides, file: {} })).toMatchObject({ policy: 'rsq', orderQuantity: 80 });
+    expect(resolveSkuParams('A', { defaults: opened.defaults, overrides: opened.own.overrides, file: {} }).policy).toBe('rsS');
+  });
+});
+
 describe('fromLibraryInput', () => {
   it('brings a stored input back so that every product runs with the same values', () => {
     const before = page();

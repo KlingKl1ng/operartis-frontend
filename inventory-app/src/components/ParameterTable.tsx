@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Undo2, Upload } from 'lucide-react';
-import { ERROR_PERSISTENCE, leadTimeMean, ORDER_INTERVALS } from '../domain/params';
+import { ERROR_PERSISTENCE, leadTimeMean, ORDER_INTERVALS, POLICIES, policyOf } from '../domain/params';
 import type { LeadTimeConfig, LeadTimeType, OpenOrder, Params, Policy, ServiceMeasure } from '../domain/types';
 import type { HelpTopic } from '../i18n/help';
 import { InfoButton } from './HelpPanel';
@@ -23,11 +23,12 @@ export interface ParameterRow {
 export type ParameterChange =
   | { key: 'initialStock' | 'backorders' | 'moqValue' | 'orderQuantity' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel'; value: number | null }
   | { key: 'leadTimeDays'; value: number | null }
-  | { key: 'serviceMeasure'; value: ServiceMeasure | null };
+  | { key: 'serviceMeasure'; value: ServiceMeasure | null }
+  | { key: 'policy'; value: Policy | null };
 
 interface Column {
   /** 'openOrders' is a list: it has a cell of its own, opened in an editor. */
-  key: Exclude<ParameterChange['key'], 'serviceMeasure'> | 'openOrders';
+  key: Exclude<ParameterChange['key'], 'serviceMeasure' | 'policy'> | 'openOrders';
   label: TextKey;
   /** What the column means, where its name does not say it. */
   hint?: TextKey;
@@ -35,7 +36,7 @@ interface Column {
   help?: HelpTopic;
   /** A fact of each product: there is no default to fall back on. */
   productOnly?: boolean;
-  /** Shown only for this policy. */
+  /** Only for products with this policy; shown while any product has it. */
   policy?: Policy;
   /** What an empty cell means where there is no default either. */
   empty?: TextKey;
@@ -202,6 +203,32 @@ function SelectCell({ value, inherited, options, label, onChange, resettable, t 
 }
 
 /**
+ * The policy of a row. A product without its own shows the default's in grey;
+ * with its own, the list ends with the way back to the default.
+ */
+function PolicyCell({ value, inherited, label, onChange, resettable, t }: {
+  value: Policy;
+  inherited: boolean;
+  label: string;
+  onChange: (policy: Policy | null) => void;
+  resettable: boolean;
+  t: Translator;
+}) {
+  return (
+    <select
+      className={`inv-param-select inv-param-policy ${inherited ? 'is-inherited' : 'is-own'}`}
+      value={value}
+      aria-label={label}
+      title={t(value === 'rsq' ? 'policyRsqHint' : 'policyRsSHint')}
+      onChange={(event) => onChange(event.target.value === '' ? null : policyOf(event.target.value))}
+    >
+      {POLICIES.map((policy) => <option key={policy} value={policy}>{t(policy === 'rsq' ? 'policyRsq' : 'policyRsS')}</option>)}
+      {resettable && !inherited && <option value="">{t('useDefaultValue')}</option>}
+    </select>
+  );
+}
+
+/**
  * The lead-time cell of a row: its type and its days ("Fixed 14", "Discrete
  * Uniform 7–21"). A lead time is more than a number, so the cell is not typed
  * into: a click opens the editor, where it is made fixed or varying. A product
@@ -267,8 +294,9 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
   working: boolean;
   t: Translator;
 }) {
-  // The columns of the policy the input runs with.
-  const columns = COLUMNS.filter((column) => !column.policy || column.policy === shared.policy);
+  // The columns of the policies the products run with: the order quantity only while a product has (r, s, q).
+  const policyOfRow = (row: ParameterRow) => row.own.policy ?? shared.policy;
+  const columns = COLUMNS.filter((column) => !column.policy || column.policy === shared.policy || rows.some((row) => policyOfRow(row) === column.policy));
   const fileInput = useRef<HTMLInputElement>(null);
   const marked = useRef<HTMLTableRowElement | null>(null);
   const withStock = rows.filter((row) => row.own.initialStock != null).length;
@@ -277,6 +305,19 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
   useEffect(() => {
     marked.current?.scrollIntoView({ block: 'center' });
   }, [highlight]);
+
+  // The defaults row stays frozen just under the header, whose height depends on the language and the info buttons.
+  const table = useRef<HTMLTableElement>(null);
+  useEffect(() => {
+    const node = table.current;
+    const head = node?.tHead;
+    if (!node || !head) return undefined;
+    const measure = () => node.style.setProperty('--inv-param-head', `${head.getBoundingClientRect().height}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(head);
+    return () => observer.disconnect();
+  }, []);
 
   /** The choices of a list column; the order interval in days, for the row's own review period. */
   const choices = (key: 'orderInterval' | 'errorPersistence', reviewPeriod: number) => (
@@ -318,10 +359,11 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
       </div>
       <p className="inv-hint inv-param-hint">{t('parameterTableHint')}</p>
       <div className="inv-table-scroll ops-scroller">
-        <table className="inv-table inv-param-table">
+        <table ref={table} className="inv-table inv-param-table">
           <thead>
             <tr>
               <th>{t('skuId')}</th>
+              <th title={t('policyColumnHint')}><span className="inv-param-th">{t('policy')}{onHelp && <InfoButton topic="policy" name={t('policy')} onOpen={onHelp} t={t} />}</span></th>
               {columns.map((column) => (
                 <th key={column.key} className="is-number" title={column.hint ? t(column.hint) : undefined}>
                   <span className="inv-param-th">
@@ -338,14 +380,16 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
               <td>
                 <div className="inv-param-default-name">
                   <strong>{t('defaultRow')}</strong>
-                  <span>{t('defaultRowHint')}</span>
                 </div>
+              </td>
+              <td>
+                <PolicyCell value={shared.policy} inherited={false} label={`${t('defaultRow')}: ${t('policy')}`} onChange={(policy) => policy && onSharedChange({ key: 'policy', value: policy })} resettable={false} t={t} />
               </td>
               {columns.map((column) => (
                 <td key={column.key} className="is-number">
                   {column.productOnly ? (
                     // No default: every product has its own, or none.
-                    <span className="inv-param-none" title={t('perProductOnly')}>{t('perProductShort')}</span>
+                    <span className="inv-param-none" title={t('perProductOnly')} aria-label={t('perProductOnly')}>—</span>
                   ) : column.key === 'leadTimeDays' ? (
                     <LeadTimeCell
                       config={shared.leadTimeConfig}
@@ -386,7 +430,9 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                 </td>
               ))}
             </tr>
-            {rows.map(({ sku, own, shared: fallback, edited }) => (
+            {rows.map(({ sku, own, shared: fallback, edited }) => {
+              const rowPolicy = own.policy ?? fallback.policy;
+              return (
               <tr key={sku} className={sku === highlight ? 'is-highlighted' : undefined} ref={sku === highlight ? (node) => { marked.current = node; } : undefined}>
                 <td>
                   <div className="inv-cell-sku">
@@ -399,11 +445,17 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                     )}
                   </div>
                 </td>
+                <td>
+                  <PolicyCell value={rowPolicy} inherited={own.policy === undefined} label={`${sku}: ${t('policy')}`} onChange={(policy) => onChange(sku, { key: 'policy', value: policy })} resettable t={t} />
+                </td>
                 {columns.map((column) => {
                   const sharedShown = column.shown(fallback);
                   return (
                     <td key={column.key} className="is-number">
-                      {column.key === 'openOrders' ? (
+                      {column.policy && column.policy !== rowPolicy ? (
+                        // A setting of another policy: it does not apply to this product.
+                        <span className="inv-param-none" title={t('notForPolicy', t(rowPolicy === 'rsq' ? 'policyRsq' : 'policyRsS'))} aria-label={t('notForPolicy', t(rowPolicy === 'rsq' ? 'policyRsq' : 'policyRsS'))}>—</span>
+                      ) : column.key === 'openOrders' ? (
                         <OpenOrdersCell orders={own.openOrders} name={sku} onEdit={() => onEditOpenOrders(sku)} t={t} />
                       ) : column.key === 'leadTimeDays' ? (
                         <LeadTimeCell
@@ -459,7 +511,8 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                   );
                 })}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

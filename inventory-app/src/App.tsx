@@ -24,7 +24,7 @@ import { fromLibraryInput, parametersSignature, storedResults, toLibraryInput, t
 import { DEFAULT_PARAMS, fileGivenFields, hasOwnValues, leadTimeValuesValid, lockedFields, MONTE_CARLO_RUNS, resolveSkuParams } from './domain/params';
 import { batchRequest, exportRequest, simulationRequest } from './domain/requests';
 import { newerRun, readForecastRun, type ForecastRun, type ForecastRunSummary, type SpreadBasis } from './domain/forecastRun';
-import { applySheet, fixedLeadTime, ownParams, setOwn, sheetRequest, type OwnKey, type OwnState } from './domain/parameterSheet';
+import { applySheet, applyToTicked, fixedLeadTime, ownParams, setOwn, sheetRequest, sidebarValues, type OwnKey, type OwnState } from './domain/parameterSheet';
 import { decisionDate, forecastSpanDays } from './domain/forecastSpan';
 import { summaryRow, type SummaryRow } from './domain/summary';
 import type {
@@ -41,6 +41,7 @@ const OVERVIEW = '__overview__';
 
 /** The values behind each group of the parameter form: what makes it a product's own, and what giving it up removes. */
 const ORIGIN_KEYS: Record<OriginField, Array<OwnKey | 'errorPersistence'>> = {
+  policy: ['policy'],
   initialStock: ['initialStock'],
   moq: ['moqValue'],
   orderQuantity: ['orderQuantity'],
@@ -813,8 +814,34 @@ export default function App() {
   const outdatedSkus = useMemo(() => products.filter((product) => product.outdated && hasStock(product.sku)).map((product) => product.sku), [products, hasStock]);
   // On a product's page only that product counts; on the overview all of them.
   const outdatedHere = productTab ? outdatedSkus.filter((sku) => sku === productTab) : outdatedSkus;
-  /** With a single product the sidebar is that product's form; otherwise it holds the values for all products. */
-  const sidebarProduct = skus.length === 1 ? productTab : null;
+  /** On a product's page the sidebar is that product's form; on the overview it acts on the ticked products. */
+  const sidebarProduct = productTab;
+  const ticked = useMemo(() => skus.filter((sku) => selected.includes(sku)), [skus, selected]);
+  const sidebarForm = (): ParameterFormProps => {
+    const count = (value: number) => t.format.number(value, 0, 0);
+    if (sidebarProduct) {
+      // With a single product the form holds all its values; with more, the settings, said to be its own.
+      const form = parameterForm(sidebarProduct, skus.length === 1 ? 'all' : 'policy');
+      return skus.length > 1 ? { ...form, scope: t('appliesToProduct', sidebarProduct) } : form;
+    }
+    const form = parameterForm(null, 'policy');
+    if (skus.length <= 1) return form;
+    const shown = sidebarValues(ticked.map(paramsFor), defaults);
+    return {
+      ...form,
+      params: shown.params,
+      mixed: shown.mixed,
+      disabled: ticked.length === 0,
+      scope: ticked.length === 0 ? t('appliesToNone')
+        : ticked.length === skus.length ? t('appliesToAll', count(skus.length))
+          : t('appliesToSome', count(ticked.length), count(skus.length)),
+      onParamsChange: (patch) => {
+        const next = applyToTicked(ownState, defaults, skus, ticked, patch);
+        takeOwnState(next.state, []);
+        setDefaults(next.defaults);
+      },
+    };
+  };
   const summaryRows = products.map((product) => product.row).filter((row): row is SummaryRow => row !== null);
   // The filter ends by itself once no product is below its target any more.
   const belowTargetShown = belowTargetOnly && summaryRows.some((row) => !row.reached);
@@ -873,8 +900,6 @@ export default function App() {
             t={t}
             filename={filename}
             productCount={skus.length}
-            policy={defaults.policy}
-            onPolicyChange={(policy) => updateParams(null, { policy })}
             forecastDays={forecastDays}
             saved={saved && { name: saved.name, versionNumber: saved.versionNumber }}
             dirty={dirty}
@@ -885,7 +910,7 @@ export default function App() {
             onOpenParameters={() => openParameters()}
             busy={busy}
             hasFile={hasFile}
-            form={parameterForm(sidebarProduct, sidebarProduct ? 'all' : 'policy')}
+            form={sidebarForm()}
           />
         )}
         sidebarFooter={hasFile && (
@@ -1050,7 +1075,7 @@ export default function App() {
         />
       )}
       {parametersOpen && hasFile && (
-        <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor && !openOrdersFor && !helpTopic) setParametersOpen(false); }} closeLabel={t('close')} width={defaults.policy === 'rsq' ? 1480 : 1380}>
+        <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor && !openOrdersFor && !helpTopic) setParametersOpen(false); }} closeLabel={t('close')} width={defaults.policy === 'rsq' || skus.some((sku) => paramsFor(sku).policy === 'rsq') ? 1580 : 1480}>
           <div className="inv-param-modal">
             <ParameterTable
               rows={parameterRows}

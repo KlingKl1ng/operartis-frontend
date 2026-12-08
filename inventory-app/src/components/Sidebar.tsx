@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight, FolderOpen, Lock, LockOpen, Plus, Save, Table2, Trash2, Undo2, Upload } from 'lucide-react';
 import { SectionLabel } from '../../../app-shared/ui';
 import { ERROR_PERSISTENCE, leadTimeMean, leadTimeProbabilitySum, leadTimeValuesValid, ORDER_INTERVALS, POLICIES, policyOf, REVIEW_PERIODS, SERVICE_LEVEL } from '../domain/params';
-import type { LeadTimeConfig, LeadTimeType, Params, Policy } from '../domain/types';
+import type { LeadTimeConfig, LeadTimeType, Params } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { label as upper } from './Label';
 import { InfoButton } from './HelpPanel';
@@ -133,7 +133,7 @@ function FromFile({ t }: { t: Translator }) {
 }
 
 /** The parameters a product can have of its own, as the form groups them. */
-export type OriginField = 'initialStock' | 'moq' | 'orderQuantity' | 'leadTime' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel';
+export type OriginField = 'policy' | 'initialStock' | 'moq' | 'orderQuantity' | 'leadTime' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel';
 
 /** For one product: which values are its own, and how one goes back to the value for all products. */
 export interface ProductOrigin {
@@ -344,9 +344,6 @@ export interface SidebarProps {
   t: Translator;
   filename: string | null;
   productCount: number;
-  /** The policy the whole input runs with. */
-  policy: Policy;
-  onPolicyChange: (policy: Policy) => void;
   forecastDays: number;
   /** The saved input the page shows, if it was saved or opened from the library. */
   saved: { name: string; versionNumber: number } | null;
@@ -398,7 +395,16 @@ export interface ParameterFormProps {
   edited: boolean;
   onUnlock: () => void;
   onDiscardChanges: () => void;
+  /** The sidebar on the overview: the settings whose values differ between the ticked products. */
+  mixed?: Partial<Record<MixedKey, boolean>>;
+  /** Which products the settings apply to, said above them. */
+  scope?: string;
+  /** No products to apply the settings to: they are shown, but cannot be changed. */
+  disabled?: boolean;
 }
+
+/** The sidebar settings that apply to the ticked products, and so can differ between them. */
+export type MixedKey = 'policy' | 'reviewPeriod' | 'orderInterval' | 'errorPersistence' | 'serviceLevel' | 'serviceMeasure';
 
 /**
  * The policy parameters as a form: the values for all products (in the sidebar),
@@ -411,6 +417,9 @@ export function ParameterForm(props: ParameterFormProps) {
   const showData = fields !== 'policy';
   // On a product's form: whether a value is the product's own or the shared one.
   const mark = (field: OriginField, locked?: boolean) => <OriginMark field={field} origin={origin} locked={locked} t={t} />;
+  // Where the ticked products differ, a list shows "Mixed" until a value is picked for all of them.
+  const mixed = props.mixed ?? {};
+  const mixedOption = (key: MixedKey) => (mixed[key] ? <option value="" disabled hidden>{t('mixedValues')}</option> : null);
   const shownFileFields: Array<keyof FieldFlags> = [
     ...(showData ? ['initialStock', 'moq', 'leadTime'] as const : []),
     'reviewPeriod', 'serviceLevel',
@@ -429,6 +438,18 @@ export function ParameterForm(props: ParameterFormProps) {
 
   return (
     <>
+        {/* The policy first: it decides which settings below apply. */}
+        <Field label={t('policy')} info={info('policy', t('policy'))} origin={mark('policy')}>
+          <select
+            className="ops-select"
+            value={mixed.policy ? '' : params.policy}
+            title={mixed.policy ? undefined : t(params.policy === 'rsq' ? 'policyRsqHint' : 'policyRsSHint')}
+            onChange={(event) => props.onParamsChange({ policy: policyOf(event.target.value) })}
+          >
+            {mixedOption('policy')}
+            {POLICIES.map((policy) => <option key={policy} value={policy}>{t(policy === 'rsq' ? 'policyRsq' : 'policyRsS')}</option>)}
+          </select>
+        </Field>
         {!product && anyFromFile && (
           <div className="inv-lock-hint">
             <Lock size={12} />
@@ -506,7 +527,8 @@ export function ParameterForm(props: ParameterFormProps) {
         <div className={pair}>
           <Field label={t('reviewPeriodShort')} info={info('reviewPeriod', t('reviewPeriodShort'))} lock={lock('reviewPeriod')} t={t} origin={perProduct('reviewPeriod') ? null : mark('reviewPeriod', fixed('reviewPeriod'))}>
             {perProduct('reviewPeriod') ? <FromFile t={t} /> : (
-              <select className="ops-select" value={params.reviewPeriod} disabled={fixed('reviewPeriod')} onChange={(event) => props.onParamsChange({ reviewPeriod: parseInt(event.target.value, 10) })}>
+              <select className="ops-select" value={mixed.reviewPeriod ? '' : params.reviewPeriod} disabled={fixed('reviewPeriod')} onChange={(event) => props.onParamsChange({ reviewPeriod: parseInt(event.target.value, 10) })}>
+                {mixedOption('reviewPeriod')}
                 {/* A period read from the file that is not one of the four choices is still shown. */}
                 {[...new Set([...REVIEW_PERIODS, params.reviewPeriod])].sort((a, b) => a - b).map((days) => (
                   <option key={days} value={days}>{daysLabel(days, t)}</option>
@@ -516,26 +538,22 @@ export function ParameterForm(props: ParameterFormProps) {
           </Field>
           {/* How often to order: a whole number of reviews, shown in days. It sets the order size, the gap between s and S. */}
           <Field label={t('orderInterval')} info={info('orderInterval', t('orderInterval'))} lock={undefined} t={t} origin={mark('orderInterval')}>
-            {perProduct('reviewPeriod') ? (
-              <select className="ops-select" value={params.orderInterval} title={t('orderIntervalHint')} onChange={(event) => props.onParamsChange({ orderInterval: parseInt(event.target.value, 10) })}>
-                {/* The review period R differs per product, so the interval cannot be given in days here. */}
-                {[...new Set([...ORDER_INTERVALS, params.orderInterval])].sort((a, b) => a - b).map((reviews) => (
-                  <option key={reviews} value={reviews}>{`${t.format.number(reviews, 0, 0)} × R`}</option>
-                ))}
-              </select>
-            ) : (
-              <select className="ops-select" value={params.orderInterval} title={t('orderIntervalHint')} onChange={(event) => props.onParamsChange({ orderInterval: parseInt(event.target.value, 10) })}>
-                {[...new Set([...ORDER_INTERVALS, params.orderInterval])].sort((a, b) => a - b).map((reviews) => (
-                  <option key={reviews} value={reviews}>{daysLabel(reviews * params.reviewPeriod, t)}</option>
-                ))}
-              </select>
-            )}
+            <select className="ops-select" value={mixed.orderInterval ? '' : params.orderInterval} title={t('orderIntervalHint')} onChange={(event) => props.onParamsChange({ orderInterval: parseInt(event.target.value, 10) })}>
+              {mixedOption('orderInterval')}
+              {/* Where the review period R differs per product, the interval cannot be given in days. */}
+              {[...new Set([...ORDER_INTERVALS, params.orderInterval])].sort((a, b) => a - b).map((reviews) => (
+                <option key={reviews} value={reviews}>
+                  {perProduct('reviewPeriod') || mixed.reviewPeriod ? `${t.format.number(reviews, 0, 0)} × R` : daysLabel(reviews * params.reviewPeriod, t)}
+                </option>
+              ))}
+            </select>
           </Field>
         </div>
 
         {/* How strongly a day's forecast error carries over into the next day. */}
         <Field label={t('errorPersistence')} info={info('errorPersistence', t('errorPersistence'))} lock={undefined} t={t} origin={mark('errorPersistence')}>
-          <select className="ops-select" value={params.errorPersistence} title={t('errorPersistenceHint')} onChange={(event) => props.onParamsChange({ errorPersistence: parseFloat(event.target.value) })}>
+          <select className="ops-select" value={mixed.errorPersistence ? '' : params.errorPersistence} title={t('errorPersistenceHint')} onChange={(event) => props.onParamsChange({ errorPersistence: parseFloat(event.target.value) })}>
+            {mixedOption('errorPersistence')}
             {[...new Set([...ERROR_PERSISTENCE, params.errorPersistence, ...(props.reportPersistence != null ? [props.reportPersistence] : [])])].sort((a, b) => a - b).map((share) => (
               <option key={share} value={share}>
                 {share === props.reportPersistence ? t('persistenceFromReport') : PERSISTENCE_LABEL[share] ? t(PERSISTENCE_LABEL[share]) : t('persistenceOwn')}
@@ -550,7 +568,7 @@ export function ParameterForm(props: ParameterFormProps) {
             {upper(t('targetServiceLevelPlain'))}
             {info('serviceLevel', t('targetServiceLevelPlain'))}
             {/* What the target counts: cycles without a stockout (α_c), days without one (α_p), or demand delivered from stock (β). */}
-            <MeasureDropdown value={params.serviceMeasure} onChange={(serviceMeasure) => props.onParamsChange({ serviceMeasure })} up t={t} />
+            <MeasureDropdown value={params.serviceMeasure} mixed={mixed.serviceMeasure} onChange={(serviceMeasure) => props.onParamsChange({ serviceMeasure })} up t={t} />
             <LockMark lock={lock('serviceLevel')} t={t} />
             {perProduct('serviceLevel') ? null : mark('serviceLevel', fixed('serviceLevel'))}
           </span>
@@ -562,7 +580,7 @@ export function ParameterForm(props: ParameterFormProps) {
               step={SERVICE_LEVEL.step}
               presets={SERVICE_LEVEL.presets}
               format={(value) => `${t.format.number(value, 0, 1)}%`}
-              valueLabel={`${t.format.fixed(params.serviceLevel * 100, 1)}%`}
+              valueLabel={mixed.serviceLevel ? t('mixedValues') : `${t.format.fixed(params.serviceLevel * 100, 1)}%`}
               disabled={fixed('serviceLevel')}
               ariaLabel={t('targetServiceLevel')}
               onChange={(value) => props.onParamsChange({ serviceLevel: value / 100 })}
@@ -627,26 +645,18 @@ export function Sidebar(props: SidebarProps) {
       {/* Like the other modules, the settings appear once there is data to apply them to. */}
       {props.hasFile && (
       <>
-        {/* One policy for the whole input, chosen before its parameters. */}
         {/*
-          As in the forecaster: the settings under a thin rule, in a soft box. The policy comes first, as one
-          setting for the whole input, chosen before its parameters. Remounted per product so a half-typed
-          number never carries over to another product.
+          As in the forecaster: the settings under a thin rule, in a soft box, the policy first. Remounted
+          per product so a half-typed number never carries over to another product.
         */}
         <section className="inv-config-section" key={product ?? ''}>
           <SectionLabel>{t('parameters')}</SectionLabel>
           <div className="inv-config-box">
-            <Field label={t('policy')} info={props.form.onHelp ? <InfoButton topic="policy" name={t('policy')} onOpen={props.form.onHelp} t={t} /> : undefined}>
-              <select
-                className="ops-select"
-                value={props.policy}
-                title={t(props.policy === 'rsq' ? 'policyRsqHint' : 'policyRsSHint')}
-                onChange={(event) => props.onPolicyChange(policyOf(event.target.value))}
-              >
-                {POLICIES.map((policy) => <option key={policy} value={policy}>{t(policy === 'rsq' ? 'policyRsq' : 'policyRsS')}</option>)}
-              </select>
-            </Field>
-            <ParameterForm {...props.form} />
+            {/* What the settings below act on: the ticked products, or the product whose page is showing. */}
+            {props.form.scope && <p className={`inv-param-scope ${props.form.disabled ? 'is-empty' : ''}`} role="status">{props.form.scope}</p>}
+            <fieldset className="inv-param-fieldset" disabled={props.form.disabled}>
+              <ParameterForm {...props.form} />
+            </fieldset>
           </div>
         </section>
       </>
