@@ -573,7 +573,10 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .timeline-event.is-tooltip-above > span { top: auto; bottom: calc(100% + 8px); }
 .timeline-event b { font-size: 13px; line-height: 1.25; white-space: normal; }
 .timeline-event small { color: var(--muted); font: 500 11px/1.4 'Roboto Mono', monospace; white-space: normal; }
-.customer-event { min-width: 44px; }
+.customer-event { min-width: 44px; cursor: pointer; transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.customer-event:hover { transform: translateY(-1px); }
+/* The customer selected here, on the map or in the Routes list */
+.customer-event.is-selected { z-index: 25; outline: 2px solid var(--text); outline-offset: 2px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--route-color) 35%, transparent), 0 4px 12px rgba(15, 23, 42, 0.25); }
 .customer-event > i { display: grid; width: 100%; height: 100%; place-items: center; color: #fff; font: 800 11px 'Roboto Mono', monospace; font-style: normal; }
 .depot-event { z-index: 4; border-color: color-mix(in srgb, var(--route-color) 78%, #0f172a); background: var(--surface); color: var(--route-color); }
 .depot-event.event-start, .depot-event.event-end { width: 36px; min-width: 36px; transform: translateX(-50%); }

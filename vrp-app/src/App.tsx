@@ -1,4 +1,4 @@
-import { createContext, Fragment, lazy, memo, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { createContext, Fragment, lazy, memo, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -161,12 +161,21 @@ function positionTimelineTooltip(event: { currentTarget: HTMLElement }) {
   requestAnimationFrame(place);
 }
 
-function TimelineEvent({ className, style, time, children }: { className: string; style?: CSSProperties; time: string; children: ReactNode }) {
+function TimelineEvent({ className, style, time, customerId, onClick, children }: {
+  className: string;
+  style?: CSSProperties;
+  time: string;
+  customerId?: string;
+  onClick?: (event: MouseEvent<HTMLSpanElement>) => void;
+  children: ReactNode;
+}) {
   return (
     <span
       className={`timeline-event ${className}`}
       data-time={time}
+      data-customer-id={customerId}
       style={style}
+      onClick={onClick}
       onMouseEnter={positionTimelineTooltip}
       onFocus={positionTimelineTooltip}
     >
@@ -788,7 +797,7 @@ function App() {
                 <div><span className="eyebrow">Vehicle schedule</span><h3>Trips & reloads</h3></div>
               </div>
             </div>
-            {!timelineCollapsed && <VehicleTimeline selectedRouteId={selectedRouteId} onSelectRoute={handleSelectRoute} />}
+            {!timelineCollapsed && <VehicleTimeline selectedRouteId={selectedRouteId} selectedCustomerId={selectedCustomerId} onSelectRoute={handleSelectRoute} onSelectCustomer={handleFocusCustomer} onClearCustomer={() => setSelectedCustomerId(null)} />}
           </section>
           </>}
           </main>
@@ -1201,10 +1210,35 @@ function PlanCheckCard({ onOpenCustomer }: { onOpenCustomer: (customerId: string
   );
 }
 
-function VehicleTimeline({ selectedRouteId, onSelectRoute }: { selectedRouteId: string | null; onSelectRoute: (routeId: string | null) => void }) {
+function VehicleTimeline({ selectedRouteId, selectedCustomerId, onSelectRoute, onSelectCustomer, onClearCustomer }: {
+  selectedRouteId: string | null;
+  selectedCustomerId: string | null;
+  onSelectRoute: (routeId: string | null) => void;
+  onSelectCustomer: (customerId: string) => void;
+  onClearCustomer: () => void;
+}) {
   const { scenario, viewData } = useVrpRuntime();
   const { customers, depots, routes, trips, vehicles } = viewData;
   const [hoveredVehicleId, setHoveredVehicleId] = useState<string | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // A customer picked on the map or in the Routes list is brought into view on the timeline too.
+  useEffect(() => {
+    if (!selectedCustomerId) return;
+    const frame = requestAnimationFrame(() => {
+      const body = bodyRef.current;
+      const target = body?.querySelector<HTMLElement>(`.customer-event[data-customer-id="${CSS.escape(selectedCustomerId)}"]`);
+      if (!body || !target) return;
+      const bodyBox = body.getBoundingClientRect();
+      const targetBox = target.getBoundingClientRect();
+      const labelWidth = body.querySelector<HTMLElement>('.timeline-vehicle-column')?.offsetWidth || 0;
+      const visibleWidth = bodyBox.width - labelWidth;
+      const left = body.scrollLeft + (targetBox.left - bodyBox.left - labelWidth) - (visibleWidth - targetBox.width) / 2;
+      const top = body.scrollTop + (targetBox.top - bodyBox.top) - (bodyBox.height - targetBox.height) / 2;
+      body.scrollTo({ left: Math.max(0, left), top: Math.max(0, top), behavior: 'smooth' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selectedCustomerId, selectedRouteId]);
   const timelineVehicles = vehicles.filter((vehicle) => vehicle.routeId && (!selectedRouteId || vehicle.routeId === selectedRouteId));
   const enabledVehicles = scenario.vehicles.filter((vehicle) => vehicle.enabled);
   const timelineStartMinute = Math.floor(Math.min(...enabledVehicles.map((vehicle) => vehicle.shift_window.start), 6 * 3600) / 3600) * 60;
@@ -1227,7 +1261,7 @@ function VehicleTimeline({ selectedRouteId, onSelectRoute }: { selectedRouteId: 
   const minutesToSize = (minutes: number) => `${Math.max(0, minutes * timelinePxPerMinute)}px`;
 
   return (
-    <div className="timeline-body scroller" style={timelineStyle}>
+    <div className="timeline-body scroller" style={timelineStyle} ref={bodyRef}>
       <div className="timeline-layout">
         <div className="timeline-vehicle-column">
           <div className="vehicle-column-head"><Truck size={16} /> Physical vehicle</div>
@@ -1294,11 +1328,19 @@ function VehicleTimeline({ selectedRouteId, onSelectRoute }: { selectedRouteId: 
                         )}
                         {trip.visits.map((visit) => {
                           const customer = customers.find((item) => item.id === visit.customerId)!;
+                          const selected = selectedCustomerId === visit.customerId;
                           return (
                             <TimelineEvent
                               key={visit.customerId}
-                              className="customer-event"
+                              className={`customer-event${selected ? ' is-selected' : ''}`}
                               time={visit.arrival}
+                              customerId={visit.customerId}
+                              onClick={(event) => {
+                                // The row behind is a button that selects the whole vehicle; a stop selects just that customer.
+                                event.stopPropagation();
+                                if (selected) onClearCustomer();
+                                else onSelectCustomer(visit.customerId);
+                              }}
                               style={{ left: minutesToOffset(visit.arrivalMinute), width: minutesToSize(visit.departureMinute - visit.arrivalMinute) }}
                             >
                               <i>{customer.sequence}</i>

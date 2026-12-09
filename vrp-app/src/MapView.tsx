@@ -42,15 +42,17 @@ const lightStyle: StyleSpecification = {
 const basemapStyle = (dark: boolean) => (dark ? darkStyleUrl : lightStyle);
 
 // OpenFreeMap's dark style is neutral black; shift its base colours to the app's navy
-// (--sidebar #0c1422, --surface #101827) so the map sits in the panels. Roads keep their contrast.
+// (--sidebar #0c1422, --surface #101827) so the map sits in the panels. Water, roads and labels
+// are lifted to slate-blue tones so the city reads clearly, while staying quieter than the routes.
 const NAVY_BASE = '#0c1422';
+const LABEL_HALO = 'rgba(12, 20, 34, 0.9)';
 const DARK_BASEMAP_TINT: [layer: string, property: string, value: string][] = [
   ['background', 'background-color', NAVY_BASE],
-  ['water', 'fill-color', '#13213a'],
-  ['waterway', 'line-color', '#13213a'],
+  ['water', 'fill-color', '#1a3150'],
+  ['waterway', 'line-color', '#1a3150'],
   ['landuse_residential', 'fill-color', '#0f1829'],
-  ['landcover_wood', 'fill-color', '#121c2c'],
-  ['landuse_park', 'fill-color', '#121c2c'],
+  ['landcover_wood', 'fill-color', '#11202a'],
+  ['landuse_park', 'fill-color', '#11202a'],
   ['landcover_ice_shelf', 'fill-color', NAVY_BASE],
   ['landcover_glacier', 'fill-color', '#0a111d'],
   ['building', 'fill-color', '#0a111d'],
@@ -60,19 +62,25 @@ const DARK_BASEMAP_TINT: [layer: string, property: string, value: string][] = [
   ['aeroway-taxiway', 'line-color', '#1a2538'],
   ['road_area_pier', 'fill-color', NAVY_BASE],
   ['road_pier', 'line-color', NAVY_BASE],
-  ['highway_path', 'line-color', '#16223a'],
-  ['highway_minor', 'line-color', '#1a2538'],
-  ['highway_major_inner', 'line-color', '#111b2b'],
-  ['highway_major_subtle', 'line-color', '#273349'],
-  ['highway_motorway_subtle', 'line-color', '#1a2538'],
-  ['railway', 'line-color', '#1f2a3d'],
-  ['railway_minor', 'line-color', '#1f2a3d'],
-  ['railway_transit', 'line-color', '#1f2a3d'],
+  ['highway_path', 'line-color', '#1c2940'],
+  ['highway_minor', 'line-color', '#26344d'],
+  ['highway_major_casing', 'line-color', '#3a4a66'],
+  ['highway_major_inner', 'line-color', '#2c3b56'],
+  ['highway_major_subtle', 'line-color', '#33435f'],
+  ['highway_motorway_casing', 'line-color', '#4a5b7a'],
+  ['highway_motorway_inner', 'line-color', '#3a4b6b'],
+  ['highway_motorway_subtle', 'line-color', '#33435f'],
+  ['railway', 'line-color', '#2a3650'],
+  ['railway_minor', 'line-color', '#2a3650'],
+  ['railway_transit', 'line-color', '#2a3650'],
   ['railway_dashline', 'line-color', NAVY_BASE],
   ['railway_minor_dashline', 'line-color', NAVY_BASE],
   ['railway_transit_dashline', 'line-color', NAVY_BASE],
-  ['water_name', 'text-halo-color', NAVY_BASE],
-  ['highway_name_other', 'text-halo-color', NAVY_BASE],
+  ['water_name', 'text-color', '#6f8fb8'],
+  ['water_name', 'text-halo-color', LABEL_HALO],
+  ['highway_name_other', 'text-color', '#8a97ad'],
+  ['highway_name_other', 'text-halo-color', LABEL_HALO],
+  ['highway_name_motorway', 'text-color', '#9aa7bc'],
 ];
 
 function tintDarkBasemap(map: MapLibreMap) {
@@ -81,7 +89,10 @@ function tintDarkBasemap(map: MapLibreMap) {
   });
   map.getStyle().layers
     .filter((layer) => layer.id.startsWith('place_'))
-    .forEach((layer) => map.setPaintProperty(layer.id, 'text-halo-color', 'rgba(12, 20, 34, 0.75)'));
+    .forEach((layer) => {
+      map.setPaintProperty(layer.id, 'text-color', '#a3b1c6');
+      map.setPaintProperty(layer.id, 'text-halo-color', LABEL_HALO);
+    });
 }
 
 const routeFeature = (routes: Route[], routeId: string) => {
@@ -414,6 +425,9 @@ export default function MapView({ customers, depots, routes, selectedRouteId, se
       style: basemapStyle(darkRef.current),
     });
     styleDarkRef.current = darkRef.current;
+    // Move to the stops at once. Waiting for 'load' leaves the map on the default centre
+    // (Berlin) for as long as basemap tiles take, or for good when the tile server cannot be reached.
+    fitMap(map, depots, customers, routes, selectedRouteRef.current, false);
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
