@@ -344,6 +344,9 @@ export interface VrpSolution {
     /** True when the time limit cut the search short; the plan is still verified. */
     stopped_by_time_limit?: boolean;
     time_limited_phases?: string[];
+    /** PyVRP: the seeds searched side by side, and the one whose plan was cheapest. */
+    seeds_searched?: number[];
+    best_seed?: number;
   };
   summary: {
     customers_total: number;
