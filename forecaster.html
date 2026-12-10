@@ -78,6 +78,13 @@
         /* Above the brand footer: where the run stands, and the run button (as in the inventory and routing modules). */
         .fc-sidebar-actions { display: grid; flex: 0 0 auto; gap: 8px; padding: 12px; border-top: 1px solid #e2e8f0; }
         .dark .fc-sidebar-actions { border-top-color: #1e293b; }
+        /* Brand footer: one design on every tool page (inventory, forecaster, VRP, ABC-XYZ). */
+        .fc-brand-footer { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 3px; padding: 12px 12px 14px; border-top: 1px solid #e2e8f0; text-align: center; }
+        .dark .fc-brand-footer { border-top-color: #1e293b; }
+        .fc-brand-footer strong { color: #334155; font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+        .dark .fc-brand-footer strong { color: #e2e8f0; }
+        .fc-brand-footer em { color: #b45309; font-size: 10px; font-style: italic; font-synthesis: style; font-weight: 600; line-height: 14px; }
+        .dark .fc-brand-footer em { color: #fbbf24; }
         .fc-run-status { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 18px; padding: 0 4px; color: #64748b; font-size: 11px; font-weight: 500; line-height: 14px; }
         .dark .fc-run-status { color: #94a3b8; }
         .fc-run-status > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -9214,11 +9221,9 @@
                         )}
 
                         {showExpandedSidebarContent && (
-                        <div className="fc-sidebar-expanded sticky bottom-0 z-20 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-white/20 dark:border-white/10 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.02)]">
-                            <div className="p-4 text-center">
-                                <p className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wide">Operartis Analytics</p>
-                                <p className="text-[10px] text-brand-gold mt-1 font-medium italic">Optimizing Today, Growing Tomorrow</p>
-                            </div>
+                        <div className="fc-sidebar-expanded fc-brand-footer">
+                            <strong>Operartis Analytics</strong>
+                            <em>Optimizing Today, Growing Tomorrow</em>
                         </div>
                         )}
                     </aside>

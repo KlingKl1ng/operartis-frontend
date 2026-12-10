@@ -294,9 +294,11 @@
         .ax-run-button:hover:not(:disabled) { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 8px 18px -6px rgba(245, 158, 11, 0.65); }
         .ax-run-button:disabled { cursor: not-allowed; opacity: 0.55; box-shadow: none; }
         .ax-run-button span { overflow: hidden; text-overflow: ellipsis; }
-        .ax-brand-footer { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 2px; padding: 10px 12px 12px; border-top: 1px solid var(--ax-border); background: var(--ax-surface); text-align: center; }
-        .ax-brand-footer strong { color: var(--ax-text); font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-        .ax-brand-footer em { color: var(--ax-gold-text); font-size: 9px; font-weight: 600; }
+        /* Brand footer: one design on every tool page (inventory, forecaster, VRP, ABC-XYZ). */
+        .ax-brand-footer { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 3px; padding: 12px 12px 14px; border-top: 1px solid var(--ax-border); background: var(--ax-surface); text-align: center; }
+        .ax-brand-footer strong { color: #334155; font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+        .dark .ax-brand-footer strong { color: #e2e8f0; }
+        .ax-brand-footer em { color: var(--ax-gold-text); font-size: 10px; font-style: italic; font-synthesis: style; font-weight: 600; line-height: 14px; }
 
         /* The collapsed sidebar: icon buttons only. */
         .ax-rail { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 8px; min-height: 0; padding: 14px 0; overflow-y: auto; }
