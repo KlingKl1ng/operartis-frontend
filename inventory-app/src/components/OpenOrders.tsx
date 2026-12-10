@@ -76,7 +76,7 @@ export function OpenOrdersEditor({ orders, onChange, decisionDate, t }: {
       ))}
       {drafts.length === 0 && <p className="inv-hint">{t('openOrdersNone')}</p>}
       <div className="inv-value-list-foot">
-        <button className="ops-button is-quiet is-small" type="button" onClick={() => setDrafts([...drafts, { quantity: '', date: '' }])}>
+        <button className="inv-dialog-button is-small" type="button" onClick={() => setDrafts([...drafts, { quantity: '', date: '' }])}>
           <Plus size={13} /> {t('openOrderAdd')}
         </button>
         {drafts.length > 0 && (

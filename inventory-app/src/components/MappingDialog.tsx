@@ -71,9 +71,9 @@ export function MappingDialog({
       closeLabel={t('close')}
       footer={(
         <>
-          <button className="ops-button is-quiet" type="button" onClick={onClose}>{t('cancel')}</button>
-          <button className="ops-button is-primary" type="button" disabled={!mappingComplete(mapping)} onClick={() => onConfirm(mapping, locks)}>
-            {t(anyParameter ? 'confirmLoadParams' : 'confirm')}
+          <button className="inv-dialog-button" type="button" onClick={onClose}>{t('cancel')}</button>
+          <button className="inv-dialog-button is-primary" type="button" disabled={!mappingComplete(mapping)} onClick={() => onConfirm(mapping, locks)}>
+            <Check size={15} aria-hidden="true" /> {t(anyParameter ? 'confirmLoadParams' : 'confirm')}
           </button>
         </>
       )}

@@ -390,6 +390,7 @@ export const vi: Record<TextKey, string> = {
   inputName: "Tên",
   saveInputHint: "Dự báo và tham số được lưu cùng nhau. Mỗi lần lưu sau tạo thêm một phiên bản; các phiên bản trước vẫn được giữ.",
   save: "Lưu",
+  saveChanges: "Lưu thay đổi",
   showSettings: "Chính sách và tham số",
   saving: "Đang lưu…",
   saveAsNew: "Lưu thành dữ liệu mới",

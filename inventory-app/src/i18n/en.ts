@@ -389,6 +389,7 @@ export const en = {
   inputName: "Name",
   saveInputHint: "Forecasts and parameters are saved together. Every later save adds a version; earlier versions stay.",
   save: "Save",
+  saveChanges: "Save changes",
   showSettings: "Policy and parameters",
   saving: "Saving…",
   saveAsNew: "Save as new input",

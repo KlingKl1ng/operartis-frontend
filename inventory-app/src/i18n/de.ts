@@ -390,6 +390,7 @@ export const de: Record<TextKey, string> = {
   inputName: "Name",
   saveInputHint: "Prognosen und Parameter werden zusammen gespeichert. Jedes weitere Speichern legt eine Version an; frühere Versionen bleiben erhalten.",
   save: "Speichern",
+  saveChanges: "Änderungen speichern",
   showSettings: "Politik und Parameter",
   saving: "Wird gespeichert…",
   saveAsNew: "Als neue Eingabedaten speichern",

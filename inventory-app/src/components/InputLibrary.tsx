@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, CloudUpload, Download, FileSpreadsheet, FolderOpen, PencilLine, Sparkles, Trash2, TrendingUp, Upload, X } from 'lucide-react';
+import { Check, CloudUpload, Download, FileSpreadsheet, FolderOpen, PencilLine, Save, Sparkles, Trash2, TrendingUp, Upload, X } from 'lucide-react';
 import { Modal } from '../../../app-shared/ui';
 import { deleteSavedInput, getSavedInput, listSavedInputs, listTemplates, renameSavedInput, type TemplateInfo } from '../api/inventory';
 import type { ForecastRun } from '../domain/forecastRun';
@@ -344,8 +344,10 @@ export function SaveInputDialog({ suggested, saving, onSave, onClose, t }: {
       width={440}
       footer={(
         <>
-          <button className="ops-button is-quiet" type="button" onClick={onClose}>{t('cancel')}</button>
-          <button className="ops-button is-primary" type="button" disabled={!usable} onClick={() => onSave(name.trim())}>{t(saving ? 'saving' : 'save')}</button>
+          <button className="inv-dialog-button" type="button" onClick={onClose}>{t('cancel')}</button>
+          <button className="inv-dialog-button is-primary" type="button" disabled={!usable} onClick={() => onSave(name.trim())}>
+            <Save size={15} aria-hidden="true" /> {t(saving ? 'saving' : 'save')}
+          </button>
         </>
       )}
     >

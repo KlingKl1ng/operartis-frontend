@@ -139,6 +139,7 @@
 .inv-dialog-button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-muted); }
 .inv-dialog-button.is-primary { border-color: transparent; background: linear-gradient(135deg, #fbbf24, var(--brand-gold)); color: #3c2600; box-shadow: 0 7px 18px rgba(245, 158, 11, 0.22); }
 .inv-dialog-button.is-primary:hover:not(:disabled) { border-color: transparent; background: linear-gradient(135deg, #fbbf24, var(--brand-gold)); box-shadow: 0 9px 24px rgba(245, 158, 11, 0.32); }
+.inv-dialog-button.is-small { min-height: 32px; }
 .inv-dialog-button:disabled { cursor: default; opacity: 0.55; box-shadow: none; }
 .inv-text-link { padding: 0; border: 0; background: none; color: var(--brand-gold-text); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .inv-eyebrow { color: var(--brand-gold-text); font-size: 9px; font-weight: 800; letter-spacing: 0.14em; line-height: 1.2; text-transform: uppercase; }
@@ -340,7 +341,12 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 /* ---------- Parameters per product ---------- */
 
 /* In its popup the table fills the height, and the popup's title already names it. */
-.inv-param-modal { display: flex; flex-direction: column; height: min(72vh, 720px); margin: -16px; }
+/* The table scrolls inside the popup, between its title and its buttons. */
+.ops-modal-body:has(> .inv-param-modal) { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.inv-param-modal { display: flex; flex: 0 1 min(72vh, 720px); flex-direction: column; min-height: 0; }
+.inv-param-status { margin-right: auto; }
+.inv-param-status ~ .inv-dialog-button { white-space: nowrap; }
+.inv-param-status span::first-letter { text-transform: uppercase; }
 .inv-param-modal > .inv-overview { flex: 1 1 auto; min-height: 0; }
 .inv-param-modal .inv-overview-head h2 { display: none; }
 .inv-pill-button { border: 0; cursor: pointer; font-family: inherit; }

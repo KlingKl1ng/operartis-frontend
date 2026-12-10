@@ -125,7 +125,11 @@ function Cell({ own, placeholder, missing, required, column, sku, onChange, labe
       onBlur={commit}
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur();
-        if (event.key === 'Escape') { setDraft(text); event.currentTarget.blur(); }
+        if (event.key === 'Escape') {
+          // Takes back what was typed into this cell; only the next Escape is for the popup.
+          if (draft !== text) event.stopPropagation();
+          setDraft(text);
+        }
       }}
     />
   );
@@ -349,10 +353,10 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
         </span>
         {withoutStock > 0 && <span className="ops-pill is-bad">{t('withoutStockCount', t.format.number(withoutStock, 0, 0))}</span>}
         <span className="inv-param-actions">
-          <button className="ops-button is-quiet is-small" type="button" onClick={onDownload} disabled={working}>
+          <button className="inv-dialog-button is-small" type="button" onClick={onDownload} disabled={working}>
             <Download size={13} /> {t('downloadSheet')}
           </button>
-          <button className="ops-button is-quiet is-small" type="button" onClick={() => fileInput.current?.click()} disabled={working}>
+          <button className="inv-dialog-button is-small" type="button" onClick={() => fileInput.current?.click()} disabled={working}>
             <Upload size={13} /> {t('uploadSheet')}
           </button>
         </span>

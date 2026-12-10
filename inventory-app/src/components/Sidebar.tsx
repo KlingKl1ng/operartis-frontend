@@ -253,7 +253,7 @@ export function LeadTimeEditor({ config, onChange, lock, origin, t }: { config: 
             </div>
           ))}
           <div className="inv-value-list-foot">
-            <button className="ops-button is-quiet is-small" type="button" disabled={disabled} onClick={() => set({ values: [...config.values, { value: 14, probability: 0 }] })}>
+            <button className="inv-dialog-button is-small" type="button" disabled={disabled} onClick={() => set({ values: [...config.values, { value: 14, probability: 0 }] })}>
               <Plus size={13} /> {t('add')}
             </button>
             <span className={leadTimeValuesValid(config) ? 'inv-sum' : 'inv-sum is-bad'} title={leadTimeValuesValid(config) ? undefined : t('valueListInvalid')}>

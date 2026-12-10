@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, FolderOpen, History, LayoutList, LoaderCircle, RefreshCw, Save, SlidersHorizontal, Sparkles, Table2, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, FolderOpen, History, LayoutList, LoaderCircle, RefreshCw, Save, SlidersHorizontal, Sparkles, Table2, X } from 'lucide-react';
 import { SettingsModal } from '../../app-shared/SettingsModal';
 import { AppShell, EmptyWatermark } from '../../app-shared/Shell';
 import { useLang, useStoredFlag, useTheme } from '../../app-shared/hooks';
@@ -61,6 +61,15 @@ interface SavedState {
   signature: string;
 }
 
+/** What the parameter table can change, kept while it is open. */
+interface ParametersBefore {
+  defaults: Params;
+  overrides: Record<string, Partial<Params>>;
+  fileParams: Record<string, FileSkuParams>;
+  unlocked: Record<string, boolean>;
+  signature: string;
+}
+
 interface PendingFile {
   file: File;
   data: ArrayBuffer;
@@ -102,8 +111,11 @@ export default function App() {
   // The popup with the planning parameters of every product in one table, and the product it was opened for, if any.
   const [parametersOpen, setParametersOpen] = useState(false);
   const [parametersFor, setParametersFor] = useState<string | null>(null);
+  /** The parameters as they were when the table was opened: what Cancel goes back to. */
+  const parametersBefore = useRef<ParametersBefore | null>(null);
   /** Open the parameter table; from a product's page, with that product's row marked. */
   const openParameters = () => {
+    parametersBefore.current = { defaults, overrides, fileParams, unlocked, signature };
     setParametersFor(productTab);
     setParametersOpen(true);
   };
@@ -362,6 +374,9 @@ export default function App() {
 
   /** Everything that belongs to one file: what the user changed, ticked and ran. */
   const clearFileState = () => {
+    // A table still open shows the products of the previous file.
+    setParametersOpen(false);
+    parametersBefore.current = null;
     setOverrides({});
     setUnlocked({});
     setSimResults({});
@@ -608,6 +623,40 @@ export default function App() {
     } finally {
       setSaving(false);
     }
+  };
+
+  // ---------- Cancel and Save of the parameter table ----------
+
+  const parametersChanged = parametersOpen && parametersBefore.current !== null && parametersBefore.current.signature !== signature;
+
+  /** Close the table and take back everything changed in it. */
+  const cancelParameters = () => {
+    const before = parametersBefore.current;
+    if (before) {
+      setDefaults(before.defaults);
+      setOverrides(before.overrides);
+      setFileParams(before.fileParams);
+      setUnlocked(before.unlocked);
+    }
+    parametersBefore.current = null;
+    setParametersOpen(false);
+  };
+
+  /** Close the table another way than by its two buttons: changes would be lost, so ask first. Says whether it closed. */
+  const leaveParameters = () => {
+    if (sheetWorking || (parametersChanged && !window.confirm(t('discardUnsaved')))) return false;
+    cancelParameters();
+    return true;
+  };
+
+  /**
+   * Keep what was changed in the table. A saved input gets it as its next version; one
+   * that was never saved keeps it on the page until Save in the sidebar gives it a name.
+   */
+  const saveParameters = () => {
+    parametersBefore.current = null;
+    setParametersOpen(false);
+    if (parametersChanged && saved && !busy && !saving) void saveInput(null);
   };
 
   // ---------- A newer forecast for the saved input ----------
@@ -1080,7 +1129,23 @@ export default function App() {
         />
       )}
       {parametersOpen && hasFile && (
-        <Modal title={t('parameterTableTitle')} onClose={() => { if (!leadTimeFor && !openOrdersFor && !helpTopic) setParametersOpen(false); }} closeLabel={t('close')} width={defaults.policy === 'rsq' || skus.some((sku) => paramsFor(sku).policy === 'rsq') ? 1580 : 1480}>
+        <Modal
+          title={t('parameterTableTitle')}
+          onClose={() => { if (!leadTimeFor && !openOrdersFor && !helpTopic) leaveParameters(); }}
+          closeLabel={t('close')}
+          width={defaults.policy === 'rsq' || skus.some((sku) => paramsFor(sku).policy === 'rsq') ? 1580 : 1480}
+          footer={(
+            <>
+              {parametersChanged && (
+                <div className="inv-run-status is-warning inv-param-status" role="status"><i aria-hidden="true" /><span>{t('unsavedChanges')}</span></div>
+              )}
+              <button className="inv-dialog-button" type="button" onClick={cancelParameters} disabled={sheetWorking}>{t('cancel')}</button>
+              <button className="inv-dialog-button is-primary" type="button" onClick={saveParameters} disabled={sheetWorking}>
+                <Save size={15} aria-hidden="true" /> {t('saveChanges')}
+              </button>
+            </>
+          )}
+        >
           <div className="inv-param-modal">
             <ParameterTable
               rows={parameterRows}
@@ -1093,7 +1158,7 @@ export default function App() {
               onHelp={setHelpTopic}
               highlight={parametersFor}
               reportPersistence={validation?.persistence ?? null}
-              onOpen={(sku) => { setParametersOpen(false); openProduct(sku); }}
+              onOpen={(sku) => { if (leaveParameters()) openProduct(sku); }}
               onDownload={downloadSheet}
               onUpload={uploadSheet}
               working={sheetWorking}
@@ -1115,9 +1180,9 @@ export default function App() {
             footer={(
               <>
                 {hasOwn && (
-                  <button className="ops-button is-quiet" type="button" onClick={() => sku !== null && resetProductValue(sku, 'leadTime')}>{t('useDefaultValue')}</button>
+                  <button className="inv-dialog-button" type="button" onClick={() => sku !== null && resetProductValue(sku, 'leadTime')}>{t('useDefaultValue')}</button>
                 )}
-                <button className="ops-button is-primary" type="button" onClick={() => setLeadTimeFor(null)}>{t('done')}</button>
+                <button className="inv-dialog-button is-primary" type="button" onClick={() => setLeadTimeFor(null)}><Check size={15} aria-hidden="true" /> {t('done')}</button>
               </>
             )}
           >
@@ -1140,7 +1205,7 @@ export default function App() {
           onClose={() => setOpenOrdersFor(null)}
           closeLabel={t('close')}
           width={420}
-          footer={<button className="ops-button is-primary" type="button" onClick={() => setOpenOrdersFor(null)}>{t('done')}</button>}
+          footer={<button className="inv-dialog-button is-primary" type="button" onClick={() => setOpenOrdersFor(null)}><Check size={15} aria-hidden="true" /> {t('done')}</button>}
         >
           <div className="inv-product-params" key={openOrdersFor}>
             <p className="inv-hint">{t('openOrdersHint')}</p>
