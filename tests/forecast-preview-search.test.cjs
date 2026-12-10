@@ -8,7 +8,7 @@ const {preparationPreviewCells:cells,previewSearchTerms:terms,indexPreviewRows:i
 const conflictGroupingSource=source.slice(source.indexOf('const groupCalendarConflicts ='),source.indexOf('const calendarConflictShiftDate ='));
 const {groupCalendarConflicts:groupConflicts}=new Function(conflictGroupingSource+';return {groupCalendarConflicts};')();
 const conflictResolutionSource=source.slice(source.indexOf('const calendarConflictShiftDate ='),source.indexOf('const CalendarConflictSummary ='));
-const {calendarConflictResolutionPatch:resolveConflicts,pruneCalendarSalesResolutions:pruneResolutions,pruneCalendarConflictsSeen:pruneConflictsSeen,calendarDisablePatch:disableCalendar,mergeProposedHolidayClosures:mergeHolidays,visibleCalendarExceptions:visibleExceptions,sortedCalendarExceptionRows:sortedExceptions,retainPendingHolidayProposals:retainProposals,proposableHolidayClosures:proposableHolidays,calendarConflictDateLabel:conflictDateLabel,calendarConflictBulkResolutionPatch:resolveAllConflicts}=new Function(conflictResolutionSource+';return {calendarConflictResolutionPatch,pruneCalendarSalesResolutions,pruneCalendarConflictsSeen,calendarDisablePatch,mergeProposedHolidayClosures,visibleCalendarExceptions,sortedCalendarExceptionRows,retainPendingHolidayProposals,proposableHolidayClosures,calendarConflictDateLabel,calendarConflictBulkResolutionPatch};')();
+const {calendarConflictResolutionPatch:resolveConflicts,pruneCalendarSalesResolutions:pruneResolutions,pruneCalendarConflictsSeen:pruneConflictsSeen,calendarDisablePatch:disableCalendar,mergeProposedHolidayClosures:mergeHolidays,visibleCalendarExceptions:visibleExceptions,sortedCalendarExceptionRows:sortedExceptions,retainPendingHolidayProposals:retainProposals,proposableHolidayClosures:proposableHolidays,calendarConflictDateLabel:conflictDateLabel,calendarConflictBulkResolutionPatch:resolveAllConflicts,forecastEndDate,calendarCoverageShortfall,forecastJobFailureReasons,dropCoveredHolidayProposals,suggestedOpeningWeekdays}=new Function(conflictResolutionSource+';return {forecastEndDate,calendarCoverageShortfall,forecastJobFailureReasons,dropCoveredHolidayProposals,suggestedOpeningWeekdays,calendarConflictResolutionPatch,pruneCalendarSalesResolutions,pruneCalendarConflictsSeen,calendarDisablePatch,mergeProposedHolidayClosures,visibleCalendarExceptions,sortedCalendarExceptionRows,retainPendingHolidayProposals,proposableHolidayClosures,calendarConflictDateLabel,calendarConflictBulkResolutionPatch};')();
 const verticalSource=source.slice(source.indexOf('const verticalForecastPreviewRows ='),source.indexOf('const PREPARATION_METHODS ='));
 const {verticalForecastPreviewRows:verticalize}=new Function(verticalSource+';return {verticalForecastPreviewRows};')();
 const find=(rows,q)=>search(index(rows,cells),terms(q));
@@ -110,7 +110,10 @@ test('visible exceptions are listed oldest to newest by start date',()=>{
   {start:'2023-01-20',index:0},
  ]);
  const proposals=[{date:'2023-01-02',label:"New Year's Day (observed)"}];
- assert.deepEqual(sortedExceptions(exceptions,proposals).map(({row})=>row.start),['2023-01-01','2023-01-20']);
+ // A proposed closure stays hidden while it is pending; once it was kept open it is listed.
+ const pending=exceptions.map(row=>row.start==='2023-01-02'?{...row,status:'closed'}:row);
+ assert.deepEqual(sortedExceptions(pending,proposals).map(({row})=>row.start),['2023-01-01','2023-01-20']);
+ assert.deepEqual(sortedExceptions(exceptions,proposals).map(({row})=>row.start),['2023-01-01','2023-01-02','2023-01-20']);
 });
 test('applying calendar without an exception clears stale conflict history for that date',()=>{
  const seen={A:['2023-01-02','2023-01-20']};
@@ -195,4 +198,48 @@ test('template item selection uses the mapped column and combines with search fo
  assert.deepEqual(filter({records:search(index(horizontal,row=>Object.values(row)),terms('5'))},'200',false,false),[horizontal[3]]);
  assert.deepEqual(filter({records:horizontal},'',false,false),horizontal);
  assert.deepEqual(verticalize({...verticalSource,mapping:{...verticalSource.mapping,sku:'Missing'}}),[]);
+});
+
+test('a run is stopped before it starts when its forecast passes the end of the calendar',()=>{
+ assert.equal(forecastEndDate('2026-03-31',30,'daily'),'2026-04-30');
+ assert.equal(forecastEndDate('2026-04-03',2,'business_daily'),'2026-04-07');   // Friday, then Monday and Tuesday
+ assert.equal(forecastEndDate('',6,'daily'),null);
+ const calendar={enabled:true,start:'2025-01-01',end:'2026-04-10'};
+ assert.deepEqual(calendarCoverageShortfall(calendar,'2026-03-31',30,'daily'),{calendarEnd:'2026-04-10',forecastEnd:'2026-04-30'});
+ assert.equal(calendarCoverageShortfall(calendar,'2026-03-31',10,'daily'),null);
+ assert.equal(calendarCoverageShortfall({...calendar,enabled:false},'2026-03-31',30,'daily'),null);
+ assert.equal(calendarCoverageShortfall(calendar,undefined,30,'daily'),null);
+});
+test('a failed job gives each reason once, with the IDs it stopped',()=>{
+ const error='A: ValueError: Extend the calendar.; B: ValueError: Extend the calendar.; C: ModelFitError: Too few values.';
+ assert.deepEqual(forecastJobFailureReasons(error),[{message:'Extend the calendar.',ids:['A','B']},{message:'Too few values.',ids:['C']}]);
+ assert.deepEqual(forecastJobFailureReasons('Interrupted by a backend restart'),[{message:'Interrupted by a backend restart',ids:[]}]);
+ assert.deepEqual(forecastJobFailureReasons(null),[]);
+});
+test('a proposed holiday covered by another exception is settled, its own closure keeps it pending',()=>{
+ const proposals=[{date:'2026-04-03',label:'Good Friday'}];
+ assert.deepEqual(dropCoveredHolidayProposals(proposals,[{start:'2026-04-02',end:'2026-04-04',status:'closed',ids:[],label:'Easter break'}]),[]);
+ assert.deepEqual(dropCoveredHolidayProposals(proposals,[{start:'2026-04-03',end:'2026-04-03',status:'closed',ids:['A'],label:'Stocktaking'}]),[]);
+ assert.deepEqual(dropCoveredHolidayProposals(proposals,[{start:'2026-04-03',end:'2026-04-03',status:'open',ids:[],label:'Good Friday'}]),[]);
+ assert.deepEqual(dropCoveredHolidayProposals(proposals,[{start:'2026-04-03',end:'2026-04-03',status:'closed',ids:[],label:'Good Friday'}]),proposals);
+ assert.deepEqual(dropCoveredHolidayProposals(proposals,[{start:'2026-05-01',end:'2026-05-01',status:'closed',ids:[],label:'Labor Day'}]),proposals);
+});
+test('a confirmed closure is forgotten with the closure it belonged to',()=>{
+ const resolutions={A:{'2026-01-01':'closed','2026-01-04':'closed'}};       // a Thursday and a Sunday
+ const weekdays=[0,1,2,3,4,5];
+ const holiday=[{start:'2026-01-01',end:'2026-01-01',status:'closed',ids:[],label:"New Year's Day"}];
+ assert.deepEqual(pruneResolutions(resolutions,holiday,weekdays),resolutions);
+ assert.deepEqual(pruneResolutions(resolutions,[],weekdays),{A:{'2026-01-04':'closed'}});   // the weekly closed day stays decided
+ assert.deepEqual(pruneResolutions(resolutions,[{...holiday[0],ids:['B']}],weekdays),{A:{'2026-01-04':'closed'}});
+});
+test('the first week of a calendar comes from the weekdays with recorded sales',()=>{
+ const records=[];
+ for(let day=5;day<=32;day++){                                              // four weeks from Monday 2026-01-05
+  const date=new Date(Date.UTC(2026,0,day)).toISOString().slice(0,10),weekday=(new Date(date+'T00:00:00Z').getUTCDay()+6)%7;
+  records.push({unique_id:'A',ds:date,original:weekday<6?10:null});
+  records.push({unique_id:'B',ds:date,original:weekday<5?0:weekday===6&&day===11?3:null});
+ }
+ assert.deepEqual(suggestedOpeningWeekdays(records),[0,1,2,3,4,5]);          // one Sunday with a sale in four is not an opening day
+ assert.equal(suggestedOpeningWeekdays([]),null);
+ assert.equal(suggestedOpeningWeekdays([{unique_id:'A',ds:'2026-01-05',original:0}]),null);
 });

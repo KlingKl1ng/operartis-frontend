@@ -31,6 +31,11 @@ export interface ForecastRun {
   data_cutoff?: string | null;
   /** Share of one forecast period's error carried into the next; null when the run cannot say. */
   error_persistence: number | null;
+  /**
+   * How many past paths the run has for the simulation to draw demand from: error paths, and the same
+   * paths as actual ÷ forecast for slow movers. Null when it has too few.
+   */
+  error_paths?: { paths: number; horizon: number; products: number; ratio_paths?: number } | null;
   warnings: string[];
   series: Array<{
     sku_id: string;
@@ -53,6 +58,8 @@ export interface LoadedForecastRun {
   grouped: Record<string, ForecastPoint[]>;
   bases: Record<string, SpreadBasis>;
   validation: FileValidation;
+  /** Past error paths the simulation draws demand from; 0 when the run has too few. */
+  errorPaths: number;
   refused: Array<{ sku: string; reason: string }>;
   warnings: string[];
 }
@@ -93,6 +100,7 @@ export function readForecastRun(run: ForecastRun): LoadedForecastRun {
       persistence: run.error_persistence,
       spreadProducts: skus.filter((sku) => bases[sku] === 'validation').length,
     },
+    errorPaths: Math.max(run.error_paths?.paths ?? 0, run.error_paths?.ratio_paths ?? 0),
     refused: run.refused.map((item) => ({ sku: item.sku_id, reason: item.reason })),
     warnings: run.warnings || [],
   };

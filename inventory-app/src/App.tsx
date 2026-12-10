@@ -444,6 +444,7 @@ export default function App() {
       t('forecastRunProducts', count),
       estimated != null ? t('validationPersistence', t.format.number(estimated, 0, 2)) : '',
       loaded.validation.spreadProducts > 0 ? t('forecastRunSpread', t.format.number(loaded.validation.spreadProducts, 0, 0), count) : '',
+      loaded.errorPaths > 0 ? t('forecastRunPaths', t.format.number(loaded.errorPaths, 0, 0)) : '',
       loaded.refused.length ? t('forecastRunRefused', t.format.number(loaded.refused.length, 0, 0)) : '',
       ...loaded.warnings,
     ].filter(Boolean).join(' '));
@@ -763,7 +764,11 @@ export default function App() {
     try {
       // The run uses the safety factor the optimizer found.
       const params = paramsFor(sku);
-      const result = await simulateTimeline(simulationRequest(sku, forecasts[sku], params, optimum.optimalSafetyFactor, filename));
+      const result = await simulateTimeline(simulationRequest(sku, forecasts[sku], params, optimum.optimalSafetyFactor, filename, {
+        forecastRunId: inputSource?.kind === 'forecast_run' ? inputSource.forecast_run_id : null,
+        exportSha256: inputSource?.kind === 'forecast_run' ? inputSource.export_sha256 : null,
+        demandModel: optimum.demandModel,
+      }));
       if (result.jobId) setLatestJobId(result.jobId);
       setSimResults((current) => ({ ...current, [sku]: { ...result, policy: params.policy } }));
     } catch (error) {

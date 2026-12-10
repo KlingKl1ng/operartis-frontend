@@ -62,6 +62,21 @@ describe('requests to the engine', () => {
     expect(simulationRequest('A', forecast, { ...DEFAULT_PARAMS, moqValue: 40 }, 1, null).min_order_qty).toBe(40);
   });
 
+  it('names the forecast run when it replays a policy made from the run\'s past paths', () => {
+    const source = { forecastRunId: 'run-1', exportSha256: 'abc' };
+    for (const demandModel of ['error_paths', 'ratio_paths'] as const) {
+      expect(simulationRequest('A', forecast, DEFAULT_PARAMS, 1.2, null, { ...source, demandModel }))
+        .toMatchObject({ forecast_run_id: 'run-1', export_sha256: 'abc', expected_demand_model: demandModel });
+    }
+    // A policy from the gamma draw is rebuilt from the safety factor alone, whatever the forecasts came from.
+    const gamma = simulationRequest('A', forecast, DEFAULT_PARAMS, 1.2, null, { ...source, demandModel: 'gamma' });
+    for (const field of ['forecast_run_id', 'export_sha256', 'expected_demand_model']) expect(gamma).not.toHaveProperty(field);
+    // Made from paths, but the page no longer knows the run: the server is told what to expect and refuses.
+    const lost = simulationRequest('A', forecast, DEFAULT_PARAMS, 1.2, null, { demandModel: 'error_paths' });
+    expect(lost.expected_demand_model).toBe('error_paths');
+    expect(lost).not.toHaveProperty('forecast_run_id');
+  });
+
   it('sends the optimizer settings and no safety factor with an optimization', () => {
     const body = optimizationRequest(DEFAULT_PARAMS);
     expect(body).toMatchObject({ tolerance: 0.01, max_iterations: 15, num_simulation_runs: 500 });

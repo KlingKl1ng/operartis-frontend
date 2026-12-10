@@ -5,7 +5,8 @@ import type { LibraryInput, CheckReport, OpenedVersion, SaveAnswer, SavedInputIn
 import { policyOf, serviceMeasureOf } from '../domain/params';
 import type { SheetRead } from '../domain/parameterSheet';
 import { mapOrderDecision, type ApiOrderDecision, type BatchRequest, type SimulationRequest } from '../domain/requests';
-import type { OptimizationResult, OptimizationStatus, OrderInfo, SimResult, TimelineDay, TimelineMetrics } from '../domain/types';
+import { DEMAND_CLASSES } from '../domain/types';
+import type { DemandModel, PathGroup, OptimizationResult, OptimizationStatus, OrderInfo, SimResult, TimelineDay, TimelineMetrics } from '../domain/types';
 
 const api = createApi('/inventory');
 
@@ -68,6 +69,8 @@ interface ApiOptimization {
   status?: string | null;
   service_measure?: string | null;
   judged_cycles_per_run?: number | null;
+  demand_model?: string | null;
+  path_group?: string | null;
   mc_avg_inventory?: number | null;
   mc_avg_stockout_days?: number | null;
   timeline?: ApiTimelineEntry[] | null;
@@ -126,6 +129,15 @@ function toStatus(result: ApiOptimization): OptimizationStatus {
   return result.convergence_achieved ? 'tuned' : 'target_not_reachable';
 }
 
+/** How the engine drew demand; a result from before it said so used the gamma distribution. */
+export const pathGroupOf = (value: string | null | undefined): PathGroup | null => (
+  value === 'all' || (DEMAND_CLASSES as readonly string[]).includes(value ?? '') ? value as PathGroup : null
+);
+
+export const demandModelOf = (value: string | null | undefined): DemandModel => (
+  value === 'error_paths' || value === 'ratio_paths' ? value : 'gamma'
+);
+
 export function mapOptimization(result: ApiOptimization): OptimizationResult {
   return {
     jobId: result.job_id,
@@ -145,6 +157,8 @@ export function mapOptimization(result: ApiOptimization): OptimizationResult {
     policy: policyOf(result.policy),
     orderQuantity: result.order_quantity ?? null,
     judgedCyclesPerRun: result.judged_cycles_per_run ?? null,
+    demandModel: demandModelOf(result.demand_model),
+    pathGroup: pathGroupOf(result.path_group),
     mcAvgInventory: result.mc_avg_inventory ?? null,
     mcAvgStockoutDays: result.mc_avg_stockout_days ?? null,
     orderToday: mapOrderDecision(result.order_today),

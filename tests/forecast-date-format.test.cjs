@@ -22,7 +22,7 @@ test('missing labels and non-ISO values are not guessed or reinterpreted', () =>
     assert.equal(format('01/02/2026', 'en-US'), '01/02/2026');
     assert.equal(format('2026', 'vi-VN'), '2026');
 });
-const {parseCalendarDateInput:parse,formatSourcePreviewCell:cell,formatCalendarMessage:message}=new Function(helper+';return {parseCalendarDateInput,formatSourcePreviewCell,formatCalendarMessage};')();
+const {parseCalendarDateInput:parse,formatCalendarMessage:message}=new Function(helper+';return {parseCalendarDateInput,formatCalendarMessage};')();
 test('calendar entry converts language-specific dates into canonical ISO without rollover',()=>{
  assert.equal(parse('03/02/2026','vi-VN'),'2026-02-03');
  assert.equal(parse('03.02.2026','de-DE'),'2026-02-03');
@@ -37,11 +37,8 @@ test('calendar entry converts language-specific dates into canonical ISO without
  assert.equal(parse('29/02/1900','vi-VN'),null);
  assert.equal(parse('29/02/2000','vi-VN'),'2000-02-29');
 });
-test('preview date cells and conflict dates localize without changing IDs or quantities',()=>{
- const source={format:'vertical',headers:['Item ID','Date','Quantity'],mapping:{date:'Date'}};
- assert.equal(cell('2026-02-03',1,source,'de-DE'),'03.02.2026');
- assert.equal(cell('2026-02-03',0,source,'de-DE'),'2026-02-03');
- assert.equal(cell(123,2,source,'vi-VN'),'123');
+// The preview's own cell formatter was removed when the preview moved to observation rows.
+test('conflict dates in a message are shown in the reader\'s date format',()=>{
  assert.equal(message('Closed dates: 2026-02-03, 2026-02-04','vi-VN'),'Closed dates: 03/02/2026, 04/02/2026');
 });
 

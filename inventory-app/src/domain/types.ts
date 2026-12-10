@@ -239,6 +239,13 @@ export interface SimResult {
 }
 
 export type OptimizationStatus = 'tuned' | 'target_not_reachable' | 'forecast_too_short';
+/** How the simulated demand was drawn: from the past error paths of a forecast run, or from a gamma distribution. */
+export type DemandModel = 'error_paths' | 'ratio_paths' | 'gamma';
+/** How often a product sells and how even its sales are, as the forecast run sorted it. */
+export type DemandClass = 'steady' | 'erratic' | 'intermittent' | 'lumpy';
+export const DEMAND_CLASSES: readonly DemandClass[] = ['steady', 'erratic', 'intermittent', 'lumpy'];
+/** Whose past paths demand was drawn from: the products of one demand class, or all products of the run. */
+export type PathGroup = DemandClass | 'all';
 
 export interface OptimizationResult {
   jobId?: string | null;
@@ -265,6 +272,10 @@ export interface OptimizationResult {
   orderQuantity: number | null;
   /** Replenishment cycles judged per simulated run: how much the result rests on. */
   judgedCyclesPerRun: number | null;
+  /** How the simulated demand was drawn; absent in a result from before the engine said so. */
+  demandModel?: DemandModel;
+  /** Whose past paths; null for the gamma draw and in a result from before the engine said so. */
+  pathGroup?: PathGroup | null;
   mcAvgInventory: number | null;
   mcAvgStockoutDays: number | null;
   /** What to order on the decision day; null for a result made before the engine gave it. */

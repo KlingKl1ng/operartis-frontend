@@ -4,7 +4,8 @@ import type { SpreadBasis } from './forecastRun';
 import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS, policyOf, serviceMeasureOf } from './params';
 import { ownParams, toLibraryParameters, toProductParameters, type OwnState } from './parameterSheet';
 import { mapOrderDecision, type ApiLeadTimeConfig, type ApiOpenOrder, type ApiOrderDecision } from './requests';
-import type { ForecastPoint, LeadTimeConfig, OptimizationResult, OptimizationStatus, Params, Policy, ServiceMeasure } from './types';
+import { DEMAND_CLASSES } from './types';
+import type { ForecastPoint, LeadTimeConfig, OptimizationResult, OptimizationStatus, Params, PathGroup, Policy, ServiceMeasure } from './types';
 
 // ---------- Shapes of the server ----------
 
@@ -126,6 +127,8 @@ export interface StoredFigures {
   mc_avg_inventory?: number | null;
   mc_avg_stockout_days?: number | null;
   judged_cycles_per_run?: number | null;
+  demand_model?: string | null;
+  path_group?: string | null;
   order_today?: ApiOrderDecision | null;
 }
 
@@ -260,6 +263,8 @@ export function storedOptimization(sku: string, figures: StoredFigures): Optimiz
     policy: policyOf(figures.policy),
     orderQuantity: figures.order_quantity ?? null,
     judgedCyclesPerRun: figures.judged_cycles_per_run ?? null,
+    demandModel: figures.demand_model === 'error_paths' || figures.demand_model === 'ratio_paths' ? figures.demand_model : 'gamma',
+    pathGroup: figures.path_group === 'all' || (DEMAND_CLASSES as readonly string[]).includes(figures.path_group ?? '') ? figures.path_group as PathGroup : null,
     mcAvgInventory: figures.mc_avg_inventory ?? null,
     mcAvgStockoutDays: figures.mc_avg_stockout_days ?? null,
     orderToday: mapOrderDecision(figures.order_today),

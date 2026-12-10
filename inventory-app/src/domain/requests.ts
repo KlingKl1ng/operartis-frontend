@@ -1,6 +1,6 @@
 // Request bodies for the inventory engine (backend/inventory_engine.py).
 import { MONTE_CARLO_RUNS, OPTIMIZER, serviceMeasureOf } from './params';
-import type { ForecastPoint, LeadTimeConfig, OpenOrder, OptimizationResult, OrderDecision, Params, SimResult } from './types';
+import type { DemandModel, ForecastPoint, LeadTimeConfig, OpenOrder, OptimizationResult, OrderDecision, Params, SimResult } from './types';
 
 export interface ApiLeadTimeConfig {
   type: LeadTimeConfig['type'];
@@ -85,6 +85,18 @@ interface SkuRequestBase {
 
 export interface SimulationRequest extends SkuRequestBase {
   safety_factor: number;
+  /** The forecast run the policy was made from: the server reads the run's past paths again. */
+  forecast_run_id?: string;
+  export_sha256?: string;
+  /** How the policy's demand was drawn; the server refuses a replay it cannot draw the same way. */
+  expected_demand_model?: DemandModel;
+}
+
+/** What a replay needs to rebuild a policy that was made from the past paths of a forecast run. */
+export interface ReplaySource {
+  forecastRunId?: string | null;
+  exportSha256?: string | null;
+  demandModel?: DemandModel;
 }
 
 export interface OptimizationRequest extends SkuRequestBase {
@@ -148,10 +160,22 @@ function baseRequest(sku: string, forecast: ForecastPoint[], params: Params, fil
   };
 }
 
-/** Body for simulate-timeline: one run with the safety factor the optimizer found. */
-export function simulationRequest(sku: string, forecast: ForecastPoint[], params: Params, safetyFactor: number, filename: string | null): SimulationRequest {
+/**
+ * Body for simulate-timeline: one run with the safety factor the optimizer found. A policy made from
+ * the past paths of a forecast run names that run (``replay``): the safety factor means that policy
+ * only with the same paths.
+ */
+export function simulationRequest(
+  sku: string, forecast: ForecastPoint[], params: Params, safetyFactor: number, filename: string | null,
+  replay: ReplaySource = {},
+): SimulationRequest {
   const body: SimulationRequest = { ...baseRequest(sku, forecast, params, filename), safety_factor: safetyFactor || 1.0 };
   if (params.moqValue > 0) body.min_order_qty = params.moqValue;
+  if (replay.demandModel && replay.demandModel !== 'gamma') {
+    body.expected_demand_model = replay.demandModel;
+    if (replay.forecastRunId) body.forecast_run_id = replay.forecastRunId;
+    if (replay.exportSha256) body.export_sha256 = replay.exportSha256;
+  }
   return body;
 }
 

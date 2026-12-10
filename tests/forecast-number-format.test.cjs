@@ -26,6 +26,15 @@ test('zero, negatives and unavailable values retain their meaning', () => {
     for (const value of [null, undefined, '-']) assert.equal(format(value, 0, 3, locale('vi')), '-');
     assert.equal(metric(NaN, 'rmse', locale('de')), '-');
 });
+test('small errors keep their decimals instead of rounding to 0', () => {
+    assert.equal(metric(0.3, 'mae', locale('en')), '0.30');
+    assert.equal(metric(0.3, 'mae', locale('vi')), '0,30');
+    assert.equal(metric(5.94, 'rmse', locale('en')), '5.94');
+    assert.equal(metric(75.66, 'rmse', locale('en')), '75.7');
+    assert.equal(metric(99.96, 'rmse', locale('en')), '100.0');
+    assert.equal(metric(120.4, 'rmse', locale('en')), '120');
+    assert.equal(metric(0, 'mae', locale('en')), '0.00');
+});
 test('formatting does not change numeric source values or API serialization', () => {
     const row = {forecast:1999.999, mape:28.4};
     const original = JSON.stringify(row);

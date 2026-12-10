@@ -298,6 +298,12 @@ function PolicyCard({ policy, t }: { policy: OptimizationResult; t: Translator }
   const measure = policy.serviceMeasure;
   const reached = policy.status === 'tuned' && targetReached(policy) ? 'good' : 'warn';
   const fewCycles = policy.status === 'tuned' && policy.judgedCyclesPerRun != null && policy.judgedCyclesPerRun < FEW_CYCLES;
+  // Said only where demand came from the past of a forecast run; the gamma draw is the unmarked case.
+  const demandNote = policy.demandModel === 'error_paths' ? 'demandFromPaths' as const
+    : policy.demandModel === 'ratio_paths' ? 'demandFromRatios' as const : null;
+  // Whose past: the products of the same demand class, or all products of the forecast run.
+  const pathGroup = policy.pathGroup ?? null;
+  const ownClass = pathGroup && pathGroup !== 'all' ? pathGroup : null;
   const figures: Array<{ label: TextKey; value: string; level?: 'good' | 'warn'; hint?: string }> = [
     { label: TARGET_LABEL[measure], value: `${t.format.number(policy.targetAlpha * 100, 0, 2)}%` },
     { label: 'achievedAlpha', value: `${t.format.fixed(policy.achievedAlpha * 100, 1)}%`, level: measure === 'cycle' ? reached : undefined, hint: t('measureCycleHint') },
@@ -325,7 +331,9 @@ function PolicyCard({ policy, t }: { policy: OptimizationResult; t: Translator }
           : <strong className="is-warn" title={t(policy.status === 'forecast_too_short' ? 'forecastTooShortHint' : 'targetNotReachableHint')}><TriangleAlert size={14} aria-hidden="true" />{t(policy.status === 'forecast_too_short' ? 'forecastTooShort' : 'targetNotReachable')}</strong>}
         {fewCycles && <span className="inv-policy-note" title={t('fewCyclesHint')}>{t('fewCycles', t.format.number(policy.judgedCyclesPerRun, 0, 1))}</span>}
         {/* What the figures below are: averages, unlike the single run played back further down. */}
-        <span className="inv-policy-basis">{t('avgOfRuns', t.format.number(MONTE_CARLO_RUNS, 0, 0))}</span>
+        <span className="inv-policy-basis" title={demandNote ? `${t(`${demandNote}Hint`)}${pathGroup ? ` ${t(pathGroup === 'all' ? 'pathsOfAllHint' : 'pathsOfClassHint')}` : ''}` : undefined}>
+          {t('avgOfRuns', t.format.number(MONTE_CARLO_RUNS, 0, 0))}{demandNote ? ` · ${t(demandNote)}` : ''}{demandNote && ownClass ? ` (${t(`pathsOf_${ownClass}`)})` : ''}
+        </span>
       </div>
       {/* Labels keep their case: (s) and (S) are different things. */}
       <dl>

@@ -669,6 +669,16 @@
             border-top-style: dashed;
         }
         .fc-replay-legend-line.is-test { border-top-color: #10b981; }
+        .fc-replay-legend-line.is-band, .fc-replay-legend-line.is-band-inner {
+            height: 0.625rem;
+            border-top: 0;
+            border-radius: 2px;
+        }
+        .fc-replay-legend-line.is-band { background: rgba(245, 158, 11, 0.18); }
+        .fc-replay-legend-line.is-band-inner { background: rgba(245, 158, 11, 0.42); }
+        /* The tooltip boxes are small, so the same tones are stronger there. */
+        .fc-chart-tooltip-swatch.is-band { background: rgba(245, 158, 11, 0.32); }
+        .fc-chart-tooltip-swatch.is-band-inner { background: rgba(245, 158, 11, 0.62); }
         .fc-replay-legend-line.is-fitted {
             border-top-color: #94a3b8;
             border-top-style: dashed;
@@ -1010,7 +1020,12 @@
             .fc-kpi-metrics {
                 min-height: 2.25rem;
             }
-            .fc-job-status { display: none !important; }
+            .fc-job-status[data-status="ready"] { display: none !important; }
+            .fc-job-status { gap: 0.5rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+            .fc-job-status .fc-job-status-badge { min-width: 0; }
+            .fc-job-status .fc-job-status-progress-wrap { gap: 0.5rem; }
+            .fc-job-status .fc-job-status-cancel-slot { width: auto; }
+            .fc-job-status .fc-job-status-cancel { padding-left: 0.75rem; padding-right: 0.75rem; }
             .fc-kpi-metric {
                 padding-left: 0.2rem;
                 padding-right: 0.2rem;
@@ -1145,7 +1160,12 @@
                 font-size: 10px;
             }
             .fc-kpi-shell { display: none; }
-            .fc-job-status { display: none !important; }
+            .fc-job-status[data-status="ready"] { display: none !important; }
+            .fc-job-status { gap: 0.5rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+            .fc-job-status .fc-job-status-badge { min-width: 0; }
+            .fc-job-status .fc-job-status-progress-wrap { gap: 0.5rem; }
+            .fc-job-status .fc-job-status-cancel-slot { width: auto; }
+            .fc-job-status .fc-job-status-cancel { padding-left: 0.75rem; padding-right: 0.75rem; }
             .mobile-landscape-content {
                 padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom, 0px)) !important;
             }
@@ -1236,6 +1256,9 @@
         .fc-validation-table thead th:nth-child(2),
         .fc-validation-table thead th:nth-child(3),
         .fc-validation-table thead th:nth-child(4) { width: 20%; }
+        /* With the shift per lead as a fifth column. */
+        .fc-validation-table.has-shift thead th:nth-child(1) { width: 28%; }
+        .fc-validation-table.has-shift thead th:nth-child(n + 2) { width: 18%; }
 
         .fc-forecast-values-table {
             width: 100%;
@@ -1957,6 +1980,8 @@
         .fc-source-preview-footer button { padding: 6px; border: 1px solid var(--source-line); border-radius: 6px; }
         .fc-source-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 26px; background: var(--source-soft); border-top: 1px solid var(--source-line); flex-shrink: 0; }
         .fc-source-footer > p { font-size: 12px; color: var(--source-muted); }
+        .fc-source-footer > p[data-blocked="true"] { color: #b45309; font-weight: 600; }
+        .dark .fc-source-footer > p[data-blocked="true"] { color: #fbbf24; }
         .fc-source-footer > div { display: flex; gap: 10px; flex-shrink: 0; }
         .fc-source-confirm { padding: 10px 18px; background: #f59e0b; border: 1px solid #f59e0b; border-radius: 8px; color: #1c1405; font-weight: 700; font-size: 13px; }
         .fc-source-confirm:hover { background: #fbbf24; }
@@ -2380,6 +2405,11 @@
                     model_group_advanced: "Advanced Statistical",
                     model_group_neural: "Deep & Machine Learning",
                     model_group_complex_multi_seasonal: "Complex Multi-Seasonal",
+                    model_group_slow_mover: "Slow Movers",
+                    model_group_slow_mover_note: "For products with many periods without a sale. Those products are forecast by these models only; all other products by the other models.",
+                    model_croston: "Croston",
+                    model_sba: "Croston SBA",
+                    model_tsb: "TSB",
                     models_all: "All enabled models",
                     models_selected: "{count} selected",
                     models_select_all: "Select all",
@@ -2391,6 +2421,7 @@
                     val_walk_forward: "Expanding Window (Slow)",
                     validation_plan: "{count} evaluations × {horizon} periods ahead. Up to {max} dates, spread across the validation period.",
                     validation_short: "Validation period must be at least the forecast horizon.",
+                    validation_split_invalid: "The training part needs 4 to {max_train} periods and the test part 1 to {max_test}. Change the split.",
                     validation_limited: "This split allows fewer than {max} evaluations.",
                     validation_single: "One evaluation: equivalent to Simple Split validation.",
                     validation_auto: "Automatic split: keeps at least {train} training periods for eligible selected models.",
@@ -2477,6 +2508,36 @@
                     validation_chart: "Scores include every evaluation and lead time. The chart shows the latest forecast for each date; fitted values are retrospective, not validation predictions.",
                     validation_lead: "Periods ahead",
                     validation_final: "Final training periods",
+                    validation_by_planning: "Errors for planning",
+                    validation_planning_description: "The chosen model was run again at past cutoffs across the history, each time with only the data known at that point. These errors go into the forecast run that the inventory optimizer reads.",
+                    planning_counts: "{origins} past cutoffs ({first} → {last}) · {complete} with all {horizon} periods · {pairs} scored forecasts",
+                    planning_overall: "Error spread (RMSE) {spread} · Bias {bias}",
+                    planning_bias_note: "Bias is the average of actual − forecast. Above zero: demand was higher than the forecast.",
+                    planning_time_limited: "Stopped early to keep the run fast: {origins} of {planned} cutoffs were run.",
+                    planning_skipped: "Cutoffs where the model could not be fitted and that were left out: {count}.",
+                    planning_past_forecasts: "Past forecasts",
+                    planning_spread: "Error spread (RMSE)",
+                    planning_bias: "Bias",
+                    planning_shift: "Shift",
+                    planning_bias_applied: "The forecast is shifted by its persistent past bias (weight {weight}). The errors above are those before the shift.",
+                    planning_bias_found: "A persistent bias was found (weight {weight}). Bias correction is off, so the forecast is not shifted.",
+                    planning_bias_none: "No persistent bias: the average error is within what chance gives over {stretches} separate stretches of time.",
+                    planning_bias_short: "Too little past to tell a persistent bias from a run of bad luck: {stretches} separate stretches of time, at least 4 are needed.",
+                    planning_bias_few: "Too few past forecasts to test for a persistent bias: {pairs}, at least 10 are needed.",
+                    planning_bias_test: "Tested on later cutoffs: a shift measured on the earlier cutoffs changed this product's error (RMSE) from {before} to {after} ({pairs} forecasts).",
+                    planning_bias_run_test: "Whole run: {shifted} of {products} products were shifted in the test; their error changed by {change}.",
+                    planning_class: "Demand class: {class} · sales in {sales} of {periods} periods",
+                    planning_class_note: "The class says how often the product sells and how even its sales are. The inventory optimizer draws a product's demand from the past of products of the same class.",
+                    demand_class_steady: "steady",
+                    demand_class_erratic: "erratic",
+                    demand_class_intermittent: "intermittent",
+                    demand_class_lumpy: "lumpy",
+                    planning_band_class: "The bands are built from the past errors of products of the same demand class ({class}).",
+                    planning_band_all: "The bands are built from the past errors of all products of this run.",
+                    planning_band_tested: "Tested on later cutoffs the bands were not built from: demand was inside the 10%–90% band in {inside} of {pairs} forecasts of {products} products (aim: at least 80%) · below it {below} · above it {above}.",
+                    planning_band_totals: "Totals of several periods: inside in {inside} of {pairs} · below {below} · above {above}.",
+                    planning_band_untested: "Too few past forecasts to test the bands on later cutoffs.",
+                    planning_band_note: "A band is the forecast plus the product's own error spread times the 10% and 90% points of past errors. Products of one class share the shape; the width is the product's own. The test builds the bands from the earlier half of the cutoffs only and holds them against the later half.",
                     calendar_forecast_note: "Expected sales · {count} calendar days. Confirmed closures forecast zero. Calendar coverage ends {end}.",
                     validation_open_day_scope: "Accuracy uses {open} observed open-day forecasts; {closed} closed-day forecasts are excluded.",
                     validation_missing_scope: "{count} missing test observations excluded from scoring.",
@@ -2490,6 +2551,10 @@
                     value_domain: "Forecast values",
                     value_domain_nonnegative: "Non-negative",
                     value_domain_signed: "Allow negatives",
+                    bias_correction: "Bias correction",
+                    bias_correction_off: "Off",
+                    bias_correction_on: "Shift by persistent bias",
+                    bias_correction_note: "Shifts the forecast by the part of its past average error that is more than chance. Needs past forecasts over at least four separate stretches of time; otherwise nothing is shifted.",
                     train_h: "Train Horizon",
                     test_h: "Test Horizon",
                     test_horizon_cap: "Test horizon is capped at {max} periods.",
@@ -2506,6 +2571,7 @@
                     freq_yearly: "Yearly",
                     freq_business_daily: "Business daily (Mon–Fri)",
                     frequency_unsupported: "Unsupported or irregular dates. Use a complete hourly, daily, Mon–Fri, weekly, monthly, quarterly or yearly calendar. Use Excel date cells or ISO date text (YYYY-MM-DD).",
+                    calendar_too_short: "The operating calendar ends on {calendar_end}, but the forecast runs until {forecast_end}. Extend the calendar in the source data, or shorten the forecast horizon.",
                     horizon_mismatch: "Train + Test must equal",
                     execute_btn: "Execute Forecast",
                     processing: "Processing...",
@@ -2606,7 +2672,12 @@
                     status_cancel_requested: "Cancel requested",
                     advanced_export_required: "Advanced forecasts must finish before they can be exported from persisted results.",
                     max_skus: "A batch can contain at most 100 SKUs.",
-                    cancel_failed: "The forecast could not be canceled. Status polling has resumed."
+                    start_failed: "The forecast could not be started.",
+                    cancel_failed: "The forecast could not be canceled. Status polling has resumed.",
+                    lost: "This forecast run no longer exists on the server. Run the forecast again.",
+                    map_first: "Load a file and confirm its columns first.",
+                    export_failed: "The report could not be created.",
+                    export_too_many_runs: "The results come from more than {max} runs, too many for one report. Run the products again in larger groups."
                 },
                 dashboard: {
                     batch_overview: "Overview",
@@ -2648,16 +2719,27 @@
                     validation_rolling_window: "Rolling Window",
                     sort_btn: "Sorting",
                     sort_title: "Sort by",
+                    sort_direction: "Change sort direction",
+                    close: "Close",
+                    table_controls: "Forecast table: selection and sorting",
+                    table_results: "Forecast results",
+                    sidebar_expand: "Expand sidebar",
+                    sidebar_collapse: "Collapse sidebar",
+                    menu_open: "Open menu",
                     select_required: "Please select at least one ID",
                     select_already_run: "Some selected items have already been processed. Would you like to re-process these items?",
                     select_already_run_cancel: "Cancel",
                     select_already_run_confirm: "Confirm",
                     select_required_ok: "OK",
+                    job_failed: "The forecast run failed.",
+                    job_failed_ids: "IDs",
                     view_details: "View Details",
                     best_model: "Model",
                     val_mse: "MSE"
                 },
                 charts: {
+                    zoom_in: "Zoom in",
+                    zoom_out: "Zoom out",
                     act_train: "Actual (Train)",
                     act_test: "Actual (Test)",
                     est_train: "Estimation (Train)",
@@ -2668,6 +2750,8 @@
                     history: "Actual",
                     final_fit: "Fit",
                     future_fc: "Forecast",
+                    band_80: "80% band (10%–90%)",
+                    band_50: "50% band (25%–75%)",
                     forecast_values: "Forecast values",
                     period: "Period",
                     calendar_status: "Calendar status",
@@ -2713,6 +2797,11 @@
                     model_group_advanced: "Thống kê nâng cao",
                     model_group_neural: "Học máy & Học sâu",
                     model_group_complex_multi_seasonal: "Đa mùa phức tạp",
+                    model_group_slow_mover: "Hàng bán chậm",
+                    model_group_slow_mover_note: "Dành cho sản phẩm có nhiều kỳ không bán được. Những sản phẩm đó chỉ được dự báo bằng các mô hình này; các sản phẩm khác bằng những mô hình còn lại.",
+                    model_croston: "Croston",
+                    model_sba: "Croston SBA",
+                    model_tsb: "TSB",
                     models_all: "Tất cả mô hình khả dụng",
                     models_selected: "{count} đã chọn",
                     models_select_all: "Chọn tất cả",
@@ -2724,6 +2813,7 @@
                     val_walk_forward: "Cửa sổ mở rộng (Chậm)",
                     validation_plan: "{count} lần kiểm định × {horizon} kỳ phía trước. Tối đa {max} mốc, phân bố trong giai đoạn kiểm định.",
                     validation_short: "Giai đoạn kiểm định phải dài ít nhất bằng chu kỳ dự báo.",
+                    validation_split_invalid: "Phần huấn luyện cần từ 4 đến {max_train} kỳ và phần kiểm định từ 1 đến {max_test} kỳ. Hãy đổi cách chia.",
                     validation_limited: "Cách chia này cho phép ít hơn {max} lần kiểm định.",
                     validation_single: "Một lần kiểm định: tương đương kiểm định Tách đơn giản.",
                     validation_auto: "Chia tự động: giữ ít nhất {train} kỳ huấn luyện cho các mô hình đã chọn đủ điều kiện.",
@@ -2810,6 +2900,36 @@
                     validation_chart: "Điểm số dùng mọi lần kiểm định và kỳ dự báo. Biểu đồ dùng dự báo mới nhất tại mỗi ngày; giá trị khớp là hồi cứu, không phải dự báo kiểm định.",
                     validation_lead: "Số kỳ phía trước",
                     validation_final: "Số kỳ huấn luyện cuối",
+                    validation_by_planning: "Sai số cho kế hoạch",
+                    validation_planning_description: "Mô hình được chọn được chạy lại tại các mốc trong quá khứ trên toàn bộ lịch sử, mỗi lần chỉ dùng dữ liệu đã biết tại mốc đó. Các sai số này được lưu vào lần chạy dự báo mà công cụ tối ưu tồn kho đọc.",
+                    planning_counts: "{origins} mốc trong quá khứ ({first} → {last}) · {complete} mốc có đủ {horizon} kỳ · {pairs} dự báo được chấm điểm",
+                    planning_overall: "Độ phân tán sai số (RMSE) {spread} · Độ lệch {bias}",
+                    planning_bias_note: "Độ lệch là trung bình của thực tế − dự báo. Lớn hơn 0: nhu cầu cao hơn dự báo.",
+                    planning_time_limited: "Dừng sớm để lần chạy không bị chậm: đã chạy {origins} trên {planned} mốc.",
+                    planning_skipped: "Số mốc không khớp được mô hình và bị bỏ qua: {count}.",
+                    planning_past_forecasts: "Dự báo trước đây",
+                    planning_spread: "Độ phân tán sai số (RMSE)",
+                    planning_bias: "Độ lệch",
+                    planning_shift: "Mức dịch",
+                    planning_bias_applied: "Dự báo đã được dịch theo độ lệch kéo dài trước đây (trọng số {weight}). Các sai số ở trên là trước khi dịch.",
+                    planning_bias_found: "Tìm thấy độ lệch kéo dài (trọng số {weight}). Hiệu chỉnh độ lệch đang tắt nên dự báo không được dịch.",
+                    planning_bias_none: "Không có độ lệch kéo dài: sai số trung bình nằm trong mức ngẫu nhiên trên {stretches} quãng thời gian tách biệt.",
+                    planning_bias_short: "Quá khứ quá ngắn để phân biệt độ lệch kéo dài với một chuỗi kém may: có {stretches} quãng thời gian tách biệt, cần ít nhất 4.",
+                    planning_bias_few: "Quá ít dự báo trong quá khứ để kiểm tra độ lệch kéo dài: có {pairs}, cần ít nhất 10.",
+                    planning_bias_test: "Kiểm tra trên các mốc sau: mức dịch đo từ các mốc trước làm sai số (RMSE) của sản phẩm này đổi từ {before} thành {after} ({pairs} dự báo).",
+                    planning_bias_run_test: "Cả lần chạy: {shifted} trên {products} sản phẩm được dịch trong phép kiểm tra; sai số của chúng thay đổi {change}.",
+                    planning_class: "Nhóm nhu cầu: {class} · có bán trong {sales} trên {periods} kỳ",
+                    planning_class_note: "Nhóm cho biết sản phẩm bán thường xuyên đến đâu và lượng bán đều đến đâu. Công cụ tối ưu tồn kho mô phỏng nhu cầu của một sản phẩm từ quá khứ của các sản phẩm cùng nhóm.",
+                    demand_class_steady: "ổn định",
+                    demand_class_erratic: "biến động",
+                    demand_class_intermittent: "gián đoạn",
+                    demand_class_lumpy: "gián đoạn và biến động",
+                    planning_band_class: "Các khoảng được xây từ sai số trước đây của những sản phẩm cùng nhóm nhu cầu ({class}).",
+                    planning_band_all: "Các khoảng được xây từ sai số trước đây của tất cả sản phẩm trong lần chạy này.",
+                    planning_band_tested: "Kiểm tra trên các mốc sau, không dùng để xây khoảng: nhu cầu thực tế nằm trong khoảng 10%–90% ở {inside} trên {pairs} dự báo của {products} sản phẩm (mục tiêu: ít nhất 80%) · thấp hơn khoảng {below} · cao hơn khoảng {above}.",
+                    planning_band_totals: "Tổng của nhiều kỳ: nằm trong khoảng ở {inside} trên {pairs} · thấp hơn {below} · cao hơn {above}.",
+                    planning_band_untested: "Quá ít dự báo trước đây để kiểm tra các khoảng trên các mốc sau.",
+                    planning_band_note: "Một khoảng là dự báo cộng với độ phân tán sai số của chính sản phẩm nhân với điểm 10% và 90% của các sai số trước đây. Các sản phẩm cùng nhóm dùng chung hình dạng; độ rộng là của riêng từng sản phẩm. Phép kiểm tra chỉ xây khoảng từ nửa đầu các mốc rồi so với nửa sau.",
                     calendar_forecast_note: "Doanh số kỳ vọng · {count} ngày theo lịch. Dự báo bằng 0 vào những ngày đóng cửa đã xác nhận. Phạm vi lịch kết thúc vào {end}.",
                     validation_open_day_scope: "Độ chính xác được tính từ {open} dự báo có dữ liệu thực tế vào ngày mở cửa; loại trừ {closed} dự báo vào ngày đóng cửa.",
                     validation_missing_scope: "Đã loại trừ {count} quan sát bị thiếu trong tập kiểm định khỏi việc tính điểm.",
@@ -2823,6 +2943,10 @@
                     value_domain: "Giá trị dự báo",
                     value_domain_nonnegative: "Không âm",
                     value_domain_signed: "Cho phép âm",
+                    bias_correction: "Hiệu chỉnh độ lệch",
+                    bias_correction_off: "Tắt",
+                    bias_correction_on: "Dịch theo độ lệch kéo dài",
+                    bias_correction_note: "Dịch dự báo theo phần sai số trung bình trước đây vượt quá mức ngẫu nhiên. Cần các dự báo trước đây trải trên ít nhất bốn quãng thời gian tách biệt; nếu không thì không dịch gì.",
                     train_h: "Chu kỳ H.luyện",
                     test_h: "Chu kỳ K.định",
                     test_horizon_cap: "Chu kỳ kiểm định được giới hạn tối đa ở {max} kỳ.",
@@ -2839,6 +2963,7 @@
                     freq_yearly: "Theo năm",
                     freq_business_daily: "Ngày làm việc (Thứ 2–6)",
                     frequency_unsupported: "Ngày không đều hoặc tần suất chưa hỗ trợ. Dùng lịch đầy đủ theo giờ, ngày, Thứ 2–6, tuần, tháng, quý hoặc năm. Dùng ô ngày Excel hoặc ngày ISO (YYYY-MM-DD).",
+                    calendar_too_short: 'Lịch hoạt động kết thúc ngày {calendar_end}, nhưng dự báo kéo dài đến ngày {forecast_end}. Hãy kéo dài lịch trong dữ liệu nguồn, hoặc rút ngắn chu kỳ dự báo.',
                     horizon_mismatch: "Huấn luyện + Thử nghiệm phải bằng",
                     execute_btn: "Chạy dự báo",
                     processing: "Đang xử lý...",
@@ -2939,7 +3064,12 @@
                     status_cancel_requested: "Đã yêu cầu hủy",
                     advanced_export_required: "Dự báo nâng cao phải hoàn tất trước khi xuất từ kết quả đã lưu.",
                     max_skus: "Mỗi lô chỉ có thể chứa tối đa 100 SKU.",
-                    cancel_failed: "Không thể hủy dự báo. Việc kiểm tra trạng thái đã tiếp tục."
+                    start_failed: "Không thể bắt đầu dự báo.",
+                    cancel_failed: "Không thể hủy dự báo. Việc kiểm tra trạng thái đã tiếp tục.",
+                    lost: "Lần chạy dự báo này không còn trên máy chủ. Hãy chạy lại dự báo.",
+                    map_first: "Hãy tải tệp lên và xác nhận các cột trước.",
+                    export_failed: "Không thể tạo báo cáo.",
+                    export_too_many_runs: "Kết quả đến từ hơn {max} lần chạy, quá nhiều cho một báo cáo. Hãy chạy lại các mã hàng theo nhóm lớn hơn."
                 },
                 dashboard: {
                     batch_overview: "Tổng quan",
@@ -2981,16 +3111,27 @@
                     validation_rolling_window: "Cửa sổ trượt",
                     sort_btn: "Sắp xếp",
                     sort_title: "Sắp xếp theo",
+                    sort_direction: "Đổi chiều sắp xếp",
+                    close: "Đóng",
+                    table_controls: "Bảng dự báo: chọn và sắp xếp",
+                    table_results: "Kết quả dự báo",
+                    sidebar_expand: "Mở rộng thanh bên",
+                    sidebar_collapse: "Thu gọn thanh bên",
+                    menu_open: "Mở menu",
                     select_required: "Vui lòng chọn ít nhất một ID",
                     select_already_run: "Trong các mục đã chọn có mục đã được xử lý. Bạn có muốn chạy lại các mục này không?",
                     select_already_run_cancel: "Hủy",
                     select_already_run_confirm: "Xác nhận",
                     select_required_ok: "OK",
+                    job_failed: "Lần chạy dự báo thất bại.",
+                    job_failed_ids: "Mã hàng",
                     view_details: "Xem chi tiết",
                     best_model: "Mô hình",
                     val_mse: "MSE"
                 },
                 charts: {
+                    zoom_in: "Phóng to",
+                    zoom_out: "Thu nhỏ",
                     act_train: "Thực tế (Huấn luyện)",
                     act_test: "Thực tế (Kiểm tra)",
                     est_train: "Ước tính (Huấn luyện)",
@@ -3001,6 +3142,8 @@
                     history: "Thực tế",
                     final_fit: "Khớp",
                     future_fc: "Dự báo",
+                    band_80: "Khoảng 80% (10%–90%)",
+                    band_50: "Khoảng 50% (25%–75%)",
                     forecast_values: "Giá trị dự báo",
                     period: "Kỳ",
                     calendar_status: "Trạng thái lịch",
@@ -3046,6 +3189,11 @@
                     model_group_advanced: "Erweiterte Statistik",
                     model_group_neural: "Deep & Machine Learning",
                     model_group_complex_multi_seasonal: "Komplex mehrfach-saisonal",
+                    model_group_slow_mover: "Langsamdreher",
+                    model_group_slow_mover_note: "Für Produkte mit vielen Perioden ohne Verkauf. Diese Produkte werden nur mit diesen Modellen prognostiziert, alle anderen mit den übrigen Modellen.",
+                    model_croston: "Croston",
+                    model_sba: "Croston SBA",
+                    model_tsb: "TSB",
                     models_all: "Alle aktiven Modelle",
                     models_selected: "{count} ausgewählt",
                     models_select_all: "Alle auswählen",
@@ -3057,6 +3205,7 @@
                     val_walk_forward: "Erweiterndes Fenster (Langsam)",
                     validation_plan: "{count} Auswertungen × {horizon} Perioden voraus. Bis zu {max} über den Testzeitraum verteilte Startpunkte.",
                     validation_short: "Der Testzeitraum muss mindestens so lang wie der Prognosehorizont sein.",
+                    validation_split_invalid: "Der Trainingsteil braucht 4 bis {max_train} Perioden, der Testteil 1 bis {max_test}. Ändern Sie die Aufteilung.",
                     validation_limited: "Diese Aufteilung ermöglicht weniger als {max} Auswertungen.",
                     validation_single: "Eine Auswertung: entspricht der Validierung mit einfacher Aufteilung.",
                     validation_auto: "Automatische Aufteilung: mindestens {train} Trainingsperioden für geeignete ausgewählte Modelle.",
@@ -3143,6 +3292,36 @@
                     validation_chart: "Die Kennzahlen berücksichtigen alle Auswertungen und Vorlaufzeiten. Das Diagramm zeigt die neueste Prognose je Datum; angepasste Werte sind rückblickend, keine Testprognosen.",
                     validation_lead: "Perioden voraus",
                     validation_final: "Perioden im finalen Training",
+                    validation_by_planning: "Fehler für die Planung",
+                    validation_planning_description: "Das gewählte Modell wurde an früheren Stichtagen über die gesamte Historie erneut gerechnet, jeweils nur mit den damals bekannten Daten. Diese Fehler gehen in den Prognoselauf ein, den die Bestandsoptimierung liest.",
+                    planning_counts: "{origins} frühere Stichtage ({first} → {last}) · {complete} mit allen {horizon} Perioden · {pairs} bewertete Prognosen",
+                    planning_overall: "Fehlerstreuung (RMSE) {spread} · Bias {bias}",
+                    planning_bias_note: "Der Bias ist der Mittelwert aus Ist − Prognose. Über null: Die Nachfrage lag über der Prognose.",
+                    planning_time_limited: "Vorzeitig beendet, damit der Lauf schnell bleibt: {origins} von {planned} Stichtagen wurden gerechnet.",
+                    planning_skipped: "Stichtage, an denen das Modell nicht angepasst werden konnte und die ausgelassen wurden: {count}.",
+                    planning_past_forecasts: "Frühere Prognosen",
+                    planning_spread: "Fehlerstreuung (RMSE)",
+                    planning_bias: "Bias",
+                    planning_shift: "Verschiebung",
+                    planning_bias_applied: "Die Prognose ist um ihren anhaltenden früheren Bias verschoben (Gewicht {weight}). Die Fehler oben sind die vor der Verschiebung.",
+                    planning_bias_found: "Ein anhaltender Bias wurde gefunden (Gewicht {weight}). Die Bias-Korrektur ist aus, die Prognose wird nicht verschoben.",
+                    planning_bias_none: "Kein anhaltender Bias: Der mittlere Fehler liegt über {stretches} getrennte Zeitabschnitte im Bereich des Zufalls.",
+                    planning_bias_short: "Zu wenig Vergangenheit, um einen anhaltenden Bias von einer Pechsträhne zu unterscheiden: {stretches} getrennte Zeitabschnitte, mindestens 4 sind nötig.",
+                    planning_bias_few: "Zu wenige frühere Prognosen, um einen anhaltenden Bias zu prüfen: {pairs}, mindestens 10 sind nötig.",
+                    planning_bias_test: "Geprüft an späteren Stichtagen: Eine an den früheren Stichtagen gemessene Verschiebung änderte den Fehler (RMSE) dieses Produkts von {before} auf {after} ({pairs} Prognosen).",
+                    planning_bias_run_test: "Gesamter Lauf: {shifted} von {products} Produkten wurden in der Prüfung verschoben; ihr Fehler änderte sich um {change}.",
+                    planning_class: "Nachfrageklasse: {class} · Absatz in {sales} von {periods} Perioden",
+                    planning_class_note: "Die Klasse sagt, wie oft das Produkt verkauft wird und wie gleichmäßig die Mengen sind. Der Bestandsoptimierer zieht die Nachfrage eines Produkts aus der Vergangenheit von Produkten derselben Klasse.",
+                    demand_class_steady: "gleichmäßig",
+                    demand_class_erratic: "schwankend",
+                    demand_class_intermittent: "sporadisch",
+                    demand_class_lumpy: "sporadisch und schwankend",
+                    planning_band_class: "Die Bänder beruhen auf den früheren Fehlern der Produkte derselben Nachfrageklasse ({class}).",
+                    planning_band_all: "Die Bänder beruhen auf den früheren Fehlern aller Produkte dieses Laufs.",
+                    planning_band_tested: "Geprüft an späteren Stichtagen, aus denen die Bänder nicht gebildet wurden: Die Nachfrage lag bei {inside} von {pairs} Prognosen für {products} Produkte im 10-%–90-%-Band (Ziel: mindestens 80 %) · darunter {below} · darüber {above}.",
+                    planning_band_totals: "Summen mehrerer Perioden: im Band bei {inside} von {pairs} · darunter {below} · darüber {above}.",
+                    planning_band_untested: "Zu wenige frühere Prognosen, um die Bänder an späteren Stichtagen zu prüfen.",
+                    planning_band_note: "Ein Band ist die Prognose plus die eigene Fehlerstreuung des Produkts mal den 10-%- und 90-%-Punkten früherer Fehler. Produkte einer Klasse teilen die Form; die Breite ist die des Produkts. Die Prüfung bildet die Bänder nur aus der ersten Hälfte der Stichtage und hält sie gegen die zweite.",
                     calendar_forecast_note: "Erwarteter Absatz · {count} Kalendertage. Für bestätigte Schließtage beträgt die Prognose null. Die Kalenderabdeckung endet am {end}.",
                     validation_open_day_scope: "Die Genauigkeit wird anhand von {open} Prognosen mit beobachteten Werten an Öffnungstagen berechnet; {closed} Prognosen für Schließtage werden ausgeschlossen.",
                     validation_missing_scope: "{count} fehlende Beobachtungen im Testzeitraum werden von der Bewertung ausgeschlossen.",
@@ -3156,6 +3335,10 @@
                     value_domain: "Prognosewerte",
                     value_domain_nonnegative: "Nichtnegativ",
                     value_domain_signed: "Negative Werte erlaubt",
+                    bias_correction: "Bias-Korrektur",
+                    bias_correction_off: "Aus",
+                    bias_correction_on: "Um anhaltenden Bias verschieben",
+                    bias_correction_note: "Verschiebt die Prognose um den Teil ihres früheren mittleren Fehlers, der über den Zufall hinausgeht. Braucht frühere Prognosen über mindestens vier getrennte Zeitabschnitte; sonst wird nichts verschoben.",
                     train_h: "Train-Horizont",
                     test_h: "Test-Horizont",
                     test_horizon_cap: "Der Test-Horizont ist auf {max} Perioden begrenzt.",
@@ -3172,6 +3355,7 @@
                     freq_yearly: "Jährlich",
                     freq_business_daily: "Werktäglich (Mo–Fr)",
                     frequency_unsupported: "Unregelmäßige Daten oder nicht unterstütztes Intervall. Verwenden Sie einen vollständigen Stunden-, Tages-, Mo–Fr-, Wochen-, Monats-, Quartals- oder Jahreskalender sowie Excel-Datumszellen oder ISO-Datumstext (YYYY-MM-DD).",
+                    calendar_too_short: 'Der Betriebskalender endet am {calendar_end}, die Prognose reicht aber bis {forecast_end}. Verlängern Sie den Kalender in den Quelldaten oder verkürzen Sie den Prognosehorizont.',
                     horizon_mismatch: "Training + Test muss gleich sein",
                     execute_btn: "Prognose ausführen",
                     processing: "Verarbeitung...",
@@ -3272,7 +3456,12 @@
                     status_cancel_requested: "Abbruch angefordert",
                     advanced_export_required: "Erweiterte Prognosen müssen abgeschlossen sein, bevor persistierte Ergebnisse exportiert werden können.",
                     max_skus: "Ein Batch darf höchstens 100 SKUs enthalten.",
-                    cancel_failed: "Die Prognose konnte nicht abgebrochen werden. Die Statusabfrage wurde fortgesetzt."
+                    start_failed: "Die Prognose konnte nicht gestartet werden.",
+                    cancel_failed: "Die Prognose konnte nicht abgebrochen werden. Die Statusabfrage wurde fortgesetzt.",
+                    lost: "Dieser Prognoselauf ist auf dem Server nicht mehr vorhanden. Starten Sie die Prognose erneut.",
+                    map_first: "Laden Sie zuerst eine Datei und bestätigen Sie ihre Spalten.",
+                    export_failed: "Der Bericht konnte nicht erstellt werden.",
+                    export_too_many_runs: "Die Ergebnisse stammen aus mehr als {max} Läufen, zu viele für einen Bericht. Starten Sie die Artikel erneut in größeren Gruppen."
                 },
                 dashboard: {
                     batch_overview: "Batch-Übersicht",
@@ -3314,16 +3503,27 @@
                     validation_rolling_window: "Rolling Window",
                     sort_btn: "Sortieren",
                     sort_title: "Sortieren nach",
-                    select_required: "Please select at least one ID",
+                    sort_direction: "Sortierrichtung ändern",
+                    close: "Schließen",
+                    table_controls: "Prognosetabelle: Auswahl und Sortierung",
+                    table_results: "Prognoseergebnisse",
+                    sidebar_expand: "Seitenleiste ausklappen",
+                    sidebar_collapse: "Seitenleiste einklappen",
+                    menu_open: "Menü öffnen",
+                    select_required: "Bitte wählen Sie mindestens eine ID aus",
                     select_already_run: "Unter den ausgewählten Positionen sind bereits verarbeitete enthalten. Möchten Sie diese Positionen erneut ausführen?",
                     select_already_run_cancel: "Abbrechen",
                     select_already_run_confirm: "Bestätigen",
                     select_required_ok: "OK",
+                    job_failed: "Der Prognoselauf ist fehlgeschlagen.",
+                    job_failed_ids: "IDs",
                     view_details: "Details ansehen",
                     best_model: "Modell",
                     val_mse: "MSE"
                 },
                 charts: {
+                    zoom_in: "Vergrößern",
+                    zoom_out: "Verkleinern",
                     act_train: "Ist (Training)",
                     act_test: "Ist (Test)",
                     est_train: "Schätzung (Training)",
@@ -3334,6 +3534,8 @@
                     history: "Ist",
                     final_fit: "Anpassung",
                     future_fc: "Prognose",
+                    band_80: "80-%-Band (10 %–90 %)",
+                    band_50: "50-%-Band (25 %–75 %)",
                     forecast_values: "Prognosewerte",
                     period: "Zeitraum",
                     calendar_status: "Kalenderstatus",
@@ -3378,6 +3580,7 @@
         const ChartLineIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" /></svg>;
         const StatisticsIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 5V3H4l8 9-8 9h16v-2" /></svg>;
         const SeasonalWavesIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 8c3-8 7 8 10 0s7 8 10 0M2 16c3-8 7 8 10 0s7 8 10 0" /></svg>;
+        const SparseBarsIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 20h18" /><path d="M7 20v-7" /><path d="M17 20V8" /></svg>;
         const NeuralNetworkIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 5 4 7-4 7m12-14-4 7 4 7M6 5h12M6 19h12" /><circle cx="4" cy="4" r="2" /><circle cx="20" cy="4" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="4" cy="20" r="2" /><circle cx="20" cy="20" r="2" /></svg>;
         const LayoutDashboardIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg>;
         const LayersIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 10 5-10 5L2 8Z" /><path d="m2 12 10 5 10-5M2 16l10 5 10-5" /></svg>;
@@ -3401,6 +3604,10 @@
             { value: 'autoets', labelKey: 'sidebar.model_autoets', group: 'advanced', advanced: true, disabled: true },
             { value: 'autoces', labelKey: 'sidebar.model_autoces', group: 'advanced', advanced: true },
             { value: 'autotheta', labelKey: 'sidebar.model_autotheta', group: 'advanced', advanced: true },
+            // For products with many periods without a sale; the backend gives those products to these models only.
+            { value: 'croston', labelKey: 'sidebar.model_croston', group: 'slow_mover', advanced: false },
+            { value: 'sba', labelKey: 'sidebar.model_sba', group: 'slow_mover', advanced: false },
+            { value: 'tsb', labelKey: 'sidebar.model_tsb', group: 'slow_mover', advanced: false },
             { value: 'mlp', labelKey: 'sidebar.model_mlp', group: 'neural', advanced: true, disabled: true },
             { value: 'lstm', labelKey: 'sidebar.model_lstm', group: 'neural', advanced: true, disabled: true },
             { value: 'nhits', labelKey: 'sidebar.model_nhits', group: 'neural', advanced: true, disabled: true },
@@ -3412,6 +3619,7 @@
         const FORECAST_MODEL_GROUPS = [
             { id: 'basic', labelKey: 'sidebar.model_group_basic', Icon: ChartLineIcon },
             { id: 'advanced', labelKey: 'sidebar.model_group_advanced', Icon: StatisticsIcon },
+            { id: 'slow_mover', labelKey: 'sidebar.model_group_slow_mover', noteKey: 'sidebar.model_group_slow_mover_note', Icon: SparseBarsIcon },
             { id: 'complex_multi_seasonal', labelKey: 'sidebar.model_group_complex_multi_seasonal', Icon: SeasonalWavesIcon },
             { id: 'neural', labelKey: 'sidebar.model_group_neural', Icon: NeuralNetworkIcon },
         ];
@@ -3479,11 +3687,19 @@
             return codes.length ? codes.map((code) => formatForecastModelLabel(code, t)).join(', ') : '—';
         };
         const VISIBLE_FORECAST_MODELS_KEY = 'fc-visible-forecast-models-v1';
+        // The models the page offered when the choice above was saved. A model added since is shown,
+        // not hidden: the saved choice says nothing about it. Lists saved before this key existed
+        // knew every model but the slow-mover ones.
+        const KNOWN_FORECAST_MODELS_KEY = 'fc-known-forecast-models-v1';
+        const MODELS_ADDED_BEFORE_KNOWN_KEY = ['croston', 'sba', 'tsb'];
         const readVisibleForecastModels = () => {
             const allModels = SELECTABLE_FORECAST_MODELS.map((option) => option.value);
             try {
                 const saved = JSON.parse(localStorage.getItem(VISIBLE_FORECAST_MODELS_KEY));
-                return Array.isArray(saved) ? allModels.filter((code) => saved.includes(code)) : allModels;
+                if (!Array.isArray(saved)) return allModels;
+                const stored = JSON.parse(localStorage.getItem(KNOWN_FORECAST_MODELS_KEY));
+                const known = Array.isArray(stored) ? stored : allModels.filter((code) => !MODELS_ADDED_BEFORE_KNOWN_KEY.includes(code));
+                return allModels.filter((code) => saved.includes(code) || !known.includes(code));
             } catch (_) {
                 return allModels;
             }
@@ -3577,6 +3793,7 @@
                 tes: profile.seasonal_period > 1 ? 2 * profile.seasonal_period : 4,
                 prophet: profile.prophet_min_points,
                 arima: 16, autoces: 8, autotheta: 8,
+                croston: 4, sba: 4, tsb: 4,
             };
             const eligibleFloors = (models || []).map(model => floors[model])
                 .filter(minimum => Number.isFinite(minimum) && minimum <= total - horizon);
@@ -3699,6 +3916,32 @@
             };
         };
 
+        // The name the server gives a download: the full form (any letters) before the plain one.
+        const downloadFilename = (disposition, fallback) => {
+            const full = /filename\*\s*=\s*UTF-8''([^;\n]+)/i.exec(disposition || '');
+            if (full) { try { return decodeURIComponent(full[1].trim()); } catch (_) { } }
+            const plain = /filename\s*=\s*(?:"([^"]*)"|([^;\n]*))/i.exec(disposition || '');
+            return (plain && (plain[1] ?? plain[2] ?? '').trim()) || fallback;
+        };
+        // The runs whose results the table shows, oldest first. The report is built from these,
+        // so it holds the same figures as the table and old runs do not pile up.
+        const exportJobIdsFor = (finishedJobIds, resultJobs, results) => {
+            const shown = new Set((results || []).map(result => (resultJobs || {})[String(result.sku)]).filter(Boolean));
+            return (finishedJobIds || []).filter(id => shown.has(id));
+        };
+        const MAX_EXPORT_JOBS = 100;
+        // Select all works on the rows on screen: all of them selected, it clears them; otherwise it
+        // adds the missing ones. Selected rows a search hides stay selected.
+        const toggleShownSelection = (selected, shown) => {
+            const chosen = new Set(selected), rows = new Set(shown);
+            if (!rows.size) return selected;
+            return [...rows].every(sku => chosen.has(sku))
+                ? selected.filter(sku => !rows.has(sku))
+                : [...selected, ...[...rows].filter(sku => !chosen.has(sku))];
+        };
+        // Site storage can be blocked (private windows, company policy): the page then runs without remembering.
+        const readStored = (key) => { try { return localStorage.getItem(key); } catch (_) { return null; } };
+        const writeStored = (key, value) => { try { localStorage.setItem(key, value); } catch (_) { } };
         const readResponseError = async (response, fallback) => {
             try {
                 const data = await response.json();
@@ -3787,6 +4030,7 @@
             return (
                 <div
                     className={`fc-job-status flex items-center gap-4 px-3 sm:px-6 bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800 text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 overflow-hidden ${compact ? 'is-compact' : 'h-10'}`}
+                    data-status={normalizedStatus}
                     role="status"
                     aria-live="polite"
                     aria-atomic="false"
@@ -3863,7 +4107,10 @@
         const formatEvaluationValue = (value, code, locale = 'en-US') => {
             if (value === null || value === undefined || value === '-' || Number.isNaN(Number(value))) return '-';
             if (String(code || '').toLowerCase() === 'mape') return `${fmtNumber(value, 1, 1, locale)}%`;
-            return fmtNumber(value, 0, 0, locale);
+            // An error of 0.4 units is not 0: the smaller the figure, the more decimals it keeps.
+            const size = Math.abs(Number(value));
+            const decimals = size >= 100 ? 0 : size >= 10 ? 1 : 2;
+            return fmtNumber(value, decimals, decimals, locale);
         };
         // Format only the calendar text; never reinterpret dates in the browser's
         // timezone or change the ISO timestamps used for calculations and requests.
@@ -3982,7 +4229,6 @@
                                 className="w-full min-w-0 ml-2 bg-transparent border-none outline-none font-sans font-medium text-xs text-slate-700 dark:text-white placeholder-slate-400"
                                 value={searchQuery}
                                 onChange={(e) => onSearchQueryChange(e.target.value)}
-                                onFocus={() => onSearchQueryChange(searchQuery)}
                                 placeholder={t('dashboard.search_placeholder')}
                                 aria-label={t('dashboard.search_placeholder')}
                             />
@@ -4341,20 +4587,42 @@
             const [view, setView] = useState('evaluation');
             const replay = useMemo(() => buildValidationReplay(data), [data]);
             const summary = data.validation_summary;
+            // The error backtest of the chosen model: only runs that write a forecast export have it.
+            const backtest = data.error_backtest;
+            const modes = backtest ? ['evaluation', 'distance', 'planning'] : ['evaluation', 'distance'];
+            const shown = modes.includes(view) ? view : 'evaluation';
             if (!summary) return null;
+            const count = value => fmtNumber(value, 0, 0, t.numberLocale);
+            const signed = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${fmtNumber(Math.abs(value), 1, 1, t.numberLocale)}`;
+            // A persistent bias: the shift per lead, whether the forecast was shifted, and what such a shift did on later cutoffs.
+            const bias = data.bias_correction;
+            const biasFound = !!bias && (bias.shifts || []).some(value => value);
+            const biasLine = !bias ? null
+                : t(bias.applied ? 'sidebar.planning_bias_applied' : biasFound ? 'sidebar.planning_bias_found' : bias.stretches < 4 ? 'sidebar.planning_bias_short' : bias.pairs < 10 ? 'sidebar.planning_bias_few' : 'sidebar.planning_bias_none')
+                    .replace('{pairs}', count(bias.pairs || 0)).replace('{weight}', `${fmtNumber(100 * (bias.weight || 0), 0, 0, t.numberLocale)}%`).replace('{stretches}', count(bias.stretches || 0));
+            const change = ratio => `${ratio > 1 ? '+' : ratio < 1 ? '−' : ''}${fmtNumber(Math.abs(100 * (ratio - 1)), 1, 1, t.numberLocale)}%`;
+            // The bands of the forecast and how they held on later cutoffs: shares below and above each quantile.
+            const bands = data.quantile_bands;
+            const share = value => `${fmtNumber(100 * value, 0, 1, t.numberLocale)}%`;
+            const bandTest = (key, record) => t(key).replace('{inside}', share(Math.max(0, 1 - record.below[0] - record.above[record.above.length - 1])))
+                .replace('{pairs}', count(record.pairs)).replace('{products}', count(record.products))
+                .replace('{below}', share(record.below[0])).replace('{above}', share(record.above[record.above.length - 1]));
+            // A cutoff at midnight is a day, not a time of day.
+            const cutoff = value => formatForecastDate(String(value).replace(/T00:00:00(\.0+)?$/, ''), t.numberLocale);
             return <section className="shrink-0 text-[13px] leading-5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg p-3 min-w-0" aria-label={t('sidebar.validation_details')}>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <h3 className="font-semibold">{t('sidebar.validation_details')}</h3>
                     <div role="tablist" aria-label={t('sidebar.validation_breakdown')} className="flex flex-wrap gap-1">
-                        {['evaluation', 'distance'].map(mode => <div key={mode} role="presentation" className="inline-flex items-center"><button type="button" role="tab" id={`fc-validation-tab-${mode}`} aria-controls={`fc-validation-panel-${mode}`} aria-selected={view === mode} tabIndex={view === mode ? 0 : -1}
+                        {modes.map((mode, position) => <div key={mode} role="presentation" className="inline-flex items-center"><button type="button" role="tab" id={`fc-validation-tab-${mode}`} aria-controls={`fc-validation-panel-${mode}`} aria-selected={shown === mode} tabIndex={shown === mode ? 0 : -1}
                             onClick={() => setView(mode)} onKeyDown={event => {
                                 if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
                                 event.preventDefault();
-                                const next = event.key === 'Home' ? 'evaluation' : event.key === 'End' ? 'distance' : mode === 'evaluation' ? 'distance' : 'evaluation';
+                                const next = event.key === 'Home' ? modes[0] : event.key === 'End' ? modes[modes.length - 1]
+                                    : modes[(position + (event.key === 'ArrowRight' ? 1 : modes.length - 1)) % modes.length];
                                 setView(next); document.getElementById(`fc-validation-tab-${next}`)?.focus();
                             }}
-                            className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 ${view === mode ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}>{t(`sidebar.validation_by_${mode}`)}</button>
-                            <button id={`fc-validation-info-${mode}`} type="button" onClick={() => onInformation(mode)} aria-label={`${t('sidebar.info_about')} ${t(`sidebar.validation_by_${mode}`)}`} title={`${t('sidebar.info_about')} ${t(`sidebar.validation_by_${mode}`)}`} aria-haspopup="dialog" aria-controls="validation-information-panel" className="w-7 h-7 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"><InformationIcon /></button>
+                            className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 ${shown === mode ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}>{t(`sidebar.validation_by_${mode}`)}</button>
+                            {mode !== 'planning' && <button id={`fc-validation-info-${mode}`} type="button" onClick={() => onInformation(mode)} aria-label={`${t('sidebar.info_about')} ${t(`sidebar.validation_by_${mode}`)}`} title={`${t('sidebar.info_about')} ${t(`sidebar.validation_by_${mode}`)}`} aria-haspopup="dialog" aria-controls="validation-information-panel" className="w-7 h-7 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"><InformationIcon /></button>}
                         </div>)}
                     </div>
                 </div>
@@ -4364,9 +4632,28 @@
                 <div className="mt-2 space-y-2">
                     {summary.scheme === 'fixed_horizon' && summary.evaluations < summary.max_evaluations && <p>{t('sidebar.validation_limited').replace('{max}', fmtNumber(summary.max_evaluations, 0, 0, t.numberLocale))}</p>}
                     <p>{t('sidebar.validation_final')}: {fmtNumber(data.final_training_periods, 0, 0, t.numberLocale)}</p>
-                    <div key={view} role="tabpanel" id={`fc-validation-panel-${view}`} aria-labelledby={`fc-validation-tab-${view}`} tabIndex={0} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 rounded-md">
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t(`sidebar.validation_${view}_description`)}</p>
-                        {view === 'evaluation' ? (replay ? <div className="min-w-0 overflow-x-auto scroller rounded-md" tabIndex={0} role="region" aria-label={t('sidebar.validation_by_evaluation')}>
+                    <div key={shown} role="tabpanel" id={`fc-validation-panel-${shown}`} aria-labelledby={`fc-validation-tab-${shown}`} tabIndex={0} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 rounded-md">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t(`sidebar.validation_${shown}_description`)}</p>
+                        {shown === 'planning' ? <div className="space-y-2">
+                            <p className="font-semibold">{t('sidebar.planning_counts').replace('{origins}', count(backtest.origins)).replace('{first}', cutoff(backtest.first_origin)).replace('{last}', cutoff(backtest.last_origin)).replace('{complete}', count(backtest.complete_origins)).replace('{horizon}', count(backtest.horizon)).replace('{pairs}', count(backtest.pairs))}</p>
+                            <p>{t('sidebar.planning_overall').replace('{spread}', fmtNumber(backtest.spread, 1, 1, t.numberLocale)).replace('{bias}', signed(backtest.bias))}</p>
+                            {data.demand_class?.demand_class && <p title={t('sidebar.planning_class_note')}>{t('sidebar.planning_class').replace('{class}', t(`sidebar.demand_class_${data.demand_class.demand_class}`)).replace('{sales}', count(data.demand_class.sale_periods)).replace('{periods}', count(data.demand_class.periods))}</p>}
+                            {bands && <p title={t('sidebar.planning_band_note')}>{bands.group === 'all' ? t('sidebar.planning_band_all') : t('sidebar.planning_band_class').replace('{class}', t(`sidebar.demand_class_${bands.group}`))}</p>}
+                            {bands && (bands.calibration ? <p title={t('sidebar.planning_band_note')}>{bandTest('sidebar.planning_band_tested', bands.calibration)}</p> : <p>{t('sidebar.planning_band_untested')}</p>)}
+                            {bands?.calibration?.totals && <p>{bandTest('sidebar.planning_band_totals', bands.calibration.totals)}</p>}
+                            {backtest.time_limited && <p className="text-amber-500">{t('sidebar.planning_time_limited').replace('{origins}', count(backtest.origins)).replace('{planned}', count(backtest.planned_origins))}</p>}
+                            {backtest.skipped_origins > 0 && <p className="text-amber-500">{t('sidebar.planning_skipped').replace('{count}', count(backtest.skipped_origins))}</p>}
+                            <div className="fc-validation-table-scroll scroller rounded-md" role="region" aria-label={t('sidebar.validation_by_planning')} tabIndex={0}><table role="table" aria-label={t('sidebar.validation_by_planning')} className={`fc-validation-table${bias ? ' has-shift' : ''} w-full border-separate border-spacing-0 text-right tabular-nums [&_td]:px-3 [&_td]:py-1`}>
+                                <thead role="rowgroup" className="rounded-t-md bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 [&_th]:px-3 [&_th]:py-2 [&_th]:font-semibold">
+                                    <tr role="row"><th role="columnheader" scope="col" className="text-left">{t('sidebar.validation_lead')}</th><th role="columnheader" scope="col">{t('sidebar.planning_past_forecasts')}</th><th role="columnheader" scope="col">{t('sidebar.planning_spread')}</th><th role="columnheader" scope="col">{t('sidebar.planning_bias')}</th>{bias && <th role="columnheader" scope="col">{t('sidebar.planning_shift')}</th>}</tr>
+                                </thead>
+                                <tbody role="rowgroup" className="rounded-b-md">{(backtest.by_lead || []).map(item => <tr role="row" key={item.lead}><td role="cell" className="text-left">{item.lead}</td><td role="cell">{count(item.pairs)}</td><td role="cell">{fmtNumber(item.spread, 1, 1, t.numberLocale)}</td><td role="cell">{signed(item.bias)}</td>{bias && <td role="cell">{signed((bias.shifts || [])[item.lead - 1] || 0)}</td>}</tr>)}</tbody>
+                            </table></div>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">{t('sidebar.planning_bias_note')}</p>
+                            {biasLine && <p title={t('sidebar.bias_correction_note')}>{biasLine}</p>}
+                            {bias?.test?.shifted && <p>{t('sidebar.planning_bias_test').replace('{before}', fmtNumber(bias.test.rmse, 1, 1, t.numberLocale)).replace('{after}', fmtNumber(bias.test.rmse_corrected, 1, 1, t.numberLocale)).replace('{pairs}', count(bias.test.pairs))}</p>}
+                            {bias?.run_test?.shifted_products > 0 && bias.run_test.rmse_ratio_shifted != null && <p>{t('sidebar.planning_bias_run_test').replace('{shifted}', count(bias.run_test.shifted_products)).replace('{products}', count(bias.run_test.products)).replace('{change}', change(bias.run_test.rmse_ratio_shifted))}</p>}
+                        </div> : shown === 'evaluation' ? (replay ? <div className="min-w-0 overflow-x-auto scroller rounded-md" tabIndex={0} role="region" aria-label={t('sidebar.validation_by_evaluation')}>
                             <table className="fc-evaluation-table w-full border-separate border-spacing-0 text-right tabular-nums [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-1.5" aria-label={t('sidebar.validation_by_evaluation')}>
                                 <thead className="bg-slate-50 dark:bg-slate-800 [&_th]:font-semibold [&_th]:border-b [&_th]:border-slate-200 dark:[&_th]:border-slate-700"><tr>
                                     <th scope="col" className="text-left">{t('sidebar.replay_evaluation')}</th><th scope="col" className="text-left">{t('sidebar.validation_cutoff')}</th><th scope="col" className="text-left">{t('sidebar.validation_forecast_range')}</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">MAPE</th>
@@ -4473,6 +4760,10 @@
         const ForecastValuesTable = memo(({ data, preparation, sku, t }) => {
             const showCalendar = !!forecastItemCalendar(preparation, sku);
             const forecasts = (data || []).filter(point => point.date && point.future_forecast != null);
+            // Quantiles at 10%, 25%, 50%, 75% and 90%, where the run measured enough past errors.
+            const hasBands = forecasts.some(point => Array.isArray(point.quantiles) && point.quantiles.length === 5);
+            const range = (point, low, high) => Array.isArray(point.quantiles) && point.quantiles.length === 5
+                ? `${fmtNumber(point.quantiles[low], 0, 1, t.numberLocale)} – ${fmtNumber(point.quantiles[high], 0, 1, t.numberLocale)}` : '—';
 
             if (!forecasts.length) return null;
             return (
@@ -4485,6 +4776,8 @@
                                     <th scope="col" className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 py-2 text-left font-semibold">{t('charts.period')}</th>
                                     {showCalendar && <th scope="col" className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 py-2 text-left font-semibold">{t('charts.calendar_status')}</th>}
                                     <th scope="col" className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 py-2 font-semibold">{t('charts.future_fc')}</th>
+                                    {hasBands && <th scope="col" className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 py-2 font-semibold">{t('charts.band_50')}</th>}
+                                    {hasBands && <th scope="col" className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 py-2 font-semibold">{t('charts.band_80')}</th>}
                                 </tr>
                             </thead>
                             <tbody>
@@ -4493,6 +4786,8 @@
                                         <th scope="row" className="px-3 py-2 text-left font-normal">{formatForecastDate(point.date, t.numberLocale)}</th>
                                         {showCalendar && <td className="fc-forecast-calendar-status px-3 py-2 text-left" title={forecastCalendarStatus(point, preparation, sku, t)}>{forecastCalendarStatus(point, preparation, sku, t)}</td>}
                                         <td className="px-3 py-2">{fmtNumber(point.future_forecast, 0, 6, t.numberLocale)}</td>
+                                        {hasBands && <td className="px-3 py-2 whitespace-nowrap">{range(point, 1, 3)}</td>}
+                                        {hasBands && <td className="px-3 py-2 whitespace-nowrap">{range(point, 0, 4)}</td>}
                                     </tr>
                                 ))}
                             </tbody>
@@ -4704,7 +4999,7 @@
                                     tabIndex={0}
                                     draggable={false}
                                     className="fc-results-tab-close"
-                                    aria-label={`Close ${sku}`}
+                                    aria-label={`${t('dashboard.close')} ${sku}`}
                                     onClick={(e) => { e.stopPropagation(); onCloseItem(sku); }}
                                     onMouseDown={(e) => e.stopPropagation()}
                                     onKeyDown={(e) => {
@@ -4724,17 +5019,45 @@
             );
         });
 
+        // The order of the table outlives the table: it is rebuilt each time a product is closed.
+        let overviewSortMemory = { key: 'sku', dir: 'asc' };
+        // A metric sort keeps rows without a figure (not run, running) at the end in both directions.
+        const compareOverviewMetric = (a, b, dir) => a == null && b == null ? 0 : a == null ? 1 : b == null ? -1 : (a - b) * dir;
         const BatchOverview = memo(({ results, onSelectSku, selectedSkus, onToggleSku, onToggleSelectAll, evaluationMetric = 'rmse', t }) => {
             const formatMetric = (value, code) => formatEvaluationValue(value, code, t.numberLocale);
             const contestCode = normalizeContestMetric(evaluationMetric);
             const selectAllDesktopRef = useRef(null);
             const selectAllMobileRef = useRef(null);
             const selectedSet = useMemo(() => new Set(selectedSkus), [selectedSkus]);
-            const allSelected = results.length > 0 && selectedSkus.length === results.length;
-            const someSelected = selectedSkus.length > 0 && !allSelected;
-            const [sortKey, setSortKey] = useState('sku');
-            const [sortDir, setSortDir] = useState('asc');
+            // The header box speaks for the rows on screen: with a search, those are the rows it selects.
+            const shownSkus = useMemo(() => results.map((row) => row.sku), [results]);
+            const shownSelected = shownSkus.filter((sku) => selectedSet.has(sku)).length;
+            const allSelected = shownSkus.length > 0 && shownSelected === shownSkus.length;
+            const someSelected = shownSelected > 0 && !allSelected;
+            const toggleShown = useCallback(() => onToggleSelectAll(shownSkus), [onToggleSelectAll, shownSkus]);
+            const [sort, setSort] = useState(overviewSortMemory);
+            const sortKey = sort.key, sortDir = sort.dir;
+            useEffect(() => { overviewSortMemory = sort; }, [sort]);
             const [sortMenuOpen, setSortMenuOpen] = useState(false);
+            const sortMenuButtonRef = useRef(null);
+            const sortMenuRef = useRef(null);
+            // The sort list on phones is a dialog: Escape closes it, Tab stays inside, focus returns to its button.
+            useEffect(() => {
+                if (!sortMenuOpen) return;
+                const opener = sortMenuButtonRef.current;
+                const dialog = sortMenuRef.current;
+                (dialog?.querySelector('[aria-pressed="true"]') || dialog?.querySelector('button'))?.focus();
+                const onKey = (e) => {
+                    if (e.key === 'Escape') { e.stopPropagation(); setSortMenuOpen(false); return; }
+                    if (e.key !== 'Tab' || !dialog) return;
+                    const items = [...dialog.querySelectorAll('button')];
+                    const first = items[0], last = items[items.length - 1];
+                    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+                };
+                document.addEventListener('keydown', onKey);
+                return () => { document.removeEventListener('keydown', onKey); opener?.focus(); };
+            }, [sortMenuOpen]);
 
             const sortOptions = useMemo(() => ([
                 { key: 'sku', label: t('dashboard.table_sku') },
@@ -4757,14 +5080,7 @@
             }, [someSelected]);
 
             const handleSort = useCallback((key) => {
-                setSortKey((prev) => {
-                    if (prev === key) {
-                        setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
-                        return prev;
-                    }
-                    setSortDir('asc');
-                    return key;
-                });
+                setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' }));
             }, []);
 
             const handleSortPick = useCallback((key) => {
@@ -4789,12 +5105,8 @@
                     } else if (sortKey === 'model') {
                         cmp = toStr(a.best_ts_model || '').localeCompare(toStr(b.best_ts_model || ''), undefined, { sensitivity: 'base' });
                     } else if (sortKey === 'mape' || sortKey === 'rmse' || sortKey === 'mae') {
-                        const av = evaluationMetricValue(a, sortKey);
-                        const bv = evaluationMetricValue(b, sortKey);
-                        if (av == null && bv == null) cmp = 0;
-                        else if (av == null) cmp = 1;
-                        else if (bv == null) cmp = -1;
-                        else cmp = av - bv;
+                        const byMetric = compareOverviewMetric(evaluationMetricValue(a, sortKey), evaluationMetricValue(b, sortKey), dir);
+                        if (byMetric !== 0) return byMetric;
                     }
                     if (cmp === 0) {
                         cmp = toStr(a.sku).localeCompare(toStr(b.sku), undefined, { numeric: true, sensitivity: 'base' });
@@ -4803,16 +5115,15 @@
                 });
             }, [results, sortKey, sortDir]);
 
-            const SortHeader = ({ columnKey, label, align = 'left', thClassName = '' }) => {
+            const sortHeader = ({ columnKey, label, align = 'left', thClassName = '' }) => {
                 const active = sortKey === columnKey;
                 const alignClass = align === 'right' ? 'justify-end text-right' : align === 'center' ? 'justify-center text-center' : 'justify-start text-left';
                 return (
-                    <th className={`p-2 lg:p-3 font-bold text-slate-500 dark:text-slate-400 uppercase ${align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : ''} ${thClassName}`}>
+                    <th key={columnKey} aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'} className={`p-2 lg:p-3 font-bold text-slate-500 dark:text-slate-400 uppercase ${align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : ''} ${thClassName}`}>
                         <button
                             type="button"
                             onClick={() => handleSort(columnKey)}
                             className={`inline-flex items-center gap-1 max-w-full ${alignClass} hover:text-slate-700 dark:hover:text-slate-200 transition-colors ${active ? 'text-brand-gold dark:text-brand-gold' : ''}`}
-                            aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         >
                             <span className="truncate">{label}</span>
                             <span className={`shrink-0 text-[9px] leading-none ${active ? 'opacity-100' : 'opacity-35'}`} aria-hidden="true">
@@ -4898,7 +5209,7 @@
                         tabIndex={isReady ? 0 : undefined}
                         onClick={() => isReady && onSelectSku(r.sku)}
                         onKeyDown={(e) => {
-                            if (!isReady) return;
+                            if (!isReady || e.target !== e.currentTarget) return;
                             if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault();
                                 onSelectSku(r.sku);
@@ -4938,7 +5249,7 @@
             return (
                 <div className="fc-overview-shell w-full h-full">
                     <div className="fc-overview-header">
-                    <table className="fc-overview-table" aria-label="Forecast table controls">
+                    <table className="fc-overview-table" aria-label={t('dashboard.table_controls')}>
                         <colgroup>
                             <col style={{ width: '5%' }} />
                             <col style={{ width: '24%' }} />
@@ -4957,18 +5268,18 @@
                                         className="fc-row-check"
                                         checked={allSelected}
                                         ref={selectAllDesktopRef}
-                                        onChange={onToggleSelectAll}
+                                        onChange={toggleShown}
                                         title={allSelected ? t('dashboard.unselect_all') : t('dashboard.select_all')}
                                         aria-label={allSelected ? t('dashboard.unselect_all') : t('dashboard.select_all')}
                                     />
                                 </th>
-                                <SortHeader columnKey="sku" label={t('dashboard.table_sku')} thClassName="w-[28%]" />
-                                <SortHeader columnKey="status" label={t('dashboard.table_status')} align="center" thClassName="w-[8.75rem]" />
-                                <SortHeader columnKey="validation" label={t('dashboard.table_validation')} align="center" thClassName="w-28 lg:w-32" />
-                                <SortHeader columnKey="model" label={t('dashboard.table_best_model')} align="center" thClassName="w-24 lg:w-28" />
-                                <SortHeader columnKey="mape" label={t('dashboard.table_mape')} align="right" thClassName="w-16 lg:w-20" />
-                                <SortHeader columnKey="rmse" label={t('dashboard.table_rmse')} align="right" thClassName="w-16 lg:w-20" />
-                                <SortHeader columnKey="mae" label={t('dashboard.table_mae')} align="right" thClassName="w-16 lg:w-20" />
+                                {sortHeader({ columnKey: 'sku', label: t('dashboard.table_sku'), thClassName: 'w-[28%]' })}
+                                {sortHeader({ columnKey: 'status', label: t('dashboard.table_status'), align: 'center', thClassName: 'w-[8.75rem]' })}
+                                {sortHeader({ columnKey: 'validation', label: t('dashboard.table_validation'), align: 'center', thClassName: 'w-28 lg:w-32' })}
+                                {sortHeader({ columnKey: 'model', label: t('dashboard.table_best_model'), align: 'center', thClassName: 'w-24 lg:w-28' })}
+                                {sortHeader({ columnKey: 'mape', label: t('dashboard.table_mape'), align: 'right', thClassName: 'w-16 lg:w-20' })}
+                                {sortHeader({ columnKey: 'rmse', label: t('dashboard.table_rmse'), align: 'right', thClassName: 'w-16 lg:w-20' })}
+                                {sortHeader({ columnKey: 'mae', label: t('dashboard.table_mae'), align: 'right', thClassName: 'w-16 lg:w-20' })}
                             </tr>
                         </thead>
                     </table>
@@ -4983,7 +5294,7 @@
                                     className="fc-row-check"
                                     checked={allSelected}
                                     ref={selectAllMobileRef}
-                                    onChange={onToggleSelectAll}
+                                    onChange={toggleShown}
                                     aria-label={allSelected ? t('dashboard.unselect_all') : t('dashboard.select_all')}
                                 />
                                 {t('dashboard.table_select')}
@@ -4991,6 +5302,7 @@
                             <div className="inline-flex items-center shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
                                 <button
                                     type="button"
+                                    ref={sortMenuButtonRef}
                                     onClick={() => setSortMenuOpen(true)}
                                     className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-gold transition-colors"
                                     aria-haspopup="dialog"
@@ -5001,10 +5313,10 @@
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                                    onClick={() => setSort((prev) => ({ ...prev, dir: prev.dir === 'asc' ? 'desc' : 'asc' }))}
                                     className="inline-flex items-center gap-0.5 px-2 py-1 border-l border-slate-200 dark:border-slate-700 text-[10px] font-bold uppercase tracking-wide text-brand-gold hover:bg-brand-gold/10 transition-colors"
                                     title={`${activeSortLabel} ${sortDir === 'asc' ? '▲' : '▼'}`}
-                                    aria-label={`Toggle ${activeSortLabel} sort direction`}
+                                    aria-label={`${t('dashboard.sort_direction')}: ${activeSortLabel}`}
                                 >
                                     <span>{activeSortLabel}</span>
                                     <span aria-hidden="true">{sortDir === 'asc' ? '▲' : '▼'}</span>
@@ -5015,6 +5327,7 @@
                             <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-4">
                                 <div className="absolute inset-0 bg-slate-900/20 backdrop-blur-sm modal-backdrop" onClick={() => setSortMenuOpen(false)}></div>
                                 <div
+                                    ref={sortMenuRef}
                                     role="dialog"
                                     aria-modal="true"
                                     aria-label={t('dashboard.sort_title')}
@@ -5026,7 +5339,7 @@
                                             type="button"
                                             onClick={() => setSortMenuOpen(false)}
                                             className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                                            aria-label="Close"
+                                            aria-label={t('dashboard.close')}
                                         >
                                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
                                         </button>
@@ -5038,6 +5351,7 @@
                                                 <button
                                                     key={opt.key}
                                                     type="button"
+                                                    aria-pressed={active}
                                                     onClick={() => handleSortPick(opt.key)}
                                                     className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-left text-xs font-bold uppercase tracking-wide transition-colors ${active ? 'bg-brand-gold/10 text-brand-gold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80'}`}
                                                 >
@@ -5054,7 +5368,7 @@
                         )}
                         {mobileCards}
                     </div>
-                    <table className="fc-overview-table" aria-label="Forecast results">
+                    <table className="fc-overview-table" aria-label={t('dashboard.table_results')}>
                         <colgroup>
                             <col style={{ width: '5%' }} />
                             <col style={{ width: '24%' }} />
@@ -5398,7 +5712,15 @@
             actual_history: { line: 'is-train', text: 'text-slate-500 dark:text-slate-400' },
             final_fit: { line: 'is-fitted', text: 'text-slate-400 dark:text-slate-500' },
             future_forecast: { line: 'is-forecast', text: 'text-amber-600 dark:text-amber-400' },
+            band_80: { line: 'is-band', text: 'text-slate-500 dark:text-slate-400' },
+            band_50: { line: 'is-band-inner', text: 'text-slate-500 dark:text-slate-400' },
         };
+
+        // The bands of the future periods as [lower, upper], from the quantiles at 10%, 25%, 50%, 75% and 90%.
+        const withForecastBands = rows => rows?.map(point => Array.isArray(point.quantiles) && point.quantiles.length === 5
+            ? { ...point, band_80: [point.quantiles[0], point.quantiles[4]], band_50: [point.quantiles[1], point.quantiles[3]] }
+            : point);
+        const isChartRange = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 
         const useCompactChartChrome = () => {
             const query = '(max-width: 768px), (orientation: landscape) and (max-height: 500px)';
@@ -5439,7 +5761,9 @@
 
         const CompactChartTooltip = ({ active, payload, label, isDark, compact, locale }) => {
             if (!active || !payload?.length) return null;
-            const items = payload.filter(entry => entry?.value != null && entry.value !== '' && !Number.isNaN(Number(entry.value)));
+            const values = payload.filter(entry => entry?.value != null && entry.value !== '' && !Array.isArray(entry.value) && !Number.isNaN(Number(entry.value)));
+            // A band is a range, listed after the single values.
+            const items = [...values, ...payload.filter(entry => isChartRange(entry?.value))];
             if (!items.length) return null;
             return (
                 <div className={`fc-chart-tooltip rounded-md border shadow-md ${isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}>
@@ -5449,9 +5773,11 @@
                     <ul className="fc-chart-tooltip-items">
                         {items.map(entry => (
                             <li key={entry.dataKey || entry.name} className="fc-chart-tooltip-item">
-                                <span className="fc-chart-tooltip-swatch" style={{ backgroundColor: entry.color }} aria-hidden="true" />
+                                {isChartRange(entry.value)
+                                    ? <span className={`fc-chart-tooltip-swatch ${CHART_LEGEND_LINES[entry.dataKey]?.line || ''}`.trim()} aria-hidden="true" />
+                                    : <span className="fc-chart-tooltip-swatch" style={{ backgroundColor: entry.color }} aria-hidden="true" />}
                                 <span className="fc-chart-tooltip-name">{chartTooltipEntryLabel(entry, compact, locale)}</span>
-                                <span className="fc-chart-tooltip-value">{fmtNumber(entry.value, 0, 2, locale)}</span>
+                                <span className="fc-chart-tooltip-value">{isChartRange(entry.value) ? `${fmtNumber(entry.value[0], 0, 1, locale)} – ${fmtNumber(entry.value[1], 0, 1, locale)}` : fmtNumber(entry.value, 0, 2, locale)}</span>
                             </li>
                         ))}
                     </ul>
@@ -5556,10 +5882,10 @@
             const preparedData = useMemo(() => preparedActualChartData(sourceData), [sourceData]);
             const segmentedForecast = useMemo(() => segmentedValidationForecastData(preparedData), [preparedData]);
             const data = segmentedForecast.data;
+            // Hooks run on every drawing, also on one without data: React needs the same hooks each time.
+            const { zoomDomain, containerRef, handlers, isDragging, zoomIn, zoomOut } = useChartZoom(data ? data.length : 0, zoomState);
+            const visibleData = useMemo(() => (data || []).slice(zoomDomain.start, zoomDomain.end + 1), [data, zoomDomain.start, zoomDomain.end]);
             if (!data) return null;
-
-            const { zoomDomain, containerRef, handlers, isDragging, zoomIn, zoomOut } = useChartZoom(data.length, zoomState);
-            const visibleData = useMemo(() => data.slice(zoomDomain.start, zoomDomain.end + 1), [data, zoomDomain.start, zoomDomain.end]);
             const isZoomed = zoomDomain.start > 0 || zoomDomain.end < data.length - 1;
 
             return (
@@ -5601,8 +5927,8 @@
                             </div>
                         )}
                         <div className="fc-chart-zoom-btns flex flex-col gap-1 bg-white/80 dark:bg-slate-900/80 p-0.5 rounded-lg backdrop-blur-sm border border-white/20 dark:border-white/10 shadow-sm">
-                            <button type="button" onClick={(e) => { e.stopPropagation(); zoomIn(); }} className="w-5 h-5 flex items-center justify-center rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors font-bold text-xs" aria-label="Zoom In">+</button>
-                            <button type="button" onClick={(e) => { e.stopPropagation(); zoomOut(); }} className="w-5 h-5 flex items-center justify-center rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors font-bold text-xs" aria-label="Zoom Out">-</button>
+                            <button type="button" onClick={(e) => { e.stopPropagation(); zoomIn(); }} className="w-5 h-5 flex items-center justify-center rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors font-bold text-xs" aria-label={t('charts.zoom_in')}>+</button>
+                            <button type="button" onClick={(e) => { e.stopPropagation(); zoomOut(); }} className="w-5 h-5 flex items-center justify-center rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors font-bold text-xs" aria-label={t('charts.zoom_out')}>-</button>
                         </div>
                     </div>
                     <ResponsiveContainer width="100%" height="100%">
@@ -5668,12 +5994,12 @@
         });
 
         const ForecastChart = ({ data: sourceData, syncId, isDark, t, zoomState }) => {
-            const data = useMemo(() => preparedActualChartData(sourceData), [sourceData]);
+            const data = useMemo(() => withForecastBands(preparedActualChartData(sourceData)), [sourceData]);
+            const { zoomDomain, containerRef, handlers, isDragging, zoomIn, zoomOut } = useChartZoom(data ? data.length : 0, zoomState);
+            const visibleData = useMemo(() => (data || []).slice(zoomDomain.start, zoomDomain.end + 1), [data, zoomDomain.start, zoomDomain.end]);
             if (!data) return null;
-
-            const { zoomDomain, containerRef, handlers, isDragging, zoomIn, zoomOut } = useChartZoom(data.length, zoomState);
-            const visibleData = useMemo(() => data.slice(zoomDomain.start, zoomDomain.end + 1), [data, zoomDomain.start, zoomDomain.end]);
             const isZoomed = zoomDomain.start > 0 || zoomDomain.end < data.length - 1;
+            const hasBands = data.some(point => point.band_80);
 
             return (
                 <div className="w-full h-full flex flex-col min-h-0">
@@ -5683,6 +6009,7 @@
                         { dataKey: 'actual_history', value: t('charts.history') },
                         { dataKey: 'final_fit', value: t('charts.final_fit') },
                         { dataKey: 'future_forecast', value: t('charts.future_fc') },
+                        ...(hasBands ? [{ dataKey: 'band_50', value: t('charts.band_50') }, { dataKey: 'band_80', value: t('charts.band_80') }] : []),
                         ]} />
                     </div>
                     <div
@@ -5713,8 +6040,8 @@
                             </div>
                         )}
                         <div className="fc-chart-zoom-btns flex flex-col gap-1 bg-white/80 dark:bg-slate-900/80 p-0.5 rounded-lg backdrop-blur-sm border border-white/20 dark:border-white/10 shadow-sm">
-                            <button type="button" onClick={(e) => { e.stopPropagation(); zoomIn(); }} className="w-5 h-5 flex items-center justify-center rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors font-bold text-xs" aria-label="Zoom In">+</button>
-                            <button type="button" onClick={(e) => { e.stopPropagation(); zoomOut(); }} className="w-5 h-5 flex items-center justify-center rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors font-bold text-xs" aria-label="Zoom Out">-</button>
+                            <button type="button" onClick={(e) => { e.stopPropagation(); zoomIn(); }} className="w-5 h-5 flex items-center justify-center rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors font-bold text-xs" aria-label={t('charts.zoom_in')}>+</button>
+                            <button type="button" onClick={(e) => { e.stopPropagation(); zoomOut(); }} className="w-5 h-5 flex items-center justify-center rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors font-bold text-xs" aria-label={t('charts.zoom_out')}>-</button>
                         </div>
                     </div>
 
@@ -5740,7 +6067,9 @@
                             <Tooltip wrapperClassName="fc-chart-tooltip-wrapper" cursor={{ stroke: isDark ? '#475569' : '#cbd5e1', strokeWidth: 1 }} content={<ChartTooltipContent locale={t.numberLocale} isDark={isDark} />} />
                             <Area type="linear" dataKey="actual_history" name={t('charts.history')} stroke="#64748b" fill="url(#gd_fc_history)" strokeWidth={2} isAnimationActive={false} />
                             <Area type="linear" dataKey="final_fit" name={t('charts.final_fit')} stroke="#94a3b8" fill="url(#gd_fc_final_fit)" strokeDasharray="3 3" strokeWidth={2} isAnimationActive={false} />
-                            <Area type="linear" dataKey="future_forecast" name={t('charts.future_fc')} stroke="#f59e0b" fill="url(#gd_fc_future)" strokeWidth={2} strokeDasharray="5 5" dot={isolatedPointDot(visibleData, 'future_forecast', '#f59e0b')} isAnimationActive={false} />
+                            {hasBands && <Area type="linear" dataKey="band_80" name={t('charts.band_80')} stroke="none" fill="#f59e0b" fillOpacity={0.16} activeDot={false} isAnimationActive={false} />}
+                            {hasBands && <Area type="linear" dataKey="band_50" name={t('charts.band_50')} stroke="none" fill="#f59e0b" fillOpacity={0.24} activeDot={false} isAnimationActive={false} />}
+                            <Area type="linear" dataKey="future_forecast" name={t('charts.future_fc')} stroke="#f59e0b" fill={hasBands ? 'none' : 'url(#gd_fc_future)'} strokeWidth={2} strokeDasharray="5 5" dot={isolatedPointDot(visibleData, 'future_forecast', '#f59e0b')} isAnimationActive={false} />
                         </ComposedChart>
                     </ResponsiveContainer>
                     </div>
@@ -6095,6 +6424,34 @@
             return value.toISOString().slice(0, 10);
         };
         const calendarIsoWeekday = date => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+        // The last date a forecast of `steps` periods reaches, for the two frequencies a calendar supports.
+        const forecastEndDate = (lastDate, steps, frequency) => {
+            let date = String(lastDate || '').slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+            for (let left = Math.max(0, Number(steps) || 0); left > 0;) {
+                date = calendarConflictShiftDate(date, 1);
+                if (frequency !== 'business_daily' || calendarIsoWeekday(date) < 5) left--;
+            }
+            return date;
+        };
+        // A run fails when its forecast dates pass the calendar's end: found here before it starts.
+        const calendarCoverageShortfall = (calendar, lastDate, steps, frequency) => {
+            if (!calendar?.enabled || !calendar.end) return null;
+            const forecastEnd = forecastEndDate(lastDate, steps, frequency);
+            return forecastEnd && forecastEnd > calendar.end ? {calendarEnd: calendar.end, forecastEnd} : null;
+        };
+        // "A: ValueError: reason; B: ValueError: reason" from a failed job, as each reason once with its IDs.
+        const forecastJobFailureReasons = error => {
+            const reasons = new Map();
+            for (const part of String(error || '').split('; ')) {
+                const match = part.match(/^(.*?): [A-Za-z_.]*(?:Error|Exception): (.*)$/);
+                const message = (match ? match[2] : part).trim();
+                if (!message) continue;
+                if (!reasons.has(message)) reasons.set(message, []);
+                if (match) reasons.get(message).push(match[1]);
+            }
+            return [...reasons].map(([message, ids]) => ({message, ids}));
+        };
         const calendarWeekdayOpen = (weekdays, date) => (weekdays || []).map(Number).includes(calendarIsoWeekday(date));
         const calendarExceptionCovers = (row, date, ids) => row.start <= date && date <= row.end && (!row.ids?.length || !(ids || []).length || ids.some(id => row.ids.includes(id)));
         const mergeProposedHolidayClosures = (exceptions, proposals) => {
@@ -6135,6 +6492,23 @@
                 return !inApplied || dates.has(row.date);
             });
         };
+        // A proposed holiday that another exception already covers is settled by that exception.
+        // Its own closure, a single closed day for all IDs, is what keeps it pending.
+        const dropCoveredHolidayProposals = (proposals, exceptions) => (proposals || []).filter(row => !(exceptions || []).some(item =>
+            item.start <= row.date && row.date <= (item.end || item.start)
+            && !(item.status !== 'open' && item.start === row.date && (item.end || item.start) === row.date && !(item.ids || []).length)));
+        // The weekdays with recorded sales on at least half of their dates: the week the data shows.
+        const suggestedOpeningWeekdays = records => {
+            const sold = new Map();
+            for (const row of records || []) {
+                const date = String(row.ds || '').slice(0, 10);
+                if (/^\d{4}-\d{2}-\d{2}$/.test(date)) sold.set(date, sold.get(date) || Number(row.original) > 0);
+            }
+            const dates = Array(7).fill(0), withSales = Array(7).fill(0);
+            for (const [date, hasSale] of sold) { const day = calendarIsoWeekday(date); dates[day]++; if (hasSale) withSales[day]++; }
+            const open = dates.map((count, day) => count > 0 && withSales[day] / count >= 0.5 ? day : -1).filter(day => day >= 0);
+            return open.length ? open : null;
+        };
         const calendarConflictExceptions = (exceptions, group, resolution, weekdays) => {
             if (resolution !== 'open') return [...(exceptions || [])];
             const usualOpen = calendarWeekdayOpen(weekdays, group.date);
@@ -6153,13 +6527,15 @@
             if (!changed && !usualOpen) next.push({start: group.date, end: group.date, status: 'open', ids: [...group.ids], label: 'Recorded sales kept'});
             return next;
         };
-        const pruneCalendarSalesResolutions = (resolutions, exceptions) => {
+        const pruneCalendarSalesResolutions = (resolutions, exceptions, weekdays) => {
             const next = {};
             for (const [id, dates] of Object.entries(resolutions || {})) {
                 const kept = {};
                 for (const [date, resolution] of Object.entries(dates || {})) {
                     if (resolution !== 'closed') continue;
                     if ((exceptions || []).some(row => row.status === 'open' && calendarExceptionCovers(row, date, [id]))) continue;
+                    // The closure was removed: closing the date again asks about its sales again.
+                    if (weekdays && calendarWeekdayOpen(weekdays, date) && !(exceptions || []).some(row => row.status !== 'open' && calendarExceptionCovers(row, date, [id]))) continue;
                     kept[date] = resolution;
                 }
                 if (Object.keys(kept).length) next[id] = kept;
@@ -6167,13 +6543,14 @@
             return next;
         };
         const pruneCalendarConflictsSeen = (seen, exceptions, resolutions) => {
+            // The dates that still carry a decision: confirmed closures, and conflicts an exception covers.
             const next = {};
-            for (const [id, dates] of Object.entries(seen || {})) {
-                const kept = (dates || []).filter(date =>
-                    resolutions?.[id]?.[date]
-                    || (exceptions || []).some(row => calendarExceptionCovers(row, date, [id]))
-                );
-                if (kept.length) next[id] = kept;
+            for (const id of new Set([...Object.keys(seen || {}), ...Object.keys(resolutions || {})])) {
+                const kept = new Set([
+                    ...Object.keys(resolutions?.[id] || {}),
+                    ...((seen || {})[id] || []).filter(date => (exceptions || []).some(row => calendarExceptionCovers(row, date, [id]))),
+                ]);
+                if (kept.size) next[id] = [...kept].sort();
             }
             return next;
         };
@@ -6193,7 +6570,7 @@
             }
             return {
                 operating_calendar: {...calendar, exceptions},
-                calendar_sales_resolutions: pruneCalendarSalesResolutions(next, exceptions),
+                calendar_sales_resolutions: pruneCalendarSalesResolutions(next, exceptions, calendar?.weekdays),
             };
         };
         const calendarConflictBulkResolutionPatch = (calendar, current, groups, resolution) => {
@@ -6237,7 +6614,7 @@
                     <p>{tr("No prepared values have been changed. Keep the recorded sales (recommended), or explicitly confirm that the affected prepared values should be 0.")}</p>
                     <div className="fc-calendar-conflict-actions"><button type="button" className="fc-source-confirm" onClick={()=>resolveAll('open')}>{tr("Keep records (recommended)")}</button><button type="button" className="fc-source-secondary fc-calendar-confirm-zero" onClick={()=>resolveAll('closed')}>{tr("Confirm closed")}</button></div>
                     <div className="fc-calendar-conflict-dates">{conflicts.dates.map(group=>{const holiday=calendarConflictDateLabel(calendar?.exceptions,group.date);return <details key={group.date} open={conflicts.dates.length===1}>
-                        <summary>{holiday?`${holiday} · `:''}{formatForecastDate(group.date,locale)} · {group.ids.length} {group.ids.length===1?tr('ID'):tr('IDs')}</summary>
+                        <summary>{holiday?`${tr(holiday)} · `:''}{formatForecastDate(group.date,locale)} · {group.ids.length} {group.ids.length===1?tr('ID'):tr('IDs')}</summary>
                         <div className="fc-calendar-conflict-table-wrap"><table className="fc-calendar-conflict-table"><thead><tr><th scope="col">{tr("Item ID")}</th><th scope="col">{tr("Original")}</th></tr></thead><tbody>{group.items.map(item=><tr key={item.id}><th scope="row">{item.id}</th><td>{item.original == null ? '—' : new Intl.NumberFormat(locale,{maximumFractionDigits:2}).format(item.original)}</td></tr>)}</tbody></table></div>
                         <div className="fc-calendar-conflict-actions"><button type="button" className="fc-source-confirm" onClick={()=>resolve(group,'open')}>{tr("Keep records (recommended)")}</button><button type="button" className="fc-source-secondary fc-calendar-confirm-zero" onClick={()=>resolve(group,'closed')}>{tr("Confirm closed")}</button></div>
                     </details>;})}</div>
@@ -6298,6 +6675,10 @@
             const message = weeklyRedundantExceptionMessage(row, weekdays, (exceptions || []).filter((_, j) => j !== i));
             return message ? [{indices:[i], start:row.start, end:row.end || row.start, ids:row.ids || [], message}] : [];
         });
+        const coverageExceptionConflicts = (exceptions, start, end) => !start || !end ? [] : (exceptions || []).flatMap((row, i) =>
+            row.start < start || (row.end || row.start) > end
+                ? [{indices:[i], start:row.start, end:row.end || row.start, ids:row.ids || [], message:'Exceptions outside the calendar coverage. Change the coverage dates or remove the highlighted exceptions.'}]
+                : []);
         const OperatingCalendarEditor = ({calendar,salesResolutions,review,baseUrl,update,onDirty,frequency=null,locale='en-US'}) => {
             const tr=value=>window.ForecastDialogI18n.translate(value,locale);
             const defaults = {enabled:false,start:'',end:'',weekdays:[0,1,2,3,4],ids:[],exceptions:[]};
@@ -6305,7 +6686,8 @@
             const [scope,setScope] = useState((calendar?.ids||[]).join(', '));
             const [dirty,setDirty] = useState(false), [busy,setBusy] = useState(false), [error,setError] = useState('');
             const [entry,setEntry] = useState({start:'',end:'',status:'closed',ids:'',label:''});
-            const [country,setCountry] = useState('DE'), [subdivision,setSubdivision] = useState(''), [holidays,setHolidays] = useState([]);
+            const [country,setCountry] = useState(locale==='vi-VN'?'VN':'DE'), [subdivision,setSubdivision] = useState(''), [holidays,setHolidays] = useState([]);
+            const [weekFromData,setWeekFromData] = useState(false);
             const [calendarView,setCalendarView] = useState('schedule');
             const [exceptionConflicts,setExceptionConflicts] = useState([]);
             const [pendingDisable,setPendingDisable] = useState(false);
@@ -6350,7 +6732,7 @@
             const change = patch => {setDraft(prev=>({...prev,...patch}));setDirty(true);onDirty(true);setError('');setExceptionConflicts([]);};
             const resetDraft = next => {
                 setDraft({...defaults,...next});setScope((next?.ids||[]).join(', '));setDirty(false);onDirty(false);setError('');setExceptionConflicts([]);setPendingDisable(false);setHolidayProposals([]);
-                setDateErrors({});setDateReset(n=>n+1);setEntry({start:'',end:'',status:'closed',ids:'',label:''});setHolidays([]);
+                setDateErrors({});setDateReset(n=>n+1);setEntry({start:'',end:'',status:'closed',ids:'',label:''});setHolidays([]);setWeekFromData(false);
             };
             const disableCalendar = () => {
                 const patch = calendarDisablePatch(calendar, salesResolutions, frequency, restoreRef.current);
@@ -6367,7 +6749,10 @@
                         restoreRef.current = {operating_calendar:{...defaults,...calendar}, calendar_sales_resolutions:{...(salesResolutions||{})}, calendar_conflicts_seen:seen, frequency};
                     }
                     const days=(review?.records||[]).map(r=>r.ds).sort();
-                    change({enabled:true,...(!draft.start && days.length ? {start:days[0].slice(0,10),end:`${Number(days[days.length-1].slice(0,4))+1}-12-31`}:{})});
+                    // A first calendar starts from the week the data shows, not from Monday to Friday.
+                    const suggested = !calendar?.enabled && !draft.exceptions.length && draft.weekdays.join()===defaults.weekdays.join() ? suggestedOpeningWeekdays(review?.records) : null;
+                    setWeekFromData(!!suggested);
+                    change({enabled:true,...(suggested ? {weekdays:suggested} : {}),...(!draft.start && days.length ? {start:days[0].slice(0,10),end:`${Number(days[days.length-1].slice(0,4))+1}-12-31`}:{})});
                     return;
                 }
                 setPendingDisable(true);
@@ -6380,10 +6765,10 @@
                 if (overlapError) {setError(overlapError);setCalendarView('exceptions');return false;}
                 const weeklyError = weeklyRedundantExceptionMessage(next, draft.weekdays, draft.exceptions);
                 if (weeklyError) {setError(weeklyError);setCalendarView('exceptions');return false;}
-                change({exceptions:[...draft.exceptions, next]});return true;
+                change({exceptions:[...draft.exceptions, next]});setHolidayProposals(prev=>dropCoveredHolidayProposals(prev,[next]));return true;
             };
             const syncCalendarExceptions = exceptions => {
-                const prunedResolutions = pruneCalendarSalesResolutions(salesResolutions, exceptions);
+                const prunedResolutions = pruneCalendarSalesResolutions(salesResolutions, exceptions, draft.weekdays);
                 update({
                     operating_calendar:{...draft,exceptions,start:draft.start||null,end:draft.end||null,ids:scope.split(',').map(v=>v.trim()).filter(Boolean)},
                     calendar_sales_resolutions:prunedResolutions,
@@ -6409,6 +6794,9 @@
                 if(draft.enabled && (dateErrors.start || dateErrors.end)) {setError('Correct the calendar coverage dates.');return;}
                 const exceptions = mergeProposedHolidayClosures(draft.exceptions, holidayProposals);
                 if(draft.enabled && exceptions.some(row=>!String(row.label || '').trim())) {setError('Give every calendar exception a reason.');setCalendarView('exceptions');return;}
+                const outside = draft.enabled ? coverageExceptionConflicts(exceptions, draft.start, draft.end)[0]?.message : '';
+                // The exceptions panel already names it and marks the rows.
+                if(outside) {setError('');setCalendarView('exceptions');return;}
                 const conflicts = draft.enabled ? findCalendarExceptionConflicts(exceptions) : [];
                 if(conflicts.length) {setExceptionConflicts(conflicts);setCalendarView('exceptions');return;}
                 if(draft.enabled) {
@@ -6418,6 +6806,7 @@
                 setExceptionConflicts([]);
                 if(draft.enabled && (!draft.start || !draft.end || draft.end<draft.start || !draft.weekdays.length)) {setError('Set calendar coverage and at least one opening weekday.');return;}
                 syncCalendarExceptions(exceptions);
+                setHolidayProposals(prev=>dropCoveredHolidayProposals(prev,exceptions));
                 setDraft(prev=>({...prev,exceptions}));setDirty(false);onDirty(false);setError('');
             };
             const importFile = async event => {
@@ -6434,7 +6823,7 @@
                         else if (weeklyError) rejected = rejected || weeklyError;
                         else kept.push(row);
                     }
-                    if (kept.length) change({exceptions:[...draft.exceptions, ...kept]});
+                    if (kept.length) {change({exceptions:[...draft.exceptions, ...kept]});setHolidayProposals(prev=>dropCoveredHolidayProposals(prev,kept));}
                     if (rejected) setError(rejected);
                 }
                 catch(e){setError(e.message);}finally{setBusy(false);}
@@ -6442,14 +6831,15 @@
             const loadHolidays = async () => {
                 if(!draft.start || !draft.end) {setError('Set calendar coverage before loading public holidays.');return;}
                 setBusy(true);setError('');
-                try {const query=new URLSearchParams({country,subdivision,start_year:draft.start.slice(0,4),end_year:draft.end.slice(0,4)});const data=await(await datasetRequest(baseUrl,`/data/public-holidays?${query}`)).json();setHolidays(data.holidays.filter(row=>row.date>=draft.start && row.date<=draft.end));}
+                try {const query=new URLSearchParams({country,subdivision,start_year:draft.start.slice(0,4),end_year:draft.end.slice(0,4),language:locale.slice(0,2)});const data=await(await datasetRequest(baseUrl,`/data/public-holidays?${query}`)).json();setHolidays(data.holidays.filter(row=>row.date>=draft.start && row.date<=draft.end));}
                 catch(e){setError(e.message);}finally{setBusy(false);}
             };
             const parsedExceptionEntry = {start:entry.start,end:entry.end||entry.start,status:entry.status,ids:entry.ids.split(',').map(v=>v.trim()).filter(Boolean),label:entry.label};
             const entryOverlapError = entry.start ? overlappingExceptionMessage(parsedExceptionEntry, draft.exceptions) : '';
             const entryWeeklyError = entry.start && !entryOverlapError ? weeklyRedundantExceptionMessage(parsedExceptionEntry, draft.weekdays, draft.exceptions) : '';
             const weeklyConflicts = weeklyExceptionConflicts(draft.enabled ? draft.exceptions : [], draft.weekdays);
-            const markedConflicts = [...exceptionConflicts, ...weeklyConflicts];
+            const coverageConflicts = coverageExceptionConflicts(draft.enabled ? draft.exceptions : [], draft.start, draft.end);
+            const markedConflicts = [...exceptionConflicts, ...weeklyConflicts, ...coverageConflicts];
             const visibleExceptions = visibleCalendarExceptions(draft.exceptions, holidayProposals);
             const unappliedHolidayProposals = holidayProposals.filter(row => !draft.exceptions.some(item => item.start === row.date && item.end === row.date && !(item.ids || []).length));
             const hasUnapplied = dirty || unappliedHolidayProposals.length > 0;
@@ -6470,20 +6860,21 @@
                         <nav className="fc-calendar-nav" aria-label={tr("Calendar sections")}>{[['schedule','Weekly schedule'],['exceptions',`Exceptions (${visibleExceptions.length})`],['holidays','Public holidays']].map(([key,label])=><button key={key} type="button" aria-pressed={calendarView===key} onClick={()=>setCalendarView(key)}>{tr(label)}</button>)}</nav>
                         <div className="fc-calendar-panel" hidden={calendarView!=='schedule'}>
                             <div className="fc-calendar-section-heading"><div><h4>{tr("Your regular week")}</h4><p>{tr("Select the days you are usually open.")}</p></div><span className="fc-calendar-muted">{draft.weekdays.length} {tr("open ·")} {7-draft.weekdays.length} {tr("closed")}</span></div>
-                            <div className="fc-calendar-week" role="group" aria-label={tr("Opening weekdays")}>{weekdays.map((day,i)=><button type="button" key={day} aria-label={tr(`${day}: ${draft.weekdays.includes(i)?'open':'closed'}`)} aria-pressed={draft.weekdays.includes(i)} onClick={()=>change({weekdays:draft.weekdays.includes(i)?draft.weekdays.filter(d=>d!==i):[...draft.weekdays,i].sort()})}><strong>{day}</strong><span>{draft.weekdays.includes(i)?tr('Open'):tr('Closed')}</span></button>)}</div>
+                            <div className="fc-calendar-week" role="group" aria-label={tr("Opening weekdays")}>{weekdays.map((day,i)=><button type="button" key={day} aria-label={tr(`${day}: ${draft.weekdays.includes(i)?'open':'closed'}`)} aria-pressed={draft.weekdays.includes(i)} onClick={()=>{setWeekFromData(false);change({weekdays:draft.weekdays.includes(i)?draft.weekdays.filter(d=>d!==i):[...draft.weekdays,i].sort()});}}><strong>{day}</strong><span>{draft.weekdays.includes(i)?tr('Open'):tr('Closed')}</span></button>)}</div>
                             <div className="fc-calendar-fields fc-calendar-coverage"><label>{tr("Coverage starts")}<LocalizedDateInput key={`start-${dateReset}`} label={tr("Calendar coverage start")} locale={locale} value={draft.start||''} onChange={next=>change({start:next})} onValidityChange={invalid=>dateValidity('start',invalid)}/></label><label>{tr("Coverage ends")}<LocalizedDateInput key={`end-${dateReset}`} label={tr("Calendar coverage end")} minValue={draft.start||''} locale={locale} value={draft.end||''} onChange={next=>change({end:next})} onValidityChange={invalid=>dateValidity('end',invalid)}/></label><label>{tr("Applies to IDs")}<input aria-label={tr("Calendar item IDs")} placeholder={tr("All IDs, or comma-separated IDs")} value={scope} onChange={e=>{setScope(e.target.value);change({});}}/></label></div>
-                            <p className="fc-calendar-note">{tr("Include your historical data and forecast horizon. Closed days show zero expected sales. Available for statistical models; deselect MLP.")}</p>
+                            {weekFromData && <p className="fc-calendar-note" role="status">{tr("Opening days are taken from the weekdays with recorded sales. Change them if they are wrong.")}</p>}
+                            <p className="fc-calendar-note">{tr("Include your historical data and forecast horizon. Closed days show zero expected sales.")}</p>
                         </div>
                         <div className="fc-calendar-panel" hidden={calendarView!=='exceptions'}>
                             <div className="fc-calendar-section-heading"><div><h4>{tr("Closures & extra opening days")}</h4><p>{tr("Exceptions override your regular week.")}</p></div><button type="button" className="fc-source-secondary" disabled={busy} onClick={()=>fileRef.current?.click()}>{tr("Import calendar")}</button></div>
                             {!!exceptionConflicts.length && <div ref={conflictNoticeRef} tabIndex={-1} className="fc-source-error fc-calendar-exception-warning" role="alert"><strong>{tr("Calendar exceptions conflict")}</strong><p>{tr("Exceptions cannot share the same dates. Remove or correct one of the highlighted exceptions, then apply again.")}</p><ul>{exceptionConflicts.map((conflict,i)=><li key={i}>{tr("Exceptions")} {conflict.indices.map(index=>index+1).join(' & ')} · {formatForecastDate(conflict.start,locale)}{conflict.end!==conflict.start?` – ${formatForecastDate(conflict.end,locale)}`:''}</li>)}</ul></div>}
-                            {!!weeklyConflicts.length && <div className="fc-source-error fc-calendar-exception-warning" role="alert">{[...new Set(weeklyConflicts.map(conflict=>conflict.message))].map(message=><p key={message}>{tr(message)}</p>)}</div>}
+                            {!!(weeklyConflicts.length + coverageConflicts.length) && <div className="fc-source-error fc-calendar-exception-warning" role="alert">{[...new Set([...weeklyConflicts, ...coverageConflicts].map(conflict=>conflict.message))].map(message=><p key={message}>{tr(message)}</p>)}</div>}
                             <input ref={fileRef} type="file" accept=".xlsx,.csv" hidden onChange={importFile}/>
                             <div className="fc-calendar-fields fc-calendar-entry"><label>{tr("From")}<LocalizedDateInput key={`entryStart-${dateReset}`} label={tr("Exception start")} locale={locale} value={entry.start} onChange={next=>setEntry({...entry,start:next})} onValidityChange={invalid=>dateValidity('entryStart',invalid)}/></label><label>{tr("Through")}<LocalizedDateInput key={`entryEnd-${dateReset}`} label={tr("Exception end")} minValue={entry.start} locale={locale} value={entry.end} onChange={next=>setEntry({...entry,end:next})} onValidityChange={invalid=>dateValidity('entryEnd',invalid)}/></label><label>{tr("Status")}<select aria-label={tr("Exception status")} value={entry.status} onChange={e=>setEntry({...entry,status:e.target.value})}><option value="closed">{tr("Closed")}</option><option value="open">{tr("Open")}</option></select></label><label>{tr("Applies to")}<input aria-label={tr("Exception item IDs")} placeholder={tr("All calendar IDs")} value={entry.ids} onChange={e=>setEntry({...entry,ids:e.target.value})}/></label><label className="fc-calendar-entry-reason">{tr("Reason")} <span>{tr("(required)")}</span><input required aria-label={tr("Exception reason")} placeholder={tr("e.g. Extra Saturday opening")} maxLength={120} value={entry.label} onChange={e=>setEntry({...entry,label:e.target.value})}/></label><button className="fc-source-secondary fc-calendar-add" type="button" disabled={!entry.label.trim() || dateErrors.entryStart || dateErrors.entryEnd || !entry.start || (entry.end && entry.end<entry.start) || draft.exceptions.length>=200 || !!entryWeeklyError || !!entryOverlapError} onClick={()=>{if(!add({...entry,end:entry.end||entry.start,ids:entry.ids.split(',').map(v=>v.trim()).filter(Boolean)}))return;setEntry({start:'',end:'',status:'closed',ids:'',label:''});setDateErrors({});setDateReset(n=>n+1);}}>{tr("+ Add exception")}</button></div>
                             {entryOverlapError && <p className="fc-source-error" role="alert">{tr(entryOverlapError)}</p>}
                             {entryWeeklyError && <p className="fc-source-error" role="alert">{tr(entryWeeklyError)}</p>}
                             <p className="fc-calendar-note">{tr("Closed days with recorded sales require your confirmation before prepared values are set to zero. Original values always stay unchanged.")} {tr("To reopen a confirmed weekly closed day, add an Open exception. Remove that exception and apply the calendar to review the conflict again.")} {tr("Do not add a Closed exception on a day the weekly schedule already closes.")}</p>
-                            <div className="fc-calendar-exceptions">{!visibleExceptions.length && <p className="fc-calendar-empty">{tr("No exceptions yet. Add a date above or import your calendar.")}</p>}{sortedCalendarExceptionRows(draft.exceptions,holidayProposals).map(({row,index})=><div className="fc-calendar-event" data-conflict={markedConflicts.some(conflict=>conflict.indices.includes(index))} key={index}><span className="fc-calendar-day-status" data-status={row.status}>{row.status==='open'?tr('Open'):tr('Closed')}</span><div className="fc-calendar-event-copy"><strong>{formatForecastDate(row.start,locale)}{row.end!==row.start?` – ${formatForecastDate(row.end,locale)}`:''}</strong><span>{row.label?`${row.label} · `:''}{row.ids.join(', ')||tr('All calendar IDs')}</span></div><button type="button" className="fc-source-secondary" aria-label={tr(`Remove exception ${index+1}`)} onClick={()=>removeException(index)}>{tr("Remove")}</button></div>)}</div>
+                            <div className="fc-calendar-exceptions">{!visibleExceptions.length && <p className="fc-calendar-empty">{tr("No exceptions yet. Add a date above or import your calendar.")}</p>}{sortedCalendarExceptionRows(draft.exceptions,holidayProposals).map(({row,index})=><div className="fc-calendar-event" data-conflict={markedConflicts.some(conflict=>conflict.indices.includes(index))} key={index}><span className="fc-calendar-day-status" data-status={row.status}>{row.status==='open'?tr('Open'):tr('Closed')}</span><div className="fc-calendar-event-copy"><strong>{formatForecastDate(row.start,locale)}{row.end!==row.start?` – ${formatForecastDate(row.end,locale)}`:''}</strong><span>{row.label?`${tr(row.label)} · `:''}{row.ids.join(', ')||tr('All calendar IDs')}</span></div><button type="button" className="fc-source-secondary" aria-label={tr(`Remove exception ${index+1}`)} onClick={()=>removeException(index)}>{tr("Remove")}</button></div>)}</div>
                             <details className="fc-calendar-import-help"><summary>{tr("Import file format")}</summary><p>{tr("Excel or CSV, first sheet: Start Date, End Date, Status (open/closed), Label (reason required). Optional: Item ID. Imported exceptions are added to your list.")}</p></details>
                         </div>
                         <div className="fc-calendar-panel" hidden={calendarView!=='holidays'}>
@@ -6639,6 +7030,11 @@
             const info = review ? {valid:reviewCurrent && !reviewError && review.valid,count:review.period_count,items:review.item_count,frequency:review.frequency} : {valid:false,count:0,items:0};
             const loading = busy === sourceKey;
             const handlingStatus = missingHandlingStatus(review,reviewCurrent,reviewError);
+            // What keeps Confirm disabled, named by its section.
+            const confirmBlocker = !source || libraryOpen || loading || mode !== 'custom' ? ''
+                : calendarDirty ? `${tr("Operating calendar")}: ${tr("Unapplied changes")}`
+                : review?.conflict_count ? `${tr("Operating calendar")}: ${tr("Resolve calendar conflicts first")}`
+                : review && !info.valid ? `${tr("Missing data")}: ${tr(handlingStatus.summary)}` : '';
             useEffect(()=>{if(!calendarVisible)setCalendarDirty(false);},[calendarVisible]);
             useEffect(()=>{setPage(0);setPreviewQuery('');setItemFilter('');setReviewError('');},[source?.file,mappingSignature]);
             useEffect(()=>{
@@ -6655,6 +7051,7 @@
                 // Auto detection also needs the original intervals, without calendar expansion.
                 const frequencyChanged = Object.prototype.hasOwnProperty.call(patch,'frequency');
                 const disableCalendar = frequencyChanged && !patch.operating_calendar && !['daily','business_daily'].includes(patch.frequency);
+                if(disableCalendar && source?.preparation?.operating_calendar?.enabled && !window.confirm(tr("Changing the frequency turns the operating calendar off and discards its conflict decisions. Continue?")))return;
                 if(disableCalendar)setCalendarDirty(false);
                 setSources(prev=>{
                     const current=prev[sourceKey];
@@ -6664,7 +7061,7 @@
                 });
             };
             const readyPreparation = () => ({...(review?.policy || source.preparation),frequency:source.preparation?.frequency ?? null});
-            const readySource = () => ({...source,preparation:readyPreparation(),analysis:info,mode});
+            const readySource = () => ({...source,preparation:readyPreparation(),analysis:{...info,lastDate:(review?.records || []).reduce((last,row)=>row.ds > last ? row.ds : last,'')},mode});
             useEffect(()=>{
                 const policy=source?.preparation;
                 if(policy?.operating_calendar?.enabled && policy.frequency && !['daily','business_daily'].includes(policy.frequency)){
@@ -6876,7 +7273,7 @@
                         </>}
                         </>}
                     </div>
-                    <footer className="fc-source-footer"><p>{libraryOpen ? tr('Private files and version history') : t('mapping.confirm_hint')}</p><div><button type="button" className="fc-source-secondary" onClick={onClose}>{t('mapping.cancel')}</button><button type="button" className="fc-source-confirm" disabled={libraryOpen || !source || loading || !info.valid || calendarDirty || saving || !!errors[sourceKey]} onClick={() => { if (source && !loading && info.valid && !errors[sourceKey]) onConfirm(source.mapping.sku, source.mapping.start, source.mapping.end, readySource()); }}>{t(mode === 'template' ? 'mapping.use_template' : 'mapping.confirm')}</button></div></footer>
+                    <footer className="fc-source-footer"><p role="status" data-blocked={!!confirmBlocker}>{libraryOpen ? tr('Private files and version history') : confirmBlocker || t('mapping.confirm_hint')}</p><div><button type="button" className="fc-source-secondary" onClick={onClose}>{t('mapping.cancel')}</button><button type="button" className="fc-source-confirm" disabled={libraryOpen || !source || loading || !info.valid || calendarDirty || saving || !!errors[sourceKey]} onClick={() => { if (source && !loading && info.valid && !errors[sourceKey]) onConfirm(source.mapping.sku, source.mapping.start, source.mapping.end, readySource()); }}>{t(mode === 'template' ? 'mapping.use_template' : 'mapping.confirm')}</button></div></footer>
                 </div>
             </div>;
         };
@@ -6987,6 +7384,7 @@
                                                         <span className="shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true"><group.Icon /></span>
                                                         {t(group.labelKey)}
                                                     </h4>
+                                                    {group.noteKey && <p className="px-4 py-2 text-xs leading-5 text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">{t(group.noteKey)}</p>}
                                                     <div className="divide-y divide-slate-100 dark:divide-slate-800">
                                                         {SELECTABLE_FORECAST_MODELS.filter((option) => option.group === group.id).map((option) => {
                                                             const visible = visibleModels.includes(option.value);
@@ -7099,9 +7497,16 @@
             const visibleModelsRef = useRef(visibleModels);
             visibleModelsRef.current = visibleModels;
             const [selectedModels, setSelectedModels] = useState(() => orderedSelectedModels(visibleModels));
+            // Set once the user picks models: from then on a reload of the model list keeps the choice.
+            const modelsChosenRef = useRef(false);
+            const modelsAfterReload = (current, available) => {
+                const kept = modelsChosenRef.current ? current.filter((code) => available.includes(code)) : [];
+                return kept.length ? orderedSelectedModels(kept) : (available.length ? available : orderedSelectedModels(visibleModelsRef.current));
+            };
             useEffect(() => {
                 try {
                     localStorage.setItem(VISIBLE_FORECAST_MODELS_KEY, JSON.stringify(visibleModels));
+                    localStorage.setItem(KNOWN_FORECAST_MODELS_KEY, JSON.stringify(SELECTABLE_FORECAST_MODELS.map((option) => option.value)));
                 } catch (_) { }
             }, [visibleModels]);
             const [modelPickerOpen, setModelPickerOpen] = useState(false);
@@ -7119,6 +7524,8 @@
             const [evaluationMetric, setEvaluationMetric] = useState("rmse");
             const contestMetric = normalizeContestMetric(evaluationMetric);
             const [valueDomain, setValueDomain] = useState("nonnegative");
+            // Shift the forecast by its persistent past bias; off unless chosen.
+            const [biasCorrection, setBiasCorrection] = useState(false);
             const [forecastSteps, setForecastSteps] = useState("6");
             const [totalTimeSeries, setTotalTimeSeries] = useState(0);
 
@@ -7130,7 +7537,9 @@
 
             // Job State
             const [jobId, setJobId] = useState(null);
-            const [completedJobIds, setCompletedJobIds] = useState([]);
+            // Every run that has ended, in the order it ran, and the run each shown result came from.
+            const [finishedJobIds, setFinishedJobIds] = useState([]);
+            const resultJobRef = useRef({});
             const [isPolling, setIsPolling] = useState(false);
             const [batchResults, setBatchResults] = useState(null);
             const [jobStatus, setJobStatus] = useState(null);
@@ -7148,7 +7557,7 @@
             // UI State
             const [currentSku, setCurrentSku] = useState(null);
             const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-            const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => localStorage.getItem('fc-sidebar-collapsed') === '1');
+            const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => readStored('fc-sidebar-collapsed') === '1');
             const [isLargeScreen, setIsLargeScreen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
             const showExpandedSidebarContent = !isLargeScreen || !isSidebarCollapsed;
             const sidebarSearchRef = useRef(null);
@@ -7160,11 +7569,11 @@
                 }
             }, [showExpandedSidebarContent]);
             const [isFullScreen, setIsFullScreen] = useState(false);
-            const [kpiValuesCollapsed, setKpiValuesCollapsed] = useState(() => localStorage.getItem('fc-kpi-values-collapsed') === '1');
+            const [kpiValuesCollapsed, setKpiValuesCollapsed] = useState(() => readStored('fc-kpi-values-collapsed') === '1');
             const toggleKpiValuesCollapsed = useCallback(() => {
                 setKpiValuesCollapsed((prev) => {
                     const next = !prev;
-                    localStorage.setItem('fc-kpi-values-collapsed', next ? '1' : '0');
+                    writeStored('fc-kpi-values-collapsed', next ? '1' : '0');
                     return next;
                 });
             }, []);
@@ -7278,7 +7687,7 @@
 
             // Persist sidebar collapse state + nudge chart layout to re-measure after the width transition
             useEffect(() => {
-                localStorage.setItem('fc-sidebar-collapsed', isSidebarCollapsed ? '1' : '0');
+                writeStored('fc-sidebar-collapsed', isSidebarCollapsed ? '1' : '0');
                 const id = setTimeout(() => setLayoutKey(prev => prev + 1), 320);
                 return () => clearTimeout(id);
             }, [isSidebarCollapsed]);
@@ -7336,7 +7745,7 @@
                         setForecastCapabilities({ status: 'ready', ...parsed });
                         const readyCapabilities = { status: 'ready', ...parsed };
                         const available = availableVisibleForecastModels(readyCapabilities, visibleModelsRef.current);
-                        setSelectedModels(available.length ? available : orderedSelectedModels(visibleModelsRef.current));
+                        setSelectedModels((current) => modelsAfterReload(current, available));
                     } catch (capabilityError) {
                         if (disposed) return;
                         const unavailableCapabilities = {
@@ -7347,7 +7756,7 @@
                         };
                         setForecastCapabilities(unavailableCapabilities);
                         const available = availableVisibleForecastModels(unavailableCapabilities, visibleModelsRef.current);
-                        setSelectedModels(available.length ? available : orderedSelectedModels(visibleModelsRef.current));
+                        setSelectedModels((current) => modelsAfterReload(current, available));
                         if (capabilityError.name !== 'AbortError') {
                             console.warn('Cloud forecasting capabilities unavailable:', capabilityError);
                         }
@@ -7478,6 +7887,14 @@
                 || totalTimeSeries - Number(forecastSteps) < 4
                 || totalTimeSeries - Number(forecastSteps) > maxTrainHorizon
             );
+            // Walk-forward and rolling window with a split left over from another setting, or typed by hand.
+            const adaptiveSplitInvalid = adaptiveValidation && totalTimeSeries > 0 && !(
+                /^\d+$/.test(String(trainHorizon).trim()) && Number(trainHorizon) >= 4 && Number(trainHorizon) <= maxTrainHorizon
+                && /^\d+$/.test(String(testHorizon).trim()) && Number(testHorizon) >= 1 && Number(testHorizon) <= maxTestHorizon
+            );
+            const splitInvalidText = t('sidebar.validation_split_invalid')
+                .replace('{max_train}', fmtNumber(maxTrainHorizon, 0, 0, t.numberLocale))
+                .replace('{max_test}', fmtNumber(maxTestHorizon, 0, 0, t.numberLocale));
             useEffect(() => {
                 if (adaptiveValidation) return;
                 setTestHorizon(forecastSteps);
@@ -7524,6 +7941,16 @@
                                 method: 'GET',
                                 signal: activeController.signal,
                             });
+                            if (res.status === 404) {
+                                // The run no longer exists (deleted, or expired): asking again cannot bring it back.
+                                if (disposed || generation !== runGenerationRef.current) { shouldContinue = false; return; }
+                                shouldContinue = false;
+                                setIsPolling(false);
+                                setRunningSkus([]);
+                                setJobStatus('failed');
+                                setAlertMessage(t('job.lost'));
+                                return;
+                            }
                             if (!res.ok) {
                                 throw new Error(await readResponseError(res, `Status request failed (${res.status})`));
                             }
@@ -7541,6 +7968,7 @@
 
                             const incoming = data.result?.results || [];
                             if (incoming.length > 0) {
+                                for (const result of incoming) resultJobRef.current[String(result.sku)] = polledJobId;
                                 setBatchResults((prev) => mergeForecastResults(prev, incoming));
                                 const done = new Set(incoming.map((r) => String(r.sku)));
                                 setRunningSkus((prev) => prev.filter((sku) => !done.has(String(sku))));
@@ -7569,14 +7997,18 @@
                                 shouldContinue = false;
                                 setIsPolling(false);
                                 setRunningSkus([]);
+                                // A canceled or failed run keeps what it finished; the table shows it, so the report needs it.
+                                setFinishedJobIds((previous) => (
+                                    previous.includes(polledJobId) ? previous : [...previous, polledJobId]
+                                ));
                                 if (effectiveStatus === 'failed') {
                                     setError(data.error || "Job failed");
+                                    const reasons = forecastJobFailureReasons(data.error).map(({message, ids}) => {
+                                        const text = window.ForecastDialogI18n.translate(formatCalendarMessage(message, t.numberLocale), t.numberLocale);
+                                        return ids.length ? `${text} (${t('dashboard.job_failed_ids')}: ${ids.slice(0, 5).join(', ')}${ids.length > 5 ? ', …' : ''})` : text;
+                                    });
+                                    setAlertMessage([t('dashboard.job_failed'), ...reasons].join(' '));
                                 } else if (effectiveStatus === 'completed') {
-                                    setCompletedJobIds((previous) => (
-                                        previous.includes(polledJobId)
-                                            ? previous
-                                            : [...previous, polledJobId]
-                                    ));
                                     window.OperartisApi?.broadcastDashboardDataChanged?.('forecaster-completed');
                                 } else {
                                     window.OperartisApi?.broadcastDashboardDataChanged?.('forecaster-canceled');
@@ -7654,7 +8086,7 @@
                 setBatchResults(null);
                 ++runGenerationRef.current;
                 setJobId(null);
-                setCompletedJobIds([]);
+                setFinishedJobIds([]); resultJobRef.current = {};
                 setIsPolling(false);
                 setJobStatus(null);
                 setJobModelType(null);
@@ -7665,9 +8097,13 @@
                 const { count: total, frequency } = source.analysis || inspectForecastMapping(source);
                 const profile = (forecastCapabilities.frequencyProfiles || parseFrequencyProfiles())[frequency]
                     || {};
+                // The same file with the same periods, confirmed again after a change to its preparation
+                // (a calendar date, a handling method): the horizons the user set stay as they are.
+                const sameHistory = confirmedInputSource?.file === source.file && totalTimeSeries === total && inferredFrequency === frequency;
                 setInferredFrequency(frequency);
                 setError(frequency === 'unsupported' ? t('sidebar.frequency_unsupported') : null);
                 setTotalTimeSeries(total);
+                if (sameHistory) return;
 
                 // Set initial values: Test = 6, Train = Total - 6, Forecast = Test
                 const initialTest = Math.min(
@@ -7701,6 +8137,10 @@
                     setAlertMessage(t('sidebar.validation_short'));
                     return;
                 }
+                if (adaptiveSplitInvalid) {
+                    setAlertMessage(splitInvalidText);
+                    return;
+                }
                 if (invalidFrequency) {
                     setAlertMessage(t('sidebar.frequency_unsupported'));
                     return;
@@ -7711,6 +8151,20 @@
                             .replace('{frequency}', t(`sidebar.freq_${inferredFrequency}`))
                             .replace('{count}', fmtNumber(totalTimeSeries, 0, 0, t.numberLocale))
                             .replace('{max}', fmtNumber(maxHistoryColumns, 0, 0, t.numberLocale))
+                    );
+                    return;
+                }
+                const calendarShortfall = calendarCoverageShortfall(
+                    confirmedInputSource?.preparation?.operating_calendar,
+                    confirmedInputSource?.analysis?.lastDate,
+                    parseInt(forecastSteps) || 6,
+                    inferredFrequency
+                );
+                if (calendarShortfall) {
+                    setAlertMessage(
+                        t('sidebar.calendar_too_short')
+                            .replace('{calendar_end}', formatForecastDate(calendarShortfall.calendarEnd, t.numberLocale))
+                            .replace('{forecast_end}', formatForecastDate(calendarShortfall.forecastEnd, t.numberLocale))
                     );
                     return;
                 }
@@ -7735,12 +8189,8 @@
                 setIsPolling(true);
                 setJobId(null);
 
-                // Drop previous metrics/charts for SKUs being re-run so only the newest run is shown.
-                setBatchResults((prev) => {
-                    if (!prev?.length) return null;
-                    const next = prev.filter((r) => !rerunSet.has(String(r.sku)));
-                    return next.length ? next : null;
-                });
+                // The earlier results stay until this run replaces them: a run that cannot start, fails or
+                // is canceled must not cost the user what they had. The table shows these products as running.
                 setItemTabs((prev) => prev.filter((sku) => !rerunSet.has(String(sku))));
                 setCurrentSku((prev) => (prev && rerunSet.has(String(prev)) ? null : prev));
                 setActiveTab("overview");
@@ -7771,6 +8221,7 @@
                 fd.append('validation_method', validationMethod);
                 fd.append('evaluation_metric', normalizeContestMetric(evaluationMetric));
                 fd.append('value_domain', normalizeValueDomain(valueDomain));
+                fd.append('bias_correction', biasCorrection ? 'on' : 'off');
                 fd.append('train_horizon', parseInt(trainHorizon) || 24);
                 fd.append('test_horizon', parseInt(testHorizon) || 6);
                 fd.append('forecast_steps', parseInt(forecastSteps) || 6);
@@ -7780,14 +8231,14 @@
                     const res = await fetch(`${BASE_URL}/batch_init`, { method: 'POST', body: fd });
                     if (generation !== runGenerationRef.current) return;
                     if (!res.ok) {
-                        const message = await readResponseError(res, "Failed to start job");
+                        const message = await readResponseError(res, '');
                         setIsPolling(false);
                         setRunningSkus([]);
-                        throw new Error(typeof message === 'string' ? message : "Failed to start job");
+                        throw new Error([t('job.start_failed'), typeof message === 'string' ? message : ''].filter(Boolean).join(' '));
                     }
                     const data = await res.json();
                     if (generation !== runGenerationRef.current) return;
-                    if (!data.job_id) throw new Error("Forecast job ID was not returned");
+                    if (!data.job_id) throw new Error(t('job.start_failed'));
                     setJobId(data.job_id);
                     setJobStatus(normalizeJobStatus(data.status || 'queued'));
                     setExecutionBackend(
@@ -7816,8 +8267,7 @@
             };
 
             const handleExecute = async () => {
-                if (!file || !skuCol || !startCol || !endCol) { setError("Please select file and map columns."); return; }
-                if (skuColIdx < 0 || startColIdx < 0 || endColIdx < 0) { setError("Invalid column mapping. Please re-map columns."); return; }
+                if (!file || !skuCol || !startCol || !endCol || skuColIdx < 0 || startColIdx < 0 || endColIdx < 0) { setAlertMessage(t('job.map_first')); return; }
                 if (!selectedSkus.length) {
                     setAlertMessage(t('dashboard.select_required'));
                     return;
@@ -7891,12 +8341,9 @@
                             : previous.total,
                     }));
 
-                    if (TERMINAL_JOB_STATUSES.has(canceledStatus)) {
-                        setIsPolling(false);
-                        setRunningSkus([]);
-                    } else {
-                        setIsPolling(true);
-                    }
+                    // Ask for the status once more, also when the run has already ended: a run that
+                    // finished while Cancel was pressed still hands over its last results.
+                    setIsPolling(true);
                 } catch (cancelError) {
                     if (generation !== runGenerationRef.current) return;
                     setError(cancelError.message);
@@ -7910,94 +8357,44 @@
             };
 
             const handleExport = async () => {
-                if (!file || !skuCol || !startCol || !endCol) { setError("Please load and map data first."); return; }
-                if (isExporting) return;
+                if (!file || !skuCol || !startCol || !endCol) { setAlertMessage(t('job.map_first')); return; }
+                if (isExporting || !batchResults?.length) return;
                 const exportSelected = jobId && jobSelectedModels && jobSelectedModels.length
                     ? jobSelectedModels
                     : selectedModels;
                 const exportModelType = jobId && jobModelType ? jobModelType : modelType;
-                const advancedExport = isAdvancedModelType(exportModelType, exportSelected);
-                if (advancedExport && (
-                    normalizeJobStatus(jobStatus) !== 'completed'
-                    || completedJobIds.length === 0
-                    || !batchResults
-                    || batchResults.length === 0
-                )) {
+                const jobIds = exportJobIdsFor(finishedJobIds, resultJobRef.current, batchResults);
+                if (isAdvancedModelType(exportModelType, exportSelected) && jobIds.length === 0) {
                     setAlertMessage(t('job.advanced_export_required'));
                     return;
                 }
-                setIsExporting(true);
-
-                // Use fast export if cached results are available
-                if (batchResults && batchResults.length > 0) {
-                    const fd = new FormData();
-                    appendForecastSourceForm(fd, confirmedInputSource);
-                    fd.append('validation_method', validationMethod);
-                    fd.append('forecast_steps', parseInt(forecastSteps) || 6);
-                    fd.append('cached_results', JSON.stringify(batchResults));
-                    fd.append('job_id', jobId || '');
-                    fd.append('job_ids', JSON.stringify(completedJobIds));
-
-                    try {
-                        const res = await fetch(`${BASE_URL}/export-fast`, { method: 'POST', body: fd });
-                        if (!res.ok) throw new Error(await readResponseError(res, "Export failed"));
-                        const inputBaseName = file.name.replace(/\.[^/.]+$/, "");
-                        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-                        let filename = `Operartis_Forecast_${inputBaseName}_${timestamp}.xlsx`;
-                        const disposition = res.headers.get('Content-Disposition');
-                        if (disposition && disposition.indexOf('attachment') !== -1) {
-                            const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
-                            const matches = filenameRegex.exec(disposition);
-                            if (matches != null && matches[1]) {
-                                filename = matches[1].replace(/['"]/g, '');
-                            }
-                        }
-                        const blob = await res.blob();
-                        window.OperartisSecurity.downloadBlob(blob, filename);
-                    } catch (e) { setError(e.message); }
-                    finally { setIsExporting(false); }
-                } else {
-                    // Basic/local-only fallback. Advanced profiles must use persisted /export-fast results.
-                    if (advancedExport) {
-                        setIsExporting(false);
-                        setAlertMessage(t('job.advanced_export_required'));
-                        return;
-                    }
-                    const fd = new FormData();
-                    appendForecastSourceForm(fd, confirmedInputSource);
-                    fd.append('model_type', exportModelType);
-                    fd.append('selected_models', JSON.stringify(exportSelected));
-                    fd.append('validation_method', validationMethod);
-                    fd.append('evaluation_metric', normalizeContestMetric(evaluationMetric));
-                    fd.append('value_domain', normalizeValueDomain(valueDomain));
-                    fd.append('train_horizon', parseInt(trainHorizon) || 24);
-                    fd.append('test_horizon', parseInt(testHorizon) || 6);
-                    fd.append('forecast_steps', parseInt(forecastSteps) || 6);
-
-                    try {
-                        const res = await fetch(`${BASE_URL}/export`, { method: 'POST', body: fd });
-                        if (!res.ok) throw new Error(await readResponseError(res, "Export failed"));
-                        const inputBaseName = file.name.replace(/\.[^/.]+$/, "");
-                        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-                        let filename = `Operartis_Forecast_${inputBaseName}_${timestamp}.xlsx`;
-                        const disposition = res.headers.get('Content-Disposition');
-                        if (disposition && disposition.indexOf('attachment') !== -1) {
-                            const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
-                            const matches = filenameRegex.exec(disposition);
-                            if (matches != null && matches[1]) {
-                                filename = matches[1].replace(/['"]/g, '');
-                            }
-                        }
-                        const blob = await res.blob();
-                        window.OperartisSecurity.downloadBlob(blob, filename);
-                    } catch (e) { setError(e.message); }
-                    finally { setIsExporting(false); }
+                if (jobIds.length > MAX_EXPORT_JOBS) {
+                    setAlertMessage(t('job.export_too_many_runs').replace('{max}', String(MAX_EXPORT_JOBS)));
+                    return;
                 }
+                setIsExporting(true);
+                const fd = new FormData();
+                appendForecastSourceForm(fd, confirmedInputSource);
+                fd.append('validation_method', validationMethod);
+                fd.append('forecast_steps', parseInt(forecastSteps) || 6);
+                fd.append('cached_results', JSON.stringify(batchResults));
+                fd.append('job_id', jobIds[jobIds.length - 1] || '');
+                fd.append('job_ids', JSON.stringify(jobIds));
+                try {
+                    const res = await fetch(`${BASE_URL}/export-fast`, { method: 'POST', body: fd });
+                    if (!res.ok) throw new Error(await readResponseError(res, ''));
+                    const inputBaseName = file.name.replace(/\.[^/.]+$/, "");
+                    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                    const filename = downloadFilename(res.headers.get('Content-Disposition'), `Operartis_Forecast_${inputBaseName}_${timestamp}.xlsx`);
+                    window.OperartisSecurity.downloadBlob(await res.blob(), filename);
+                } catch (e) {
+                    setAlertMessage([t('job.export_failed'), e.message].filter(Boolean).join(' '));
+                } finally { setIsExporting(false); }
             };
 
             const handleReset = () => {
                 ++runGenerationRef.current;
-                setFile(null); setBatchResults(null); setJobId(null); setCompletedJobIds([]); setIsPolling(false); setError(null);
+                setFile(null); setBatchResults(null); setJobId(null); setFinishedJobIds([]); resultJobRef.current = {}; setIsPolling(false); setError(null);
                 setJobStatus(null); setJobModelType(null); setJobSelectedModels(null); setExecutionBackend(null);
                 setModelPickerOpen(false);
                 setValidationPickerOpen(false);
@@ -8034,10 +8431,9 @@
                 ));
             }, []);
 
-            const handleToggleSelectAll = useCallback(() => {
-                setSelectedSkus((prev) => (
-                    mappedSkus.length > 0 && prev.length === mappedSkus.length ? [] : [...mappedSkus]
-                ));
+            const handleToggleSelectAll = useCallback((shown) => {
+                const rows = Array.isArray(shown) ? shown : mappedSkus;
+                setSelectedSkus((prev) => toggleShownSelection(prev, rows));
             }, [mappedSkus]);
 
             const handleCloseItemTab = (sku) => {
@@ -8104,6 +8500,7 @@
             })();
             const toggleSelectedModel = (code, available) => {
                 if (!available || isRunning || !visibleModels.includes(code)) return;
+                modelsChosenRef.current = true;
                 setSelectedModels((current) => {
                     if (current.includes(code)) {
                         if (current.length <= 1) return current;
@@ -8114,6 +8511,7 @@
             };
             const toggleSelectAllModels = () => {
                 if (isRunning || !availableSelectableCodes.length) return;
+                modelsChosenRef.current = false;   // all models again: new ones join as they become available
                 setSelectedModels(availableSelectableCodes);
             };
             const toggleVisibleModel = (code) => {
@@ -8252,7 +8650,8 @@
                         <button
                             onClick={() => setIsSidebarCollapsed(prev => !prev)}
                             className="fc-sidebar-toggle hidden lg:flex items-center justify-center h-6 w-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-brand-gold hover:border-brand-gold shadow-md transition-colors"
-                            title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                            title={t(isSidebarCollapsed ? 'dashboard.sidebar_expand' : 'dashboard.sidebar_collapse')}
+                            aria-label={t(isSidebarCollapsed ? 'dashboard.sidebar_expand' : 'dashboard.sidebar_collapse')}
                         >
                             {isSidebarCollapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}
                         </button>
@@ -8306,8 +8705,8 @@
                             <div className="h-px w-8 bg-slate-200 dark:bg-slate-700 my-1"></div>
                             <button
                                 onClick={handleExecute}
-                                disabled={!file || isRunning || invalidFrequency || historyTooLong || validationHorizonTooShort || simpleSplitInvalid}
-                                className={`flex items-center justify-center h-11 w-11 rounded-xl shadow-sm transition-all ${isRunning ? 'fc-status-active cursor-not-allowed' : !file || invalidFrequency || historyTooLong || validationHorizonTooShort || simpleSplitInvalid ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-brand-gold text-white hover:bg-brand-dark'}`}
+                                disabled={!file || isRunning || invalidFrequency || historyTooLong || validationHorizonTooShort || adaptiveSplitInvalid || simpleSplitInvalid}
+                                className={`flex items-center justify-center h-11 w-11 rounded-xl shadow-sm transition-all ${isRunning ? 'fc-status-active cursor-not-allowed' : !file || invalidFrequency || historyTooLong || validationHorizonTooShort || adaptiveSplitInvalid || simpleSplitInvalid ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-brand-gold text-white hover:bg-brand-dark'}`}
                                 title={isRunning ? t('sidebar.processing') : t('sidebar.execute_btn')}
                             >
                                 {isRunning ? <RunningSpinnerIcon size={16} /> : <PlayIcon />}
@@ -8421,7 +8820,7 @@
                                                         if (!groupOptions.length) return null;
                                                         return (
                                                             <div key={group.id} className="fc-model-picker-group" role="group" aria-label={t(group.labelKey)}>
-                                                                <div className="fc-model-picker-group-label">
+                                                                <div className="fc-model-picker-group-label" title={group.noteKey ? t(group.noteKey) : undefined}>
                                                                     <span className="fc-model-picker-group-icon" aria-hidden="true"><group.Icon /></span>
                                                                     <span>{t(group.labelKey)}</span>
                                                                 </div>
@@ -8597,6 +8996,13 @@
                                             )}
                                         </div>
                                     </div>
+                                    <div>
+                                        <span id="forecast-bias-correction-label" className="text-xxs text-slate-500 dark:text-slate-400 font-bold block mb-1 uppercase">{t('sidebar.bias_correction')}</span>
+                                        <label className="fc-sidebar-control flex items-center gap-2 w-full text-xxs px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 dark:text-slate-200 cursor-pointer" title={t('sidebar.bias_correction_note')}>
+                                            <input type="checkbox" id="forecast-bias-correction" aria-labelledby="forecast-bias-correction-label" checked={biasCorrection} onChange={(event) => setBiasCorrection(event.target.checked)} className="accent-amber-500 shrink-0" />
+                                            <span className="min-w-0 truncate">{t(biasCorrection ? 'sidebar.bias_correction_on' : 'sidebar.bias_correction_off')}</span>
+                                        </label>
+                                    </div>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="min-w-0 flex flex-col">
                                             <label className="text-xxs text-slate-500 dark:text-slate-400 font-bold block mb-1 uppercase leading-4 whitespace-nowrap overflow-hidden text-ellipsis" htmlFor="forecast-train-horizon" title={t('sidebar.train_h')}>{t('sidebar.train_h')}</label>
@@ -8698,8 +9104,8 @@
                                             </p>
                                         )}
                                     </div>
-                                    <div aria-live="polite" className={`text-[10px] leading-relaxed ${validationHorizonTooShort || simpleSplitInvalid ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
-                                        {simpleSplitInvalid ? t('sidebar.validation_simple_invalid') : validationHorizonTooShort ? t('sidebar.validation_short') : adaptiveValidation ? (
+                                    <div aria-live="polite" className={`text-[10px] leading-relaxed ${validationHorizonTooShort || adaptiveSplitInvalid || simpleSplitInvalid ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                                        {simpleSplitInvalid ? t('sidebar.validation_simple_invalid') : validationHorizonTooShort ? t('sidebar.validation_short') : adaptiveSplitInvalid ? splitInvalidText : adaptiveValidation ? (
                                             <>{t('sidebar.validation_plan').replace('{count}', fmtNumber(validationEvaluations, 0, 0, t.numberLocale)).replace('{horizon}', fmtNumber(forecastSteps, 0, 0, t.numberLocale)).replace('{max}', fmtNumber(maxValidationEvaluations, 0, 0, t.numberLocale))}
                                                 {validationEvaluations === 1 && <div className="mt-1">{t('sidebar.validation_single')}</div>}
                                                 {automaticValidationSplit && recommendedValidationSplit && <div className="mt-1">{t('sidebar.validation_auto').replace('{train}', fmtNumber(recommendedValidationSplit.minimumTrain, 0, 0, t.numberLocale))}</div>}
@@ -8723,8 +9129,8 @@
                                     <button
                                         type="button"
                                         onClick={handleExecute}
-                                        disabled={!file || isRunning || invalidFrequency || historyTooLong || validationHorizonTooShort || simpleSplitInvalid}
-                                        className={`w-full py-3 rounded-lg text-xs font-bold uppercase tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 ${isRunning ? 'fc-status-active cursor-not-allowed' : !file || invalidFrequency || historyTooLong || validationHorizonTooShort || simpleSplitInvalid ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-brand-gold text-white shadow-lg shadow-brand-gold/20 hover:shadow-brand-gold/40 hover:bg-amber-600 hover:scale-[1.02] transform active:scale-95'}`}
+                                        disabled={!file || isRunning || invalidFrequency || historyTooLong || validationHorizonTooShort || adaptiveSplitInvalid || simpleSplitInvalid}
+                                        className={`w-full py-3 rounded-lg text-xs font-bold uppercase tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 ${isRunning ? 'fc-status-active cursor-not-allowed' : !file || invalidFrequency || historyTooLong || validationHorizonTooShort || adaptiveSplitInvalid || simpleSplitInvalid ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-brand-gold text-white shadow-lg shadow-brand-gold/20 hover:shadow-brand-gold/40 hover:bg-amber-600 hover:scale-[1.02] transform active:scale-95'}`}
                                     >
                                         {isRunning ? <RunningSpinnerIcon size={14} /> : <PlayIcon />}
                                         {isRunning ? t('sidebar.processing') : t('sidebar.execute_btn')}
@@ -8769,7 +9175,7 @@
                         <div className={`flex flex-col sticky top-0 z-30 shrink-0 ${isFullScreen ? 'hidden' : ''}`}>
                             <header className="fc-module-header h-16 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border-b border-white/20 dark:border-white/10 shrink-0 shadow-sm">
                                 <div className="flex items-center justify-start min-h-[2.5rem]">
-                                    <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="lg:hidden text-slate-500 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg -ml-1" aria-label="Open menu"><MenuIcon /></button>
+                                    <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="lg:hidden text-slate-500 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg -ml-1" aria-label={t('dashboard.menu_open')}><MenuIcon /></button>
                                 </div>
                                 <div className="fc-module-title text-[11px] sm:text-sm md:text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-brand-gold to-brand-dark uppercase tracking-widest">{t('header.title')}</div>
                                 <div className="flex items-center justify-end gap-4 shrink-0 relative z-10">
