@@ -2308,7 +2308,8 @@
         .fc-source-dialog select:not(:disabled) {
             -webkit-appearance: none;
             appearance: none;
-            padding-right: 28px;
+            /* The arrow's room: per-place select paddings are more specific and would let the text run over it. */
+            padding-right: 28px !important;
             background-image: var(--fc-select-chevron);
             background-repeat: no-repeat;
             background-position: right 9px center;
