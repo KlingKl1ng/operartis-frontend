@@ -151,8 +151,9 @@ export default function App() {
   const [ranWith, setRanWith] = useState<Record<string, string>>({});
   /** The lead-time editor opened from the parameter table: for one product, or (sku null) for the default. */
   const [leadTimeFor, setLeadTimeFor] = useState<{ sku: string | null } | null>(null);
-  /** The product whose open orders are being edited from the parameter table. */
-  const [openOrdersFor, setOpenOrdersFor] = useState<string | null>(null);
+  /** The open orders being edited: a product's, or (sku null) the default's. `fresh` counts the times they were set back to the default. */
+  const [openOrdersFor, setOpenOrdersFor] = useState<{ sku: string | null; fresh: number } | null>(null);
+  const editOpenOrders = (sku: string | null) => setOpenOrdersFor({ sku, fresh: 0 });
   // The setting whose explanation the help panel shows; null: the panel is closed.
   const [helpTopic, setHelpTopic] = useState<HelpTopic | null>(null);
   const [latestJobId, setLatestJobId] = useState<string | null>(null);
@@ -243,7 +244,7 @@ export default function App() {
       onParamsChange: (patch) => updateParams(sku, patch),
       // Where every product has a stock figure of its own, the empty box for all products says so.
       stockPlaceholder: !sku && skus.length > 1 && missingStock === 0 ? t('perProductShort') : undefined,
-      onEditOpenOrders: sku ? () => setOpenOrdersFor(sku) : undefined,
+      onEditOpenOrders: sku ? () => editOpenOrders(sku) : undefined,
       onHelp: setHelpTopic,
       fileFields,
       reportPersistence: validation?.persistence ?? null,
@@ -279,8 +280,6 @@ export default function App() {
       if (change.value !== null) updateParams(null, { leadTimeConfig: fixedLeadTime(change.value, defaults.leadTimeConfig) });
     } else if (change.key === 'initialStock') {
       updateParams(null, { initialStock: change.value });
-    } else if (change.key === 'backorders') {
-      // A fact of each product: it has no default.
     } else if (change.key === 'serviceMeasure') {
       // The same setting as the measure toggle in the sidebar.
       if (change.value !== null) updateParams(null, { serviceMeasure: change.value });
@@ -1152,7 +1151,7 @@ export default function App() {
               shared={defaults}
               onSharedChange={changeSharedParameter}
               onEditLeadTime={(sku) => setLeadTimeFor({ sku })}
-              onEditOpenOrders={setOpenOrdersFor}
+              onEditOpenOrders={editOpenOrders}
               onChange={changeParameter}
               onDiscard={discardProductChanges}
               onHelp={setHelpTopic}
@@ -1199,26 +1198,43 @@ export default function App() {
           </Modal>
         );
       })()}
-      {openOrdersFor && (
-        <Modal
-          title={t('openOrdersOf', openOrdersFor)}
-          onClose={() => setOpenOrdersFor(null)}
-          closeLabel={t('close')}
-          width={420}
-          footer={<button className="inv-dialog-button is-primary" type="button" onClick={() => setOpenOrdersFor(null)}><Check size={15} aria-hidden="true" /> {t('done')}</button>}
-        >
-          <div className="inv-product-params" key={openOrdersFor}>
-            <p className="inv-hint">{t('openOrdersHint')}</p>
-            <OpenOrdersEditor
-              orders={ownParams(openOrdersFor, ownState).openOrders ?? []}
-              decisionDate={decisionDate(forecasts[openOrdersFor] || [])}
-              t={t}
-              // No order left takes the product's own list away again.
-              onChange={(orders) => takeOwnState(setOwn(ownState, openOrdersFor, 'openOrders', orders.length ? orders : null), [openOrdersFor])}
-            />
-          </div>
-        </Modal>
-      )}
+      {openOrdersFor && (() => {
+        // As with the lead times: one editor for the default's orders and for a product's own.
+        const { sku, fresh } = openOrdersFor;
+        const hasOwn = sku !== null && ownParams(sku, ownState).openOrders !== undefined;
+        // With a default in place, a product's empty list is its own: none, whatever the default says.
+        const hasDefault = defaults.openOrders.length > 0;
+        const decided = (sku === null ? skus : [sku]).map((id) => decisionDate(forecasts[id] || [])).filter((date): date is string => date !== null).sort();
+        return (
+          <Modal
+            title={sku === null ? t('defaultOpenOrders') : t('openOrdersOf', sku)}
+            onClose={() => setOpenOrdersFor(null)}
+            closeLabel={t('close')}
+            width={420}
+            footer={(
+              <>
+                {hasOwn && hasDefault && (
+                  <button className="inv-dialog-button" type="button" onClick={() => { takeOwnState(setOwn(ownState, sku, 'openOrders', null), [sku]); setOpenOrdersFor({ sku, fresh: fresh + 1 }); }}>{t('useDefaultValue')}</button>
+                )}
+                <button className="inv-dialog-button is-primary" type="button" onClick={() => setOpenOrdersFor(null)}><Check size={15} aria-hidden="true" /> {t('done')}</button>
+              </>
+            )}
+          >
+            <div className="inv-product-params" key={`${sku ?? ''}:${fresh}`}>
+              <p className="inv-hint">{t('openOrdersHint')}</p>
+              {(sku === null || hasDefault) && <p className="inv-hint">{t(sku === null ? 'defaultOpenOrdersHint' : hasOwn ? 'openOrdersOwnHint' : 'openOrdersInheritedHint')}</p>}
+              <OpenOrdersEditor
+                orders={sku === null ? defaults.openOrders : paramsFor(sku).openOrders}
+                decisionDate={decided[0] ?? null}
+                t={t}
+                onChange={(orders) => (sku === null
+                  ? updateParams(null, { openOrders: orders })
+                  : takeOwnState(setOwn(ownState, sku, 'openOrders', orders.length || hasDefault ? orders : null), [sku]))}
+              />
+            </div>
+          </Modal>
+        );
+      })()}
       {helpTopic && <HelpPanel topic={helpTopic} onTopic={setHelpTopic} onClose={() => setHelpTopic(null)} t={t} />}
       {saveDialogOpen && (
         <SaveInputDialog

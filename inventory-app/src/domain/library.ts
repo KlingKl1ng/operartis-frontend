@@ -211,7 +211,7 @@ function fromLibraryParameters(parameters: LibraryParameters): Partial<Params> {
   if (parameters.lead_time_config) own.leadTimeConfig = fromApiLeadTime(parameters.lead_time_config);
   if (parameters.min_order_qty != null) own.moqValue = parameters.min_order_qty;
   if (parameters.order_quantity != null) own.orderQuantity = parameters.order_quantity;
-  if (parameters.open_orders?.length) own.openOrders = parameters.open_orders.map((order) => ({ quantity: order.quantity, arrivalDate: order.arrival_date }));
+  if (parameters.open_orders) own.openOrders = parameters.open_orders.map((order) => ({ quantity: order.quantity, arrivalDate: order.arrival_date }));
   if (parameters.backorders != null) own.backorders = parameters.backorders;
   if (parameters.review_period != null) own.reviewPeriod = parameters.review_period;
   if (parameters.order_interval_reviews != null) own.orderInterval = parameters.order_interval_reviews;

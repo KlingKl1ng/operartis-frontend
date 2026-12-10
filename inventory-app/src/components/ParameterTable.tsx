@@ -34,8 +34,6 @@ interface Column {
   hint?: TextKey;
   /** The explanation the "i" in its header opens. */
   help?: HelpTopic;
-  /** A fact of each product: there is no default to fall back on. */
-  productOnly?: boolean;
   /** Only for products with this policy; shown while any product has it. */
   policy?: Policy;
   /** What an empty cell means where there is no default either. */
@@ -50,8 +48,8 @@ const whole = (low: number, high: number) => (typed: number) => (Number.isIntege
 
 const COLUMNS: Column[] = [
   { key: 'initialStock', label: 'initialStock', hint: 'initialStockHint', shown: (params) => params.initialStock ?? undefined, accept: (typed) => (typed >= 0 ? typed : null) },
-  { key: 'openOrders', label: 'openOrders', hint: 'openOrdersHint', productOnly: true, shown: () => undefined, accept: () => null },
-  { key: 'backorders', label: 'backorders', hint: 'backordersHint', productOnly: true, shown: (params) => params.backorders || undefined, accept: (typed) => (typed >= 0 ? typed : null) },
+  { key: 'openOrders', label: 'openOrders', hint: 'openOrdersHint', shown: () => undefined, accept: () => null },
+  { key: 'backorders', label: 'backorders', hint: 'backordersHint', shown: (params) => params.backorders, accept: (typed) => (typed >= 0 ? typed : null) },
   {
     key: 'leadTimeDays', label: 'leadTimeDays',
     shown: (params) => (params.leadTimeConfig?.type === 'deterministic' ? params.leadTimeConfig.deterministicValue : undefined),
@@ -137,25 +135,36 @@ function Cell({ own, placeholder, missing, required, column, sku, onChange, labe
 
 /**
  * The open orders of a row: how many and how much, or a dash. It opens the
- * editor, because a list of orders does not fit a cell.
+ * editor, because a list of orders does not fit a cell. A product without its
+ * own shows the default's in grey.
  */
-function OpenOrdersCell({ orders, name, onEdit, t }: { orders: OpenOrder[] | undefined; name: string; onEdit: () => void; t: Translator }) {
+function OpenOrdersCell({ own, fallback, name, onEdit, t }: {
+  /** The row's own orders; undefined for a product that uses the default. */
+  own: OpenOrder[] | undefined;
+  /** The default a product falls back on; undefined in the default row itself. */
+  fallback: OpenOrder[] | undefined;
+  name: string;
+  onEdit: () => void;
+  t: Translator;
+}) {
+  const orders = own ?? fallback;
   const count = orders?.length ?? 0;
   return (
     <span className="inv-param-lt">
       <button
         type="button"
-        className={`inv-param-leadtime ${count ? '' : 'is-empty'}`}
+        className={`inv-param-leadtime ${!own ? 'is-inherited' : count || fallback?.length ? '' : 'is-empty'}`}
         onClick={onEdit}
         title={t('openOrdersEdit')}
-        aria-label={`${name}: ${t('openOrders')}, ${count ? `${t.format.number(count, 0, 0)} ${t('orders')}, ${t.format.number(openOrdersTotal(orders), 0, 2)}` : t('openOrdersNone')}`}
+        aria-label={`${name}: ${t('openOrders')}, ${count ? `${t.format.number(count, 0, 0)} ${t('orders')}, ${t.format.number(openOrdersTotal(orders), 0, 2)}` : t('openOrdersNone')}${own ? '' : ` (${t('defaultRow')})`}`}
       >
+        {/* None of its own, against a default that has some, reads 0; otherwise a dash. */}
         {count > 0 ? (
           <>
             <small>{t.format.number(count, 0, 0)} {t('orders')}</small>
             <b>{t.format.number(openOrdersTotal(orders), 0, 2)}</b>
           </>
-        ) : <b>—</b>}
+        ) : <b>{own && fallback?.length ? 0 : '—'}</b>}
       </button>
     </span>
   );
@@ -280,8 +289,8 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
   onSharedChange: (change: ParameterChange) => void;
   /** Open the lead-time editor for a product, or (null) for the default: a lead time that varies does not fit a cell. */
   onEditLeadTime: (sku: string | null) => void;
-  /** Open the editor of a product's open orders. */
-  onEditOpenOrders: (sku: string) => void;
+  /** Open the editor of a product's open orders, or (null) of the default's. */
+  onEditOpenOrders: (sku: string | null) => void;
   onChange: (sku: string, change: ParameterChange) => void;
   /** Drop what the user changed for a product: it runs with its file values and the defaults again. */
   onDiscard: (sku: string) => void;
@@ -391,9 +400,8 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
               </td>
               {columns.map((column) => (
                 <td key={column.key} className="is-number">
-                  {column.productOnly ? (
-                    // No default: every product has its own, or none.
-                    <span className="inv-param-none" title={t('perProductOnly')} aria-label={t('perProductOnly')}>—</span>
+                  {column.key === 'openOrders' ? (
+                    <OpenOrdersCell own={shared.openOrders} fallback={undefined} name={t('defaultRow')} onEdit={() => onEditOpenOrders(null)} t={t} />
                   ) : column.key === 'leadTimeDays' ? (
                     <LeadTimeCell
                       config={shared.leadTimeConfig}
@@ -460,7 +468,7 @@ export function ParameterTable({ rows, shared, onSharedChange, onEditLeadTime, o
                         // A setting of another policy: it does not apply to this product.
                         <span className="inv-param-none" title={t('notForPolicy', t(rowPolicy === 'rsq' ? 'policyRsq' : 'policyRsS'))} aria-label={t('notForPolicy', t(rowPolicy === 'rsq' ? 'policyRsq' : 'policyRsS'))}>—</span>
                       ) : column.key === 'openOrders' ? (
-                        <OpenOrdersCell orders={own.openOrders} name={sku} onEdit={() => onEditOpenOrders(sku)} t={t} />
+                        <OpenOrdersCell own={own.openOrders} fallback={fallback.openOrders} name={sku} onEdit={() => onEditOpenOrders(sku)} t={t} />
                       ) : column.key === 'leadTimeDays' ? (
                         <LeadTimeCell
                           config={own.leadTimeConfig}

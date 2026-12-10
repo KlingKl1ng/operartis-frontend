@@ -355,11 +355,13 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-param-actions { display: inline-flex; gap: 6px; margin-left: auto; }
 .inv-param-hint { flex: 0 0 auto; margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--border-soft); }
 .inv-param-table thead th { padding: 10px 16px; color: var(--muted); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+/* A field stands 8px inside its column and its text 8px (and the border) inside the field: the titles end, and the policy's starts, on the same line as the text. */
+.inv-param-table thead th.is-number, .inv-param-table thead th:nth-child(2) { padding-inline: 17px; }
 .inv-param-table td { padding: 5px 16px; }
-.inv-param-table td.is-number { padding: 5px 10px; }
+.inv-param-table td.is-number, .inv-param-table td:nth-child(2) { padding: 5px 8px; }
 /* An empty cell shows the value for all products in grey; a product's own value is in full colour. */
-.inv-param-cell { width: 100%; min-width: 84px; max-width: 140px; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text); font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
-.inv-param-cell::placeholder { color: var(--muted-2); opacity: 0.75; }
+.inv-param-cell { width: 100%; min-width: 84px; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text); font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+.inv-param-cell::placeholder { color: var(--muted-2); opacity: 1; }
 .inv-param-cell.is-own { font-weight: 600; }
 .inv-param-table tr:hover .inv-param-cell, .inv-param-cell:focus { border-color: var(--border); background: var(--surface); }
 .inv-param-cell:focus { outline: none; border-color: var(--brand-gold-line); }
@@ -372,7 +374,7 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .dark .inv-param-default-row td { background: var(--surface-muted); }
 .inv-table tbody tr.inv-param-default-row { cursor: default; }
 .inv-table tbody tr.inv-param-default-row:hover { background: transparent; }
-.inv-param-default-name { padding: 4px 0; }
+.inv-param-default-name { padding: 4px 0; white-space: nowrap; }
 .inv-param-default-name strong { color: var(--text); font-size: 13px; font-weight: 700; }
 .inv-param-lt { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; width: 100%; }
 /* The service level's measure: a toggle for the default, a symbol in a product's row, in a slot of one width so the numbers line up. */
@@ -391,10 +393,13 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .ops-field > span .inv-measure-list { width: 220px; text-transform: none; letter-spacing: 0; }
 .inv-param-measure { flex: 0 0 auto; min-width: 24px; color: var(--muted); font-size: 12px; font-weight: 600; text-align: right; }
 .inv-param-measure.is-inherited { color: var(--muted-2); opacity: 0.75; }
+/* Every default is a field of one look, so it shows that it can be set. */
+.inv-param-default-row .inv-param-cell { border-color: var(--border); background: var(--surface); }
+.inv-param-default-row .inv-param-cell:focus { border-color: var(--brand-gold-line); }
 .inv-param-default-row .inv-param-cell.is-own { font-weight: 500; }
 /* A lead time: its type and its days, in one field that opens the editor. */
 /* Every row's field is as wide as the column allows, and the days sit in a slot of their own width, so the types end in one line and the days in another. */
-.inv-param-leadtime { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; max-width: 180px; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.inv-param-leadtime { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
 .inv-param-leadtime small { color: var(--muted); font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; white-space: nowrap; }
 .inv-param-leadtime b { min-width: 4ch; font-family: var(--font-mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .inv-param-table tr:hover .inv-param-leadtime, .inv-param-leadtime:focus-visible { border-color: var(--border); background: var(--surface); }
@@ -403,20 +408,20 @@ button.inv-crumb:hover { border-color: var(--border-strong); color: var(--text-s
 .inv-param-default-row .inv-param-leadtime b { font-weight: 500; }
 /* A product without open orders shows a quiet dash that still opens the editor. */
 /* A product that uses the default: the default's lead time in grey, as in the other columns. */
-.inv-param-leadtime.is-inherited small, .inv-param-leadtime.is-inherited b { color: var(--muted-2); font-weight: 500; opacity: 0.75; }
+.inv-param-leadtime.is-inherited small, .inv-param-leadtime.is-inherited b { color: var(--muted-2); font-weight: 500; }
 .inv-param-leadtime.is-empty b { color: var(--muted-2); font-weight: 500; }
-/* Columns that are facts of one product have no default to type. */
-.inv-param-none { display: inline-block; padding: 0 9px; color: var(--muted-2); font-family: var(--font-mono); font-size: 13px; opacity: 0.75; cursor: help; }
+/* A setting of another policy does not apply to the row. */
+.inv-param-none { display: inline-block; padding: 0 9px; color: var(--muted-2); font-family: var(--font-mono); font-size: 13px; cursor: help; }
 .inv-cell-sku > button { white-space: nowrap; padding: 0; border: 0; background: transparent; color: var(--text); font-family: var(--font-mono); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
 .inv-cell-sku > button:hover { color: var(--brand-gold-text); }
 /* A column title with its help: the "i" sits after the text, on the same line. */
 .inv-param-th { display: inline-flex; align-items: center; gap: 2px; }
 .inv-param-th > .inv-info { margin: -3px 0 -3px 2px; letter-spacing: 0; text-transform: none; }
 /* A list of choices in a cell: looks like the typed cells, grey when the product uses the default. */
-.inv-param-select { width: 100%; min-width: 84px; max-width: 140px; height: 30px; padding: 0 22px 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 6px center; color: var(--text); font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; text-align-last: right; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.inv-param-select { width: 100%; min-width: 84px; height: 30px; padding: 0 24px 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center; color: var(--text); font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; text-align-last: right; cursor: pointer; appearance: none; -webkit-appearance: none; }
 .inv-param-select.is-own { font-weight: 600; }
 /* The policy: its name in full, read from the left like the SKU beside it. */
-.inv-param-select.inv-param-policy { width: auto; min-width: 118px; max-width: none; font-family: inherit; text-align: left; text-align-last: left; }
+.inv-param-select.inv-param-policy { min-width: 118px; font-family: inherit; text-align: left; text-align-last: left; }
 .inv-param-select.is-inherited { color: var(--muted-2); }
 .inv-param-select option { color: var(--text); font-weight: 500; }
 .inv-param-table tr:hover .inv-param-select, .inv-param-select:focus { border-color: var(--border); background-color: var(--surface); }

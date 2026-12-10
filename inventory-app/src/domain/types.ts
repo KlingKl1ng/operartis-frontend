@@ -47,9 +47,9 @@ export interface Params {
    * Null when none is given: it is a fact of each product, so there is no value to assume.
    */
   initialStock: number | null;
-  /** Orders on their way. Like the stock a fact of one product: there is none for all products. */
+  /** Orders on their way. As a default, every product without a list of its own has these. */
   openOrders: OpenOrder[];
-  /** Quantity owed to customers and not yet delivered; 0 means none. A fact of one product. */
+  /** Quantity owed to customers and not yet delivered; 0 means none. */
   backorders: number;
   leadTimeConfig: LeadTimeConfig;
   reviewPeriod: number;

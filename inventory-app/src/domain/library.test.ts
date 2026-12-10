@@ -120,7 +120,7 @@ describe('open orders and backorders', () => {
     return input;
   };
 
-  it('are stored with the product they belong to, never for all products', () => {
+  it('are stored with the product they belong to', () => {
     const stored = toLibraryInput(withState());
     expect(stored.products[1].parameters).toMatchObject({
       backorders: 30,
@@ -140,11 +140,21 @@ describe('open orders and backorders', () => {
     expect(resolved.backorders).toBe(0);
   });
 
-  it('count as a change of the parameters, and none is the same as not given', () => {
+  it('count as a change of the parameters', () => {
     expect(parametersSignature(withState())).not.toBe(parametersSignature(page()));
-    const empty = page();
-    empty.own.overrides.B = { backorders: 0, openOrders: [] };
-    expect(parametersSignature(empty)).toBe(parametersSignature(page()));
+  });
+
+  it('can be given for all products, and a product without any keeps saying so', () => {
+    const input = page();
+    input.defaults = { ...input.defaults, backorders: 5, openOrders: [{ quantity: 60, arrivalDate: '2026-12-09' }] };
+    input.own.overrides.B = { backorders: 0, openOrders: [] };
+    const stored = toLibraryInput(input);
+    expect(stored.defaults).toMatchObject({ backorders: 5, open_orders: [{ quantity: 60, arrival_date: '2026-12-09' }] });
+    expect(stored.products[1].parameters).toMatchObject({ backorders: 0, open_orders: [] });
+    const back = fromLibraryInput(stored);
+    const resolved = (sku: string) => resolveSkuParams(sku, { defaults: back.defaults, overrides: back.own.overrides, file: {} });
+    expect(resolved('A')).toMatchObject({ backorders: 5, openOrders: [{ quantity: 60, arrivalDate: '2026-12-09' }] });
+    expect(resolved('B')).toMatchObject({ backorders: 0, openOrders: [] });
   });
 
   it('keep what to order now with a stored result', () => {

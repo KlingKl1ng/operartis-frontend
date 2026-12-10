@@ -131,7 +131,7 @@ export function toLibraryParameters(own: Partial<Params>) {
   if (own.moqValue != null) out.min_order_qty = own.moqValue;
   // The fixed order quantity: only (r, s, q) uses it, the products with (r, s, S) leave it be. 0 means none is given.
   if (own.orderQuantity != null && own.orderQuantity > 0) out.order_quantity = own.orderQuantity;
-  // None on its way and nothing owed are not stored: that is what a product has without them.
+  // None on its way and nothing owed are not stored as a default: that is what a product has without one.
   const openOrders = toApiOpenOrders(own.openOrders);
   if (openOrders.length) out.open_orders = openOrders;
   if (own.backorders != null && own.backorders > 0) out.backorders = own.backorders;
@@ -142,9 +142,17 @@ export function toLibraryParameters(own: Partial<Params>) {
   return out;
 }
 
-/** A product's own values in the server's names, with its own policy if it has one. */
+/**
+ * A product's own values in the server's names, with its own policy if it has one. None on its way and nothing
+ * owed are stored here: as a product's own values they stand against a default that says otherwise.
+ */
 export function toProductParameters(own: Partial<Params>) {
-  return { ...(own.policy ? { policy: own.policy } : {}), ...toLibraryParameters(own) };
+  return {
+    ...(own.policy ? { policy: own.policy } : {}),
+    ...toLibraryParameters(own),
+    ...(own.openOrders ? { open_orders: toApiOpenOrders(own.openOrders) } : {}),
+    ...(own.backorders != null ? { backorders: Math.max(0, own.backorders) } : {}),
+  };
 }
 
 /** Body for POST /inventory/parameter-sheet: the products with their own values, and the values for all. */
