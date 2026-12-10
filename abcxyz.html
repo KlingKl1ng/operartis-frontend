@@ -695,6 +695,9 @@
                     pareto_tip_top: "Top {n}% of SKUs",
                     pareto_tip_value: "Value:",
                     pareto_tip_click: "{n} SKUs · Click to list them",
+                    pareto_tip_limit: "{v}% of value",
+                    pareto_tip_first: "Top {n}:",
+                    pareto_tip_over: "(over)",
                     legend_stable: "Stable (X)",
                     legend_fluctuating: "Fluctuating (Y)",
                     legend_volatile: "Volatile (Z)",
@@ -919,6 +922,9 @@
                     pareto_tip_top: "Top {n}% SKU",
                     pareto_tip_value: "Giá trị:",
                     pareto_tip_click: "{n} SKU · Bấm để xem danh sách",
+                    pareto_tip_limit: "{v}% giá trị",
+                    pareto_tip_first: "Top {n}:",
+                    pareto_tip_over: "(vượt)",
                     legend_stable: "Ổn định (X)",
                     legend_fluctuating: "Biến động (Y)",
                     legend_volatile: "Bất định (Z)",
@@ -1139,6 +1145,9 @@
                     pareto_tip_top: "Top {n}% der SKUs",
                     pareto_tip_value: "Wert:",
                     pareto_tip_click: "{n} SKUs · Klicken für die Liste",
+                    pareto_tip_limit: "{v}% des Werts",
+                    pareto_tip_first: "Top {n}:",
+                    pareto_tip_over: "(darüber)",
                     legend_stable: "Stabil (X)",
                     legend_fluctuating: "Schwankend (Y)",
                     legend_volatile: "Volatil (Z)",
@@ -1330,12 +1339,14 @@
                 return 'C';
             };
 
-            const makePoint = (itemPct, cumPct, series) => {
+            // limit: 'A' or 'B' where the curve crosses a limit between two SKUs, so the tooltip can say that no SKU sits there.
+            const makePoint = (itemPct, cumPct, series, limit = null) => {
                 const pct = clampPct(cumPct);
                 const skuPct = clampPct(itemPct);
                 return {
                     itemPct: skuPct,
                     cumPct: pct,
+                    limit,
                     cumA: (series === 'A' || series === 'AB') ? pct : null,
                     cumB: (series === 'B' || series === 'AB' || series === 'BC') ? pct : null,
                     cumC: (series === 'C' || series === 'BC') ? pct : null,
@@ -1351,12 +1362,12 @@
                     if (prev.cumPct < aThresh && curr.cumPct > aThresh) {
                         const t = (aThresh - prev.cumPct) / (curr.cumPct - prev.cumPct);
                         const itemPct = prev.itemPct + t * (curr.itemPct - prev.itemPct);
-                        result.push(makePoint(itemPct, aThresh, 'AB'));
+                        result.push(makePoint(itemPct, aThresh, 'AB', 'A'));
                     }
                     if (prev.cumPct < bThresh && curr.cumPct > bThresh) {
                         const t = (bThresh - prev.cumPct) / (curr.cumPct - prev.cumPct);
                         const itemPct = prev.itemPct + t * (curr.itemPct - prev.itemPct);
-                        result.push(makePoint(itemPct, bThresh, 'BC'));
+                        result.push(makePoint(itemPct, bThresh, 'BC', 'B'));
                     }
                 }
 
@@ -1373,20 +1384,30 @@
                 const cut = cutAt ? cutAt(label) : null;
                 const itemPct = cut ? cut.itemPct : label;
                 const cumPct = cut ? cut.cumPct : entry.value;
+                // Where the curve crosses a limit there is no SKU: show the limit, and the ranks on either side of it.
+                const limit = cut && cut.next && entry.payload ? entry.payload.limit : null;
                 return (
                     <div className="bg-white/95 dark:bg-slate-800/95 p-3 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl backdrop-blur-sm">
                         <p className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">
-                            {t('dashboard.pareto_tip_position')}
+                            {limit ? t(limit === 'A' ? 'dashboard.pareto_limit_a' : 'dashboard.pareto_limit_b') : t('dashboard.pareto_tip_position')}
                         </p>
                         <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">
-                            {t('dashboard.pareto_tip_top', { n: t.format.number(itemPct, 0, 1) })}
+                            {limit ? t('dashboard.pareto_tip_limit', { v: t.format.number(entry.payload.cumPct, 0, 2) }) : t('dashboard.pareto_tip_top', { n: t.format.number(itemPct, 0, 1) })}
                         </p>
                         <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-brand-gold"></div>
                             <span className="text-xs text-slate-600 dark:text-slate-300">
-                                {t('dashboard.pareto_tip_value')} <span className="font-mono font-bold text-slate-900 dark:text-white">{t.format.number(cumPct, 0, 2)}%</span>
+                                {limit ? t('dashboard.pareto_tip_first', { n: t.format.number(cut.count, 0, 0) }) : t('dashboard.pareto_tip_value')} <span className="font-mono font-bold text-slate-900 dark:text-white">{t.format.number(cumPct, 0, 2)}%</span>
                             </span>
                         </div>
+                        {limit && (
+                            <div className="mt-1 flex items-center gap-2">
+                                <div className="w-2 h-2 rounded-full bg-slate-400"></div>
+                                <span className="text-xs text-slate-600 dark:text-slate-300">
+                                    {t('dashboard.pareto_tip_first', { n: t.format.number(cut.next.count, 0, 0) })} <span className="font-mono font-bold text-slate-900 dark:text-white">{t.format.number(cut.next.cumPct, 0, 2)}%</span> {t('dashboard.pareto_tip_over')}
+                                </span>
+                            </div>
+                        )}
                         {cut && (
                             <p className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400">
                                 {t('dashboard.pareto_tip_click', { n: t.format.number(cut.count, 0, 0) })}
@@ -2225,7 +2246,8 @@
                 if (!rankedItems.length) return null;
                 const count = Math.min(rankedItems.length, Math.max(1, Math.floor((itemPct * rankedItems.length) / 100 + 1e-6)));
                 const item = rankedItems[count - 1];
-                return { count, itemPct: item.itemPct, cumPct: item.cumPct };
+                const following = rankedItems[count];
+                return { count, itemPct: item.itemPct, cumPct: item.cumPct, next: following ? { count: count + 1, cumPct: following.cumPct } : null };
             }, [rankedItems]);
             // A new analysis or new limits change the ranks, so an old cut no longer means anything.
             useEffect(() => { setParetoCut(null); }, [analysisData]);
