@@ -28,7 +28,7 @@ test('expanding training windows grow; overlapping targets retain origin-specifi
     assert.deepEqual(replay.folds.map(f=>[f.start,f.end]),[[0,2],[0,3]]);
     assert.equal(replay.folds[0].points[1].forecast,14);
     assert.equal(replay.folds[1].points[0].forecast,30);
-    assert.deepEqual(replay.folds[0].metrics,{rmse:Math.sqrt(10),mae:3,mape:30});
+    assert.deepEqual(replay.folds[0].metrics,{rmse:Math.sqrt(10),mae:3,mape:30,wape:30});
     assert.ok(replay.domain[1]>30);
 });
 test('rolling training windows slide with constant length',()=>{
@@ -46,6 +46,16 @@ test('MAPE excludes zero actuals and is unavailable when all actuals are zero',(
     data.validation_forecasts[1].actual=0;
     const metrics=build(data).folds[0].metrics;
     assert.equal(metrics.mape,null);assert.equal(metrics.mae,11);
+});
+test('WAPE divides the total error by the total actual value, zero periods included',()=>{
+    const data=result();data.validation_forecasts[0].actual=1;
+    // Errors 7 and 4 against actual values 1 and 10: MAPE is driven by the small one, WAPE is not.
+    const metrics=build(data).folds[0].metrics;
+    assert.equal(metrics.mape,370);assert.equal(metrics.wape,100);
+    data.validation_forecasts[0].actual=0;
+    assert.equal(build(data).folds[0].metrics.wape,120);
+    data.validation_forecasts[1].actual=0;
+    assert.equal(build(data).folds[0].metrics.wape,null);
 });
 test('timezone representations, hourly dates and unordered records match correctly',()=>{
     const data=result();

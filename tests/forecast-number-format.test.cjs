@@ -19,6 +19,8 @@ test('metrics and axes use the same locale while preserving display precision', 
         assert.equal(axis(0.0015, locale(lang)), '1,5E-3');
     }
     assert.equal(metric(28.4, 'mape', locale('en')), '28.4%');
+    assert.equal(metric(43, 'wape', locale('en')), '43.0%');
+    assert.equal(metric(43.04, 'wape', locale('de')), '43,0%');
 });
 test('zero, negatives and unavailable values retain their meaning', () => {
     assert.equal(format(0, 1, 1, locale('vi')), '0,0');

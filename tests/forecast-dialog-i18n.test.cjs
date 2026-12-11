@@ -73,3 +73,30 @@ test('intermittent-history counts and warnings translate into Vietnamese and Ger
   assert.ok(counts.includes('21') && counts.includes('32'));
  }
 });
+
+test('unusual values read the same in the list, the preview and the search',()=>{
+ assert.equal(tr('8 found · 1 set aside','vi-VN'),'Tìm thấy 8 · 1 đã loại ra');
+ assert.equal(tr('8 found · 1 set aside','de-DE'),'8 gefunden · 1 ausgeklammert');
+ assert.equal(tr('5 unusual','de-DE'),'5 ungewöhnlich');
+ const constants=html.match(/const PREPARATION_METHODS = .*?;/)[0];
+ const helpers=html.slice(html.indexOf('const filterPreparationRecords ='),html.indexOf('const MissingDataReview ='));
+ const {preparationPreviewCells:cells,indexPreviewRows:index,searchPreviewRows:search,previewSearchTerms:terms}=new Function(constants+helpers+';return {preparationPreviewCells,indexPreviewRows,searchPreviewRows,previewSearchTerms}')();
+ const kept={unique_id:'SKU-015',ds:'2023-07-01',original:10,prepared:10,missing:false,method:null,unusual:'low',usual_level:1007.5};
+ const aside={...kept,prepared:1007.5,method:'level',set_aside:true};
+ assert.equal(cells(kept)[4],'Unusual · kept');
+ assert.equal(cells(aside)[4],'Value set aside · usual level');
+ assert.equal(cells(aside)[2],10);
+ assert.equal(cells(aside)[3],1007.5);
+ assert.equal(tr(cells(kept)[4],'vi-VN'),'Bất thường · giữ lại');
+ assert.equal(tr(cells(aside)[4],'de-DE'),'Ausgeklammert · übliches Niveau');
+ // A closed day keeps its own wording, flagged or not.
+ assert.equal(cells({...kept,closed:true})[4],'Closed');
+ const indexed=index([kept,aside],r=>[...cells(r),...cells(r).slice(2).map(v=>tr(v,'de-DE'))]);
+ assert.deepEqual(search(indexed,terms('ausgeklammert')),[aside]);
+ assert.deepEqual(search(indexed,terms('unusual')),[kept]);
+});
+
+test('the page offers no "level" among the ways to fill a gap',()=>{
+ const methods=new Function(html.match(/const PREPARATION_METHODS = .*?;/)[0]+';return PREPARATION_METHODS')();
+ assert.equal(Object.hasOwn(methods,'level'),false);
+});

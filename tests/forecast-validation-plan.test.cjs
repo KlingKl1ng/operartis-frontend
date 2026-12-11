@@ -16,6 +16,10 @@ test('short history preserves eligible models before increasing evaluation count
     assert.deepEqual(recommend(30), {train:24, test:6, minimumTrain:24, evaluations:1});
     assert.deepEqual(recommend(32, {models:['ses']}), {train:22, test:10, minimumTrain:4, evaluations:5});
 });
+test('AutoTBATS needs 16 training periods and AutoMFLES 8, as in the backend', () => {
+    assert.equal(recommend(40, {models:['ses', 'autotbats']}).minimumTrain, 16);
+    assert.equal(recommend(40, {models:['ses', 'automfles']}).minimumTrain, 8);
+});
 test('already ineligible models do not block evaluation of other selected models', () => {
     assert.deepEqual(recommend(24), {train:16, test:8, minimumTrain:16, evaluations:3});
     assert.deepEqual(recommend(72, {profile:profiles.hourly}), {train:62, test:10, minimumTrain:48, evaluations:5});

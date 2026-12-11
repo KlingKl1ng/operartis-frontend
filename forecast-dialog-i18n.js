@@ -401,7 +401,24 @@
         "Operating calendars currently support daily expected sales. Choose a daily frequency and date-only records.": {"vi": "Lịch hoạt động hiện hỗ trợ doanh số dự kiến hàng ngày. Chọn tần suất hàng ngày và bản ghi chỉ có ngày.", "de": "Betriebskalender unterstützen derzeit tägliche erwartete Umsätze. Wählen Sie eine tägliche Frequenz und Datensätze ohne Uhrzeit."},
         "Cannot infer the calendar. Select and confirm a frequency.": {"vi": "Không thể nhận diện lịch. Chọn và xác nhận tần suất.", "de": "Der Kalender kann nicht erkannt werden. Wählen und bestätigen Sie eine Frequenz."},
         "Review missing data, confirm the frequency and handling rules, and resolve all gaps before forecasting.": {"vi": "Kiểm tra dữ liệu thiếu, xác nhận tần suất và quy tắc xử lý, đồng thời xử lý mọi giá trị thiếu trước khi dự báo.", "de": "Prüfen Sie fehlende Daten, bestätigen Sie Frequenz und Regeln und beheben Sie alle Lücken vor der Prognose."},
-        "At most {0} items are supported.": {"vi": "Hỗ trợ tối đa {0} mã hàng.", "de": "Höchstens {0} Artikel werden unterstützt."}
+        "At most {0} items are supported.": {"vi": "Hỗ trợ tối đa {0} mã hàng.", "de": "Höchstens {0} Artikel werden unterstützt."},
+        "Unusual values": {"vi": "Giá trị bất thường", "de": "Ungewöhnliche Werte"},
+        "{0} found": {"vi": "Tìm thấy {0}", "de": "{0} gefunden"},
+        "{0} set aside": {"vi": "{0} đã loại ra", "de": "{0} ausgeklammert"},
+        "{0} unusual": {"vi": "{0} bất thường", "de": "{0} ungewöhnlich"},
+        "These values are far from the level of the periods around them. Keep a value that was real demand. Set aside one that was not, such as a stock-out, a data error or a one-off order.": {"vi": "Các giá trị này lệch xa mức của các kỳ xung quanh. Giữ lại giá trị là nhu cầu thật. Loại ra giá trị không phải nhu cầu thật, ví dụ do hết hàng, lỗi dữ liệu hoặc đơn hàng một lần.", "de": "Diese Werte liegen weit vom Niveau der umliegenden Perioden entfernt. Behalten Sie Werte, die echte Nachfrage waren. Klammern Sie Werte aus, die es nicht waren, etwa bei Fehlbestand, Datenfehlern oder einmaligen Aufträgen."},
+        "For a value set aside, the forecast uses the usual level of that period and does not score it. Your file is not changed.": {"vi": "Với giá trị đã loại ra, dự báo dùng mức thông thường của kỳ đó và không tính kỳ đó vào sai số. Tệp của bạn không bị thay đổi.", "de": "Für ausgeklammerte Werte verwendet die Prognose das übliche Niveau der Periode und bewertet sie nicht. Ihre Datei bleibt unverändert."},
+        "Recorded": {"vi": "Đã ghi nhận", "de": "Erfasst"},
+        "Usual level": {"vi": "Mức thông thường", "de": "Übliches Niveau"},
+        "usual level": {"vi": "mức thông thường", "de": "übliches Niveau"},
+        "Decision": {"vi": "Quyết định", "de": "Entscheidung"},
+        "Keep": {"vi": "Giữ lại", "de": "Behalten"},
+        "Set aside": {"vi": "Loại ra", "de": "Ausklammern"},
+        "Keep all": {"vi": "Giữ lại tất cả", "de": "Alle behalten"},
+        "Set aside all": {"vi": "Loại ra tất cả", "de": "Alle ausklammern"},
+        "Value set aside": {"vi": "Đã loại ra", "de": "Ausgeklammert"},
+        "Unusual": {"vi": "Bất thường", "de": "Ungewöhnlich"},
+        "kept": {"vi": "giữ lại", "de": "behalten"}
     };
     const patterns = Object.keys(messages).filter(key => /\{\d+\}/.test(key)).map(key => ({
         key, regex: new RegExp('^' + key.split(/(\{\d+\})/).map(part => /\{\d+\}/.test(part) ? '(.*?)' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('') + '$')

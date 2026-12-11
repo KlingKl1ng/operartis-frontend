@@ -195,7 +195,7 @@
             flex: 1 1 0%;
             min-width: 0;
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
+            grid-template-columns: repeat(6, minmax(0, 1fr));
             align-items: stretch;
         }
 
@@ -684,6 +684,8 @@
             border-radius: 2px;
         }
         .fc-replay-legend-line.is-band { background: rgba(245, 158, 11, 0.18); }
+        /* A recorded value the forecast was told to leave out: a ring where the value was. */
+        .fc-replay-legend-line.is-set-aside { width: 9px; height: 9px; border: 2px solid #e11d48; border-radius: 50%; background: transparent; }
         .fc-replay-legend-line.is-band-inner { background: rgba(245, 158, 11, 0.42); }
         /* The tooltip boxes are small, so the same tones are stronger there. */
         .fc-chart-tooltip-swatch.is-band { background: rgba(245, 158, 11, 0.32); }
@@ -727,7 +729,7 @@
         .fc-replay-metrics-values {
             display: grid;
             width: 100%;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 0.5rem;
             align-items: start;
         }
@@ -1230,12 +1232,13 @@
             white-space: nowrap;
         }
 
-        .fc-evaluation-table thead th:nth-child(1) { width: 14%; }
-        .fc-evaluation-table thead th:nth-child(2) { width: 18%; }
-        .fc-evaluation-table thead th:nth-child(3) { width: 36%; }
+        .fc-evaluation-table thead th:nth-child(1) { width: 12%; }
+        .fc-evaluation-table thead th:nth-child(2) { width: 17%; }
+        .fc-evaluation-table thead th:nth-child(3) { width: 31%; }
         .fc-evaluation-table thead th:nth-child(4),
         .fc-evaluation-table thead th:nth-child(5),
-        .fc-evaluation-table thead th:nth-child(6) { width: 10.67%; }
+        .fc-evaluation-table thead th:nth-child(6),
+        .fc-evaluation-table thead th:nth-child(7) { width: 10%; }
 
         .fc-validation-table-scroll,
         .fc-forecast-values-scroll {
@@ -1265,9 +1268,11 @@
         .fc-validation-table thead th:nth-child(2),
         .fc-validation-table thead th:nth-child(3),
         .fc-validation-table thead th:nth-child(4) { width: 20%; }
-        /* With the shift per lead as a fifth column. */
-        .fc-validation-table.has-shift thead th:nth-child(1) { width: 28%; }
-        .fc-validation-table.has-shift thead th:nth-child(n + 2) { width: 18%; }
+        /* Five columns: the errors for planning with the shift per lead, and the table by forecast distance. */
+        .fc-validation-table.has-shift thead th:nth-child(1),
+        .fc-validation-table.by-distance thead th:nth-child(1) { width: 28%; }
+        .fc-validation-table.has-shift thead th:nth-child(n + 2),
+        .fc-validation-table.by-distance thead th:nth-child(n + 2) { width: 18%; }
 
         .fc-forecast-values-table {
             width: 100%;
@@ -1969,6 +1974,44 @@
         .fc-source-table tr:nth-child(even) td { background: var(--source-soft); }
         .fc-source-table tr:last-child td { border-bottom: 0; }
         .fc-prep-table td.fc-prep-resolved { color: #047857; }
+        .fc-prep-table td.fc-prep-unusual { color: #b45309; }
+        .dark .fc-prep-table td.fc-prep-unusual { color: #fbbf24; }
+        .fc-unusual p { color: var(--source-muted); font-size: 12px; line-height: 1.6; margin: 0 0 4px; }
+        .fc-unusual-table { max-height: 260px; overflow: auto; border: 1px solid var(--source-line); border-radius: 6px; margin-top: 8px; background: var(--source-bg); }
+        .fc-unusual-table table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+        .fc-unusual-table th, .fc-unusual-table td { padding: 6px 10px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .fc-unusual-table thead th { position: sticky; top: 0; z-index: 1; background: var(--source-bg); border-bottom: 1px solid var(--source-line); color: var(--source-muted); font-size: 11px; font-weight: 600; }
+        .fc-unusual-table th:first-child, .fc-unusual-table td:first-child { text-align: left; }
+        .fc-unusual-table tbody tr + tr > * { border-top: 1px solid var(--source-line); }
+        .fc-unusual-table .fc-unusual-group th { background: var(--source-soft); }
+        .fc-unusual-table .fc-unusual-group th > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+        .fc-unusual-table .fc-unusual-group strong { font-weight: 600; }
+        .fc-unusual-table .fc-unusual-group strong span { margin-left: 8px; color: var(--source-muted); font-weight: 400; font-size: 11px; }
+        .fc-unusual-everything { display: flex; justify-content: flex-end; margin-top: 8px; }
+        /* On a phone each value takes two lines: the date and the decision, then the two figures with their names. */
+        @media (max-width: 520px) {
+            .fc-unusual-table table, .fc-unusual-table tbody { display: block; }
+            .fc-unusual-table thead { display: none; }
+            .fc-unusual-table .fc-unusual-group, .fc-unusual-table .fc-unusual-group th { display: block; }
+            .fc-unusual-table tbody tr[data-aside] { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "date date choice" "recorded usual usual"; align-items: center; gap: 4px 10px; padding: 7px 8px; border-top: 1px solid var(--source-line); }
+            .fc-unusual-table .fc-unusual-choice button { padding: 4px 7px; }
+            .fc-unusual-table tbody tr[data-aside] > td { padding: 0; border: 0; text-align: left; }
+            .fc-unusual-table tbody tr[data-aside] > td:nth-child(1) { grid-area: date; font-weight: 600; }
+            .fc-unusual-table tbody tr[data-aside] > td:nth-child(2) { grid-area: recorded; }
+            .fc-unusual-table tbody tr[data-aside] > td:nth-child(3) { grid-area: usual; }
+            .fc-unusual-table tbody tr[data-aside] > td:nth-child(4) { grid-area: choice; }
+            .fc-unusual-table tbody tr[data-aside] > td[data-label]::before { content: attr(data-label) " "; color: var(--source-muted); font-size: 11px; }
+        }
+        .fc-unusual-table tr[data-aside="true"] td:nth-child(2) span { color: var(--source-muted); text-decoration: line-through; }
+        .fc-unusual-choice { display: inline-flex; border: 1px solid var(--source-line); border-radius: 7px; overflow: hidden; }
+        .fc-unusual-choice button { padding: 4px 10px; font-size: 12px; font-weight: 600; background: var(--source-bg); color: var(--source-muted); }
+        .fc-unusual-choice button + button { border-left: 1px solid var(--source-line); }
+        .fc-unusual-choice button[aria-pressed="true"] { background: rgb(245 158 11 / .16); color: #92400e; }
+        .dark .fc-unusual-choice button[aria-pressed="true"] { color: #fcd34d; }
+        .fc-unusual-choice button:focus-visible { outline: 2px solid #f59e0b; outline-offset: -2px; }
+        .fc-unusual-all { display: inline-flex; gap: 6px; }
+        .fc-unusual-all button { padding: 3px 8px; border: 1px solid var(--source-line); border-radius: 6px; background: var(--source-bg); font-size: 11px; font-weight: 600; }
+        .fc-unusual-all button:disabled { opacity: .45; }
         .dark .fc-prep-table td.fc-prep-resolved { color: #6ee7b7; }
         .fc-prep-table tr.fc-prep-conflict td:nth-last-child(-n+2) { color: #be123c; }
         .dark .fc-prep-table tr.fc-prep-conflict td:nth-last-child(-n+2) { color: #fda4af; }
@@ -2498,12 +2541,13 @@
                     info_mae: "Mean absolute error: the average size of the error, in the same units as the forecast. Lower is better.",
                     info_rmse: "Root mean squared error: square the errors, average them, then take the square root. It gives large errors more weight and uses the original units. Lower is better.",
                     info_mape: "Mean absolute percentage error: average the absolute error divided by the absolute actual value, then multiply by 100. Actual values at or very near zero are excluded. If none remain, MAPE is unavailable; small actuals can make it very large.",
+                    info_wape: "Weighted absolute percentage error: the total absolute error divided by the total absolute actual value, times 100. Unlike MAPE, one period with a very small actual value cannot dominate it, so it is the percentage to read for products with occasional very low sales. Unavailable when all actual values are zero. Lower is better.",
                     info_example_setup: "This is an illustrative example, not your uploaded data. There are two evaluations, each forecasting two periods: four scored predictions in total. Assume the actual value is 100 for every prediction. The forecasts are:",
                     info_grouping_evaluation: "Read across each evaluation. Evaluation 1 has absolute errors 10 and 20; evaluation 2 has 10 and 40. For the first row:",
                     info_grouping_distance: "Read down each forecast-distance column. At 1 period ahead, forecasts 90 and 110 both have absolute error 10. At 2 periods ahead, forecasts 80 and 140 have errors 20 and 40. For the first row:",
                     info_interpretation_evaluation: "Evaluation 2 was less accurate overall, mainly because its second prediction had a much larger error. This view tells you which evaluation deserves closer inspection.",
                     info_interpretation_distance: "The second period ahead was less accurate than the first across these evaluations. This view identifies the weaker forecast distance, even though the same four predictions underlie both tables.",
-                    info_overall_body: "Both views regroup the same scored predictions. Overall MAE in this example is (10 + 20 + 10 + 40) ÷ 4 = 20, overall RMSE is √550 ≈ 23.45, and overall MAPE is 20%. Overall RMSE is calculated from all squared errors; it is not the average of the displayed row RMSE values.",
+                    info_overall_body: "Both views regroup the same scored predictions. Overall MAE in this example is (10 + 20 + 10 + 40) ÷ 4 = 20, overall RMSE is √550 ≈ 23.45, overall MAPE is 20%, and overall WAPE is 80 ÷ 400 = 20%. WAPE equals MAPE here only because every actual value is 100. Overall RMSE is calculated from all squared errors; it is not the average of the displayed row RMSE values.",
                     info_cautions: "These metrics measure error size, not whether forecasts are consistently too high or too low; inspect predictions against actuals in Simulation for direction. Overlapping evaluations can predict the same date more than once, and each prediction is scored separately; those observations are not independent. Historical validation does not guarantee future accuracy.",
                     validation_breakdown: "Validation breakdown",
                     validation_by_evaluation: "By evaluation",
@@ -2606,6 +2650,7 @@
                     models_available: "Available",
                     models_unavailable: "Unavailable",
                     models_checking: "Checking availability…",
+                    models_opt_in: "Slower, so off by default",
                     models_empty: "No models in your dropdown. Add models in Settings.",
                     models_all_listed: "All listed models",
                     models_running: "Model preferences can be changed when the current forecast finishes.",
@@ -2700,13 +2745,15 @@
                     total_skus: "TOTAL IDs",
                     total_skus_short: "IDs",
                     total_vol: "Total Forecast Vol",
-                    total_vol_short: "Forecast Vol",
+                    total_vol_short: "Forecast",
                     avg_mae: "Avg. MAE",
                     avg_mae_short: "MAE",
                     avg_rmse: "Avg. RMSE",
                     avg_rmse_short: "RMSE",
                     avg_mape: "Avg. MAPE",
                     avg_mape_short: "MAPE",
+                    avg_wape: "Avg. WAPE",
+                    avg_wape_short: "WAPE",
                     avg_eval: "Avg. {metric}",
                     avg_eval_short: "{metric}",
                     search_placeholder: "Search",
@@ -2719,6 +2766,7 @@
                     table_mae: "MAE",
                     table_rmse: "RMSE",
                     table_mape: "MAPE",
+                    table_wape: "WAPE",
                     table_action: "Action",
                     table_select: "Select",
                     select_all: "Select all",
@@ -2758,6 +2806,7 @@
                     est_train: "Estimation (Train)",
                     est_test: "Estimation (Test)",
                     estimation: "Estimation",
+                    set_aside: "Set aside",
                     fitted: "Fit (Train)",
                     val_fc: "Forecast (Validation)",
                     history: "Actual",
@@ -2893,12 +2942,13 @@
                     info_mae: "Sai số tuyệt đối trung bình: độ lớn sai số trung bình, cùng đơn vị với giá trị dự báo. Càng thấp càng tốt.",
                     info_rmse: "Căn bậc hai của sai số bình phương trung bình: bình phương sai số, lấy trung bình rồi lấy căn bậc hai. Chỉ số này nhấn mạnh các sai số lớn và dùng đơn vị gốc. Càng thấp càng tốt.",
                     info_mape: "Sai số phần trăm tuyệt đối trung bình: lấy trung bình của sai số tuyệt đối chia cho trị tuyệt đối của giá trị thực tế, rồi nhân 100. Giá trị thực tế bằng hoặc rất gần 0 được loại khỏi phép tính. Nếu không còn giá trị nào, MAPE không có; giá trị thực tế nhỏ có thể làm MAPE rất lớn.",
+                    info_wape: "Sai số phần trăm tuyệt đối có trọng số: tổng sai số tuyệt đối chia cho tổng trị tuyệt đối của giá trị thực tế, rồi nhân 100. Khác với MAPE, một kỳ có giá trị thực tế rất nhỏ không thể chi phối kết quả, nên đây là tỷ lệ phần trăm nên xem với sản phẩm thỉnh thoảng bán rất ít. Không có khi mọi giá trị thực tế đều bằng 0. Càng thấp càng tốt.",
                     info_example_setup: "Đây là ví dụ minh họa, không phải dữ liệu bạn tải lên. Có hai lần kiểm định, mỗi lần dự báo hai kỳ: tổng cộng bốn dự báo được chấm điểm. Giả sử giá trị thực tế luôn là 100. Các giá trị dự báo là:",
                     info_grouping_evaluation: "Đọc theo từng dòng kiểm định. Lần 1 có sai số tuyệt đối 10 và 20; lần 2 có 10 và 40. Cách tính dòng đầu tiên:",
                     info_grouping_distance: "Đọc theo từng cột khoảng cách dự báo. Ở kỳ thứ 1, dự báo 90 và 110 đều có sai số tuyệt đối 10. Ở kỳ thứ 2, dự báo 80 và 140 có sai số 20 và 40. Cách tính dòng đầu tiên:",
                     info_interpretation_evaluation: "Lần kiểm định 2 có độ chính xác tổng thể thấp hơn, chủ yếu vì dự báo kỳ thứ hai có sai số lớn hơn nhiều. Cách xem này cho biết lần kiểm định nào cần xem xét kỹ hơn.",
                     info_interpretation_distance: "Qua các lần kiểm định này, kỳ thứ hai phía trước kém chính xác hơn kỳ thứ nhất. Cách xem này chỉ ra khoảng cách dự báo yếu hơn, dù cả hai bảng đều dùng cùng bốn dự báo.",
-                    info_overall_body: "Cả hai cách xem chỉ nhóm lại cùng các dự báo đã chấm điểm. Trong ví dụ, MAE tổng thể là (10 + 20 + 10 + 40) ÷ 4 = 20, RMSE tổng thể là √550 ≈ 23,45 và MAPE tổng thể là 20%. RMSE tổng thể được tính từ tất cả sai số bình phương, không phải trung bình các giá trị RMSE hiển thị theo dòng.",
+                    info_overall_body: "Cả hai cách xem chỉ nhóm lại cùng các dự báo đã chấm điểm. Trong ví dụ, MAE tổng thể là (10 + 20 + 10 + 40) ÷ 4 = 20, RMSE tổng thể là √550 ≈ 23,45, MAPE tổng thể là 20% và WAPE tổng thể là 80 ÷ 400 = 20%. Ở đây WAPE bằng MAPE chỉ vì mọi giá trị thực tế đều là 100. RMSE tổng thể được tính từ tất cả sai số bình phương, không phải trung bình các giá trị RMSE hiển thị theo dòng.",
                     info_cautions: "Các chỉ số này đo độ lớn sai số, không cho biết dự báo thường quá cao hay quá thấp; hãy so sánh dự báo và thực tế trong Mô phỏng để xem chiều sai lệch. Các lần kiểm định chồng lấn có thể dự báo cùng một ngày nhiều lần; mỗi dự báo được chấm điểm riêng và các quan sát đó không độc lập. Kiểm định trên lịch sử không bảo đảm độ chính xác tương lai.",
                     validation_breakdown: "Phân tích kiểm định",
                     validation_by_evaluation: "Theo lần kiểm định",
@@ -3001,6 +3051,7 @@
                     models_available: "Khả dụng",
                     models_unavailable: "Chưa khả dụng",
                     models_checking: "Đang kiểm tra…",
+                    models_opt_in: "Chậm hơn nên mặc định tắt",
                     models_empty: "Danh sách chưa có mô hình. Thêm mô hình trong Cài đặt.",
                     models_all_listed: "Tất cả mô hình trong danh sách",
                     models_running: "Có thể thay đổi tùy chọn mô hình sau khi lần dự báo hiện tại hoàn tất.",
@@ -3095,13 +3146,15 @@
                     total_skus: "Tổng ID",
                     total_skus_short: "ID",
                     total_vol: "Tổng lượng dự báo",
-                    total_vol_short: "Tổng dự báo",
+                    total_vol_short: "Dự báo",
                     avg_mae: "MAE trung bình",
                     avg_mae_short: "MAE",
                     avg_rmse: "RMSE trung bình",
                     avg_rmse_short: "RMSE",
                     avg_mape: "MAPE trung bình",
                     avg_mape_short: "MAPE",
+                    avg_wape: "WAPE trung bình",
+                    avg_wape_short: "WAPE",
                     avg_eval: "{metric} trung bình",
                     avg_eval_short: "{metric}",
                     search_placeholder: "Tìm kiếm",
@@ -3114,6 +3167,7 @@
                     table_mae: "MAE",
                     table_rmse: "RMSE",
                     table_mape: "MAPE",
+                    table_wape: "WAPE",
                     table_action: "Hành động",
                     table_select: "Chọn",
                     select_all: "Chọn tất cả",
@@ -3153,6 +3207,7 @@
                     est_train: "Ước tính (Huấn luyện)",
                     est_test: "Ước tính (Kiểm tra)",
                     estimation: "Ước tính",
+                    set_aside: "Đã loại ra",
                     fitted: "Khớp (Huấn luyện)",
                     val_fc: "Dự báo (Kiểm định)",
                     history: "Thực tế",
@@ -3288,12 +3343,13 @@
                     info_mae: "Mittlerer absoluter Fehler: die durchschnittliche Fehlergröße in derselben Einheit wie die Prognose. Niedriger ist besser.",
                     info_rmse: "Wurzel des mittleren quadratischen Fehlers: Fehler quadrieren, mitteln und daraus die Wurzel ziehen. Große Fehler werden stärker gewichtet; die Einheit bleibt unverändert. Niedriger ist besser.",
                     info_mape: "Mittlerer absoluter prozentualer Fehler: den absoluten Fehler durch den absoluten Istwert teilen, mitteln und mit 100 multiplizieren. Istwerte bei oder sehr nahe null werden ausgeschlossen. Bleiben keine übrig, ist MAPE nicht verfügbar; kleine Istwerte können sehr große Prozentfehler erzeugen.",
+                    info_wape: "Gewichteter absoluter prozentualer Fehler: die Summe der absoluten Fehler geteilt durch die Summe der absoluten Istwerte, mal 100. Anders als bei MAPE kann eine einzelne Periode mit sehr kleinem Istwert das Ergebnis nicht dominieren; bei Produkten mit gelegentlich sehr geringem Absatz ist dies daher der aussagekräftigere Prozentwert. Nicht verfügbar, wenn alle Istwerte null sind. Je niedriger, desto besser.",
                     info_example_setup: "Dies ist ein veranschaulichendes Beispiel, nicht Ihr hochgeladener Datensatz. Zwei Auswertungen prognostizieren jeweils zwei Perioden: insgesamt vier bewertete Prognosen. Der Istwert sei jedes Mal 100. Die Prognosen lauten:",
                     info_grouping_evaluation: "Lesen Sie die Werte je Auswertung zusammen. Auswertung 1 hat absolute Fehler von 10 und 20, Auswertung 2 von 10 und 40. Für die erste Zeile gilt:",
                     info_grouping_distance: "Lesen Sie die Werte je Prognoseabstand zusammen. Bei 1 Periode voraus haben die Prognosen 90 und 110 jeweils einen absoluten Fehler von 10. Bei 2 Perioden voraus haben 80 und 140 Fehler von 20 und 40. Für die erste Zeile gilt:",
                     info_interpretation_evaluation: "Auswertung 2 war insgesamt ungenauer, vor allem wegen des deutlich größeren Fehlers ihrer zweiten Prognose. Diese Ansicht zeigt, welche Auswertung genauer untersucht werden sollte.",
                     info_interpretation_distance: "Über diese Auswertungen war die zweite Periode voraus ungenauer als die erste. Diese Ansicht zeigt den schwächeren Prognoseabstand, obwohl beiden Tabellen dieselben vier Prognosen zugrunde liegen.",
-                    info_overall_body: "Beide Ansichten gruppieren dieselben bewerteten Prognosen neu. Im Beispiel beträgt die gesamte MAE (10 + 20 + 10 + 40) ÷ 4 = 20, die gesamte RMSE √550 ≈ 23,45 und die gesamte MAPE 20%. Die gesamte RMSE wird aus allen quadrierten Fehlern berechnet, nicht als Mittelwert der angezeigten Zeilen-RMSE.",
+                    info_overall_body: "Beide Ansichten gruppieren dieselben bewerteten Prognosen neu. Im Beispiel beträgt die gesamte MAE (10 + 20 + 10 + 40) ÷ 4 = 20, die gesamte RMSE √550 ≈ 23,45, die gesamte MAPE 20% und die gesamte WAPE 80 ÷ 400 = 20%. WAPE und MAPE sind hier nur gleich, weil jeder Istwert 100 beträgt. Die gesamte RMSE wird aus allen quadrierten Fehlern berechnet, nicht als Mittelwert der angezeigten Zeilen-RMSE.",
                     info_cautions: "Diese Kennzahlen messen die Fehlergröße, nicht eine systematische Über- oder Unterschätzung. Vergleichen Sie dafür Prognosen und Istwerte in der Simulation. Überlappende Auswertungen können dasselbe Datum mehrfach prognostizieren; jede Prognose wird separat bewertet, diese Beobachtungen sind nicht unabhängig. Historische Validierung garantiert keine zukünftige Genauigkeit.",
                     validation_breakdown: "Validierungsaufschlüsselung",
                     validation_by_evaluation: "Nach Auswertung",
@@ -3396,6 +3452,7 @@
                     models_available: "Verfügbar",
                     models_unavailable: "Nicht verfügbar",
                     models_checking: "Verfügbarkeit wird geprüft…",
+                    models_opt_in: "Langsamer, daher standardmäßig aus",
                     models_empty: "Keine Modelle im Dropdown. Fügen Sie Modelle in den Einstellungen hinzu.",
                     models_all_listed: "Alle aufgelisteten Modelle",
                     models_running: "Modelleinstellungen können nach Abschluss der aktuellen Prognose geändert werden.",
@@ -3497,6 +3554,8 @@
                     avg_rmse_short: "RMSE",
                     avg_mape: "Ø MAPE",
                     avg_mape_short: "MAPE",
+                    avg_wape: "Ø WAPE",
+                    avg_wape_short: "WAPE",
                     avg_eval: "Ø {metric}",
                     avg_eval_short: "{metric}",
                     search_placeholder: "SKU suchen...",
@@ -3509,6 +3568,7 @@
                     table_mae: "MAE",
                     table_rmse: "RMSE",
                     table_mape: "MAPE",
+                    table_wape: "WAPE",
                     table_action: "Aktion",
                     table_select: "Auswählen",
                     select_all: "Alle auswählen",
@@ -3548,6 +3608,7 @@
                     est_train: "Schätzung (Training)",
                     est_test: "Schätzung (Test)",
                     estimation: "Schätzung",
+                    set_aside: "Ausgeklammert",
                     fitted: "Angepasst (Training)",
                     val_fc: "Prognose (Validierung)",
                     history: "Ist",
@@ -3640,8 +3701,10 @@
             { value: 'nhits', labelKey: 'sidebar.model_nhits', group: 'neural', advanced: true, disabled: true },
             { value: 'nbeats', labelKey: 'sidebar.model_nbeats', group: 'neural', advanced: true, disabled: true },
             { value: 'neuralprophet', labelKey: 'sidebar.model_neuralprophet', group: 'neural', advanced: true, disabled: true },
-            { value: 'autotbats', labelKey: 'sidebar.model_autotbats', group: 'complex_multi_seasonal', advanced: true, disabled: true },
-            { value: 'automfles', labelKey: 'sidebar.model_automfles', group: 'complex_multi_seasonal', advanced: true, disabled: true },
+            // optIn: off until switched on under Settings > Models. With them a run took two to four times
+            // as long and its held-out error was no lower (20 monthly and 4 daily products, 2026-12-11).
+            { value: 'autotbats', labelKey: 'sidebar.model_autotbats', group: 'complex_multi_seasonal', advanced: true, optIn: true },
+            { value: 'automfles', labelKey: 'sidebar.model_automfles', group: 'complex_multi_seasonal', advanced: true, optIn: true },
         ];
         const FORECAST_MODEL_GROUPS = [
             { id: 'basic', labelKey: 'sidebar.model_group_basic', Icon: ChartLineIcon },
@@ -3679,10 +3742,25 @@
             mae: 'mae_validation',
             mse: 'mse_validation',
             mape: 'mape_validation',
+            wape: 'wape_validation',
         };
         const evaluationMetricField = (code) => (
             EVALUATION_METRIC_FIELDS[String(code || '').toLowerCase()] || 'rmse_validation'
         );
+        // WAPE: total absolute error over total absolute actual value. A result saved before the
+        // server sent this figure has none; the scored pairs it keeps give the same one.
+        const wapeOfPairs = (pairs) => {
+            if (!Array.isArray(pairs) || !pairs.length) return null;
+            let error = 0, actual = 0;
+            for (const pair of pairs) {
+                const value = Number(pair?.actual), forecast = Number(pair?.forecast);
+                if (pair?.actual == null || !Number.isFinite(value) || !Number.isFinite(forecast)) return null;
+                error += Math.abs(value - forecast);
+                actual += Math.abs(value);
+            }
+            return actual > 1e-12 ? error / actual * 100 : null;
+        };
+        const wapeOfSavedPairs = new WeakMap();
         const evaluationMetricValue = (row, code) => {
             if (!row) return null;
             const field = evaluationMetricField(code);
@@ -3690,6 +3768,10 @@
             if (direct != null && direct !== '') {
                 const numeric = Number(direct);
                 return Number.isFinite(numeric) ? numeric : null;
+            }
+            if (field === 'wape_validation' && !(field in row) && Array.isArray(row.validation_forecasts)) {
+                if (!wapeOfSavedPairs.has(row.validation_forecasts)) wapeOfSavedPairs.set(row.validation_forecasts, wapeOfPairs(row.validation_forecasts));
+                return wapeOfSavedPairs.get(row.validation_forecasts);
             }
             if (String(code || '').toLowerCase() === 'rmse' && row.mse_validation != null) {
                 const mse = Number(row.mse_validation);
@@ -3719,20 +3801,32 @@
         // knew every model but the slow-mover ones.
         const KNOWN_FORECAST_MODELS_KEY = 'fc-known-forecast-models-v1';
         const MODELS_ADDED_BEFORE_KNOWN_KEY = ['croston', 'sba', 'tsb'];
-        const readVisibleForecastModels = () => {
-            const allModels = SELECTABLE_FORECAST_MODELS.map((option) => option.value);
+        // An opt-in model is listed only once the user has switched it on. That is kept under its own
+        // key: the list above was saved with every model in it while these could not be chosen yet,
+        // so it says nothing about them.
+        const OPT_IN_FORECAST_MODELS_KEY = 'fc-opt-in-forecast-models-v1';
+        const OPT_IN_FORECAST_MODELS = SELECTABLE_FORECAST_MODELS.filter((option) => option.optIn).map((option) => option.value);
+        const DEFAULT_VISIBLE_FORECAST_MODELS = SELECTABLE_FORECAST_MODELS.filter((option) => !option.optIn).map((option) => option.value);
+        const readStoredModelList = (key) => {
             try {
-                const saved = JSON.parse(localStorage.getItem(VISIBLE_FORECAST_MODELS_KEY));
-                if (!Array.isArray(saved)) return allModels;
-                const stored = JSON.parse(localStorage.getItem(KNOWN_FORECAST_MODELS_KEY));
-                const known = Array.isArray(stored) ? stored : allModels.filter((code) => !MODELS_ADDED_BEFORE_KNOWN_KEY.includes(code));
-                return allModels.filter((code) => saved.includes(code) || !known.includes(code));
+                const stored = JSON.parse(localStorage.getItem(key));
+                return Array.isArray(stored) ? stored : null;
             } catch (_) {
-                return allModels;
+                return null;
             }
         };
-        const HEAVY_SELECTABLE_MODELS = new Set(['arima', 'autoces', 'autotheta', 'mlp']);
-        const HEAVY_MODEL_TYPES = new Set(['advanced_auto', 'arima', 'autoces', 'autotheta', 'mlp']);
+        const readVisibleForecastModels = () => {
+            const allModels = SELECTABLE_FORECAST_MODELS.map((option) => option.value);
+            const saved = readStoredModelList(VISIBLE_FORECAST_MODELS_KEY);
+            const known = readStoredModelList(KNOWN_FORECAST_MODELS_KEY)
+                || allModels.filter((code) => !MODELS_ADDED_BEFORE_KNOWN_KEY.includes(code));
+            const optedIn = readStoredModelList(OPT_IN_FORECAST_MODELS_KEY) || [];
+            return allModels.filter((code) => (OPT_IN_FORECAST_MODELS.includes(code)
+                ? optedIn.includes(code)
+                : !saved || saved.includes(code) || !known.includes(code)));
+        };
+        const HEAVY_SELECTABLE_MODELS = new Set(['arima', 'autoces', 'autotheta', 'autotbats', 'automfles', 'mlp']);
+        const HEAVY_MODEL_TYPES = new Set(['advanced_auto', 'arima', 'autoces', 'autotheta', 'autotbats', 'automfles', 'mlp']);
 
         const orderedSelectedModels = (selected) => (
             SELECTABLE_MODEL_ORDER.filter((code) => (selected || []).includes(code))
@@ -3819,7 +3913,7 @@
                 ses: 4, des: 4,
                 tes: profile.seasonal_period > 1 ? 2 * profile.seasonal_period : 4,
                 prophet: profile.prophet_min_points,
-                arima: 16, autoces: 8, autotheta: 8,
+                arima: 16, autoces: 8, autotheta: 8, autotbats: 16, automfles: 8,
                 croston: 4, sba: 4, tsb: 4,
             };
             const eligibleFloors = (models || []).map(model => floors[model])
@@ -4162,7 +4256,7 @@
             const mobileLabel = shortLabel || label;
             return (
                 <div
-                    className={`fc-kpi-metric flex flex-col justify-center items-center h-full border-r border-white/20 dark:border-white/10 last:border-r-0 ${bgClass} backdrop-blur-md px-1 py-1 sm:px-2 md:px-4 transition-all duration-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]`}
+                    className={`fc-kpi-metric flex flex-col justify-center items-center h-full border-r border-white/20 dark:border-white/10 last:border-r-0 ${bgClass} backdrop-blur-md px-1 py-1 sm:px-2 transition-all duration-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]`}
                     title={label}
                 >
                     <span className={`sm:hidden text-[9px] ${caseClass} font-bold ${labelClass} tracking-wide mb-0.5 text-center leading-[1.15] w-full min-w-0 truncate px-0.5`}>{mobileLabel}</span>
@@ -4186,7 +4280,7 @@
 
         const formatEvaluationValue = (value, code, locale = 'en-US') => {
             if (value === null || value === undefined || value === '-' || Number.isNaN(Number(value))) return '-';
-            if (String(code || '').toLowerCase() === 'mape') return `${fmtNumber(value, 1, 1, locale)}%`;
+            if (['mape', 'wape'].includes(String(code || '').toLowerCase())) return `${fmtNumber(value, 1, 1, locale)}%`;
             // An error of 0.4 units is not 0: the smaller the figure, the more decimals it keeps.
             const size = Math.abs(Number(value));
             const decimals = size >= 100 ? 0 : size >= 10 ? 1 : 2;
@@ -4399,18 +4493,18 @@
                 const start = method === 'rolling_window' ? end - summary.training_window + 1 : initialStart;
                 if (end == null || end < initialStart + summary.training_window - 1 || !Number.isInteger(start) || start < 0 || (summary.forecast_horizon != null && points.length !== summary.forecast_horizon)) return null;
                 if (points.some((p, i) => p.lead !== i + 1 || positions.get(p.time) !== end + i + 1)) return null;
-                let squared = 0, absolute = 0, percentage = 0, percentageCount = 0, scoredCount = 0;
+                let squared = 0, absolute = 0, actualTotal = 0, percentage = 0, percentageCount = 0, scoredCount = 0;
                 points.forEach(point => {
                     low = Math.min(low, point.forecast); high = Math.max(high, point.forecast);
                     if (!finite(point.actual) || point.closed) return;
                     scoredCount++;
                     const error = point.forecast - point.actual;
-                    squared += error * error; absolute += Math.abs(error);
+                    squared += error * error; absolute += Math.abs(error); actualTotal += Math.abs(point.actual);
                     // Match backend metrics: zero actuals do not contribute to MAPE.
                     if (Math.abs(point.actual) > 1e-12) { percentage += Math.abs(error / point.actual) * 100; percentageCount++; }
                     low = Math.min(low, point.forecast, point.actual); high = Math.max(high, point.forecast, point.actual);
                 });
-                folds.push({ start, end, points, scoredCount, metrics: { rmse: scoredCount ? Math.sqrt(squared / scoredCount) : null, mae: scoredCount ? absolute / scoredCount : null, mape: percentageCount ? percentage / percentageCount : null } });
+                folds.push({ start, end, points, scoredCount, metrics: { rmse: scoredCount ? Math.sqrt(squared / scoredCount) : null, mae: scoredCount ? absolute / scoredCount : null, mape: percentageCount ? percentage / percentageCount : null, wape: actualTotal > 1e-12 ? absolute / actualTotal * 100 : null } });
             }
             const padding = (high - low || 1) * 0.08;
             return { history, folds, domain: [low < 0 ? low - padding : 0, high + padding] };
@@ -4566,7 +4660,7 @@
                 <div className="fc-replay-metrics">
                     {['current', 'overall'].map(scope => <section key={scope} aria-label={t(`sidebar.replay_${scope}`)} className="fc-replay-metrics-card rounded-lg border border-slate-200 dark:border-slate-700 p-3">
                         <h4 className="text-[13px] font-semibold mb-3">{t(`sidebar.replay_${scope}`)}</h4>
-                        <dl className="fc-replay-metrics-values">{['rmse', 'mae', 'mape'].map(metric => <div key={metric}><dt className="text-[10px] text-slate-500 dark:text-slate-400 uppercase">{metric}</dt><dd className="font-mono text-sm mt-1">{scope === 'current' && phase < 2 ? '—' : formatEvaluationValue(scope === 'current' ? fold.metrics[metric] : evaluationMetricValue(data, metric), metric, t.numberLocale)}</dd></div>)}</dl>
+                        <dl className="fc-replay-metrics-values">{['rmse', 'mae', 'mape', 'wape'].map(metric => <div key={metric}><dt className="text-[10px] text-slate-500 dark:text-slate-400 uppercase">{metric}</dt><dd className="font-mono text-sm mt-1">{scope === 'current' && phase < 2 ? '—' : formatEvaluationValue(scope === 'current' ? fold.metrics[metric] : evaluationMetricValue(data, metric), metric, t.numberLocale)}</dd></div>)}</dl>
                     </section>)}
                 </div>
                 <div className="fc-replay-controls flex flex-wrap items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 p-3">
@@ -4621,7 +4715,7 @@
                 };
             }, [onClose]);
             const evaluation = mode === 'evaluation';
-            const results = evaluation ? [['1', '15', '15.81', '15%'], ['2', '25', '29.15', '25%']] : [['1', '10', '10', '10%'], ['2', '30', '31.62', '30%']];
+            const results = evaluation ? [['1', '15', '15.81', '15%', '15%'], ['2', '25', '29.15', '25%', '25%']] : [['1', '10', '10', '10%', '10%'], ['2', '30', '31.62', '30%', '30%']];
             const sectionClass = 'space-y-2';
             const headingClass = 'text-sm font-semibold text-slate-800 dark:text-slate-100';
             return ReactDOM.createPortal(<div className="fixed inset-0 z-[95] flex justify-end">
@@ -4636,7 +4730,7 @@
                         <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_meaning')}</h4><p>{t(`sidebar.info_meaning_${mode}`)}</p></section>
                         <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_purpose')}</h4><p>{t(`sidebar.info_purpose_${mode}`)}</p></section>
                         <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_reading')}</h4><p>{t(`sidebar.info_reading_${mode}`)}</p>
-                            <dl className="space-y-2"><div><dt className="font-semibold">MAE</dt><dd>{t('sidebar.info_mae')}</dd></div><div><dt className="font-semibold">RMSE</dt><dd>{t('sidebar.info_rmse')}</dd></div><div><dt className="font-semibold">MAPE</dt><dd>{t('sidebar.info_mape')}</dd></div></dl>
+                            <dl className="space-y-2"><div><dt className="font-semibold">MAE</dt><dd>{t('sidebar.info_mae')}</dd></div><div><dt className="font-semibold">RMSE</dt><dd>{t('sidebar.info_rmse')}</dd></div><div><dt className="font-semibold">MAPE</dt><dd>{t('sidebar.info_mape')}</dd></div><div><dt className="font-semibold">WAPE</dt><dd>{t('sidebar.info_wape')}</dd></div></dl>
                         </section>
                         <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_example')}</h4><p>{t('sidebar.info_example_setup')}</p>
                             <table className="w-full border-separate border-spacing-0 text-xs text-right tabular-nums [&_th]:px-2 [&_th]:py-2 [&_td]:px-2 [&_td]:py-2" aria-label={t('sidebar.info_example_predictions')}>
@@ -4649,11 +4743,12 @@
                                 <p>MAE = {evaluation ? '(10 + 20) ÷ 2 = 15' : '(10 + 10) ÷ 2 = 10'}</p>
                                 <p>RMSE = {evaluation ? `√[(10² + 20²) ÷ 2] ≈ ${fmtNumber(15.81, 0, 2, t.numberLocale)}` : '√[(10² + 10²) ÷ 2] = 10'}</p>
                                 <p>MAPE = {evaluation ? '(10% + 20%) ÷ 2 = 15%' : '(10% + 10%) ÷ 2 = 10%'}</p>
+                                <p>WAPE = {evaluation ? '(10 + 20) ÷ (100 + 100) = 15%' : '(10 + 10) ÷ (100 + 100) = 10%'}</p>
                             </div>
                             <table className="w-full border-separate border-spacing-0 text-xs text-right tabular-nums [&_th]:px-2 [&_th]:py-2 [&_td]:px-2 [&_td]:py-2" aria-label={t('sidebar.info_example_scores')}>
                                 <caption className="text-left font-semibold py-2">{t('sidebar.info_example_scores')}</caption>
-                                <thead className="bg-slate-50 dark:bg-slate-800"><tr><th scope="col" className="text-left">{t(evaluation ? 'sidebar.replay_evaluation' : 'sidebar.validation_lead')}</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">MAPE</th></tr></thead>
-                                <tbody>{results.map(([row, mae, rmse, mape]) => <tr key={row}><th scope="row" className="text-left font-normal">{row}</th><td>{fmtNumber(mae, 0, 2, t.numberLocale)}</td><td>{fmtNumber(rmse, 0, 2, t.numberLocale)}</td><td>{mape}</td></tr>)}</tbody>
+                                <thead className="bg-slate-50 dark:bg-slate-800"><tr><th scope="col" className="text-left">{t(evaluation ? 'sidebar.replay_evaluation' : 'sidebar.validation_lead')}</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">MAPE</th><th scope="col">WAPE</th></tr></thead>
+                                <tbody>{results.map(([row, mae, rmse, mape, wape]) => <tr key={row}><th scope="row" className="text-left font-normal">{row}</th><td>{fmtNumber(mae, 0, 2, t.numberLocale)}</td><td>{fmtNumber(rmse, 0, 2, t.numberLocale)}</td><td>{mape}</td><td>{wape}</td></tr>)}</tbody>
                             </table>
                             <p>{t(`sidebar.info_interpretation_${mode}`)}</p>
                         </section>
@@ -4736,7 +4831,7 @@
                         </div> : shown === 'evaluation' ? (replay ? <div className="min-w-0 overflow-x-auto scroller rounded-md" tabIndex={0} role="region" aria-label={t('sidebar.validation_by_evaluation')}>
                             <table className="fc-evaluation-table w-full border-separate border-spacing-0 text-right tabular-nums [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-1.5" aria-label={t('sidebar.validation_by_evaluation')}>
                                 <thead className="bg-slate-50 dark:bg-slate-800 [&_th]:font-semibold [&_th]:border-b [&_th]:border-slate-200 dark:[&_th]:border-slate-700"><tr>
-                                    <th scope="col" className="text-left">{t('sidebar.replay_evaluation')}</th><th scope="col" className="text-left">{t('sidebar.validation_cutoff')}</th><th scope="col" className="text-left">{t('sidebar.validation_forecast_range')}</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">MAPE</th>
+                                    <th scope="col" className="text-left">{t('sidebar.replay_evaluation')}</th><th scope="col" className="text-left">{t('sidebar.validation_cutoff')}</th><th scope="col" className="text-left">{t('sidebar.validation_forecast_range')}</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">MAPE</th><th scope="col">WAPE</th>
                                 </tr></thead>
                                 <tbody>{replay.folds.map((fold, index) => <tr key={replay.history[fold.end].date} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                     <th scope="row" className="text-left font-normal"><button type="button" onClick={() => onReplayEvaluation(index)} aria-label={`${t('sidebar.replay_evaluation')} ${index + 1}: ${t('sidebar.validation_open_replay')}`} title={t('sidebar.validation_open_replay')} className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-400 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500">
@@ -4744,14 +4839,14 @@
                                     </button></th>
                                     <td className="text-left whitespace-nowrap">{formatForecastDate(replay.history[fold.end].date, t.numberLocale)}</td>
                                     <td className="text-left whitespace-nowrap">{formatForecastDate(replay.history[fold.end + 1].date, t.numberLocale)} → {formatForecastDate(replay.history[fold.end + fold.points.length].date, t.numberLocale)}</td>
-                                    <td>{fmtNumber(fold.metrics.rmse, 1, 1, t.numberLocale)}</td><td>{fmtNumber(fold.metrics.mae, 1, 1, t.numberLocale)}</td><td>{formatEvaluationValue(fold.metrics.mape, 'mape', t.numberLocale)}</td>
+                                    <td>{fmtNumber(fold.metrics.rmse, 1, 1, t.numberLocale)}</td><td>{fmtNumber(fold.metrics.mae, 1, 1, t.numberLocale)}</td><td>{formatEvaluationValue(fold.metrics.mape, 'mape', t.numberLocale)}</td><td>{formatEvaluationValue(fold.metrics.wape, 'wape', t.numberLocale)}</td>
                                 </tr>)}</tbody>
                             </table>
-                        </div> : <p className="py-3">{t('sidebar.validation_evaluation_unavailable')}</p>) : <div className="fc-validation-table-scroll scroller rounded-md" role="region" aria-label={t('sidebar.validation_by_distance')} tabIndex={0}><table role="table" aria-label={t('sidebar.validation_by_distance')} className="fc-validation-table w-full border-separate border-spacing-0 text-right tabular-nums [&_td]:px-3 [&_td]:py-1">
+                        </div> : <p className="py-3">{t('sidebar.validation_evaluation_unavailable')}</p>) : <div className="fc-validation-table-scroll scroller rounded-md" role="region" aria-label={t('sidebar.validation_by_distance')} tabIndex={0}><table role="table" aria-label={t('sidebar.validation_by_distance')} className="fc-validation-table by-distance w-full border-separate border-spacing-0 text-right tabular-nums [&_td]:px-3 [&_td]:py-1">
                             <thead role="rowgroup" className="rounded-t-md bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 [&_th]:px-3 [&_th]:py-2 [&_th]:font-semibold">
-                                <tr role="row"><th role="columnheader" scope="col" className="text-left">{t('sidebar.validation_lead')}</th><th role="columnheader" scope="col">RMSE</th><th role="columnheader" scope="col">MAE</th><th role="columnheader" scope="col">MAPE</th></tr>
+                                <tr role="row"><th role="columnheader" scope="col" className="text-left">{t('sidebar.validation_lead')}</th><th role="columnheader" scope="col">RMSE</th><th role="columnheader" scope="col">MAE</th><th role="columnheader" scope="col">MAPE</th><th role="columnheader" scope="col">WAPE</th></tr>
                             </thead>
-                            <tbody role="rowgroup" className="rounded-b-md">{(summary.metrics_by_lead || []).map(metric => <tr role="row" key={metric.lead}><td role="cell" className="text-left">{metric.lead}</td><td role="cell">{fmtNumber(metric.rmse, 1, 1, t.numberLocale)}</td><td role="cell">{fmtNumber(metric.mae, 1, 1, t.numberLocale)}</td><td role="cell">{formatEvaluationValue(metric.mape, 'mape', t.numberLocale)}</td></tr>)}</tbody>
+                            <tbody role="rowgroup" className="rounded-b-md">{(summary.metrics_by_lead || []).map(metric => <tr role="row" key={metric.lead}><td role="cell" className="text-left">{metric.lead}</td><td role="cell">{fmtNumber(metric.rmse, 1, 1, t.numberLocale)}</td><td role="cell">{fmtNumber(metric.mae, 1, 1, t.numberLocale)}</td><td role="cell">{formatEvaluationValue(metric.mape, 'mape', t.numberLocale)}</td><td role="cell">{formatEvaluationValue(metric.wape, 'wape', t.numberLocale)}</td></tr>)}</tbody>
                         </table></div>}
                     </div>
                 </div>
@@ -4880,11 +4975,12 @@
         const KPICards = memo(({ results, skuCount = 0, t }) => {
             const hasData = results && results.length > 0;
 
-            const { totalSeries, avgMape, avgRmse, avgMae, totalForecastVolume } = useMemo(() => {
+            const { totalSeries, avgMape, avgWape, avgRmse, avgMae, totalForecastVolume } = useMemo(() => {
                 if (!hasData) {
                     return {
                         totalSeries: skuCount > 0 ? skuCount : '-',
                         avgMape: '-',
+                        avgWape: '-',
                         avgRmse: '-',
                         avgMae: '-',
                         totalForecastVolume: '-',
@@ -4900,6 +4996,7 @@
                 return {
                     totalSeries: skuCount > 0 ? skuCount : total,
                     avgMape: averageEvaluationMetric(results, 'mape'),
+                    avgWape: averageEvaluationMetric(results, 'wape'),
                     avgRmse: averageEvaluationMetric(results, 'rmse'),
                     avgMae: averageEvaluationMetric(results, 'mae'),
                     totalForecastVolume: fcVolume
@@ -4912,6 +5009,7 @@
                         <MetricTile label={t('dashboard.total_skus')} shortLabel={t('dashboard.total_skus_short')} value={fmtNumber(totalSeries, 0, 0, t.numberLocale)} preserveLabelCase />
                         <MetricTile label={t('dashboard.total_vol')} shortLabel={t('dashboard.total_vol_short')} value={fmtNumber(totalForecastVolume, 0, 0, t.numberLocale)} />
                         <MetricTile label={t('dashboard.avg_mape')} shortLabel={t('dashboard.avg_mape_short')} value={formatEvaluationValue(avgMape, 'mape', t.numberLocale)} />
+                        <MetricTile label={t('dashboard.avg_wape')} shortLabel={t('dashboard.avg_wape_short')} value={formatEvaluationValue(avgWape, 'wape', t.numberLocale)} />
                         <MetricTile label={t('dashboard.avg_rmse')} shortLabel={t('dashboard.avg_rmse_short')} value={formatEvaluationValue(avgRmse, 'rmse', t.numberLocale)} />
                         <MetricTile label={t('dashboard.avg_mae')} shortLabel={t('dashboard.avg_mae_short')} value={formatEvaluationValue(avgMae, 'mae', t.numberLocale)} />
                     </div>
@@ -5136,6 +5234,7 @@
                 { key: 'validation', label: t('dashboard.table_validation') },
                 { key: 'model', label: t('dashboard.table_best_model') },
                 { key: 'mape', label: t('dashboard.table_mape') },
+                { key: 'wape', label: t('dashboard.table_wape') },
                 { key: 'rmse', label: t('dashboard.table_rmse') },
                 { key: 'mae', label: t('dashboard.table_mae') },
             ]), [t]);
@@ -5175,7 +5274,7 @@
                         cmp = toStr(a.validation_method || '').localeCompare(toStr(b.validation_method || ''), undefined, { sensitivity: 'base' });
                     } else if (sortKey === 'model') {
                         cmp = toStr(a.best_ts_model || '').localeCompare(toStr(b.best_ts_model || ''), undefined, { sensitivity: 'base' });
-                    } else if (sortKey === 'mape' || sortKey === 'rmse' || sortKey === 'mae') {
+                    } else if (sortKey === 'mape' || sortKey === 'wape' || sortKey === 'rmse' || sortKey === 'mae') {
                         const byMetric = compareOverviewMetric(evaluationMetricValue(a, sortKey), evaluationMetricValue(b, sortKey), dir);
                         if (byMetric !== 0) return byMetric;
                     }
@@ -5243,10 +5342,14 @@
                                     <p className="mt-0.5 text-xs font-semibold uppercase text-slate-600 dark:text-slate-300 truncate" title={r.fallback_reason || r.best_ts_model || ''}>{r.best_ts_model || '-'}</p>{r.fallback_reason && <span className="block text-[10px] font-semibold text-amber-700 dark:text-amber-400">{t('sidebar.model_substitution')}</span>}
                                 </div>
                             </div>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-2">
                                 <div className="rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 px-2.5 py-2">
                                     <span className="block text-[9px] font-bold uppercase tracking-wide text-slate-400">{t('dashboard.table_mape')}</span>
                                     <span className="mt-0.5 block font-mono font-bold text-sm text-slate-700 dark:text-slate-200">{formatMetric(evaluationMetricValue(r, 'mape'), 'mape')}</span>
+                                </div>
+                                <div className="rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 px-2.5 py-2">
+                                    <span className="block text-[9px] font-bold uppercase tracking-wide text-slate-400">{t('dashboard.table_wape')}</span>
+                                    <span className="mt-0.5 block font-mono font-bold text-sm text-slate-700 dark:text-slate-200">{formatMetric(evaluationMetricValue(r, 'wape'), 'wape')}</span>
                                 </div>
                                 <div className="rounded-lg border border-slate-200/70 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 px-2.5 py-2">
                                     <span className="block text-[9px] font-bold uppercase tracking-wide text-slate-400">{t('dashboard.table_rmse')}</span>
@@ -5304,6 +5407,7 @@
                             <span className="block truncate" title={r.fallback_reason || r.best_ts_model || ''}>{r.best_ts_model || '-'}</span>{r.fallback_reason && <span className="block text-[10px] font-semibold text-amber-700 dark:text-amber-400">{t('sidebar.model_substitution')}</span>}
                         </td>
                         <td className="p-2 lg:p-3 w-16 lg:w-20 text-right font-mono dark:text-slate-300 overflow-hidden">{formatMetric(evaluationMetricValue(r, 'mape'), 'mape')}</td>
+                        <td className="p-2 lg:p-3 w-16 lg:w-20 text-right font-mono dark:text-slate-300 overflow-hidden">{formatMetric(evaluationMetricValue(r, 'wape'), 'wape')}</td>
                         <td className={`p-2 lg:p-3 w-16 lg:w-20 text-right font-mono overflow-hidden ${contestValueClass(rowContestMetric(r, contestCode) === 'rmse')}`}>{formatMetric(evaluationMetricValue(r, 'rmse'), 'rmse')}</td>
                         <td className={`p-2 lg:p-3 w-16 lg:w-20 text-right font-mono overflow-hidden ${contestValueClass(rowContestMetric(r, contestCode) === 'mae')}`}>{formatMetric(evaluationMetricValue(r, 'mae'), 'mae')}</td>
                     </tr>
@@ -5316,13 +5420,14 @@
                     <table className="fc-overview-table" aria-label={t('dashboard.table_controls')}>
                         <colgroup>
                             <col style={{ width: '5%' }} />
-                            <col style={{ width: '20%' }} />
-                            <col style={{ width: '12%' }} />
-                            <col style={{ width: '14%' }} />
-                            <col style={{ width: '17%' }} />
-                            <col style={{ width: '10%' }} />
+                            <col style={{ width: '18%' }} />
                             <col style={{ width: '11%' }} />
-                            <col style={{ width: '11%' }} />
+                            <col style={{ width: '13%' }} />
+                            <col style={{ width: '15%' }} />
+                            <col style={{ width: '9.5%' }} />
+                            <col style={{ width: '9.5%' }} />
+                            <col style={{ width: '9.5%' }} />
+                            <col style={{ width: '9.5%' }} />
                         </colgroup>
                         <thead>
                             <tr>
@@ -5342,6 +5447,7 @@
                                 {sortHeader({ columnKey: 'validation', label: t('dashboard.table_validation'), align: 'center' })}
                                 {sortHeader({ columnKey: 'model', label: t('dashboard.table_best_model'), align: 'center' })}
                                 {sortHeader({ columnKey: 'mape', label: t('dashboard.table_mape'), align: 'right' })}
+                                {sortHeader({ columnKey: 'wape', label: t('dashboard.table_wape'), align: 'right' })}
                                 {sortHeader({ columnKey: 'rmse', label: t('dashboard.table_rmse'), align: 'right' })}
                                 {sortHeader({ columnKey: 'mae', label: t('dashboard.table_mae'), align: 'right' })}
                             </tr>
@@ -5433,13 +5539,14 @@
                     <table className="fc-overview-table" aria-label={t('dashboard.table_results')}>
                         <colgroup>
                             <col style={{ width: '5%' }} />
-                            <col style={{ width: '20%' }} />
-                            <col style={{ width: '12%' }} />
-                            <col style={{ width: '14%' }} />
-                            <col style={{ width: '17%' }} />
-                            <col style={{ width: '10%' }} />
+                            <col style={{ width: '18%' }} />
                             <col style={{ width: '11%' }} />
-                            <col style={{ width: '11%' }} />
+                            <col style={{ width: '13%' }} />
+                            <col style={{ width: '15%' }} />
+                            <col style={{ width: '9.5%' }} />
+                            <col style={{ width: '9.5%' }} />
+                            <col style={{ width: '9.5%' }} />
+                            <col style={{ width: '9.5%' }} />
                         </colgroup>
                         <tbody>
                             {tableRows}
@@ -5776,6 +5883,7 @@
             future_forecast: { line: 'is-forecast', text: 'text-amber-600 dark:text-amber-400' },
             band_80: { line: 'is-band', text: 'text-slate-500 dark:text-slate-400' },
             band_50: { line: 'is-band-inner', text: 'text-slate-500 dark:text-slate-400' },
+            set_aside_actual: { line: 'is-set-aside', text: 'text-rose-600 dark:text-rose-400' },
         };
 
         // The bands of the future periods as [lower, upper], from the quantiles at 10%, 25%, 50%, 75% and 90%.
@@ -6062,6 +6170,7 @@
             if (!data) return null;
             const isZoomed = zoomDomain.start > 0 || zoomDomain.end < data.length - 1;
             const hasBands = data.some(point => point.band_80);
+            const hasSetAside = data.some(point => Number.isFinite(point.set_aside_actual));
 
             return (
                 <div className="w-full h-full flex flex-col min-h-0">
@@ -6072,6 +6181,7 @@
                         { dataKey: 'final_fit', value: t('charts.final_fit') },
                         { dataKey: 'future_forecast', value: t('charts.future_fc') },
                         ...(hasBands ? [{ dataKey: 'band_50', value: t('charts.band_50') }, { dataKey: 'band_80', value: t('charts.band_80') }] : []),
+                        ...(hasSetAside ? [{ dataKey: 'set_aside_actual', value: t('charts.set_aside') }] : []),
                         ]} />
                     </div>
                     <div
@@ -6132,6 +6242,7 @@
                             {hasBands && <Area type="linear" dataKey="band_80" name={t('charts.band_80')} stroke="none" fill="#f59e0b" fillOpacity={0.16} activeDot={false} isAnimationActive={false} />}
                             {hasBands && <Area type="linear" dataKey="band_50" name={t('charts.band_50')} stroke="none" fill="#f59e0b" fillOpacity={0.24} activeDot={false} isAnimationActive={false} />}
                             <Area type="linear" dataKey="future_forecast" name={t('charts.future_fc')} stroke="#f59e0b" fill={hasBands ? 'none' : 'url(#gd_fc_future)'} strokeWidth={2} strokeDasharray="5 5" dot={isolatedPointDot(visibleData, 'future_forecast', '#f59e0b')} isAnimationActive={false} />
+                            {hasSetAside && <Line dataKey="set_aside_actual" name={t('charts.set_aside')} stroke="#e11d48" strokeWidth={0} dot={{ r: 4, fill: isDark ? '#0f172a' : '#ffffff', stroke: '#e11d48', strokeWidth: 2 }} activeDot={{ r: 5, fill: '#e11d48', stroke: '#e11d48' }} legendType="none" isAnimationActive={false} />}
                         </ComposedChart>
                     </ResponsiveContainer>
                     </div>
@@ -6353,7 +6464,7 @@
             return response;
         };
         const downloadPreparedPreview = (review, filename) => {
-            const data = [['Item ID','Date','Quantity','Original Quantity','Imputed','Method','Missing type','Closed'], ...review.records.map(r=>[r.unique_id,r.ds,r.prepared,r.original,r.missing,r.method,r.kind,r.closed||false])];
+            const data = [['Item ID','Date','Quantity','Original Quantity','Imputed','Method','Missing type','Closed','Unusual','Set aside'], ...review.records.map(r=>[r.unique_id,r.ds,r.prepared,r.original,r.missing,r.method,r.kind,r.closed||false,r.unusual||'',r.set_aside||false])];
             const quote = value => '"' + String(value ?? '').replace(/"/g,'""') + '"';
             const csv = data.map(row=>row.map((value,index)=>quote(index === 0 && /^[=+@-]/.test(String(value)) ? "'"+value : value)).join(',')).join('\r\n');
             window.OperartisSecurity.downloadBlob(new Blob(['\uFEFF',csv],{type:'text/csv'}),filename.replace(/\.[^.]+$/,'')+'-prepared.csv');
@@ -6977,7 +7088,7 @@
             row.unique_id, row.ds,
             row.original ?? ((row.original_kind ?? row.kind)==='absent_period' || (row.original_kind === undefined && row.closed) ? 'Missing period' : 'Empty'),
             row.prepared ?? (row.conflict ? 'Conflict' : 'Unresolved'),
-            row.conflict ? 'Calendar conflict · no change' : row.calendar_conflict_resolved || row.calendar_conflict_resolution ? (row.closed || row.calendar_conflict_resolution==='closed' ? 'Closed · conflict resolved' : 'Open · conflict resolved') : row.closed ? (row.original == null ? 'No record · closed' : 'Closed') : PREPARATION_METHODS[row.method] || (row.missing ? 'Unresolved' : 'Observed')
+            row.conflict ? 'Calendar conflict · no change' : row.calendar_conflict_resolved || row.calendar_conflict_resolution ? (row.closed || row.calendar_conflict_resolution==='closed' ? 'Closed · conflict resolved' : 'Open · conflict resolved') : row.closed ? (row.original == null ? 'No record · closed' : 'Closed') : row.set_aside ? 'Value set aside · usual level' : row.unusual ? 'Unusual · kept' : PREPARATION_METHODS[row.method] || (row.missing ? 'Unresolved' : 'Observed')
         ];
         const normalizePreviewSearch = value => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
         const previewSearchTerms = query => Array.from(query.matchAll(/"([^"]*)"|(\S+)/g), match=>normalizePreviewSearch(match[1] ?? match[2]).trim()).filter(Boolean);
@@ -7028,6 +7139,44 @@
             </section>;
         };
 
+        // Values far from the level of their neighbours, as the scan found them. Each stays in the
+        // forecast until the user sets it aside; the choice is part of the preparation settings.
+        const UnusualValuesReview = ({review,update,locale='en-US'}) => {
+            const tr=value=>window.ForecastDialogI18n.translate(value,locale);
+            const number=value=>new Intl.NumberFormat(locale,{maximumFractionDigits:Math.abs(value)<10?1:0}).format(value);
+            const choices=review.policy.outlier_resolutions || {};
+            const aside=row=>choices[row.unique_id]?.[row.ds]==='exclude';
+            const rows=review.records.filter(row=>row.unusual || row.set_aside);
+            const groups=[...rows.reduce((map,row)=>map.set(row.unique_id,[...(map.get(row.unique_id) || []),row]),new Map())];
+            const choose=(chosen,choice)=>{
+                const next={...choices};
+                chosen.forEach(row=>{next[row.unique_id]={...next[row.unique_id],[row.ds]:choice};});
+                update({outlier_resolutions:next});
+            };
+            const all=(chosen,label)=><span className="fc-unusual-all" role="group" aria-label={label}>
+                <button type="button" disabled={chosen.every(aside)} onClick={()=>choose(chosen,'exclude')}>{tr("Set aside all")}</button>
+                <button type="button" disabled={!chosen.some(aside)} onClick={()=>choose(chosen,'keep')}>{tr("Keep all")}</button>
+            </span>;
+            return <section className="fc-prep-panel fc-unusual" aria-label={tr("Unusual values")}>
+                <p>{tr("These values are far from the level of the periods around them. Keep a value that was real demand. Set aside one that was not, such as a stock-out, a data error or a one-off order.")}</p>
+                <p>{tr("For a value set aside, the forecast uses the usual level of that period and does not score it. Your file is not changed.")}</p>
+                {groups.length>1 && <div className="fc-unusual-everything">{all(rows,tr("Unusual values"))}</div>}
+                <div className="fc-unusual-table scroller" tabIndex={0} role="region" aria-label={tr("Unusual values")}><table>
+                    <thead><tr><th scope="col">{tr("Date")}</th><th scope="col">{tr("Recorded")}</th><th scope="col">{tr("Usual level")}</th><th scope="col">{tr("Decision")}</th></tr></thead>
+                    {groups.map(([id,items])=><tbody key={id}>
+                        <tr className="fc-unusual-group"><th scope="rowgroup" colSpan={4}><div><strong>{id}<span>{tr(`${items.length} unusual`)}</span></strong>{items.length>1 && all(items,id)}</div></th></tr>
+                        {items.map(row=><tr key={row.ds} data-aside={aside(row)}>
+                            <td>{formatForecastDate(row.ds,locale)}</td><td data-label={tr("Recorded")}><span>{number(row.original)}</span></td><td data-label={tr("Usual level")}><span>{row.usual_level == null ? '—' : number(row.usual_level)}</span></td>
+                            <td><span className="fc-unusual-choice" role="group" aria-label={`${tr("Decision")} · ${id} · ${formatForecastDate(row.ds,locale)}`}>
+                                <button type="button" aria-pressed={!aside(row)} onClick={()=>choose([row],'keep')}>{tr("Keep")}</button>
+                                <button type="button" aria-pressed={aside(row)} onClick={()=>choose([row],'exclude')}>{tr("Set aside")}</button>
+                            </span></td>
+                        </tr>)}
+                    </tbody>)}
+                </table></div>
+            </section>;
+        };
+
         const MissingItemRecommendation = ({recommendation,locale,itemId,method,rows,pending,previewError,valueMethods={},onValueMethod,disabled,handlingControl}) => {
             const [previewOpen,setPreviewOpen]=useState(false);
             useEffect(()=>setPreviewOpen(false),[itemId]);
@@ -7073,6 +7222,8 @@
             const [libraryOpen, setLibraryOpen] = useState(false), [datasetName, setDatasetName] = useState(''), [saveMessage, setSaveMessage] = useState(''), [saving, setSaving] = useState(false);
             const [itemFilter,setItemFilter] = useState('');
             const [preparationOpen, setPreparationOpen] = useState(false);
+            const [unusualOpen, setUnusualOpen] = useState(false);
+            useEffect(() => { setUnusualOpen(false); }, [source?.file]);
             const [calendarDirty,setCalendarDirty] = useState(false);
             useEffect(()=>{setCalendarDirty(false);},[source?.file]);
             useEffect(() => { setPreparationOpen(false); }, [source?.file]);
@@ -7236,7 +7387,10 @@
             const chooseMode = value => { setMode(value); setPage(0); };
             const pageSize = 20;
             const gapPreview = !!(review?.missing_count || review?.conflict_count);
-            const preparedPreview = gapPreview || !!review?.policy?.operating_calendar?.enabled;
+            const unusualPreview = !!(review?.unusual_count || review?.set_aside_count);
+            const preparedPreview = gapPreview || unusualPreview || !!review?.policy?.operating_calendar?.enabled;
+            // A decision about an unusual value changes nothing about the gaps, so a confirmed handling stays confirmed.
+            const updateUnusual = patch => updatePreparation({...patch,frequency_confirmed:!!(source?.preparation?.frequency_confirmed ?? review?.policy?.frequency_confirmed)});
             const searchTerms = useMemo(()=>previewSearchTerms(previewQuery),[previewQuery]);
             const preparedSearchIndex = useMemo(()=>indexPreviewRows(review?.records || [],row=>[...preparationPreviewCells(row),...preparationPreviewCells(row).slice(2).map(tr),formatForecastDate(row.ds,t.numberLocale)]),[review?.records,t.numberLocale]);
             const rawVerticalRecords = useMemo(()=>verticalForecastPreviewRows(source),[source]);
@@ -7314,13 +7468,14 @@
                             {mode==='custom' && (!gapPreview || !!reviewError) && <section className="fc-source-frequency" aria-label={tr("Frequency")}><PreparationFrequency locale={locale} frequency={source.preparation?.frequency} automatic={source.preparation?.frequency == null} detectedFrequency={detectedFrequency} detectionFailed={!!reviewError} update={updatePreparation}/></section>}
                             {!review && !reviewError && <p role="status" className="fc-prep-help">{tr("Scanning quantities and calendar…")}</p>}
                             {gapPreview && <details className="fc-source-foldout" open={preparationOpen} onToggle={event=>setPreparationOpen(event.currentTarget.open)} data-attention={!info.valid}><summary>{tr("Missing data")}<span className="fc-prep-status" data-tone={handlingStatus.tone} role="status">{tr(handlingStatus.summary)}</span></summary><MissingDataReview locale={t.numberLocale} review={displayReview} handlingStatus={handlingStatus} handlingLocked={handlingLocked} recommendationsLocked={!reviewCurrent || !!reviewError} previewError={!!reviewError} frequencyAuto={source.preparation?.frequency == null} detectedFrequency={detectedFrequency} detectionFailed={!!reviewError} update={updatePreparation} /></details>}
+                            {unusualPreview && <details className="fc-source-foldout" open={unusualOpen} onToggle={event=>setUnusualOpen(event.currentTarget.open)}><summary>{tr("Unusual values")}<span className="fc-prep-status" role="status">{tr(`${review.unusual_count} found · ${review.set_aside_count} set aside`)}</span></summary><UnusualValuesReview locale={t.numberLocale} review={displayReview} update={updateUnusual} /></details>}
                             {mode==='custom' && calendarVisible && <OperatingCalendarEditor key={sourceKey+source.file.name+source.file.lastModified} calendar={source.preparation?.operating_calendar} salesResolutions={source.preparation?.calendar_sales_resolutions || review?.policy?.calendar_sales_resolutions || {}} frequency={source.preparation?.frequency ?? null} review={review} baseUrl={baseUrl} update={updatePreparation} onDirty={setCalendarDirty} locale={t.numberLocale}/>}
                             {mode === 'custom' && <details className="fc-source-foldout"><summary>{tr("Save & download")}<span>{tr("Keep a private version or export prepared data")}</span></summary><div className="fc-prep-save"><input aria-label={tr("Save dataset as")} disabled={!!source.datasetId} title={tr(source.datasetId ? "Rename this dataset in My datasets" : undefined)} maxLength={120} placeholder={tr("Dataset name (optional)")} value={datasetName} onChange={e=>setDatasetName(e.target.value)} /><button type="button" className="fc-source-secondary" disabled={!info.valid || calendarDirty || saving} onClick={saveDataset}>{source.datasetId?tr('Save new version'):tr('Save to My datasets')}</button><button type="button" className="fc-source-secondary" disabled={!info.valid || calendarDirty} onClick={()=>downloadPreparedPreview(review,source.file.name)}>{tr("Download prepared data")}</button></div>
                             {saveMessage && <p role="status" className="fc-prep-help">{tr(saveMessage)}</p>}</details>}
                             <div className="fc-source-preview-heading"><h3>{t('mapping.preview')}</h3>{previewItemIds.length > 0 && <fieldset className="fc-prep-dependent fc-preview-filters" aria-label={tr("Data Preview filters")}><div className="fc-prep-controls"><label><select aria-label={tr("Preview item")} value={itemFilter} onChange={e=>{setItemFilter(e.target.value);setPage(0);}}><option value="">{tr("All items")}</option>{previewItemIds.map(id=><option key={id} value={id}>{id}</option>)}</select></label></div></fieldset>}<div className="fc-preview-search"><input type="search" aria-label={tr("Search Data Preview")} placeholder={tr("Search preview…")} value={previewQuery} onChange={e=>changePreviewQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape' && previewQuery){e.preventDefault();e.stopPropagation();changePreviewQuery('');}}}/>{previewQuery && <button type="button" aria-label={tr("Clear preview search")} onClick={()=>changePreviewQuery('')}>×</button>}</div><span>{info.items} {t('mapping.items')} <span aria-hidden="true">·</span> {info.count} {t('mapping.months_detected')}</span></div>
                             {searchTerms.length > 0 && <p className="fc-preview-search-results" role="status">{previewRowCount} {tr("of")} {unsearchedRowCount} {tr("rows match within the current filters.")}</p>}
                             {preparedPreview ? <>
-                                <div className="fc-source-table-wrap scroller" tabIndex={0} role="region" aria-label={tr("Data Preview")}><table className="fc-source-table fc-prep-table"><thead><tr><th>{tr("Item ID")}</th><th>{tr("Date")}</th><th>{tr("Original")}</th><th>{tr("Prepared")}</th><th>{tr("Method")}</th></tr></thead><tbody>{!previewRecords.length && <tr><td colSpan={5} className="fc-preview-empty">{tr("No rows match. Try another search or adjust the preview filters.")}</td></tr>}{previewRecords.slice(page*pageSize,(page+1)*pageSize).map((row,i)=><tr key={i} className={row.conflict ? 'fc-prep-conflict' : row.prepared == null ? 'fc-prep-unresolved' : row.closed ? 'fc-prep-closed' : undefined}><td>{row.unique_id}</td><td>{formatForecastDate(row.ds,t.numberLocale)}</td><td className={row.original == null ? 'fc-prep-missing' : ''}>{tr(preparationPreviewCells(row)[2])}</td><td className={row.missing && row.prepared!==null?'fc-prep-estimate':''}>{tr(preparationPreviewCells(row)[3])}</td><td className={!row.conflict && (row.calendar_conflict_resolved || (row.missing && row.prepared != null && row.method && row.method !== 'none')) ? 'fc-prep-resolved' : undefined} title={tr(row.calendar_conflict_resolved && !row.conflict ? (row.closed ? 'Closed exception applied. Prepared sales set to zero; original sales retained in Original.' : 'Previously marked closed. Calendar corrected; original sales retained.') : undefined)}>{tr(preparationPreviewCells(row)[4])}</td></tr>)}</tbody></table></div>
+                                <div className="fc-source-table-wrap scroller" tabIndex={0} role="region" aria-label={tr("Data Preview")}><table className="fc-source-table fc-prep-table"><thead><tr><th>{tr("Item ID")}</th><th>{tr("Date")}</th><th>{tr("Original")}</th><th>{tr("Prepared")}</th><th>{tr("Method")}</th></tr></thead><tbody>{!previewRecords.length && <tr><td colSpan={5} className="fc-preview-empty">{tr("No rows match. Try another search or adjust the preview filters.")}</td></tr>}{previewRecords.slice(page*pageSize,(page+1)*pageSize).map((row,i)=><tr key={i} className={row.conflict ? 'fc-prep-conflict' : row.prepared == null ? 'fc-prep-unresolved' : row.closed ? 'fc-prep-closed' : undefined}><td>{row.unique_id}</td><td>{formatForecastDate(row.ds,t.numberLocale)}</td><td className={row.original == null ? 'fc-prep-missing' : ''}>{tr(preparationPreviewCells(row)[2])}</td><td className={(row.missing || row.set_aside) && row.prepared!==null?'fc-prep-estimate':''}>{tr(preparationPreviewCells(row)[3])}</td><td className={!row.conflict && (row.calendar_conflict_resolved || row.set_aside || (row.missing && row.prepared != null && row.method && row.method !== 'none')) ? 'fc-prep-resolved' : row.unusual && !row.closed && !row.conflict ? 'fc-prep-unusual' : undefined} title={tr(row.calendar_conflict_resolved && !row.conflict ? (row.closed ? 'Closed exception applied. Prepared sales set to zero; original sales retained in Original.' : 'Previously marked closed. Calendar corrected; original sales retained.') : undefined)}>{tr(preparationPreviewCells(row)[4])}</td></tr>)}</tbody></table></div>
                                 <div className="fc-source-preview-footer"><span>{previewRecords.length ? page*pageSize+1 : 0}–{Math.min((page+1)*pageSize,previewRecords.length)} / {previewRecords.length} {tr("rows · Amber = prepared value")}{tr(' · Green = applied method or calendar')}{(review?.unresolved > 0 || review?.conflict_count > 0) && tr(' · Red = unresolved or conflict')}</span><div><button disabled={page===0} aria-label={tr("Previous rows")} onClick={()=>setPage(p=>p-1)}><ChevronLeftIcon/></button><button disabled={(page+1)*pageSize>=previewRecords.length} aria-label={tr("Next rows")} onClick={()=>setPage(p=>p+1)}><ChevronRightIcon/></button></div></div>
                             </> : <>
                             <div className="fc-source-table-wrap scroller" tabIndex={0} role="region" aria-label={tr(t('mapping.preview'))}>
@@ -7459,6 +7614,7 @@
                                                                         <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200">{t(option.labelKey)}</span>
                                                                         <span className={`block mt-0.5 text-xs ${available ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`} title={option.disabled ? t('sidebar.model_temporarily_disabled') : undefined}>
                                                                             {t(checking ? 'settings.models_checking' : available ? 'settings.models_available' : 'settings.models_unavailable')}
+                                                                            {option.optIn && available && !checking && <span className="text-slate-500 dark:text-slate-400"> · {t('settings.models_opt_in')}</span>}
                                                                         </span>
                                                                     </span>
                                                                     <span className={`relative shrink-0 flex items-center ${toggleDisabled ? 'opacity-50' : ''}`}>
@@ -7569,6 +7725,7 @@
                 try {
                     localStorage.setItem(VISIBLE_FORECAST_MODELS_KEY, JSON.stringify(visibleModels));
                     localStorage.setItem(KNOWN_FORECAST_MODELS_KEY, JSON.stringify(SELECTABLE_FORECAST_MODELS.map((option) => option.value)));
+                    localStorage.setItem(OPT_IN_FORECAST_MODELS_KEY, JSON.stringify(visibleModels.filter((code) => OPT_IN_FORECAST_MODELS.includes(code))));
                 } catch (_) { }
             }, [visibleModels]);
             const [modelPickerOpen, setModelPickerOpen] = useState(false);
@@ -8558,7 +8715,7 @@
             const modelPickerSummary = (() => {
                 const selected = orderedSelectedModels(selectedModels);
                 if (!selected.length) return t('sidebar.models_required');
-                if (allAvailableSelected) return t(visibleModels.length === SELECTABLE_FORECAST_MODELS.length ? 'sidebar.models_all' : 'settings.models_all_listed');
+                if (allAvailableSelected) return t(DEFAULT_VISIBLE_FORECAST_MODELS.every((code) => visibleModels.includes(code)) ? 'sidebar.models_all' : 'settings.models_all_listed');
                 if (selected.length <= 4) {
                     return selected.map((code) => {
                         const option = SELECTABLE_FORECAST_MODELS.find((item) => item.value === code);
@@ -8635,6 +8792,7 @@
                             mse_validation: null,
                             rmse_validation: null,
                             mape_validation: null,
+                            wape_validation: null,
                             evaluation_metric: rowMetric,
                         };
                     }
@@ -8654,6 +8812,7 @@
                         mse_validation: null,
                         rmse_validation: null,
                         mape_validation: null,
+                        wape_validation: null,
                         evaluation_metric: rowMetric,
                     };
                 });
@@ -9367,6 +9526,10 @@
                                                                 <div className="flex flex-col items-center text-center">
                                                                     <span className="text-[8px] lg:text-[9px] uppercase font-bold text-slate-400">{t('dashboard.table_mape')}</span>
                                                                     <span className="text-[10px] lg:text-[11px] font-bold text-slate-700 dark:text-slate-300">{formatEvaluationValue(evaluationMetricValue(skuData, 'mape'), 'mape', t.numberLocale)}</span>
+                                                                </div>
+                                                                <div className="flex flex-col items-center text-center">
+                                                                    <span className="text-[8px] lg:text-[9px] uppercase font-bold text-slate-400">{t('dashboard.table_wape')}</span>
+                                                                    <span className="text-[10px] lg:text-[11px] font-bold text-slate-700 dark:text-slate-300">{formatEvaluationValue(evaluationMetricValue(skuData, 'wape'), 'wape', t.numberLocale)}</span>
                                                                 </div>
                                                                 <div className="flex flex-col items-center text-center">
                                                                     <span className="text-[8px] lg:text-[9px] uppercase font-bold text-slate-400">{t('dashboard.table_rmse')}</span>
