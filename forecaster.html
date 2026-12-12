@@ -1222,7 +1222,8 @@
         .fc-validation-table,
         .fc-evaluation-table {
             width: 100%;
-            table-layout: fixed;
+            /* Auto: the headings differ in length by language, and fixed shares let them overlap. */
+            table-layout: auto;
         }
 
         .fc-validation-table th,
@@ -1231,14 +1232,6 @@
         .fc-evaluation-table td {
             white-space: nowrap;
         }
-
-        .fc-evaluation-table thead th:nth-child(1) { width: 12%; }
-        .fc-evaluation-table thead th:nth-child(2) { width: 17%; }
-        .fc-evaluation-table thead th:nth-child(3) { width: 31%; }
-        .fc-evaluation-table thead th:nth-child(4),
-        .fc-evaluation-table thead th:nth-child(5),
-        .fc-evaluation-table thead th:nth-child(6),
-        .fc-evaluation-table thead th:nth-child(7) { width: 10%; }
 
         .fc-validation-table-scroll,
         .fc-forecast-values-scroll {
@@ -1263,16 +1256,6 @@
             z-index: 1;
             height: var(--table-header-height);
         }
-
-        .fc-validation-table thead th:nth-child(1) { width: 40%; }
-        .fc-validation-table thead th:nth-child(2),
-        .fc-validation-table thead th:nth-child(3),
-        .fc-validation-table thead th:nth-child(4) { width: 20%; }
-        /* Five columns: the errors for planning with the shift per lead, and the table by forecast distance. */
-        .fc-validation-table.has-shift thead th:nth-child(1),
-        .fc-validation-table.by-distance thead th:nth-child(1) { width: 28%; }
-        .fc-validation-table.has-shift thead th:nth-child(n + 2),
-        .fc-validation-table.by-distance thead th:nth-child(n + 2) { width: 18%; }
 
         .fc-forecast-values-table {
             width: 100%;
@@ -2595,6 +2578,22 @@
                     calendar_forecast_note: "Expected sales · {count} calendar days. Confirmed closures forecast zero. Calendar coverage ends {end}.",
                     validation_open_day_scope: "Accuracy uses {open} observed open-day forecasts; {closed} closed-day forecasts are excluded.",
                     validation_missing_scope: "{count} missing test observations excluded from scoring.",
+                    info_meaning_planning: "Each row shows how far actual demand was from past forecasts made that many periods ahead. The chosen model was run again at past cutoffs across the history, using only the data known at each cutoff.",
+                    info_purpose_planning: "A plan needs to know not only what demand to expect, but how wrong that expectation usually is. The inventory optimizer reads these errors to decide how much safety stock a product needs: the larger they are, the more stock it takes to reach the same service level.",
+                    info_reading_planning: "Error is always actual minus forecast, in the units of your data. Read each column as follows:",
+                    info_planning_past_forecasts: "How many past forecasts at this distance could be compared with an actual value. Rows further ahead often have fewer, because the latest periods have no actual value yet. With few forecasts, read the row with caution.",
+                    info_planning_spread: "The typical size of the miss, with large misses counting more. This is what drives safety stock. Lower is better.",
+                    info_planning_bias: "The average error with its sign. Above zero: demand was usually higher than forecast, so there is a risk of stock-outs. Below zero: demand was usually lower, so there is a risk of excess stock. Near zero is best.",
+                    info_planning_shift: "The part of the bias that is too persistent to be chance. With bias correction on, this amount is added to the forecast; with it off, it is only shown. Zero means no persistent bias was found. The column is missing when the bias was not tested.",
+                    info_planning_example_setup: "This is an illustrative example, not your uploaded data. At three past cutoffs the model forecast 100 for the next period:",
+                    info_planning_cutoff: "Past cutoff",
+                    info_planning_forecast: "Forecast",
+                    info_planning_actual: "Actual",
+                    info_planning_error: "Error",
+                    info_planning_calculation: "Calculation",
+                    info_interpretation_planning: "Demand was typically about 19 away from the forecast, and on average 10 above it. A plan that stocks exactly 100 would have run short in two of the three periods.",
+                    info_planning_overall: "The other two tabs use the evaluations that chose the model. This tab reruns only the chosen model, usually at more cutoffs, so its figures normally differ from the validation RMSE. Use the other tabs to judge the model, and this one to judge the uncertainty of a plan. The past cutoffs overlap, so they are not independent samples.",
+                    validation_unscored_scope: "{count} missing or set-aside test observations excluded from scoring.",
                     validation_coverage: "{dates} of {periods} test dates scored. Overlapping evaluations are not independent samples.",
                     val_rolling_window: "Rolling Window (Slow)",
                     eval_metric: "Evaluation Metric",
@@ -2996,6 +2995,22 @@
                     calendar_forecast_note: "Doanh số kỳ vọng · {count} ngày theo lịch. Dự báo bằng 0 vào những ngày đóng cửa đã xác nhận. Phạm vi lịch kết thúc vào {end}.",
                     validation_open_day_scope: "Độ chính xác được tính từ {open} dự báo có dữ liệu thực tế vào ngày mở cửa; loại trừ {closed} dự báo vào ngày đóng cửa.",
                     validation_missing_scope: "Đã loại trừ {count} quan sát bị thiếu trong tập kiểm định khỏi việc tính điểm.",
+                    info_meaning_planning: "Mỗi dòng cho biết nhu cầu thực tế lệch bao xa so với các dự báo trước đây được đưa ra trước từng ấy kỳ. Mô hình được chọn được chạy lại tại các mốc trong quá khứ trên toàn bộ lịch sử, mỗi lần chỉ dùng dữ liệu đã biết tại mốc đó.",
+                    info_purpose_planning: "Khi lập kế hoạch, bạn cần biết không chỉ nhu cầu dự kiến mà cả mức sai lệch thường gặp của dự kiến đó. Công cụ tối ưu tồn kho đọc các sai số này để xác định lượng tồn kho an toàn: sai số càng lớn thì càng cần nhiều hàng để đạt cùng mức phục vụ.",
+                    info_reading_planning: "Sai số luôn là thực tế trừ dự báo, theo đơn vị của dữ liệu. Cách đọc từng cột:",
+                    info_planning_past_forecasts: "Số dự báo trước đây ở khoảng cách này có giá trị thực tế để so sánh. Các dòng xa hơn thường có ít hơn vì những kỳ mới nhất chưa có giá trị thực tế. Khi số này nhỏ, hãy thận trọng với dòng đó.",
+                    info_planning_spread: "Độ lớn sai lệch thường gặp, trong đó các sai lệch lớn được tính nặng hơn. Đây là con số quyết định tồn kho an toàn. Càng thấp càng tốt.",
+                    info_planning_bias: "Sai số trung bình có dấu. Lớn hơn 0: nhu cầu thường cao hơn dự báo, có nguy cơ hết hàng. Nhỏ hơn 0: nhu cầu thường thấp hơn, có nguy cơ thừa hàng. Càng gần 0 càng tốt.",
+                    info_planning_shift: "Phần độ lệch kéo dài đến mức khó là ngẫu nhiên. Khi bật hiệu chỉnh độ lệch, lượng này được cộng vào dự báo; khi tắt, nó chỉ được hiển thị. Bằng 0 nghĩa là không tìm thấy độ lệch kéo dài. Cột này không xuất hiện nếu độ lệch chưa được kiểm tra.",
+                    info_planning_example_setup: "Đây là ví dụ minh họa, không phải dữ liệu bạn tải lên. Tại ba mốc trong quá khứ, mô hình dự báo 100 cho kỳ tiếp theo:",
+                    info_planning_cutoff: "Mốc",
+                    info_planning_forecast: "Dự báo",
+                    info_planning_actual: "Thực tế",
+                    info_planning_error: "Sai số",
+                    info_planning_calculation: "Cách tính",
+                    info_interpretation_planning: "Nhu cầu thường lệch khoảng 19 so với dự báo và trung bình cao hơn dự báo 10. Nếu chỉ trữ đúng 100, bạn sẽ thiếu hàng ở hai trong ba kỳ.",
+                    info_planning_overall: "Hai thẻ kia dùng các lần kiểm định đã chọn ra mô hình. Thẻ này chỉ chạy lại mô hình được chọn, thường tại nhiều mốc hơn, nên các con số thường khác RMSE kiểm định. Dùng hai thẻ kia để đánh giá mô hình, dùng thẻ này để đánh giá độ bất định của kế hoạch. Các mốc chồng lấn nhau nên không phải mẫu độc lập.",
+                    validation_unscored_scope: "Đã loại trừ {count} quan sát bị thiếu hoặc đã loại ra trong tập kiểm định khỏi việc tính điểm.",
                     validation_coverage: "Chấm điểm {dates}/{periods} ngày kiểm định. Các lần kiểm định chồng lấn không phải mẫu độc lập.",
                     val_rolling_window: "Cửa sổ trượt (Chậm)",
                     eval_metric: "Chỉ số đánh giá",
@@ -3397,6 +3412,22 @@
                     calendar_forecast_note: "Erwarteter Absatz · {count} Kalendertage. Für bestätigte Schließtage beträgt die Prognose null. Die Kalenderabdeckung endet am {end}.",
                     validation_open_day_scope: "Die Genauigkeit wird anhand von {open} Prognosen mit beobachteten Werten an Öffnungstagen berechnet; {closed} Prognosen für Schließtage werden ausgeschlossen.",
                     validation_missing_scope: "{count} fehlende Beobachtungen im Testzeitraum werden von der Bewertung ausgeschlossen.",
+                    info_meaning_planning: "Jede Zeile zeigt, wie weit die tatsächliche Nachfrage von früheren Prognosen mit diesem Abstand abwich. Das gewählte Modell wurde dafür an früheren Zeitpunkten der gesamten Historie erneut ausgeführt, jeweils nur mit den damals bekannten Daten.",
+                    info_purpose_planning: "Für die Planung zählt nicht nur die erwartete Nachfrage, sondern auch, wie stark diese Erwartung üblicherweise abweicht. Die Bestandsoptimierung liest diese Fehler, um den Sicherheitsbestand zu bestimmen: Je größer sie sind, desto mehr Bestand ist für denselben Servicegrad nötig.",
+                    info_reading_planning: "Der Fehler ist immer Istwert minus Prognose, in der Einheit Ihrer Daten. Die Spalten bedeuten:",
+                    info_planning_past_forecasts: "So viele frühere Prognosen mit diesem Abstand ließen sich mit einem Istwert vergleichen. Weiter entfernte Zeilen haben oft weniger, weil für die jüngsten Perioden noch kein Istwert vorliegt. Bei wenigen Prognosen ist die Zeile mit Vorsicht zu lesen.",
+                    info_planning_spread: "Die typische Größe der Abweichung, wobei große Abweichungen stärker zählen. Sie bestimmt den Sicherheitsbestand. Niedriger ist besser.",
+                    info_planning_bias: "Der durchschnittliche Fehler mit Vorzeichen. Über null: Die Nachfrage lag meist über der Prognose, es drohen Fehlbestände. Unter null: Sie lag meist darunter, es droht Überbestand. Nahe null ist am besten.",
+                    info_planning_shift: "Der Teil der Verzerrung, der zu beständig ist, um Zufall zu sein. Bei eingeschalteter Korrektur wird er zur Prognose addiert, sonst nur angezeigt. Null bedeutet, dass keine beständige Verzerrung gefunden wurde. Die Spalte fehlt, wenn die Verzerrung nicht geprüft wurde.",
+                    info_planning_example_setup: "Dies ist ein veranschaulichendes Beispiel, nicht Ihr hochgeladener Datensatz. An drei früheren Zeitpunkten prognostizierte das Modell 100 für die nächste Periode:",
+                    info_planning_cutoff: "Zeitpunkt",
+                    info_planning_forecast: "Prognose",
+                    info_planning_actual: "Istwert",
+                    info_planning_error: "Fehler",
+                    info_planning_calculation: "Berechnung",
+                    info_interpretation_planning: "Die Nachfrage wich typischerweise um etwa 19 von der Prognose ab und lag im Schnitt 10 darüber. Ein Plan mit genau 100 auf Lager hätte in zwei von drei Perioden nicht gereicht.",
+                    info_planning_overall: "Die beiden anderen Ansichten verwenden die Auswertungen, mit denen das Modell gewählt wurde. Diese Ansicht führt nur das gewählte Modell erneut aus, meist an mehr Zeitpunkten; daher weichen die Werte in der Regel vom Validierungs-RMSE ab. Beurteilen Sie mit den anderen Ansichten das Modell, mit dieser die Unsicherheit eines Plans. Die Zeitpunkte überschneiden sich und sind daher keine unabhängigen Stichproben.",
+                    validation_unscored_scope: "{count} fehlende oder ausgeklammerte Beobachtungen im Testzeitraum werden von der Bewertung ausgeschlossen.",
                     validation_coverage: "{dates} von {periods} Testdaten bewertet. Überlappende Auswertungen sind keine unabhängigen Stichproben.",
                     val_rolling_window: "Rolling Window (Langsam)",
                     eval_metric: "Bewertungskennzahl",
@@ -4715,6 +4746,7 @@
                 };
             }, [onClose]);
             const evaluation = mode === 'evaluation';
+            const planning = mode === 'planning';
             const results = evaluation ? [['1', '15', '15.81', '15%', '15%'], ['2', '25', '29.15', '25%', '25%']] : [['1', '10', '10', '10%', '10%'], ['2', '30', '31.62', '30%', '30%']];
             const sectionClass = 'space-y-2';
             const headingClass = 'text-sm font-semibold text-slate-800 dark:text-slate-100';
@@ -4730,9 +4762,20 @@
                         <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_meaning')}</h4><p>{t(`sidebar.info_meaning_${mode}`)}</p></section>
                         <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_purpose')}</h4><p>{t(`sidebar.info_purpose_${mode}`)}</p></section>
                         <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_reading')}</h4><p>{t(`sidebar.info_reading_${mode}`)}</p>
-                            <dl className="space-y-2"><div><dt className="font-semibold">MAE</dt><dd>{t('sidebar.info_mae')}</dd></div><div><dt className="font-semibold">RMSE</dt><dd>{t('sidebar.info_rmse')}</dd></div><div><dt className="font-semibold">MAPE</dt><dd>{t('sidebar.info_mape')}</dd></div><div><dt className="font-semibold">WAPE</dt><dd>{t('sidebar.info_wape')}</dd></div></dl>
+                            {planning ? <dl className="space-y-2">{['past_forecasts', 'spread', 'bias', 'shift'].map(key => <div key={key}><dt className="font-semibold">{t(`sidebar.planning_${key}`)}</dt><dd>{t(`sidebar.info_planning_${key}`)}</dd></div>)}</dl>
+                            : <dl className="space-y-2"><div><dt className="font-semibold">MAE</dt><dd>{t('sidebar.info_mae')}</dd></div><div><dt className="font-semibold">RMSE</dt><dd>{t('sidebar.info_rmse')}</dd></div><div><dt className="font-semibold">MAPE</dt><dd>{t('sidebar.info_mape')}</dd></div><div><dt className="font-semibold">WAPE</dt><dd>{t('sidebar.info_wape')}</dd></div></dl>}
                         </section>
-                        <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_example')}</h4><p>{t('sidebar.info_example_setup')}</p>
+                        {planning ? <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_example')}</h4><p>{t('sidebar.info_planning_example_setup')}</p>
+                            <table className="w-full border-separate border-spacing-0 text-xs text-right tabular-nums [&_th]:px-2 [&_th]:py-2 [&_td]:px-2 [&_td]:py-2" aria-label={t('sidebar.info_example_predictions')}>
+                                <thead className="bg-slate-50 dark:bg-slate-800"><tr><th scope="col" className="text-left">{t('sidebar.info_planning_cutoff')}</th><th scope="col">{t('sidebar.info_planning_forecast')}</th><th scope="col">{t('sidebar.info_planning_actual')}</th><th scope="col">{t('sidebar.info_planning_error')}</th></tr></thead>
+                                <tbody>{[['1', '100', '110', '+10'], ['2', '100', '90', '−10'], ['3', '100', '130', '+30']].map(([row, forecast, actual, error]) => <tr key={row}><th scope="row" className="text-left font-normal">{row}</th><td>{forecast}</td><td>{actual}</td><td>{error}</td></tr>)}</tbody>
+                            </table>
+                            <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-3 space-y-1 text-xs font-mono leading-6" aria-label={t('sidebar.info_planning_calculation')}>
+                                <p>{t('sidebar.planning_spread')} = √[(10² + 10² + 30²) ÷ 3] ≈ {fmtNumber(19.1, 1, 1, t.numberLocale)}</p>
+                                <p>{t('sidebar.planning_bias')} = (10 − 10 + 30) ÷ 3 = +10</p>
+                            </div>
+                            <p>{t('sidebar.info_interpretation_planning')}</p>
+                        </section> : <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_example')}</h4><p>{t('sidebar.info_example_setup')}</p>
                             <table className="w-full border-separate border-spacing-0 text-xs text-right tabular-nums [&_th]:px-2 [&_th]:py-2 [&_td]:px-2 [&_td]:py-2" aria-label={t('sidebar.info_example_predictions')}>
                                 <caption className="text-left font-semibold pb-2">{t('sidebar.info_example_predictions')}</caption>
                                 <thead className="bg-slate-50 dark:bg-slate-800"><tr><th scope="col" className="text-left">{t('sidebar.replay_evaluation')}</th><th scope="col">{t('sidebar.info_lead_one')}</th><th scope="col">{t('sidebar.info_lead_two')}</th></tr></thead>
@@ -4751,8 +4794,8 @@
                                 <tbody>{results.map(([row, mae, rmse, mape, wape]) => <tr key={row}><th scope="row" className="text-left font-normal">{row}</th><td>{fmtNumber(mae, 0, 2, t.numberLocale)}</td><td>{fmtNumber(rmse, 0, 2, t.numberLocale)}</td><td>{mape}</td><td>{wape}</td></tr>)}</tbody>
                             </table>
                             <p>{t(`sidebar.info_interpretation_${mode}`)}</p>
-                        </section>
-                        <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_overall')}</h4><p>{t('sidebar.info_overall_body')}</p><p>{t('sidebar.info_cautions')}</p></section>
+                        </section>}
+                        <section className={sectionClass}><h4 className={headingClass}>{t('sidebar.info_overall')}</h4>{planning ? <p>{t('sidebar.info_planning_overall')}</p> : <><p>{t('sidebar.info_overall_body')}</p><p>{t('sidebar.info_cautions')}</p></>}</section>
                     </div>
                 </section>
             </div>, document.body);
@@ -4797,12 +4840,12 @@
                                 setView(next); document.getElementById(`fc-validation-tab-${next}`)?.focus();
                             }}
                             className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 ${shown === mode ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}>{t(`sidebar.validation_by_${mode}`)}</button>
-                            {mode !== 'planning' && <button id={`fc-validation-info-${mode}`} type="button" onClick={() => onInformation(mode)} aria-label={`${t('sidebar.info_about')} ${t(`sidebar.validation_by_${mode}`)}`} title={`${t('sidebar.info_about')} ${t(`sidebar.validation_by_${mode}`)}`} aria-haspopup="dialog" aria-controls="validation-information-panel" className="w-7 h-7 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"><InformationIcon /></button>}
+                            <button id={`fc-validation-info-${mode}`} type="button" onClick={() => onInformation(mode)} aria-label={`${t('sidebar.info_about')} ${t(`sidebar.validation_by_${mode}`)}`} title={`${t('sidebar.info_about')} ${t(`sidebar.validation_by_${mode}`)}`} aria-haspopup="dialog" aria-controls="validation-information-panel" className="w-7 h-7 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500"><InformationIcon /></button>
                         </div>)}
                     </div>
                 </div>
                 {summary.metrics_scope==='observed_open_days' && <p>{t('sidebar.validation_open_day_scope').replace('{open}', fmtNumber(summary.open_day_scored_pairs, 0, 0, t.numberLocale)).replace('{closed}', fmtNumber(summary.closed_pairs, 0, 0, t.numberLocale))}</p>}
-                {summary.unscored_missing_pairs > 0 && <p className="text-amber-500">{t('sidebar.validation_missing_scope').replace('{count}', fmtNumber(summary.unscored_missing_pairs, 0, 0, t.numberLocale))}</p>}
+                {summary.unscored_missing_pairs > 0 && <p className="text-amber-500">{t(data.set_aside_count > 0 ? 'sidebar.validation_unscored_scope' : 'sidebar.validation_missing_scope').replace('{count}', fmtNumber(summary.unscored_missing_pairs, 0, 0, t.numberLocale))}</p>}
                 <p className="font-semibold">{t('sidebar.validation_counts').replace('{count}', fmtNumber(summary.evaluations, 0, 0, t.numberLocale)).replace('{horizon}', fmtNumber(summary.forecast_horizon, 0, 0, t.numberLocale)).replace('{pairs}', fmtNumber(summary.scored_pairs, 0, 0, t.numberLocale))}</p>
                 <div className="mt-2 space-y-2">
                     {summary.scheme === 'fixed_horizon' && summary.evaluations < summary.max_evaluations && <p>{t('sidebar.validation_limited').replace('{max}', fmtNumber(summary.max_evaluations, 0, 0, t.numberLocale))}</p>}
@@ -4818,7 +4861,7 @@
                             {bands?.calibration?.totals && <p>{bandTest('sidebar.planning_band_totals', bands.calibration.totals)}</p>}
                             {backtest.time_limited && <p className="text-amber-500">{t('sidebar.planning_time_limited').replace('{origins}', count(backtest.origins)).replace('{planned}', count(backtest.planned_origins))}</p>}
                             {backtest.skipped_origins > 0 && <p className="text-amber-500">{t('sidebar.planning_skipped').replace('{count}', count(backtest.skipped_origins))}</p>}
-                            <div className="fc-validation-table-scroll scroller rounded-md" role="region" aria-label={t('sidebar.validation_by_planning')} tabIndex={0}><table role="table" aria-label={t('sidebar.validation_by_planning')} className={`fc-validation-table${bias ? ' has-shift' : ''} w-full border-separate border-spacing-0 text-right tabular-nums [&_td]:px-3 [&_td]:py-1`}>
+                            <div className="fc-validation-table-scroll scroller rounded-md" role="region" aria-label={t('sidebar.validation_by_planning')} tabIndex={0}><table role="table" aria-label={t('sidebar.validation_by_planning')} className="fc-validation-table w-full border-separate border-spacing-0 text-right tabular-nums [&_td]:px-3 [&_td]:py-1">
                                 <thead role="rowgroup" className="rounded-t-md bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 [&_th]:px-3 [&_th]:py-2 [&_th]:font-semibold">
                                     <tr role="row"><th role="columnheader" scope="col" className="text-left">{t('sidebar.validation_lead')}</th><th role="columnheader" scope="col">{t('sidebar.planning_past_forecasts')}</th><th role="columnheader" scope="col">{t('sidebar.planning_spread')}</th><th role="columnheader" scope="col">{t('sidebar.planning_bias')}</th>{bias && <th role="columnheader" scope="col">{t('sidebar.planning_shift')}</th>}</tr>
                                 </thead>
@@ -4842,7 +4885,7 @@
                                     <td>{fmtNumber(fold.metrics.rmse, 1, 1, t.numberLocale)}</td><td>{fmtNumber(fold.metrics.mae, 1, 1, t.numberLocale)}</td><td>{formatEvaluationValue(fold.metrics.mape, 'mape', t.numberLocale)}</td><td>{formatEvaluationValue(fold.metrics.wape, 'wape', t.numberLocale)}</td>
                                 </tr>)}</tbody>
                             </table>
-                        </div> : <p className="py-3">{t('sidebar.validation_evaluation_unavailable')}</p>) : <div className="fc-validation-table-scroll scroller rounded-md" role="region" aria-label={t('sidebar.validation_by_distance')} tabIndex={0}><table role="table" aria-label={t('sidebar.validation_by_distance')} className="fc-validation-table by-distance w-full border-separate border-spacing-0 text-right tabular-nums [&_td]:px-3 [&_td]:py-1">
+                        </div> : <p className="py-3">{t('sidebar.validation_evaluation_unavailable')}</p>) : <div className="fc-validation-table-scroll scroller rounded-md" role="region" aria-label={t('sidebar.validation_by_distance')} tabIndex={0}><table role="table" aria-label={t('sidebar.validation_by_distance')} className="fc-validation-table w-full border-separate border-spacing-0 text-right tabular-nums [&_td]:px-3 [&_td]:py-1">
                             <thead role="rowgroup" className="rounded-t-md bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 [&_th]:px-3 [&_th]:py-2 [&_th]:font-semibold">
                                 <tr role="row"><th role="columnheader" scope="col" className="text-left">{t('sidebar.validation_lead')}</th><th role="columnheader" scope="col">RMSE</th><th role="columnheader" scope="col">MAE</th><th role="columnheader" scope="col">MAPE</th><th role="columnheader" scope="col">WAPE</th></tr>
                             </thead>
