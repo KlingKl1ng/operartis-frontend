@@ -1970,6 +1970,44 @@
         .fc-unusual-table .fc-unusual-group th > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
         .fc-unusual-table .fc-unusual-group strong { font-weight: 600; }
         .fc-unusual-table .fc-unusual-group strong span { margin-left: 8px; color: var(--source-muted); font-weight: 400; font-size: 11px; }
+        .fc-forecast-values-table.fc-driver-effects th,
+        .fc-forecast-values-table.fc-driver-effects td { white-space: normal; overflow-wrap: break-word; vertical-align: top; }
+        /* Wide enough that no column is squeezed into a few letters a line; a narrow screen scrolls it sideways. */
+        .fc-forecast-values-table.fc-driver-effects { min-width: 36rem; }
+        .fc-forecast-values-table.fc-driver-effects td:nth-child(3) { min-width: 11rem; }
+        .fc-forecast-values-table.fc-driver-effects td:nth-child(4) { white-space: nowrap; }
+        .fc-forecast-values-table.fc-driver-effects th[scope="row"] { vertical-align: top; }
+        .fc-driver-input { width: 6.5rem; max-width: 100%; padding: 2px 6px; border: 1px solid #cbd5e1; border-radius: 6px; background: transparent; color: inherit; text-align: right; font: inherit; font-variant-numeric: tabular-nums; }
+        .dark .fc-driver-input { border-color: #475569; }
+        .fc-driver-input[data-edited="true"], td[data-edited="true"] .fc-row-check { border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b; }
+        .fc-driver-input[aria-invalid="true"] { border-color: #dc2626; box-shadow: 0 0 0 1px #dc2626; }
+        .fc-driver-input:focus-visible { outline: 2px solid #f59e0b; outline-offset: 1px; }
+        .fc-driver-whatif td[data-change="up"] { color: #15803d; }
+        .fc-driver-whatif td[data-change="down"] { color: #b91c1c; }
+        .dark .fc-driver-whatif td[data-change="up"] { color: #4ade80; }
+        .dark .fc-driver-whatif td[data-change="down"] { color: #f87171; }
+        .fc-driver-button { padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 600; color: inherit; background: transparent; }
+        .fc-driver-button:hover:not(:disabled) { background: rgb(148 163 184 / .15); }
+        .fc-driver-button:disabled { opacity: .45; cursor: not-allowed; }
+        .fc-driver-button:focus-visible { outline: 2px solid #f59e0b; outline-offset: 1px; }
+        .dark .fc-driver-button { border-color: #475569; }
+        .fc-driver-bulk select, .fc-driver-bulk input { padding: 2px 6px; border: 1px solid #cbd5e1; border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+        .fc-driver-bulk input { width: 4.5rem; text-align: right; }
+        .dark .fc-driver-bulk select, .dark .fc-driver-bulk input { border-color: #475569; }
+        .dark .fc-driver-bulk option { background: #0f172a; }
+        .fc-drivers p { color: var(--source-muted); font-size: 12px; line-height: 1.6; margin: 0 0 4px; }
+        .fc-drivers-table { overflow: auto; border: 1px solid var(--source-line); border-radius: 6px; margin: 8px 0; background: var(--source-bg); }
+        .fc-drivers-table table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+        .fc-drivers-table th, .fc-drivers-table td { padding: 6px 10px; text-align: left; white-space: nowrap; }
+        .fc-drivers-table thead th { border-bottom: 1px solid var(--source-line); color: var(--source-muted); font-size: 11px; font-weight: 600; }
+        .fc-drivers-table tbody tr + tr > * { border-top: 1px solid var(--source-line); }
+        .fc-drivers-table tr[data-used="false"] td { color: var(--source-muted); }
+        .fc-drivers-table select { max-width: 100%; padding: 4px 8px; border: 1px solid var(--source-line); border-radius: 6px; background: var(--source-soft); color: var(--source-text); font-size: 12px; }
+        .fc-driver-use { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+        .fc-driver-use input { accent-color: #f59e0b; }
+        .fc-driver-use input:disabled + span { opacity: .5; }
+        .fc-driver-use span { font-weight: 600; color: var(--source-text); }
+        .fc-driver-plan { font-style: normal; font-size: 11px; color: var(--source-muted); }
         .fc-unusual-everything { display: flex; justify-content: flex-end; margin-top: 8px; }
         /* On a phone each value takes two lines: the date and the decision, then the two figures with their names. */
         @media (max-width: 520px) {
@@ -2198,6 +2236,10 @@
         }
         /* Touch layouts keep actions fixed while only the workspace scrolls. */
         @media (max-width: 1100px), (pointer: coarse) {
+            .fc-driver-input, .fc-driver-bulk :is(select, input) { font-size: 16px; min-height: 44px; }
+            .fc-driver-button { min-height: 44px; }
+            .fc-driver-whatif td .fc-row-check { width: 20px; height: 20px; }
+            .fc-driver-whatif td:has(> .fc-row-check) { min-width: 44px; height: 44px; }
             .fc-source-dialog .fc-source-body :is(input:not([type="checkbox"]):not([type="file"]), select) { font-size: 16px; min-height: 44px; }
             .fc-source-dialog .fc-source-body.scroller :is(.fc-source-format-row select, .fc-source-mapping select, .fc-preview-filters select) { height: 36px; min-height: 36px; padding: 6px 9px; font-size: 14px; line-height: 20px; }
             .fc-source-dialog .fc-source-body.scroller .fc-preview-search input { height: 34px; min-height: 34px; padding: 6px 9px; font-size: 14px; line-height: 20px; }
@@ -2413,6 +2455,7 @@
                     source_data: "Source Data",
                     upload_label: "Upload Data",
                     uploaded_mapped: "Uploaded & Mapped",
+                    drivers_used: "Drivers",
                     action_required: "Action Required",
                     reupload_file: "Re-upload File",
                     edit_mapping: "Edit Mapping",
@@ -2423,6 +2466,7 @@
                     model_advanced_auto: "Advanced Automatic",
                     model_arima: "AutoARIMA",
                     model_mlp: "MLP",
+                    model_lightgbm: "LightGBM",
                     model_lstm: "LSTM",
                     model_nhits: "NHITS",
                     model_nbeats: "N-BEATS",
@@ -2440,6 +2484,7 @@
                     model_group_basic: "Basic",
                     model_group_advanced: "Advanced Statistical",
                     model_group_neural: "Deep & Machine Learning",
+                    model_group_neural_note: "LightGBM learns from all products of a run together, so it only joins large runs, for example 100 products with three years of monthly history. In smaller runs it is skipped.",
                     model_group_complex_multi_seasonal: "Complex Multi-Seasonal",
                     model_group_slow_mover: "Slow Movers",
                     model_group_slow_mover_note: "For products with many periods without a sale. Those products are forecast by these models only; all other products by the other models.",
@@ -2650,6 +2695,7 @@
                     models_unavailable: "Unavailable",
                     models_checking: "Checking availability…",
                     models_opt_in: "Slower, so off by default",
+                    models_opt_in_no_gain: "Off by default: no closer than the other models in our tests",
                     models_empty: "No models in your dropdown. Add models in Settings.",
                     models_all_listed: "All listed models",
                     models_running: "Model preferences can be changed when the current forecast finishes.",
@@ -2665,11 +2711,61 @@
                     about_text_1: "Founded in 2025, Operartis is a specialized consulting and technology firm dedicated to helping enterprises streamline, optimize, and transform their operations. This machine-learning forecaster is a testament to our commitment to making advanced analytics accessible.",
                     about_text_2: "We specialize in Advanced Planning and Scheduling (APS) systems, bridging the gap between raw ERP data and actionable strategic insights."
                 },
+                drivers: {
+                    tab: "Drivers",
+                    model_regression: "Regression",
+                    model_suffix: "drivers",
+                    used_joint: "The forecast of this ID uses the drivers. Model: {model}.",
+                    used_cleansed: "The forecast of this ID uses the drivers: {model} learned from a history with the driver effects taken out, and the planned effects were added back.",
+                    used_learned: "The forecast of this ID uses the drivers as LightGBM learned them from all IDs together. The effects below are estimated from this ID alone; the what-if uses them as an approximation.",
+                    not_used: "For this ID, {model} without drivers was closer in validation, so the plan does not change its forecast. The effects below are estimated from the history, for information.",
+                    effects: "Effect of each driver",
+                    driver: "Driver",
+                    type: "Type",
+                    type_event: "Event",
+                    type_level: "Level",
+                    effect: "Effect on demand",
+                    range: "Likely range",
+                    evidence: "In the history",
+                    evidence_clear: "Clear",
+                    evidence_unclear: "Could be chance",
+                    plan: "Plan",
+                    plan_file: "In the file",
+                    plan_none_event: "None: no event assumed",
+                    plan_none_level: "None: last level kept",
+                    effect_units_event: "{value} units in a period with the event",
+                    effect_units_level: "{value} units for each +1",
+                    effect_percent_event: "{value} % in a period with the event",
+                    effect_percent_level: "{value} % for each +1",
+                    effect_elasticity: "{value} % for each +1 %",
+                    status_constant: "Never changed in the history, so no effect can be estimated",
+                    status_too_few_changes: "Changed too rarely in the history to estimate an effect",
+                    status_follows_season: "Moves with the season, so its effect cannot be told apart",
+                    status_follows_other_driver: "Moves with another driver, so its effect cannot be told apart",
+                    parts: "What the forecast is made of",
+                    parts_note: "Before rounding and bias correction. A driver's part is what it adds compared with no event or with the last level of the history.",
+                    baseline: "Without drivers",
+                    forecast: "Forecast",
+                    whatif: "What-if",
+                    whatif_note: "Change the plan to see the forecast move. Nothing is saved and no new run is needed.",
+                    whatif_unavailable: "A what-if needs a forecast that uses the drivers and at least one driver with an estimated effect.",
+                    plan_forecast: "Forecast (plan)",
+                    scenario_forecast: "Forecast (what-if)",
+                    change: "Change",
+                    total: "Total",
+                    reset: "Reset to plan",
+                    download: "Download what-if",
+                    bulk_label: "Change",
+                    bulk_by: "by",
+                    bulk_apply: "Apply to all periods",
+                },
                 mapping: {
                     template_format: "Template format",
                     invalid_vertical_mapping: "Select distinct item ID, date and quantity columns. Use valid dates and numeric quantities, one row per item and date, and the same complete, regular date range for every item (at least two periods).",
                     vertical_format: "Vertical · dates in rows",
                     horizontal_format: "Horizontal · dates in columns",
+                    drivers_format: "Vertical with drivers · promotion and price",
+                    template_drivers_note: "Rows without a quantity are the plan: the promotions and prices of the months to forecast.",
                     date_col: "Date Column",
                     quantity_col: "Quantity Column",
                     source_title: "Choose your forecast data",
@@ -2830,6 +2926,7 @@
                     source_data: "Dữ liệu nguồn",
                     upload_label: "Tải lên dữ liệu",
                     uploaded_mapped: "Đã tải lên & Chọn dữ liệu",
+                    drivers_used: "Nhân tố tác động",
                     action_required: "Cần hành động",
                     reupload_file: "Tải lại tệp",
                     edit_mapping: "Chỉnh sửa dữ liệu",
@@ -2840,6 +2937,7 @@
                     model_advanced_auto: "Tự động nâng cao",
                     model_arima: "AutoARIMA",
                     model_mlp: "MLP",
+                    model_lightgbm: "LightGBM",
                     model_lstm: "LSTM",
                     model_nhits: "NHITS",
                     model_nbeats: "N-BEATS",
@@ -2857,6 +2955,7 @@
                     model_group_basic: "Cơ bản",
                     model_group_advanced: "Thống kê nâng cao",
                     model_group_neural: "Học máy & Học sâu",
+                    model_group_neural_note: "LightGBM học từ tất cả sản phẩm của một lần chạy cùng lúc, nên chỉ tham gia ở những lần chạy lớn, ví dụ 100 sản phẩm với ba năm dữ liệu theo tháng. Ở những lần chạy nhỏ hơn, mô hình này được bỏ qua.",
                     model_group_complex_multi_seasonal: "Đa mùa phức tạp",
                     model_group_slow_mover: "Hàng bán chậm",
                     model_group_slow_mover_note: "Dành cho sản phẩm có nhiều kỳ không bán được. Những sản phẩm đó chỉ được dự báo bằng các mô hình này; các sản phẩm khác bằng những mô hình còn lại.",
@@ -3067,6 +3166,7 @@
                     models_unavailable: "Chưa khả dụng",
                     models_checking: "Đang kiểm tra…",
                     models_opt_in: "Chậm hơn nên mặc định tắt",
+                    models_opt_in_no_gain: "Mặc định tắt: trong thử nghiệm của chúng tôi không sát hơn các mô hình khác",
                     models_empty: "Danh sách chưa có mô hình. Thêm mô hình trong Cài đặt.",
                     models_all_listed: "Tất cả mô hình trong danh sách",
                     models_running: "Có thể thay đổi tùy chọn mô hình sau khi lần dự báo hiện tại hoàn tất.",
@@ -3082,11 +3182,61 @@
                     about_text_1: "OPERARTIS là một công ty tư vấn và công nghệ chuyên giúp các doanh nghiệp hợp lý hóa, tối ưu hóa quy trình vận hành của họ. Công cụ dự báo máy học này là minh chứng cho cam kết của chúng tôi trong việc làm cho các công cụ phân tích nâng cao trở nên dễ tiếp cận.",
                     about_text_2: "Chúng tôi chuyên về các hệ thống Lập kế hoạch và Lên lịch trình cao cấp (APS), thu hẹp khoảng cách giữa dữ liệu ERP thô và thông tin chiến lược có thể được biến đổi thành hành động hỗ trợ đưa ra quyết định."
                 },
+                drivers: {
+                    tab: "Nhân tố tác động",
+                    model_regression: "Hồi quy",
+                    model_suffix: "nhân tố",
+                    used_joint: "Dự báo của ID này có dùng các nhân tố tác động. Mô hình: {model}.",
+                    used_cleansed: "Dự báo của ID này có dùng các nhân tố tác động: {model} học từ lịch sử đã loại bỏ tác động của các nhân tố, sau đó cộng lại tác động theo kế hoạch.",
+                    used_learned: "Dự báo của ID này dùng các nhân tố tác động theo cách LightGBM học từ tất cả ID cùng lúc. Các tác động bên dưới được ước lượng riêng từ ID này; kịch bản giả định dùng chúng như một giá trị gần đúng.",
+                    not_used: "Với ID này, {model} không dùng nhân tố tác động cho kết quả sát hơn khi kiểm định, nên kế hoạch không làm thay đổi dự báo. Các tác động bên dưới được ước lượng từ lịch sử, chỉ để tham khảo.",
+                    effects: "Tác động của từng nhân tố",
+                    driver: "Nhân tố",
+                    type: "Loại",
+                    type_event: "Sự kiện",
+                    type_level: "Mức",
+                    effect: "Tác động lên nhu cầu",
+                    range: "Khoảng khả dĩ",
+                    evidence: "Trong lịch sử",
+                    evidence_clear: "Rõ ràng",
+                    evidence_unclear: "Có thể do ngẫu nhiên",
+                    plan: "Kế hoạch",
+                    plan_file: "Có trong tệp",
+                    plan_none_event: "Không có: giả định không có sự kiện",
+                    plan_none_level: "Không có: giữ mức gần nhất",
+                    effect_units_event: "{value} đơn vị trong kỳ có sự kiện",
+                    effect_units_level: "{value} đơn vị cho mỗi +1",
+                    effect_percent_event: "{value} % trong kỳ có sự kiện",
+                    effect_percent_level: "{value} % cho mỗi +1",
+                    effect_elasticity: "{value} % cho mỗi +1 %",
+                    status_constant: "Không thay đổi trong lịch sử nên không ước lượng được tác động",
+                    status_too_few_changes: "Thay đổi quá ít trong lịch sử để ước lượng tác động",
+                    status_follows_season: "Biến động cùng mùa vụ nên không tách riêng được tác động",
+                    status_follows_other_driver: "Biến động cùng một nhân tố khác nên không tách riêng được tác động",
+                    parts: "Các thành phần của dự báo",
+                    parts_note: "Trước khi làm tròn và hiệu chỉnh độ lệch. Phần của một nhân tố là lượng nó cộng thêm so với khi không có sự kiện hoặc so với mức cuối cùng trong lịch sử.",
+                    baseline: "Không có nhân tố",
+                    forecast: "Dự báo",
+                    whatif: "Kịch bản giả định",
+                    whatif_note: "Thay đổi kế hoạch để xem dự báo thay đổi theo. Không có gì được lưu và không cần chạy lại.",
+                    whatif_unavailable: "Kịch bản giả định cần một dự báo có dùng nhân tố tác động và ít nhất một nhân tố có tác động được ước lượng.",
+                    plan_forecast: "Dự báo (kế hoạch)",
+                    scenario_forecast: "Dự báo (kịch bản)",
+                    change: "Thay đổi",
+                    total: "Tổng",
+                    reset: "Đặt lại theo kế hoạch",
+                    download: "Tải xuống kịch bản",
+                    bulk_label: "Thay đổi",
+                    bulk_by: "thêm",
+                    bulk_apply: "Áp dụng cho mọi kỳ",
+                },
                 mapping: {
                     template_format: "Định dạng mẫu",
                     invalid_vertical_mapping: "Chọn các cột mã hàng, ngày và số lượng riêng biệt. Dùng ngày hợp lệ và số lượng dạng số, mỗi mã hàng và ngày chỉ có một dòng, cùng phạm vi ngày đầy đủ và đều đặn cho mọi mã hàng (ít nhất hai kỳ).",
                     vertical_format: "Dọc · ngày theo dòng",
                     horizontal_format: "Ngang · ngày theo cột",
+                    drivers_format: "Dọc kèm nhân tố tác động · khuyến mãi và giá",
+                    template_drivers_note: "Các dòng không có số lượng là kế hoạch: khuyến mãi và giá của những tháng cần dự báo.",
                     date_col: "Cột ngày",
                     quantity_col: "Cột số lượng",
                     source_title: "Chọn dữ liệu dự báo",
@@ -3247,6 +3397,7 @@
                     source_data: "Quelldaten",
                     upload_label: "Daten hochladen",
                     uploaded_mapped: "Hochgeladen & zugeordnet",
+                    drivers_used: "Treiber",
                     action_required: "Aktion erforderlich",
                     reupload_file: "Datei erneut hochladen",
                     edit_mapping: "Zuordnung bearbeiten",
@@ -3257,6 +3408,7 @@
                     model_advanced_auto: "Erweiterte Automatik",
                     model_arima: "AutoARIMA",
                     model_mlp: "MLP",
+                    model_lightgbm: "LightGBM",
                     model_lstm: "LSTM",
                     model_nhits: "NHITS",
                     model_nbeats: "N-BEATS",
@@ -3274,6 +3426,7 @@
                     model_group_basic: "Basis",
                     model_group_advanced: "Erweiterte Statistik",
                     model_group_neural: "Deep & Machine Learning",
+                    model_group_neural_note: "LightGBM lernt aus allen Produkten eines Laufs gemeinsam und nimmt daher nur an großen Läufen teil, zum Beispiel 100 Produkte mit drei Jahren Monatsdaten. In kleineren Läufen wird es übersprungen.",
                     model_group_complex_multi_seasonal: "Komplex mehrfach-saisonal",
                     model_group_slow_mover: "Langsamdreher",
                     model_group_slow_mover_note: "Für Produkte mit vielen Perioden ohne Verkauf. Diese Produkte werden nur mit diesen Modellen prognostiziert, alle anderen mit den übrigen Modellen.",
@@ -3484,6 +3637,7 @@
                     models_unavailable: "Nicht verfügbar",
                     models_checking: "Verfügbarkeit wird geprüft…",
                     models_opt_in: "Langsamer, daher standardmäßig aus",
+                    models_opt_in_no_gain: "Standardmäßig aus: in unseren Tests nicht näher als die anderen Modelle",
                     models_empty: "Keine Modelle im Dropdown. Fügen Sie Modelle in den Einstellungen hinzu.",
                     models_all_listed: "Alle aufgelisteten Modelle",
                     models_running: "Modelleinstellungen können nach Abschluss der aktuellen Prognose geändert werden.",
@@ -3499,11 +3653,61 @@
                     about_text_1: "Operartis ist ein spezialisiertes Beratungs- und Technologieunternehmen, das Unternehmen dabei unterstützt, ihre Abläufe zu straffen, zu optimieren und zu transformieren. Dieser Machine-Learning-Prognoser ist ein Beleg für unser Engagement, fortgeschrittene Analytik zugänglich zu machen.",
                     about_text_2: "Wir sind auf Advanced Planning and Scheduling (APS)-Systeme spezialisiert und schlagen die Brücke zwischen rohen ERP-Daten und umsetzbaren strategischen Erkenntnissen."
                 },
+                drivers: {
+                    tab: "Treiber",
+                    model_regression: "Regression",
+                    model_suffix: "Treiber",
+                    used_joint: "Die Prognose dieser ID nutzt die Treiber. Modell: {model}.",
+                    used_cleansed: "Die Prognose dieser ID nutzt die Treiber: {model} lernte aus einer Historie ohne die Treiberwirkungen, die geplanten Wirkungen wurden wieder addiert.",
+                    used_learned: "Die Prognose dieser ID nutzt die Treiber so, wie LightGBM sie aus allen IDs gemeinsam gelernt hat. Die Wirkungen unten sind nur aus dieser ID geschätzt; das Was-wäre-wenn nutzt sie als Näherung.",
+                    not_used: "Für diese ID war {model} ohne Treiber in der Validierung näher, daher ändert der Plan ihre Prognose nicht. Die Wirkungen unten sind aus der Historie geschätzt, zur Information.",
+                    effects: "Wirkung der einzelnen Treiber",
+                    driver: "Treiber",
+                    type: "Typ",
+                    type_event: "Ereignis",
+                    type_level: "Niveau",
+                    effect: "Wirkung auf die Nachfrage",
+                    range: "Wahrscheinlicher Bereich",
+                    evidence: "In der Historie",
+                    evidence_clear: "Deutlich",
+                    evidence_unclear: "Könnte Zufall sein",
+                    plan: "Plan",
+                    plan_file: "In der Datei",
+                    plan_none_event: "Keiner: kein Ereignis angenommen",
+                    plan_none_level: "Keiner: letztes Niveau bleibt",
+                    effect_units_event: "{value} Einheiten in einer Periode mit dem Ereignis",
+                    effect_units_level: "{value} Einheiten je +1",
+                    effect_percent_event: "{value} % in einer Periode mit dem Ereignis",
+                    effect_percent_level: "{value} % je +1",
+                    effect_elasticity: "{value} % je +1 %",
+                    status_constant: "Hat sich in der Historie nie geändert, daher ist keine Wirkung schätzbar",
+                    status_too_few_changes: "Hat sich in der Historie zu selten geändert, um eine Wirkung zu schätzen",
+                    status_follows_season: "Bewegt sich mit der Saison, daher lässt sich die Wirkung nicht trennen",
+                    status_follows_other_driver: "Bewegt sich mit einem anderen Treiber, daher lässt sich die Wirkung nicht trennen",
+                    parts: "Woraus die Prognose besteht",
+                    parts_note: "Vor Rundung und Bias-Korrektur. Der Anteil eines Treibers ist das, was er gegenüber keinem Ereignis oder dem letzten Niveau der Historie hinzufügt.",
+                    baseline: "Ohne Treiber",
+                    forecast: "Prognose",
+                    whatif: "Was-wäre-wenn",
+                    whatif_note: "Ändern Sie den Plan, um zu sehen, wie sich die Prognose bewegt. Nichts wird gespeichert, und es ist kein neuer Lauf nötig.",
+                    whatif_unavailable: "Ein Was-wäre-wenn braucht eine Prognose, die die Treiber nutzt, und mindestens einen Treiber mit geschätzter Wirkung.",
+                    plan_forecast: "Prognose (Plan)",
+                    scenario_forecast: "Prognose (Was-wäre-wenn)",
+                    change: "Änderung",
+                    total: "Summe",
+                    reset: "Auf Plan zurücksetzen",
+                    download: "Was-wäre-wenn herunterladen",
+                    bulk_label: "Ändern",
+                    bulk_by: "um",
+                    bulk_apply: "Auf alle Perioden anwenden",
+                },
                 mapping: {
                     template_format: "Vorlagenformat",
                     invalid_vertical_mapping: "Wählen Sie unterschiedliche Spalten für Artikel-ID, Datum und Menge. Verwenden Sie gültige Datumswerte und numerische Mengen, eine Zeile pro Artikel und Datum sowie denselben vollständigen, regelmäßigen Zeitraum für alle Artikel (mindestens zwei Perioden).",
                     vertical_format: "Vertikal · Datum in Zeilen",
                     horizontal_format: "Horizontal · Datum in Spalten",
+                    drivers_format: "Vertikal mit Treibern · Aktion und Preis",
+                    template_drivers_note: "Die Zeilen ohne Menge sind der Plan: Aktionen und Preise der zu prognostizierenden Monate.",
                     date_col: "Datumsspalte",
                     quantity_col: "Mengenspalte",
                     source_title: "Prognosedaten auswählen",
@@ -3727,6 +3931,9 @@
             { value: 'croston', labelKey: 'sidebar.model_croston', group: 'slow_mover', advanced: false },
             { value: 'sba', labelKey: 'sidebar.model_sba', group: 'slow_mover', advanced: false },
             { value: 'tsb', labelKey: 'sidebar.model_tsb', group: 'slow_mover', advanced: false },
+            // One model for all products of a run. The backend leaves it out of runs with too little history.
+            // optIn: in the contest it forecast no closer than the other models (15 held-out sets, 2026-12-12).
+            { value: 'lightgbm', labelKey: 'sidebar.model_lightgbm', group: 'neural', advanced: true, optIn: true, optInNoteKey: 'settings.models_opt_in_no_gain' },
             { value: 'mlp', labelKey: 'sidebar.model_mlp', group: 'neural', advanced: true, disabled: true },
             { value: 'lstm', labelKey: 'sidebar.model_lstm', group: 'neural', advanced: true, disabled: true },
             { value: 'nhits', labelKey: 'sidebar.model_nhits', group: 'neural', advanced: true, disabled: true },
@@ -3742,7 +3949,7 @@
             { id: 'advanced', labelKey: 'sidebar.model_group_advanced', Icon: StatisticsIcon },
             { id: 'slow_mover', labelKey: 'sidebar.model_group_slow_mover', noteKey: 'sidebar.model_group_slow_mover_note', Icon: SparseBarsIcon },
             { id: 'complex_multi_seasonal', labelKey: 'sidebar.model_group_complex_multi_seasonal', Icon: SeasonalWavesIcon },
-            { id: 'neural', labelKey: 'sidebar.model_group_neural', Icon: NeuralNetworkIcon },
+            { id: 'neural', labelKey: 'sidebar.model_group_neural', noteKey: 'sidebar.model_group_neural_note', Icon: NeuralNetworkIcon },
         ];
         const VALIDATION_METHOD_OPTIONS = [
             { value: 'simple', labelKey: 'sidebar.val_simple' },
@@ -3819,8 +4026,15 @@
             SELECTABLE_FORECAST_MODELS.map((option) => [option.value, option.labelKey])
         );
         const formatForecastModelLabel = (code, t) => {
-            const labelKey = FORECAST_MODEL_LABEL_KEYS[String(code || '').toLowerCase()];
-            return labelKey ? t(labelKey) : String(code || '');
+            const key = String(code || '').toLowerCase();
+            const labelKey = FORECAST_MODEL_LABEL_KEYS[key];
+            if (labelKey) return t(labelKey);
+            // The models that only run when a file names drivers: regression_drivers, arima_drivers, prophet_drivers.
+            if (key.endsWith('_drivers')) {
+                const base = key.slice(0, -'_drivers'.length);
+                return `${base === 'regression' ? t('drivers.model_regression') : formatForecastModelLabel(base, t)} + ${t('drivers.model_suffix')}`;
+            }
+            return String(code || '');
         };
         const formatForecastModelList = (models, fallbackCode, t) => {
             const codes = (models?.length ? models : [fallbackCode]).filter(Boolean);
@@ -3856,8 +4070,8 @@
                 ? optedIn.includes(code)
                 : !saved || saved.includes(code) || !known.includes(code)));
         };
-        const HEAVY_SELECTABLE_MODELS = new Set(['arima', 'autoces', 'autotheta', 'autotbats', 'automfles', 'mlp']);
-        const HEAVY_MODEL_TYPES = new Set(['advanced_auto', 'arima', 'autoces', 'autotheta', 'autotbats', 'automfles', 'mlp']);
+        const HEAVY_SELECTABLE_MODELS = new Set(['arima', 'autoces', 'autotheta', 'autotbats', 'automfles', 'lightgbm', 'mlp']);
+        const HEAVY_MODEL_TYPES = new Set(['advanced_auto', 'arima', 'autoces', 'autotheta', 'autotbats', 'automfles', 'lightgbm', 'mlp']);
 
         const orderedSelectedModels = (selected) => (
             SELECTABLE_MODEL_ORDER.filter((code) => (selected || []).includes(code))
@@ -3945,6 +4159,7 @@
                 tes: profile.seasonal_period > 1 ? 2 * profile.seasonal_period : 4,
                 prophet: profile.prophet_min_points,
                 arima: 16, autoces: 8, autotheta: 8, autotbats: 16, automfles: 8,
+                lightgbm: profile.mlp_lag_window + 8,
                 croston: 4, sba: 4, tsb: 4,
             };
             const eligibleFloors = (models || []).map(model => floors[model])
@@ -5015,6 +5230,191 @@
             );
         });
 
+        // Drivers in a result. A what-if is worked out from the saved result alone (see driver_report in
+        // the backend): on the units scale a forecast moves by coefficient x (value - planned value), on
+        // the percent scale by the factor exp(coefficient x (v - planned v)), with v the logarithm of
+        // the value where the driver is logged.
+        const driverScenarioColumns = (drivers) => (drivers?.used ? drivers.columns || [] : [])
+            .filter(column => column.status === 'estimated' && Number.isFinite(column.coefficient) && Array.isArray(column.future));
+        const driverScenarioValue = (column, index, edits) => {
+            const planned = column.future[index];
+            const raw = edits?.[column.name]?.[index];
+            if (raw == null || raw === '') return { planned, value: planned, edited: false, valid: true };
+            const value = Number(raw);
+            const valid = Number.isFinite(value) && (!column.logged || value > 0) && (column.type !== 'event' || value === 0 || value === 1);
+            return { planned, value: valid ? value : planned, edited: valid && value !== planned, valid };
+        };
+        const driverScenarioForecast = (drivers, forecasts, edits, valueDomain) => {
+            const columns = driverScenarioColumns(drivers);
+            const whole = forecasts.every(point => Number.isInteger(point.future_forecast));
+            return forecasts.map((point, index) => {
+                let shift = 0;
+                for (const column of columns) {
+                    const { planned, value, edited } = driverScenarioValue(column, index, edits);
+                    if (!edited || planned == null || (column.logged && !(planned > 0))) continue;
+                    shift += column.coefficient * (column.logged ? Math.log(value) - Math.log(planned) : value - planned);
+                }
+                // The effects act on the forecast before bias correction and rounding: that figure is the
+                // baseline plus the parts of the drivers. The shift it gets is then added to the final forecast.
+                const part = drivers.contributions?.[index], base = drivers.baseline?.[index];
+                const raw = part && Number.isFinite(base)
+                    ? Object.keys(part).reduce((sum, name) => name === 'date' ? sum : sum + (Number(part[name]) || 0), base) : point.future_forecast;
+                let scenario = point.future_forecast + (drivers.scale === 'percent' ? raw * (Math.exp(shift) - 1) : shift);
+                if (valueDomain !== 'signed') scenario = Math.max(0, scenario);
+                if (whole) scenario = Math.round(scenario);
+                return { date: point.date, planned: point.future_forecast, scenario, change: scenario - point.future_forecast };
+            });
+        };
+        const driverSigned = (value, locale, digits = 1, least = 0) => {
+            const text = fmtNumber(value, least, digits, locale);
+            // A figure that rounds to nothing carries no sign.
+            return /[1-9]/.test(text) ? (value > 0 ? '+' : '') + text : text.replace(/^[-−]/, '');
+        };
+        const driverEffectText = (column, t) => {
+            if (column.status !== 'estimated' || column.effect == null) return t(`drivers.status_${column.status}`);
+            const elastic = column.effect_unit === 'elasticity';
+            const key = elastic ? 'effect_elasticity' : `effect_${column.effect_unit === 'percent' ? 'percent' : 'units'}_${column.type === 'event' ? 'event' : 'level'}`;
+            return t(`drivers.${key}`).replace('{value}', driverSigned(column.effect, t.numberLocale, elastic ? 2 : 1));
+        };
+        const driverRangeText = (column, t) => column.status !== 'estimated' || column.effect_low == null || column.effect_high == null ? '—'
+            : `${driverSigned(column.effect_low, t.numberLocale, column.effect_unit === 'elasticity' ? 2 : 1)} – ${driverSigned(column.effect_high, t.numberLocale, column.effect_unit === 'elasticity' ? 2 : 1)}`;
+        const driverScenarioCsv = (columns, rows, edits, labels) => {
+            const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+            // A header that came from the file must not be read as a formula by a spreadsheet.
+            const text = value => /^[=+@-]/.test(String(value)) ? "'" + value : value;
+            const lines = rows.map((row, index) => [row.date, ...columns.map(column => driverScenarioValue(column, index, edits).value), row.planned, row.scenario, row.change]);
+            return [[labels.period, ...columns.map(column => column.name), labels.plan, labels.scenario, labels.change].map(text), ...lines]
+                .map(line => line.map(quote).join(',')).join('\r\n');
+        };
+
+        const DriversPanel = ({ data, t, saved }) => {
+            const drivers = data.drivers;
+            const locale = t.numberLocale;
+            const forecasts = useMemo(() => (data.forecast_data || []).filter(point => point.date && point.future_forecast != null), [data.forecast_data]);
+            const columns = useMemo(() => driverScenarioColumns(drivers), [drivers]);
+            const levels = columns.filter(column => column.type !== 'event');
+            const [edits, setEdits] = useState(() => saved?.current.get(data) || {});
+            const [bulk, setBulk] = useState({ name: '', percent: '' });
+            const change = next => { setEdits(next); saved?.current.set(data, next); };
+            const edit = (name, index, value) => change({ ...edits, [name]: { ...edits[name], [index]: value } });
+            const rows = useMemo(() => driverScenarioForecast(drivers, forecasts, edits, data.value_domain), [drivers, forecasts, edits, data.value_domain]);
+            const edited = columns.some(column => forecasts.some((_, index) => driverScenarioValue(column, index, edits).edited));
+            const total = rows.reduce((sum, row) => ({ planned: sum.planned + row.planned, scenario: sum.scenario + row.scenario }), { planned: 0, scenario: 0 });
+            const bulkName = levels.some(column => column.name === bulk.name) ? bulk.name : levels[0]?.name || '';
+            const applyBulk = () => {
+                const column = levels.find(item => item.name === bulkName), percent = Number(bulk.percent);
+                if (!column || bulk.percent === '' || !Number.isFinite(percent)) return;
+                change({ ...edits, [column.name]: Object.fromEntries(forecasts.map((_, index) => [index, column.future[index] == null ? '' : String(Number((column.future[index] * (1 + percent / 100)).toFixed(4)))])) });
+            };
+            const download = () => window.OperartisSecurity.downloadBlob(
+                new Blob(['﻿', driverScenarioCsv(columns, rows, edits, { period: t('charts.period'), plan: t('drivers.plan_forecast'), scenario: t('drivers.scenario_forecast'), change: t('drivers.change') })], { type: 'text/csv' }),
+                `${String(data.sku).replace(/[^\w.-]+/g, '_')}-what-if.csv`);
+            const model = formatForecastModelLabel(data.best_ts_model, t);
+            const notice = !drivers.used ? 'not_used' : drivers.method === 'learned' ? 'used_learned' : drivers.method === 'cleansed_history' ? 'used_cleansed' : 'used_joint';
+            const partNames = Object.keys(drivers.contributions?.[0] || {}).filter(name => name !== 'date');
+            const box = "shrink-0 min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 p-3 text-[13px] leading-5 text-slate-600 dark:text-slate-300";
+            const head = "bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-3 py-2 font-semibold";
+            const table = "fc-forecast-values-table w-full border-separate border-spacing-0 text-right tabular-nums";
+            const scroll = "fc-forecast-values-scroll min-w-0 scroller rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500";
+            return <div className="flex flex-col gap-4 pb-1 pr-1">
+                <section className={box} aria-label={t('drivers.effects')}>
+                    <p className={`mb-2 ${drivers.used ? '' : 'text-amber-700 dark:text-amber-400'}`} data-driver-notice={notice}>{t(`drivers.${notice}`).replace('{model}', model)}</p>
+                    <h3 className="mb-2 font-semibold">{t('drivers.effects')}</h3>
+                    <div className={scroll} tabIndex={0} role="region" aria-label={t('drivers.effects')}>
+                        <table className={`${table} fc-driver-effects`} aria-label={t('drivers.effects')}>
+                            <thead><tr>
+                                <th scope="col" className={`${head} text-left`}>{t('drivers.driver')}</th>
+                                <th scope="col" className={`${head} text-left`}>{t('drivers.type')}</th>
+                                <th scope="col" className={`${head} text-left`}>{t('drivers.effect')}</th>
+                                <th scope="col" className={head}>{t('drivers.range')}</th>
+                                <th scope="col" className={`${head} text-left`}>{t('drivers.evidence')}</th>
+                                <th scope="col" className={`${head} text-left`}>{t('drivers.plan')}</th>
+                            </tr></thead>
+                            <tbody>{drivers.columns.map(column => <tr key={column.name}>
+                                <th scope="row" className="px-3 py-2 text-left font-semibold">{column.name}</th>
+                                <td className="px-3 py-2 text-left">{t(`drivers.type_${column.type === 'event' ? 'event' : 'level'}`)}</td>
+                                <td className="px-3 py-2 text-left">{driverEffectText(column, t)}</td>
+                                <td className="px-3 py-2">{driverRangeText(column, t)}</td>
+                                <td className="px-3 py-2 text-left">{column.distinct_from_zero == null || column.status !== 'estimated' ? '—' : t(column.distinct_from_zero ? 'drivers.evidence_clear' : 'drivers.evidence_unclear')}</td>
+                                <td className="px-3 py-2 text-left">{t(column.planned ? 'drivers.plan_file' : column.type === 'event' ? 'drivers.plan_none_event' : 'drivers.plan_none_level')}</td>
+                            </tr>)}</tbody>
+                        </table>
+                    </div>
+                </section>
+                {drivers.used && partNames.length > 0 && <section className={box} aria-label={t('drivers.parts')}>
+                    <h3 className="font-semibold">{t('drivers.parts')}</h3>
+                    <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">{t('drivers.parts_note')}</p>
+                    <div className={scroll} tabIndex={0} role="region" aria-label={t('drivers.parts')}>
+                        <table className={table} aria-label={t('drivers.parts')}>
+                            <thead><tr>
+                                <th scope="col" className={`${head} text-left`}>{t('charts.period')}</th>
+                                <th scope="col" className={head}>{t('drivers.baseline')}</th>
+                                {partNames.map(name => <th key={name} scope="col" className={head}>{name}</th>)}
+                                <th scope="col" className={head}>{t('drivers.forecast')}</th>
+                            </tr></thead>
+                            <tbody>{drivers.contributions.map((part, index) => <tr key={part.date}>
+                                <th scope="row" className="px-3 py-2 text-left font-normal">{formatForecastDate(String(part.date).replace(/T00:00:00$/, ''), locale)}</th>
+                                <td className="px-3 py-2">{fmtNumber(drivers.baseline?.[index], 1, 1, locale)}</td>
+                                {partNames.map(name => <td key={name} className="px-3 py-2">{Math.abs(part[name]) < 0.05 ? '—' : driverSigned(part[name], locale, 1, 1)}</td>)}
+                                <td className="px-3 py-2 font-semibold">{fmtNumber((drivers.baseline?.[index] || 0) + partNames.reduce((sum, name) => sum + (part[name] || 0), 0), 1, 1, locale)}</td>
+                            </tr>)}</tbody>
+                        </table>
+                    </div>
+                </section>}
+                <section className={`${box} fc-driver-whatif`} aria-label={t('drivers.whatif')}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="font-semibold">{t('drivers.whatif')}</h3>
+                        {columns.length > 0 && <div className="flex flex-wrap items-center gap-2">
+                            <button type="button" className="fc-driver-button" disabled={!edited} onClick={() => change({})}>{t('drivers.reset')}</button>
+                            <button type="button" className="fc-driver-button" onClick={download}>{t('drivers.download')}</button>
+                        </div>}
+                    </div>
+                    {!columns.length ? <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('drivers.whatif_unavailable')}</p> : <>
+                        <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">{t('drivers.whatif_note')}</p>
+                        {levels.length > 0 && <div className="fc-driver-bulk mb-2 flex flex-wrap items-center gap-2 text-xs">
+                            <span>{t('drivers.bulk_label')}</span>
+                            <select aria-label={t('drivers.driver')} value={bulkName} onChange={event => setBulk({ ...bulk, name: event.target.value })}>{levels.map(column => <option key={column.name} value={column.name}>{column.name}</option>)}</select>
+                            <span>{t('drivers.bulk_by')}</span>
+                            <input type="number" step="any" inputMode="decimal" aria-label="%" value={bulk.percent} onChange={event => setBulk({ ...bulk, percent: event.target.value })} /><span>%</span>
+                            <button type="button" className="fc-driver-button" disabled={bulk.percent === '' || !Number.isFinite(Number(bulk.percent))} onClick={applyBulk}>{t('drivers.bulk_apply')}</button>
+                        </div>}
+                        <div className={scroll} tabIndex={0} role="region" aria-label={t('drivers.whatif')}>
+                            <table className={table} aria-label={t('drivers.whatif')}>
+                                <thead><tr>
+                                    <th scope="col" className={`${head} text-left`}>{t('charts.period')}</th>
+                                    {columns.map(column => <th key={column.name} scope="col" className={head}>{column.name}</th>)}
+                                    <th scope="col" className={head}>{t('drivers.plan_forecast')}</th>
+                                    <th scope="col" className={head}>{t('drivers.scenario_forecast')}</th>
+                                    <th scope="col" className={head}>{t('drivers.change')}</th>
+                                </tr></thead>
+                                <tbody>{rows.map((row, index) => <tr key={row.date}>
+                                    <th scope="row" className="px-3 py-2 text-left font-normal">{formatForecastDate(row.date, locale)}</th>
+                                    {columns.map(column => {
+                                        const cell = driverScenarioValue(column, index, edits);
+                                        const label = `${column.name} · ${formatForecastDate(row.date, locale)}`;
+                                        return <td key={column.name} className="px-3 py-1" data-edited={cell.edited}>{column.type === 'event'
+                                            ? <input type="checkbox" className="fc-row-check" aria-label={label} checked={cell.value === 1} onChange={event => edit(column.name, index, event.target.checked ? 1 : 0)} />
+                                            : <input type="number" step="any" inputMode="decimal" className="fc-driver-input" aria-label={label} aria-invalid={!cell.valid} data-edited={cell.edited}
+                                                value={edits[column.name]?.[index] ?? (cell.planned == null ? '' : String(cell.planned))} onChange={event => edit(column.name, index, event.target.value)} />}</td>;
+                                    })}
+                                    <td className="px-3 py-2">{fmtNumber(row.planned, 0, 1, locale)}</td>
+                                    <td className="px-3 py-2 font-semibold">{fmtNumber(row.scenario, 0, 1, locale)}</td>
+                                    <td className="px-3 py-2" data-change={row.change > 0 ? 'up' : row.change < 0 ? 'down' : 'none'}>{Math.abs(row.change) < 0.05 ? '—' : driverSigned(row.change, locale)}</td>
+                                </tr>)}</tbody>
+                                <tfoot><tr>
+                                    <th scope="row" className="px-3 py-2 text-left font-semibold border-t border-slate-200 dark:border-slate-700" colSpan={columns.length + 1}>{t('drivers.total')}</th>
+                                    <td className="px-3 py-2 border-t border-slate-200 dark:border-slate-700">{fmtNumber(total.planned, 0, 1, locale)}</td>
+                                    <td className="px-3 py-2 font-semibold border-t border-slate-200 dark:border-slate-700">{fmtNumber(total.scenario, 0, 1, locale)}</td>
+                                    <td className="px-3 py-2 border-t border-slate-200 dark:border-slate-700" data-change={total.scenario > total.planned ? 'up' : total.scenario < total.planned ? 'down' : 'none'}>{Math.abs(total.scenario - total.planned) < 0.05 ? '—'
+                                        : `${driverSigned(total.scenario - total.planned, locale)}${total.planned ? ` (${driverSigned((total.scenario / total.planned - 1) * 100, locale)} %)` : ''}`}</td>
+                                </tr></tfoot>
+                            </table>
+                        </div>
+                    </>}
+                </section>
+            </div>;
+        };
+
         const KPICards = memo(({ results, skuCount = 0, t }) => {
             const hasData = results && results.length > 0;
 
@@ -5382,7 +5782,7 @@
                                 </div>
                                 <div className="min-w-0">
                                     <span className="text-[9px] font-bold uppercase tracking-wide text-slate-400">{t('dashboard.table_best_model')}</span>
-                                    <p className="mt-0.5 text-xs font-semibold uppercase text-slate-600 dark:text-slate-300 truncate" title={r.fallback_reason || r.best_ts_model || ''}>{r.best_ts_model || '-'}</p>{r.fallback_reason && <span className="block text-[10px] font-semibold text-amber-700 dark:text-amber-400">{t('sidebar.model_substitution')}</span>}
+                                    <p className="mt-0.5 text-xs font-semibold uppercase text-slate-600 dark:text-slate-300 truncate" title={r.fallback_reason || r.best_ts_model || ''}>{String(r.best_ts_model || '').endsWith('_drivers') ? formatForecastModelLabel(r.best_ts_model, t) : r.best_ts_model || '-'}</p>{r.fallback_reason && <span className="block text-[10px] font-semibold text-amber-700 dark:text-amber-400">{t('sidebar.model_substitution')}</span>}
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-2">
@@ -5447,7 +5847,7 @@
                             <span className="block truncate" title={validationLabel}>{validationLabel}</span>
                         </td>
                         <td className="p-2 lg:p-3 w-24 lg:w-28 text-slate-600 dark:text-slate-300 uppercase text-center overflow-hidden">
-                            <span className="block truncate" title={r.fallback_reason || r.best_ts_model || ''}>{r.best_ts_model || '-'}</span>{r.fallback_reason && <span className="block text-[10px] font-semibold text-amber-700 dark:text-amber-400">{t('sidebar.model_substitution')}</span>}
+                            <span className="block truncate" title={r.fallback_reason || r.best_ts_model || ''}>{String(r.best_ts_model || '').endsWith('_drivers') ? formatForecastModelLabel(r.best_ts_model, t) : r.best_ts_model || '-'}</span>{r.fallback_reason && <span className="block text-[10px] font-semibold text-amber-700 dark:text-amber-400">{t('sidebar.model_substitution')}</span>}
                         </td>
                         <td className="p-2 lg:p-3 w-16 lg:w-20 text-right font-mono dark:text-slate-300 overflow-hidden">{formatMetric(evaluationMetricValue(r, 'mape'), 'mape')}</td>
                         <td className="p-2 lg:p-3 w-16 lg:w-20 text-right font-mono dark:text-slate-300 overflow-hidden">{formatMetric(evaluationMetricValue(r, 'wape'), 'wape')}</td>
@@ -6339,6 +6739,14 @@
         const FORECAST_TEMPLATE_FILES = {
             vertical: 'Template-Vertical-Format.xlsx',
             horizontal: 'Template-Horizontal-Format.xlsx',
+            drivers: 'Template-Vertical-Drivers.xlsx',
+        };
+        // The template with drivers is a vertical file whose driver columns are already chosen.
+        const forecastTemplateFormat = (template) => template === 'drivers' ? 'vertical' : template;
+        const forecastTemplateDrivers = (source) => {
+            const columns = forecastDriverCandidates(source).slice(0, MAX_FORECAST_DRIVERS)
+                .map(item => ({ header: item.header, type: item.binary ? 'event' : 'level' }));
+            return columns.length ? { columns, scale: 'units' } : undefined;
         };
 
         const forecastSerialDate = (value, date1904 = false) => {
@@ -6440,6 +6848,8 @@
             form.append('data_format', source.format || 'horizontal');
             if (source.preparation) form.append('preparation', JSON.stringify(source.preparation));
             if (source.versionId) form.append('dataset_version_id', source.versionId);
+            const drivers = forecastDriverConfig(source);
+            if (drivers) form.append('drivers', JSON.stringify(drivers));
             form.append('sku_col_idx', headers.indexOf(mapping.sku));
             if (source.format === 'vertical') {
                 form.append('date_col_idx', headers.indexOf(mapping.date));
@@ -6475,10 +6885,12 @@
                 const dateIndex = headers.indexOf(mapping.date);
                 const valueIndex = headers.indexOf(mapping.value);
                 if (dateIndex < 0 || valueIndex < 0 || new Set([skuIndex, dateIndex, valueIndex]).size !== 3) return [];
+                const drivers = forecastDriverConfig(source);
                 return rows.map(row => ({
                     unique_id: String(row[skuIndex] ?? ''),
                     ds: row[dateIndex],
                     quantity: row[valueIndex],
+                    ...(drivers ? { drivers: drivers.columns.map(item => row[item.column]) } : {}),
                 }));
             }
             const startIndex = headers.indexOf(mapping.start);
@@ -6494,11 +6906,55 @@
             });
         };
 
+        // Drivers: other numeric columns of a vertical file that move demand (a promotion, a price, an event).
+        // The source keeps them by header, like the column mapping; the backend takes column positions.
+        const MAX_FORECAST_DRIVERS = 8;
+        const blankForecastCell = value => value == null || String(value).trim() === '';
+        const forecastDriverCandidates = (source) => {
+            if (!source || source.format !== 'vertical') return [];
+            const mapped = new Set(Object.values(source.mapping || {}));
+            return (source.headers || []).map((header, column) => {
+                if (mapped.has(header) || blankForecastCell(header)) return null;
+                let filled = 0, binary = true;
+                for (const [index, row] of (source.rows || []).entries()) {
+                    const raw = source.rawRows?.[index]?.[column] ?? row[column];
+                    if (blankForecastCell(raw)) continue;
+                    // A date cell is a number underneath: it is no driver.
+                    if (typeof raw === 'number' && /^\d{4}-\d{2}-\d{2}/.test(String(row[column]))) return null;
+                    const number = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw) : NaN;
+                    if (!Number.isFinite(number)) return null;
+                    filled += 1;
+                    if (number !== 0 && number !== 1) binary = false;
+                }
+                return filled ? { header, column, binary } : null;
+            }).filter(Boolean);
+        };
+        const forecastDriverConfig = (source) => {
+            if (!source || source.format !== 'vertical' || !source.drivers?.columns?.length) return null;
+            const mapped = new Set(Object.values(source.mapping || {}));
+            const columns = source.drivers.columns
+                .filter(item => source.headers.includes(item.header) && !mapped.has(item.header))
+                .slice(0, MAX_FORECAST_DRIVERS)
+                .map(item => ({ column: source.headers.indexOf(item.header), type: item.type === 'event' ? 'event' : 'level', ...(item.direction ? { direction: item.direction } : {}) }));
+            return columns.length ? { columns, scale: source.drivers.scale === 'percent' ? 'percent' : 'units' } : null;
+        };
+        // Rows that hold a driver value and no quantity: plans, once their columns are used as drivers.
+        const forecastUnreadPlanRows = (source, candidates) => {
+            const value = source?.format === 'vertical' ? source.headers.indexOf(source.mapping.value) : -1;
+            if (value < 0 || !candidates.length) return 0;
+            return source.rows.reduce((count, row, index) => {
+                const raw = source.rawRows?.[index] || row;
+                return count + (blankForecastCell(raw[value]) && candidates.some(candidate => !blankForecastCell(raw[candidate.column])) ? 1 : 0);
+            }, 0);
+        };
+
         const PREPARATION_METHODS = {none:'Leave unresolved', forward:'Forward Fill', backward:'Backward Fill', interpolation:'Interpolation', seasonal:'Seasonal Imputation', zero:'Zero Imputation'};
         const preparationMapping = source => {
             const mapping = {data_format:source.format || 'horizontal', sku_col_idx:source.headers.indexOf(source.mapping.sku)};
             if (source.format === 'vertical') { mapping.date_col_idx = source.headers.indexOf(source.mapping.date); mapping.quantity_col_idx = source.headers.indexOf(source.mapping.value); }
             else { mapping.start_col_idx = source.headers.indexOf(source.mapping.start); mapping.end_col_idx = source.headers.indexOf(source.mapping.end); }
+            const drivers = forecastDriverConfig(source);
+            if (drivers) mapping.drivers = drivers;
             return mapping;
         };
         const datasetRequest = async (baseUrl, path, options = {}) => {
@@ -7184,6 +7640,40 @@
 
         // Values far from the level of their neighbours, as the scan found them. Each stays in the
         // forecast until the user sets it aside; the choice is part of the preparation settings.
+        const DriversEditor = ({source,candidates,read,change,locale='en-US'}) => {
+            const tr=value=>window.ForecastDialogI18n.translate(value,locale);
+            const drivers=source.drivers || {columns:[],scale:'units'};
+            const used=new Map(drivers.columns.map(item=>[item.header,item]));
+            const seen=new Map((read?.columns || []).map(column=>[column.name,column]));
+            const full=candidates.filter(candidate=>used.has(candidate.header)).length>=MAX_FORECAST_DRIVERS;
+            const set=(header,patch)=>change({...drivers,columns:drivers.columns.map(item=>item.header===header ? {...item,...patch} : item)});
+            const toggle=candidate=>change({...drivers,columns:used.has(candidate.header)
+                ? drivers.columns.filter(item=>item.header!==candidate.header)
+                : [...drivers.columns,{header:candidate.header,type:candidate.binary ? 'event' : 'level'}]});
+            return <section className="fc-prep-panel fc-drivers" aria-label={tr("Drivers")}>
+                <p>{tr("A driver is a column that moves demand and that you can plan: a promotion, a price, an event. The forecast learns its effect from the history and applies your plan.")}</p>
+                <p>{tr("To give the plan, add rows after the last sale of each item: the date and the driver values, with the quantity left empty. Where there is no plan, the forecast assumes no event and keeps the last level.")}</p>
+                <div className="fc-drivers-table scroller" tabIndex={0} role="region" aria-label={tr("Drivers")}><table>
+                    <thead><tr><th scope="col">{tr("Column")}</th><th scope="col">{tr("Type")}</th><th scope="col">{tr("Direction")}</th><th scope="col">{tr("Plan")}</th></tr></thead>
+                    <tbody>{candidates.map(candidate=>{
+                        const item=used.get(candidate.header), column=seen.get(candidate.header);
+                        return <tr key={candidate.header} data-used={!!item}>
+                            <td><label className="fc-driver-use"><input type="checkbox" checked={!!item} disabled={!item && full} onChange={()=>toggle(candidate)} /><span>{candidate.header}</span></label></td>
+                            <td>{item ? <select aria-label={`${tr("Type")} · ${candidate.header}`} value={item.type} onChange={event=>set(candidate.header,{type:event.target.value})}>
+                                <option value="event" disabled={!candidate.binary}>{tr("Event (0 or 1)")}</option><option value="level">{tr("Level (a number)")}</option></select> : '—'}</td>
+                            <td>{item ? <select aria-label={`${tr("Direction")} · ${candidate.header}`} value={item.direction || ''} onChange={event=>set(candidate.header,{direction:event.target.value || undefined})}>
+                                <option value="">{tr("Learned from the data")}</option><option value="raises">{tr("Raises demand")}</option><option value="lowers">{tr("Lowers demand")}</option></select> : '—'}</td>
+                            <td>{!item ? '—' : !column ? '…' : column.planned ? tr("In the file") : item.type==='event' ? tr("None: no event assumed") : tr("None: last level kept")}</td>
+                        </tr>;
+                    })}</tbody>
+                </table></div>
+                {full && <p role="status">{tr("At most 8 drivers can be used.")}</p>}
+                <div className="fc-prep-controls"><label>{tr("Effects as")}<select value={drivers.scale==='percent' ? 'percent' : 'units'} disabled={!used.size} onChange={event=>change({...drivers,scale:event.target.value})}>
+                    <option value="units">{tr("Units")}</option><option value="percent">{tr("Percent")}</option></select></label></div>
+                <p>{tr("Percent suits prices and items of very different size. A direction is used by LightGBM only: it then never lets demand move the other way.")}</p>
+            </section>;
+        };
+
         const UnusualValuesReview = ({review,update,locale='en-US'}) => {
             const tr=value=>window.ForecastDialogI18n.translate(value,locale);
             const number=value=>new Intl.NumberFormat(locale,{maximumFractionDigits:Math.abs(value)<10?1:0}).format(value);
@@ -7250,8 +7740,8 @@
         const MappingModal = ({ initialSource, onClose, onConfirm, t, baseUrl }) => {
             const locale=t.numberLocale; const tr=value=>window.ForecastDialogI18n.translate(value,locale);
             const [mode, setMode] = useState(initialSource?.mode || 'template');
-            const [templateFormat, setTemplateFormat] = useState(initialSource?.format || 'vertical');
-            const [sources, setSources] = useState(() => initialSource ? { [initialSource.mode === 'template' ? `template-${initialSource.format || 'horizontal'}` : 'custom']: initialSource } : {});
+            const [templateFormat, setTemplateFormat] = useState((initialSource?.mode === 'template' && initialSource.template) || initialSource?.format || 'vertical');
+            const [sources, setSources] = useState(() => initialSource ? { [initialSource.mode === 'template' ? `template-${initialSource.template || initialSource.format || 'horizontal'}` : 'custom']: initialSource } : {});
             const sourceKey = mode === 'template' ? `template-${templateFormat}` : 'custom';
             const [busy, setBusy] = useState(null);
             const [errors, setErrors] = useState({});
@@ -7271,7 +7761,8 @@
             useEffect(()=>{setCalendarDirty(false);},[source?.file]);
             useEffect(() => { setPreparationOpen(false); }, [source?.file]);
             const mappingSignature = source ? JSON.stringify([source.mapping,source.format]) : '';
-            const signature = source ? JSON.stringify([source.mapping,source.preparation,source.format]) : '';
+            // The drivers are part of it: they decide which rows are history and which are plans.
+            const signature = source ? JSON.stringify([source.mapping,source.preparation,source.format,source.drivers || null]) : '';
             // Keep the mounted review and preview while new handling rules are scanned.
             // Only a response for the exact current rules may enable confirmation/export.
             const review = reviewState?.file === source?.file && reviewState?.mappingSignature === mappingSignature ? reviewState.data : null;
@@ -7330,7 +7821,7 @@
                     let response;
                     if(source.datasetId) response=await datasetRequest(baseUrl,`/datasets/${source.datasetId}/versions`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapping:preparationMapping(source),preparation:readyPreparation()})});
                     else {const form=new FormData();form.append('file',source.file);form.append('name',datasetName.trim() || source.file.name);form.append('mapping',JSON.stringify(preparationMapping(source)));form.append('preparation',JSON.stringify(readyPreparation()));response=await datasetRequest(baseUrl,'/datasets',{method:'POST',body:form});}
-                    const saved=await response.json();setSources(prev=>prev[sourceKey]?.file!==source.file || JSON.stringify([prev[sourceKey].mapping,prev[sourceKey].preparation,prev[sourceKey].format])!==signature ? prev : ({...prev,[sourceKey]:{...prev[sourceKey],datasetId:saved.id,versionId:saved.version.id,preparation:{...saved.version.settings.preparation,frequency:source.preparation?.frequency ?? null}}}));setSaveMessage('Saved to your private library.');
+                    const saved=await response.json();setSources(prev=>prev[sourceKey]?.file!==source.file || JSON.stringify([prev[sourceKey].mapping,prev[sourceKey].preparation,prev[sourceKey].format,prev[sourceKey].drivers || null])!==signature ? prev : ({...prev,[sourceKey]:{...prev[sourceKey],datasetId:saved.id,versionId:saved.version.id,preparation:{...saved.version.settings.preparation,frequency:source.preparation?.frequency ?? null}}}));setSaveMessage('Saved to your private library.');
                 } catch(e){setSaveMessage(e.message);}finally{setSaving(false);}
             };
             const openDataset = async (dataset,version) => {
@@ -7338,6 +7829,7 @@
                 const draft=await readSource(new File([await response.blob()],dataset.filename),version.settings.data_format);
                 const config=version.settings;
                 draft.mapping=draft.format==='vertical'?{sku:draft.headers[config.sku_col_idx],date:draft.headers[config.date_col_idx],value:draft.headers[config.quantity_col_idx]}:{sku:draft.headers[config.sku_col_idx],start:draft.headers[config.start_col_idx],end:draft.headers[config.end_col_idx]};
+                if(config.drivers) draft.drivers={scale:config.drivers.scale,columns:config.drivers.columns.map(item=>({header:draft.headers[item.column],type:item.type,...(item.direction ? {direction:item.direction} : {})}))};
                 setSources(prev=>({...prev,custom:{...draft,preparation:config.preparation,datasetId:dataset.id,versionId:version.id}}));setDatasetName(dataset.name);setMode('custom');setLibraryOpen(false);setPage(0);setItemFilter('');
             };
             const closeRef = useRef(onClose);
@@ -7382,7 +7874,8 @@
                         const response = await fetch(`./assets/templates/${FORECAST_TEMPLATE_FILES[templateFormat]}`, { signal: controller.signal });
                         if (!response.ok) throw new Error(t('mapping.template_error'));
                         const file = new File([await response.blob()], FORECAST_TEMPLATE_FILES[templateFormat], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-                        const draft = await readSource(file, templateFormat);
+                        const draft = await readSource(file, forecastTemplateFormat(templateFormat));
+                        if (templateFormat === 'drivers') { draft.template = 'drivers'; draft.drivers = forecastTemplateDrivers(draft); }
                         if (!controller.signal.aborted) setSources(prev => ({ ...prev, [sourceKey]: draft }));
                     } catch (error) {
                         if (!controller.signal.aborted) setErrors(prev => ({ ...prev, [sourceKey]: error.message || t('mapping.template_error') }));
@@ -7426,7 +7919,17 @@
                 if (inputRef.current) inputRef.current.value = '';
                 requestAnimationFrame(() => dialogRef.current?.querySelector('.fc-source-upload[data-empty="true"]')?.focus());
             };
-            const changeMapping = (key, value) => setSources(prev => ({ ...prev, [sourceKey]: { ...prev[sourceKey], versionId:null, preparation:undefined, mapping: { ...prev[sourceKey].mapping, [key]: value } } }));
+            // A column that becomes the item, date or quantity column stops being a driver.
+            const changeMapping = (key, value) => setSources(prev => { const current = prev[sourceKey]; return { ...prev, [sourceKey]: { ...current, versionId:null, preparation:undefined, mapping: { ...current.mapping, [key]: value },
+                drivers: current.drivers && { ...current.drivers, columns: current.drivers.columns.filter(item => item.header !== value) } } }; });
+            const changeDrivers = drivers => setSources(prev => ({ ...prev, [sourceKey]: { ...prev[sourceKey], versionId:null, drivers } }));
+            const driverCandidates = useMemo(()=>forecastDriverCandidates(source),[source?.rows,source?.format,mappingSignature]);
+            const driverConfig = forecastDriverConfig(source);
+            const previewDrivers = (driverConfig?.columns || []).map(item => source.headers[item.column]);
+            const unreadPlanRows = useMemo(()=>driverConfig ? 0 : forecastUnreadPlanRows(source,driverCandidates),[!!driverConfig,driverCandidates]);
+            const driverStatus = driverConfig
+                ? `${driverConfig.columns.length} of ${driverCandidates.length} columns used` + (reviewCurrent && review?.drivers ? ` · Planned periods: ${review.drivers.planned_periods}` : '')
+                : unreadPlanRows > 0 ? `${unreadPlanRows} rows without a quantity may be plans` : 'Optional: promotions, prices, events';
             const chooseMode = value => { setMode(value); setPage(0); };
             const pageSize = 20;
             const gapPreview = !!(review?.missing_count || review?.conflict_count);
@@ -7485,6 +7988,7 @@
                             <label htmlFor="fc-template-format">{t('mapping.template_format')}</label>
                             <select id="fc-template-format" value={templateFormat} onChange={event => { setTemplateFormat(event.target.value); setPage(0); }}>
                                 <option value="vertical">{t('mapping.vertical_format')}</option>
+                                <option value="drivers">{t('mapping.drivers_format')}</option>
                                 <option value="horizontal">{t('mapping.horizontal_format')}</option>
                             </select>
                             <a className="fc-source-download" href={`./assets/templates/${FORECAST_TEMPLATE_FILES[templateFormat]}`} download={FORECAST_TEMPLATE_FILES[templateFormat]}><DownloadIcon />{t('mapping.download')}</a>
@@ -7498,7 +8002,7 @@
                         {loading && <div role="status" className="fc-source-message">{t('mapping.loading')}</div>}
                         {errors[sourceKey] && <p role="alert" className="fc-source-error">{tr(errors[sourceKey])}</p>}
                         {source && !loading && <>
-                            {mode === 'template' && <div className="fc-source-template-note"><p>{t('mapping.template_note')}</p></div>}
+                            {mode === 'template' && <div className="fc-source-template-note"><p>{t('mapping.template_note')}{source.template === 'drivers' ? ` ${t('mapping.template_drivers_note')}` : ''}</p></div>}
                             <div className="fc-source-mapping">
                                 {(source.format === 'vertical' ? ['sku', 'date', 'value'] : ['sku', 'start', 'end']).map((key, index) => <div key={key}><label htmlFor={`fc-source-${key}`}>{t(`mapping.${(source.format === 'vertical' ? ['sku_col','date_col','quantity_col'] : ['sku_col','start_col','end_col'])[index]}`)}</label>
                                     <select id={`fc-source-${key}`} value={source.mapping[key]} disabled={mode === 'template'} onChange={e => changeMapping(key, e.target.value)}>
@@ -7510,6 +8014,7 @@
                             {reviewError && <div role="alert" className="fc-source-error">{tr(formatCalendarMessage(reviewError,t.numberLocale))}</div>}
                             {mode==='custom' && (!gapPreview || !!reviewError) && <section className="fc-source-frequency" aria-label={tr("Frequency")}><PreparationFrequency locale={locale} frequency={source.preparation?.frequency} automatic={source.preparation?.frequency == null} detectedFrequency={detectedFrequency} detectionFailed={!!reviewError} update={updatePreparation}/></section>}
                             {!review && !reviewError && <p role="status" className="fc-prep-help">{tr("Scanning quantities and calendar…")}</p>}
+                            {source.format==='vertical' && driverCandidates.length>0 && <details className="fc-source-foldout" data-attention={unreadPlanRows>0}><summary>{tr("Drivers")}<span className="fc-prep-status" data-tone={unreadPlanRows>0 ? 'warning' : undefined} role="status">{tr(driverStatus)}</span></summary><DriversEditor locale={t.numberLocale} source={source} candidates={driverCandidates} read={reviewCurrent ? review?.drivers : null} change={changeDrivers} /></details>}
                             {gapPreview && <details className="fc-source-foldout" open={preparationOpen} onToggle={event=>setPreparationOpen(event.currentTarget.open)} data-attention={!info.valid}><summary>{tr("Missing data")}<span className="fc-prep-status" data-tone={handlingStatus.tone} role="status">{tr(handlingStatus.summary)}</span></summary><MissingDataReview locale={t.numberLocale} review={displayReview} handlingStatus={handlingStatus} handlingLocked={handlingLocked} recommendationsLocked={!reviewCurrent || !!reviewError} previewError={!!reviewError} frequencyAuto={source.preparation?.frequency == null} detectedFrequency={detectedFrequency} detectionFailed={!!reviewError} update={updatePreparation} /></details>}
                             {unusualPreview && <details className="fc-source-foldout" open={unusualOpen} onToggle={event=>setUnusualOpen(event.currentTarget.open)}><summary>{tr("Unusual values")}<span className="fc-prep-status" role="status">{tr(`${review.unusual_count} found · ${review.set_aside_count} set aside`)}</span></summary><UnusualValuesReview locale={t.numberLocale} review={displayReview} update={updateUnusual} /></details>}
                             {mode==='custom' && calendarVisible && <OperatingCalendarEditor key={sourceKey+source.file.name+source.file.lastModified} calendar={source.preparation?.operating_calendar} salesResolutions={source.preparation?.calendar_sales_resolutions || review?.policy?.calendar_sales_resolutions || {}} frequency={source.preparation?.frequency ?? null} review={review} baseUrl={baseUrl} update={updatePreparation} onDirty={setCalendarDirty} locale={t.numberLocale}/>}
@@ -7522,8 +8027,8 @@
                                 <div className="fc-source-preview-footer"><span>{previewRecords.length ? page*pageSize+1 : 0}–{Math.min((page+1)*pageSize,previewRecords.length)} / {previewRecords.length} {tr("rows · Amber = prepared value")}{tr(' · Green = applied method or calendar')}{(review?.unresolved > 0 || review?.conflict_count > 0) && tr(' · Red = unresolved or conflict')}</span><div><button disabled={page===0} aria-label={tr("Previous rows")} onClick={()=>setPage(p=>p-1)}><ChevronLeftIcon/></button><button disabled={(page+1)*pageSize>=previewRecords.length} aria-label={tr("Next rows")} onClick={()=>setPage(p=>p+1)}><ChevronRightIcon/></button></div></div>
                             </> : <>
                             <div className="fc-source-table-wrap scroller" tabIndex={0} role="region" aria-label={tr(t('mapping.preview'))}>
-                                <table className="fc-source-table" data-format="vertical"><thead><tr><th scope="col" className="fc-source-id">{tr("Item ID")}</th><th scope="col">{tr("Date")}</th><th scope="col">{tr("Quantity")}</th></tr></thead>
-                                    <tbody>{!visibleRows.length && <tr><td colSpan={3} className="fc-preview-empty">{tr("No rows match. Try another search.")}</td></tr>}{visibleRows.map((row, ri) => <tr key={`${page * pageSize + ri}-${row.unique_id}-${row.ds}`}><td className="fc-source-id">{row.unique_id}</td><td>{formatForecastHeader(row.ds,t.numberLocale)}</td><td>{String(row.quantity ?? '')}</td></tr>)}</tbody>
+                                <table className="fc-source-table" data-format="vertical"><thead><tr><th scope="col" className="fc-source-id">{tr("Item ID")}</th><th scope="col">{tr("Date")}</th><th scope="col">{tr("Quantity")}</th>{previewDrivers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
+                                    <tbody>{!visibleRows.length && <tr><td colSpan={3 + previewDrivers.length} className="fc-preview-empty">{tr("No rows match. Try another search.")}</td></tr>}{visibleRows.map((row, ri) => <tr key={`${page * pageSize + ri}-${row.unique_id}-${row.ds}`}><td className="fc-source-id">{row.unique_id}</td><td>{formatForecastHeader(row.ds,t.numberLocale)}</td><td>{row.drivers && blankForecastCell(row.quantity) ? <em className="fc-driver-plan">{tr("Plan")}</em> : String(row.quantity ?? '')}</td>{(row.drivers || []).map((value, index) => <td key={index}>{String(value ?? '')}</td>)}</tr>)}</tbody>
                                 </table>
                             </div>
                             <div className="fc-source-preview-footer"><span>{rawPreviewRows.length ? page * pageSize + 1 : 0}–{Math.min((page + 1) * pageSize, rawPreviewRows.length)} / {rawPreviewRows.length} {t('mapping.rows')}</span>
@@ -7657,7 +8162,7 @@
                                                                         <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200">{t(option.labelKey)}</span>
                                                                         <span className={`block mt-0.5 text-xs ${available ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`} title={option.disabled ? t('sidebar.model_temporarily_disabled') : undefined}>
                                                                             {t(checking ? 'settings.models_checking' : available ? 'settings.models_available' : 'settings.models_unavailable')}
-                                                                            {option.optIn && available && !checking && <span className="text-slate-500 dark:text-slate-400"> · {t('settings.models_opt_in')}</span>}
+                                                                            {option.optIn && available && !checking && <span className="text-slate-500 dark:text-slate-400"> · {t(option.optInNoteKey || 'settings.models_opt_in')}</span>}
                                                                         </span>
                                                                     </span>
                                                                     <span className={`relative shrink-0 flex items-center ${toggleDisabled ? 'opacity-50' : ''}`}>
@@ -7833,7 +8338,7 @@
             const [isFullScreen, setIsFullScreen] = useState(false);
             const [isSplitView, setIsSplitView] = useState(true); // For All-In-One
             const [activeTab, setActiveTab] = useState("overview"); // overview | sku id
-            const [detailView, setDetailView] = useState("summary");
+            const [chosenDetailView, setDetailView] = useState("summary");
             const detailTabTouch = useRef(null);
             const selectDetailView = useCallback((view) => {
                 setDetailView(view);
@@ -7874,6 +8379,7 @@
             });
             // Survives detail-panel unmounts; obsolete results can be collected.
             const replayPositions = useRef(new WeakMap());
+            const driverScenarios = useRef(new WeakMap());
             const [validationInformation, setValidationInformation] = useState(null);
             const closeValidationInformation = useCallback(() => setValidationInformation(null), []);
             const [overviewSearchQuery, setOverviewSearchQuery] = useState("");
@@ -8112,6 +8618,7 @@
             );
             const modelType = deriveModelType(selectedModels);
             const frequencyProfiles = forecastCapabilities.frequencyProfiles || parseFrequencyProfiles();
+            const sourceDriverNames = (forecastDriverConfig(confirmedInputSource)?.columns || []).map(item => confirmedInputSource.headers[item.column]);
             const invalidFrequency = totalTimeSeries > 0 && !frequencyProfiles[inferredFrequency];
             const activeFrequencyProfile = frequencyProfiles[inferredFrequency] || {};
             const maxTrainHorizon = Number(activeFrequencyProfile.max_train_horizon) || 240;
@@ -8720,6 +9227,9 @@
             };
 
             const skuData = getCurrentSkuData();
+            // The Drivers view exists only for a result that has drivers; another ID falls back to the summary.
+            const detailViews = skuData?.drivers?.columns?.length ? ['summary', 'visualization', 'replay', 'drivers'] : ['summary', 'visualization', 'replay'];
+            const detailView = detailViews.includes(chosenDetailView) ? chosenDetailView : 'summary';
             const interfaceReady = !!(batchResults && batchResults.length > 0);
             const mappingReady = mappedSkus.length > 0;
             const isDetailTab = activeTab !== 'overview' && !!skuData;
@@ -9014,6 +9524,7 @@
                                             <div className="flex flex-col items-center gap-1 min-w-0 w-full max-w-full">
                                                 <div onClick={() => !isRunning && openSourceDialog()} title={file.name} className={`text-xs font-bold text-slate-700 dark:text-slate-200 truncate px-2 mb-1 w-full min-w-0 max-w-full ${isRunning ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:underline'}`}>{file.name}</div>
                                                 <div className="text-[10px] text-emerald-500 font-bold uppercase">{skuCol && startCol && endCol ? t('sidebar.uploaded_mapped') : t('sidebar.action_required')}</div>
+                                                {sourceDriverNames.length > 0 && <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate px-2 w-full min-w-0" title={sourceDriverNames.join(', ')}>{t('sidebar.drivers_used')}: {sourceDriverNames.join(', ')}</div>}
                                                 <div className="flex gap-2 mt-2 justify-center">
                                                     <button
                                                         onClick={(e) => { e.stopPropagation(); openSourceDialog(); }}
@@ -9533,20 +10044,20 @@
                                                         {/* Detail views and validation metrics */}
                                                         <DetailToolbar>
                                                         <div role="tablist" aria-label={t('sidebar.detail_views')} className="fc-detail-view-tabs flex flex-wrap items-center gap-1 min-w-0">
-                                                            {['summary', 'visualization', 'replay'].map(view => <button key={view} type="button" role="tab"
+                                                            {detailViews.map(view => <button key={view} type="button" role="tab"
                                                                 id={`fc-detail-tab-${view}`} aria-controls={`fc-detail-panel-${view}`}
                                                                 aria-selected={detailView === view} tabIndex={0}
                                                                 {...bindDetailTab(view)}
                                                                 onKeyDown={event => {
                                                                     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
                                                                     event.preventDefault();
-                                                                    const views = ['summary', 'visualization', 'replay'];
+                                                                    const views = detailViews;
                                                                     const next = event.key === 'Home' ? views[0] : event.key === 'End' ? views[views.length - 1] : views[(views.indexOf(view) + (event.key === 'ArrowRight' ? 1 : views.length - 1)) % views.length];
                                                                     setDetailView(next);
                                                                     document.getElementById(`fc-detail-tab-${next}`)?.focus();
                                                                 }}
                                                                 className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500 ${detailView === view ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
-                                                            >{t(`sidebar.detail_${view}`)}</button>)}
+                                                            >{view === 'drivers' ? t('drivers.tab') : t(`sidebar.detail_${view}`)}</button>)}
                                                             {skuData.fallback_reason && <button type="button" onClick={() => setDetailView('summary')}
                                                                 className="ml-auto text-[10px] text-amber-700 dark:text-amber-400 font-semibold underline underline-offset-2">
                                                                 {t('sidebar.model_substitution')}
@@ -9596,6 +10107,9 @@
                                                         }} />
                                                         <ForecastValuesTable data={skuData.forecast_data} preparation={skuData.preparation} sku={skuData.sku} t={t} />
                                                             </div>
+                                                        </div>}
+                                                        {detailView === 'drivers' && <div key={`drivers-${skuData.sku}`} id="fc-detail-panel-drivers" role="tabpanel" aria-labelledby="fc-detail-tab-drivers" tabIndex={0} className="fc-detail-scroll scroller flex-1 min-h-0">
+                                                            <DriversPanel data={skuData} t={t} saved={driverScenarios} />
                                                         </div>}
                                                         {detailView === 'replay' && <div key={`replay-${skuData.sku}`} id="fc-detail-panel-replay" role="tabpanel" aria-labelledby="fc-detail-tab-replay" tabIndex={0} className="fc-detail-scroll scroller flex-1 min-h-0">
                                                             <ValidationReplay data={skuData} isDark={isDark} t={t} savedPositions={replayPositions} />

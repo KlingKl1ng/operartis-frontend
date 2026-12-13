@@ -9,7 +9,7 @@ const derive = new Function('source', 'reviewState', 'reviewError', html.slice(s
 const file = {};
 const source = {file,format:'vertical',mapping:{sku:'ID',date:'Date',value:'Quantity'},preparation:{frequency:'daily',method:'forward',overrides:{}}};
 const data = {valid:true,missing_count:2,period_count:7,item_count:1,frequency:'daily',policy:source.preparation,items:[{id:'A',method:'forward'}],records:[]};
-const state = {file,frequencySelection:'daily',mappingSignature:JSON.stringify([source.mapping,source.format]),signature:JSON.stringify([source.mapping,source.preparation,source.format]),data};
+const state = {file,frequencySelection:'daily',mappingSignature:JSON.stringify([source.mapping,source.format]),signature:JSON.stringify([source.mapping,source.preparation,source.format,null]),data};
 
 test('handling changes retain the review while blocking stale confirmation and export',()=>{
     const next = {...source,preparation:{...source.preparation,overrides:{A:'interpolation'}}};
@@ -18,7 +18,7 @@ test('handling changes retain the review while blocking stale confirmation and e
     assert.equal(pending.displayReview.items[0].method,'interpolation');
     assert.equal(pending.reviewUpdating,true);
     assert.equal(pending.info.valid,false);
-    const finished = derive(next,{...state,signature:JSON.stringify([next.mapping,next.preparation,next.format])},'');
+    const finished = derive(next,{...state,signature:JSON.stringify([next.mapping,next.preparation,next.format,null])},'');
     assert.equal(finished.reviewCurrent,true);
     assert.equal(finished.info.valid,true);
 });

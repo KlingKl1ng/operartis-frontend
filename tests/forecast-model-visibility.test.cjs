@@ -13,9 +13,9 @@ const load = (stored) => new Function('localStorage', code
 const VISIBLE = 'fc-visible-forecast-models-v1';
 const KNOWN = 'fc-known-forecast-models-v1';
 const OPTED = 'fc-opt-in-forecast-models-v1';
-const OPT_IN = ['autotbats', 'automfles'];
+const OPT_IN = ['lightgbm', 'autotbats', 'automfles'];
 
-test('AutoTBATS and AutoMFLES can be chosen, and are the only opt-in models', () => {
+test('LightGBM, AutoTBATS and AutoMFLES can be chosen, and are the only opt-in models', () => {
     const {all} = load({});
     assert.deepEqual(all.filter((option) => option.optIn).map((option) => option.value), OPT_IN);
     assert.ok(all.filter((option) => option.optIn).every((option) => !option.disabled && option.advanced));
@@ -40,4 +40,20 @@ test('an opt-in model is listed once the user has switched it on', () => {
     const everything = load({}).all.map((option) => option.value);
     const {visible} = load({[VISIBLE]: ['ses'], [KNOWN]: everything, [OPTED]: ['autotbats']});
     assert.deepEqual(visible, ['ses', 'autotbats']);
+});
+test('LightGBM is in the machine-learning group and says why it is off by default', () => {
+    const {visible, all} = load({});
+    const option = all.find((item) => item.value === 'lightgbm');
+    assert.ok(option && option.optIn && !option.disabled && option.advanced);
+    assert.equal(option.group, 'neural');
+    assert.equal(option.optInNoteKey, 'settings.models_opt_in_no_gain');
+    assert.ok(!visible.includes('lightgbm'));
+    assert.ok(load({[OPTED]: ['lightgbm']}).visible.includes('lightgbm'));
+    assert.equal((source.match(/models_opt_in_no_gain: "/g) || []).length, 3);
+    assert.ok(source.includes("t(option.optInNoteKey || 'settings.models_opt_in')"));
+});
+test('the machine-learning group explains LightGBM in every language', () => {
+    assert.equal((source.match(/model_group_neural_note: "/g) || []).length, 3);
+    assert.equal((source.match(/model_lightgbm: "LightGBM"/g) || []).length, 3);
+    assert.ok(source.includes("noteKey: 'sidebar.model_group_neural_note'"));
 });

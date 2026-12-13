@@ -64,3 +64,6 @@ test('incomplete input or impossible full-horizon validation has no recommendati
     assert.equal(recommend(9), null);
     assert.equal(recommend(241), null);
 });
+test('LightGBM needs its lag window and 8 more training periods, as in the backend', () => {
+    assert.equal(recommend(40, {models:['ses', 'lightgbm']}).minimumTrain, profiles.monthly.mlp_lag_window + 8);
+});
