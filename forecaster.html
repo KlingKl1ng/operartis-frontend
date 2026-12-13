@@ -1989,6 +1989,8 @@
         .fc-driver-input[data-edited="true"], td[data-edited="true"] .fc-row-check { border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b; }
         .fc-driver-input[aria-invalid="true"] { border-color: #dc2626; box-shadow: 0 0 0 1px #dc2626; }
         .fc-driver-input:focus-visible { outline: 2px solid #f59e0b; outline-offset: 1px; }
+        .fc-driver-noplan { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid #fcd34d; border-radius: 999px; background: #fffbeb; color: #92400e; font-size: 10px; font-weight: 600; line-height: 16px; white-space: nowrap; vertical-align: 1px; }
+        .dark .fc-driver-noplan { border-color: rgba(251, 191, 36, .45); background: rgba(251, 191, 36, .1); color: #fcd34d; }
         .fc-driver-whatif td[data-change="up"] { color: #15803d; }
         .fc-driver-whatif td[data-change="down"] { color: #b91c1c; }
         .dark .fc-driver-whatif td[data-change="up"] { color: #4ade80; }
@@ -2102,6 +2104,19 @@
         .fc-source-download { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 12px; white-space: nowrap; color: #a16207; text-decoration: underline; text-underline-offset: 3px; }
         .dark .fc-source-download { color: #fbbf24; }
         .fc-source-download svg { width: 14px; height: 14px; }
+        .fc-template-download { position: relative; display: flex; margin-left: auto; }
+        button.fc-source-download { margin-left: 0; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
+        .fc-source-download .fc-template-download-chevron { width: 12px; height: 12px; transition: transform .15s; }
+        .fc-source-download[aria-expanded="true"] .fc-template-download-chevron { transform: rotate(180deg); }
+        .fc-source-download:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; border-radius: 3px; }
+        .fc-template-menu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: max-content; min-width: 260px; max-width: calc(100vw - 32px); padding: 4px; border: 1px solid var(--source-line); border-radius: 10px; background: var(--source-bg); box-shadow: 0 18px 55px rgba(15, 23, 42, .16); }
+        .dark .fc-template-menu { box-shadow: 0 22px 70px rgba(0, 0, 0, .46); }
+        .fc-template-menu a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; padding: 0 10px; border-radius: 7px; color: var(--source-text); font-size: 13px; font-weight: 600; text-decoration: none; }
+        .fc-template-menu a small { font-size: 11px; font-weight: 500; color: var(--source-muted); }
+        .fc-template-menu a[data-current="true"] { color: #a16207; }
+        .dark .fc-template-menu a[data-current="true"] { color: #fbbf24; }
+        .fc-template-menu a:hover, .fc-template-menu a:focus-visible { background: var(--source-soft); outline: none; }
+        .fc-template-menu a:focus-visible { box-shadow: inset 0 0 0 2px #f59e0b; }
         .fc-source-template-note { font-size: 11px; margin: 0 0 4px; }
         .fc-source-upload:not([data-empty="true"]) { gap: 10px; padding: 8px 12px; margin: 0; border-style: dashed; border-color: var(--source-muted); }
         .fc-source-upload:not([data-empty="true"]) .fc-source-upload-copy { display: flex; align-items: center; gap: 12px; }
@@ -2243,6 +2258,7 @@
         }
         /* Touch layouts keep actions fixed while only the workspace scrolls. */
         @media (max-width: 1100px), (pointer: coarse) {
+            .fc-template-menu a { min-height: 44px; }
             .fc-driver-input, .fc-driver-bulk :is(select, input) { font-size: 16px; min-height: 44px; }
             .fc-driver-button { min-height: 44px; }
             .fc-driver-whatif td .fc-row-check { width: 20px; height: 20px; }
@@ -2294,6 +2310,7 @@
             .fc-source-format-row { width: 100%; flex-basis: 100%; }
             .fc-source-format-row select { width: 100%; max-width: 100%; }
             .fc-source-download { min-height: 36px; align-items: center; margin-left: 0; }
+            .fc-template-download { margin-left: 0; }
             .fc-source-template-note { font-size: 12px; line-height: 1.5; }
             .fc-source-mapping { grid-template-columns: 1fr; gap: 10px; margin: 4px 0 16px; }
             .fc-source-mapping > div { display: grid; grid-template-columns: 105px minmax(0,1fr); align-items: center; gap: 12px; }
@@ -2665,6 +2682,11 @@
                     test_horizon_cap: "Test horizon is capped at {max} periods.",
                     fc_h: "Forecast Horizon",
                     forecast_horizon_cap: "Forecast horizon is capped at {max} periods.",
+                    plan_gap: "The file plans the drivers for {planned} periods. For {periods} no event is assumed, and levels such as a price keep their last value. You can change this in the Drivers tab after the run.",
+                    plan_gap_period: "period {from}",
+                    plan_gap_periods: "periods {from}–{to}",
+                    plan_gap_some: "Some items plan only {fewest} periods. For their later periods no event is assumed, and levels keep their last value.",
+                    plan_gap_none: "The file has no plan for the drivers. In the forecast periods no event is assumed, and levels keep their last value.",
                     total_periods: "Total time periods",
                     detected_frequency: "Detected frequency",
                     history_too_long: "This {frequency} file has {count} periods; the maximum is {max}.",
@@ -2740,6 +2762,9 @@
                     plan_file: "In the file",
                     plan_none_event: "None: no event assumed",
                     plan_none_level: "None: last level kept",
+                    plan_file_part: "In the file for {count} of {total} periods",
+                    no_plan: "No plan",
+                    no_plan_note: "Periods marked “No plan” come after the plan in the file: no event is assumed there, and levels keep their last value.",
                     effect_units_event: "{value} units in a period with the event",
                     effect_units_level: "{value} units for each +1",
                     effect_percent_event: "{value} % in a period with the event",
@@ -3136,6 +3161,11 @@
                     test_horizon_cap: "Chu kỳ kiểm định được giới hạn tối đa ở {max} kỳ.",
                     fc_h: "Chu kỳ dự báo",
                     forecast_horizon_cap: "Chu kỳ dự báo được giới hạn tối đa ở {max} kỳ.",
+                    plan_gap: "Tệp có kế hoạch nhân tố tác động cho {planned} kỳ. Với {periods}, giả định không có sự kiện và các mức như giá giữ giá trị gần nhất. Bạn có thể thay đổi trong thẻ Nhân tố tác động sau khi chạy.",
+                    plan_gap_period: "kỳ {from}",
+                    plan_gap_periods: "các kỳ {from}–{to}",
+                    plan_gap_some: "Một số mã hàng chỉ có kế hoạch cho {fewest} kỳ. Với các kỳ sau đó, giả định không có sự kiện và các mức giữ giá trị gần nhất.",
+                    plan_gap_none: "Tệp không có kế hoạch cho nhân tố tác động. Trong các kỳ dự báo, giả định không có sự kiện và các mức giữ giá trị gần nhất.",
                     total_periods: "Tổng số chu kỳ",
                     detected_frequency: "Tần suất phát hiện",
                     history_too_long: "Tệp {frequency} này có {count} chu kỳ; tối đa là {max}.",
@@ -3211,6 +3241,9 @@
                     plan_file: "Có trong tệp",
                     plan_none_event: "Không có: giả định không có sự kiện",
                     plan_none_level: "Không có: giữ mức gần nhất",
+                    plan_file_part: "Có trong tệp cho {count}/{total} kỳ",
+                    no_plan: "Không có kế hoạch",
+                    no_plan_note: "Các kỳ ghi “Không có kế hoạch” nằm sau kế hoạch trong tệp: giả định không có sự kiện và các mức giữ giá trị gần nhất.",
                     effect_units_event: "{value} đơn vị trong kỳ có sự kiện",
                     effect_units_level: "{value} đơn vị cho mỗi +1",
                     effect_percent_event: "{value} % trong kỳ có sự kiện",
@@ -3607,6 +3640,11 @@
                     test_horizon_cap: "Der Test-Horizont ist auf {max} Perioden begrenzt.",
                     fc_h: "Prognose-Horizont",
                     forecast_horizon_cap: "Der Prognose-Horizont ist auf {max} Perioden begrenzt.",
+                    plan_gap: "Die Datei plant die Treiber für {planned} Perioden. Für {periods} wird kein Ereignis angenommen, und Niveaus wie ein Preis behalten ihren letzten Wert. Sie können das nach dem Lauf im Tab Treiber ändern.",
+                    plan_gap_period: "Periode {from}",
+                    plan_gap_periods: "die Perioden {from}–{to}",
+                    plan_gap_some: "Einige Artikel planen nur {fewest} Perioden. Für die späteren Perioden wird kein Ereignis angenommen, und Niveaus behalten ihren letzten Wert.",
+                    plan_gap_none: "Die Datei enthält keinen Plan für die Treiber. In den Prognoseperioden wird kein Ereignis angenommen, und Niveaus behalten ihren letzten Wert.",
                     total_periods: "Gesamtzeiträume",
                     detected_frequency: "Erkannte Frequenz",
                     history_too_long: "Diese {frequency}-Datei hat {count} Perioden; das Maximum ist {max}.",
@@ -3682,6 +3720,9 @@
                     plan_file: "In der Datei",
                     plan_none_event: "Keiner: kein Ereignis angenommen",
                     plan_none_level: "Keiner: letztes Niveau bleibt",
+                    plan_file_part: "In der Datei für {count} von {total} Perioden",
+                    no_plan: "Kein Plan",
+                    no_plan_note: "Mit „Kein Plan“ markierte Perioden liegen nach dem Plan der Datei: Dort wird kein Ereignis angenommen, und Niveaus behalten ihren letzten Wert.",
                     effect_units_event: "{value} Einheiten in einer Periode mit dem Ereignis",
                     effect_units_level: "{value} Einheiten je +1",
                     effect_percent_event: "{value} % in einer Periode mit dem Ereignis",
@@ -5241,6 +5282,26 @@
         // the backend): on the units scale a forecast moves by coefficient x (value - planned value), on
         // the percent scale by the factor exp(coefficient x (v - planned v)), with v the logarithm of
         // the value where the driver is logged.
+        // Future periods in which a driver that has a plan takes an assumed value: the horizon runs past the plan.
+        const driverPlanGaps = (drivers, periods) => {
+            const planned = (drivers?.columns || []).filter(column => column.planned && Array.isArray(column.future_planned));
+            return new Set(Array.from({ length: periods }, (_, index) => index)
+                .filter(index => planned.some(column => column.future_planned[index] === false)));
+        };
+        // The sidebar note for a forecast horizon longer than the plan in the file. plan: {most, fewest} periods planned.
+        const forecastPlanNote = (plan, steps, t) => {
+            const horizon = Number(steps);
+            if (!plan || !Number.isInteger(horizon) || horizon < 1) return '';
+            const most = Number(plan.most) || 0, fewest = Math.min(most, Number(plan.fewest ?? most) || 0);
+            if (most === 0) return t('sidebar.plan_gap_none');
+            if (horizon > most) {
+                const periods = horizon === most + 1
+                    ? t('sidebar.plan_gap_period').replace('{from}', String(most + 1))
+                    : t('sidebar.plan_gap_periods').replace('{from}', String(most + 1)).replace('{to}', String(horizon));
+                return t('sidebar.plan_gap').replace('{planned}', String(most)).replace('{periods}', periods);
+            }
+            return horizon > fewest ? t('sidebar.plan_gap_some').replace('{fewest}', String(fewest)) : '';
+        };
         const driverScenarioColumns = (drivers) => (drivers?.used ? drivers.columns || [] : [])
             .filter(column => column.status === 'estimated' && Number.isFinite(column.coefficient) && Array.isArray(column.future));
         const driverScenarioValue = (column, index, edits) => {
@@ -5305,6 +5366,7 @@
             const change = next => { setEdits(next); saved?.current.set(data, next); };
             const edit = (name, index, value) => change({ ...edits, [name]: { ...edits[name], [index]: value } });
             const rows = useMemo(() => driverScenarioForecast(drivers, forecasts, edits, data.value_domain), [drivers, forecasts, edits, data.value_domain]);
+            const gaps = useMemo(() => driverPlanGaps(drivers, forecasts.length), [drivers, forecasts.length]);
             const edited = columns.some(column => forecasts.some((_, index) => driverScenarioValue(column, index, edits).edited));
             const total = rows.reduce((sum, row) => ({ planned: sum.planned + row.planned, scenario: sum.scenario + row.scenario }), { planned: 0, scenario: 0 });
             const bulkName = levels.some(column => column.name === bulk.name) ? bulk.name : levels[0]?.name || '';
@@ -5343,7 +5405,9 @@
                                 <td className="px-3 py-2 text-left">{driverEffectText(column, t)}</td>
                                 <td className="px-3 py-2">{driverRangeText(column, t)}</td>
                                 <td className="px-3 py-2 text-left">{column.distinct_from_zero == null || column.status !== 'estimated' ? '—' : t(column.distinct_from_zero ? 'drivers.evidence_clear' : 'drivers.evidence_unclear')}</td>
-                                <td className="px-3 py-2 text-left">{t(column.planned ? 'drivers.plan_file' : column.type === 'event' ? 'drivers.plan_none_event' : 'drivers.plan_none_level')}</td>
+                                <td className="px-3 py-2 text-left">{column.planned && column.future_planned?.includes(false)
+                                    ? t('drivers.plan_file_part').replace('{count}', String(column.future_planned.filter(Boolean).length)).replace('{total}', String(column.future_planned.length))
+                                    : t(column.planned ? 'drivers.plan_file' : column.type === 'event' ? 'drivers.plan_none_event' : 'drivers.plan_none_level')}</td>
                             </tr>)}</tbody>
                         </table>
                     </div>
@@ -5377,7 +5441,7 @@
                         </div>}
                     </div>
                     {!columns.length ? <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('drivers.whatif_unavailable')}</p> : <>
-                        <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">{t('drivers.whatif_note')}</p>
+                        <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">{t('drivers.whatif_note')}{gaps.size > 0 && <> {t('drivers.no_plan_note')}</>}</p>
                         {levels.length > 0 && <div className="fc-driver-bulk mb-2 flex flex-wrap items-center gap-2 text-xs">
                             <span>{t('drivers.bulk_label')}</span>
                             <select aria-label={t('drivers.driver')} value={bulkName} onChange={event => setBulk({ ...bulk, name: event.target.value })}>{levels.map(column => <option key={column.name} value={column.name}>{column.name}</option>)}</select>
@@ -5394,8 +5458,8 @@
                                     <th scope="col" className={head}>{t('drivers.scenario_forecast')}</th>
                                     <th scope="col" className={head}>{t('drivers.change')}</th>
                                 </tr></thead>
-                                <tbody>{rows.map((row, index) => <tr key={row.date}>
-                                    <th scope="row" className="px-3 py-2 text-left font-normal">{formatForecastDate(row.date, locale)}</th>
+                                <tbody>{rows.map((row, index) => <tr key={row.date} data-no-plan={gaps.has(index) || undefined}>
+                                    <th scope="row" className="px-3 py-2 text-left font-normal">{formatForecastDate(row.date, locale)}{gaps.has(index) && <span className="fc-driver-noplan">{t('drivers.no_plan')}</span>}</th>
                                     {columns.map(column => {
                                         const cell = driverScenarioValue(column, index, edits);
                                         const label = `${column.name} · ${formatForecastDate(row.date, locale)}`;
@@ -6748,6 +6812,12 @@
             horizontal: 'Template-Horizontal-Format.xlsx',
             drivers: 'Template-Vertical-Drivers.xlsx',
         };
+        // The order of the format list and of the download menu.
+        const FORECAST_TEMPLATE_CHOICES = [
+            { value: 'vertical', labelKey: 'mapping.vertical_format' },
+            { value: 'drivers', labelKey: 'mapping.drivers_format' },
+            { value: 'horizontal', labelKey: 'mapping.horizontal_format' },
+        ];
         // The template with drivers is a vertical file whose driver columns are already chosen.
         const forecastTemplateFormat = (template) => template === 'drivers' ? 'vertical' : template;
         const forecastTemplateDrivers = (source) => {
@@ -7771,6 +7841,48 @@
             </div>;
         };
 
+        // "Download template" offers every template, whichever one is being previewed.
+        const TemplateDownloadMenu = ({ current, t }) => {
+            const [open, setOpen] = useState(false);
+            const root = useRef(null);
+            const items = () => Array.from(root.current?.querySelectorAll('[role="menuitem"]') || []);
+            useEffect(() => {
+                if (!open) return;
+                (items().find(item => item.dataset.current === 'true') || items()[0])?.focus();
+                const close = (refocus) => { setOpen(false); if (refocus) root.current?.querySelector('button')?.focus(); };
+                const onPointer = event => { if (!root.current?.contains(event.target)) close(false); };
+                // Escape closes the menu, not the data window around it: caught before the window's own handler.
+                const onKey = event => { if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); close(true); } };
+                const onFocus = event => { if (!root.current?.contains(event.target)) close(false); };
+                document.addEventListener('pointerdown', onPointer);
+                document.addEventListener('keydown', onKey, true);
+                document.addEventListener('focusin', onFocus);
+                return () => {
+                    document.removeEventListener('pointerdown', onPointer);
+                    document.removeEventListener('keydown', onKey, true);
+                    document.removeEventListener('focusin', onFocus);
+                };
+            }, [open]);
+            const move = event => {
+                if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const list = items(), at = list.indexOf(document.activeElement);
+                const next = event.key === 'Home' ? 0 : event.key === 'End' ? list.length - 1 : (at + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+                list[next]?.focus();
+            };
+            return <div className="fc-template-download" ref={root}>
+                <button type="button" className="fc-source-download" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)}
+                    onKeyDown={event => { if (event.key === 'ArrowDown' && !open) { event.preventDefault(); setOpen(true); } }}>
+                    <DownloadIcon />{t('mapping.download')}<svg className="fc-template-download-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+                </button>
+                {open && <div className="fc-template-menu" role="menu" aria-label={t('mapping.download')} onKeyDown={move}>
+                    {FORECAST_TEMPLATE_CHOICES.map(choice => <a key={choice.value} role="menuitem" data-current={choice.value === current} href={`./assets/templates/${FORECAST_TEMPLATE_FILES[choice.value]}`} download={FORECAST_TEMPLATE_FILES[choice.value]} onClick={() => setOpen(false)}>
+                        <span>{t(choice.labelKey)}</span><small>.xlsx</small>
+                    </a>)}
+                </div>}
+            </div>;
+        };
+
         const MappingModal = ({ initialSource, onClose, onConfirm, t, baseUrl }) => {
             const locale=t.numberLocale; const tr=value=>window.ForecastDialogI18n.translate(value,locale);
             const [mode, setMode] = useState(initialSource?.mode || 'template');
@@ -7842,7 +7954,8 @@
                 });
             };
             const readyPreparation = () => ({...(review?.policy || source.preparation),frequency:source.preparation?.frequency ?? null});
-            const readySource = () => ({...source,preparation:readyPreparation(),analysis:{...info,lastDate:(review?.records || []).reduce((last,row)=>row.ds > last ? row.ds : last,'')},mode});
+            const readySource = () => ({...source,preparation:readyPreparation(),analysis:{...info,lastDate:(review?.records || []).reduce((last,row)=>row.ds > last ? row.ds : last,''),
+                plannedPeriods:reviewCurrent && review?.drivers && source.drivers?.columns?.length ? {most:review.drivers.planned_periods,fewest:review.drivers.planned_periods_fewest ?? review.drivers.planned_periods} : null},mode});
             useEffect(()=>{
                 const policy=source?.preparation;
                 if(policy?.operating_calendar?.enabled && policy.frequency && !['daily','business_daily'].includes(policy.frequency)){
@@ -8043,11 +8156,9 @@
                         {mode === 'template' && <div className="fc-source-format-row">
                             <label htmlFor="fc-template-format">{t('mapping.template_format')}</label>
                             <select id="fc-template-format" value={templateFormat} onChange={event => { setTemplateFormat(event.target.value); setPage(0); }}>
-                                <option value="vertical">{t('mapping.vertical_format')}</option>
-                                <option value="drivers">{t('mapping.drivers_format')}</option>
-                                <option value="horizontal">{t('mapping.horizontal_format')}</option>
+                                {FORECAST_TEMPLATE_CHOICES.map(choice => <option key={choice.value} value={choice.value}>{t(choice.labelKey)}</option>)}
                             </select>
-                            <a className="fc-source-download" href={`./assets/templates/${FORECAST_TEMPLATE_FILES[templateFormat]}`} download={FORECAST_TEMPLATE_FILES[templateFormat]}><DownloadIcon />{t('mapping.download')}</a>
+                            <TemplateDownloadMenu current={templateFormat} t={t} />
                         </div>}
                         {mode === 'custom' && source && <div className="fc-source-upload-entry">{uploadControl}<button type="button" className="fc-source-remove-upload" aria-label={tr("Remove uploaded file")} title={tr("Remove uploaded file")} disabled={saving} onClick={clearUpload}><XIcon /></button></div>}
                         </div>
@@ -9951,6 +10062,11 @@
                                         {Number(forecastSteps) > maxForecastHorizon && (
                                             <p role="note" className="mt-1 text-[9px] leading-4 text-amber-700 dark:text-amber-400">
                                                 ⚠️ {t('sidebar.forecast_horizon_cap').replace('{max}', fmtNumber(maxForecastHorizon, 0, 0, t.numberLocale))}
+                                            </p>
+                                        )}
+                                        {forecastPlanNote(confirmedInputSource?.analysis?.plannedPeriods, forecastSteps, t) && (
+                                            <p role="note" className="fc-plan-gap-note mt-1 text-[9px] leading-4 text-amber-700 dark:text-amber-400">
+                                                {forecastPlanNote(confirmedInputSource?.analysis?.plannedPeriods, forecastSteps, t)}
                                             </p>
                                         )}
                                     </div>
