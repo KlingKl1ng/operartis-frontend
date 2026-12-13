@@ -235,6 +235,8 @@
         "Method": {"vi": "Phương pháp", "de": "Methode"},
         "No rows match. Try another search or adjust the preview filters.": {"vi": "Không có dòng phù hợp. Hãy đổi từ khóa hoặc bộ lọc xem trước.", "de": "Keine passenden Zeilen. Ändern Sie die Suche oder die Vorschaufilter."},
         "rows · Amber = prepared value": {"vi": "dòng · Vàng = giá trị đã xử lý", "de": "Zeilen · Gelb = aufbereiteter Wert"},
+        "items · Amber = prepared value": {"vi": "mã hàng · Vàng = giá trị đã xử lý", "de": "Artikel · Gelb = aufbereiteter Wert"},
+        "items match within the current filters.": {"vi": "mã hàng phù hợp với bộ lọc hiện tại.", "de": "Artikel entsprechen den aktuellen Filtern."},
         "Previous rows": {"vi": "Các dòng trước", "de": "Vorherige Zeilen"},
         "Next rows": {"vi": "Các dòng tiếp theo", "de": "Nächste Zeilen"},
         "No rows match. Try another search.": {"vi": "Không có dòng phù hợp. Hãy thử từ khóa khác.", "de": "Keine passenden Zeilen. Versuchen Sie eine andere Suche."},
