@@ -126,7 +126,8 @@ test('the template with drivers opens with its promotion and price columns alrea
 });
 
 test('the data window offers the template with drivers in every language', () => {
-    assert.ok(source.includes(`<option value="drivers">{t('mapping.drivers_format')}</option>`));
+    assert.ok(source.includes(`{ value: 'drivers', labelKey: 'mapping.drivers_format' },`));
+    assert.ok(source.includes('{FORECAST_TEMPLATE_CHOICES.map(choice => <option key={choice.value} value={choice.value}>{t(choice.labelKey)}</option>)}'));
     assert.equal([...source.matchAll(/\n +drivers_format: "[^"]+",\n +template_drivers_note: "[^"]+",\n/g)].length, 3);
     // The Drivers section is shown for the template too, so its columns can be seen and changed.
     assert.ok(source.includes("{source.format==='vertical' && driverCandidates.length>0 && <details"));
