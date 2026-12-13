@@ -1956,7 +1956,9 @@
         .fc-source-preview-heading h3 { font-size: 14px; font-weight: 650; }
         .fc-source-preview-heading span { color: var(--source-muted); font-size: 12px; }
         /* Reserve a header plus ten 35px rows, borders and scrollbar space. */
-        .fc-source-table-wrap { flex: 1 0 403px; min-height: 403px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--source-line); border-radius: 10px; }
+        /* The table takes the height left in the dialog, so its last rows and the page buttons stay in view;
+           it scrolls inside. Only when the sections above leave less than the floor does the window scroll. */
+        .fc-source-table-wrap { flex: 1 1 0; min-height: 220px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--source-line); border-radius: 10px; }
         .fc-source-table { min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
         .fc-source-table th, .fc-source-table td { padding: 9px 14px; border-bottom: 1px solid var(--source-line); }
         .fc-source-table th { position: sticky; top: 0; z-index: 2; background: var(--source-soft); font-weight: 600; }
