@@ -1943,6 +1943,13 @@
         .fc-source-format-row label { font-size: 13px; font-weight: 600; color: var(--source-muted); }
         .fc-source-format-row select { min-width: 210px; max-width: 100%; border: 1px solid var(--source-line); background-color: var(--source-soft); color: var(--source-text); border-radius: 8px; padding: 9px 12px; font-size: 14px; }
         .fc-source-table[data-format="vertical"] { width: 100%; table-layout: fixed; }
+        .fc-source-table[data-format="horizontal"] td[data-tone="missing"] { color: #be123c; }
+        .fc-source-table[data-format="horizontal"] td[data-tone="estimate"] { color: #92400e; font-weight: 600; }
+        .fc-source-table[data-format="horizontal"] td[data-tone="unusual"] { color: #b45309; }
+        .dark .fc-source-table[data-format="horizontal"] td[data-tone="missing"] { color: #fda4af; }
+        .dark .fc-source-table[data-format="horizontal"] td[data-tone="estimate"] { color: #fcd34d; }
+        .dark .fc-source-table[data-format="horizontal"] td[data-tone="unusual"] { color: #fbbf24; }
+        .fc-source-table[data-format="horizontal"] td[data-match="true"] { box-shadow: inset 0 0 0 2px #f59e0b; }
         .fc-source-table[data-format="vertical"] th:nth-child(2), .fc-source-table[data-format="vertical"] td:nth-child(2) { text-align: left; }
         @media (max-width: 640px) { .fc-source-format-row { align-items: stretch; flex-direction: column; gap: 6px; } }
         .fc-source-preview-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
@@ -7593,6 +7600,33 @@
         const previewSearchTerms = query => Array.from(query.matchAll(/"([^"]*)"|(\S+)/g), match=>normalizePreviewSearch(match[1] ?? match[2]).trim()).filter(Boolean);
         const indexPreviewRows = (rows, cells) => rows.map(row=>({row, values:cells(row).map(normalizePreviewSearch)}));
         const searchPreviewRows = (index, terms) => index.filter(({values})=>terms.every(term=>values.some(value=>value.includes(term)))).map(({row})=>row);
+        // A horizontal file is previewed as it is laid out: one row per item, one column per period.
+        // `records` are the rows of the preview; `matched` are those a search found (all of them without one).
+        // An item is shown when one of its periods matched, with all of its periods.
+        const horizontalForecastPreview = (records, matched = records, sortDates = false) => {
+            const hit = matched === records ? null : new Set(matched);
+            const dates = [], seen = new Set(), items = new Map();
+            for (const record of records) {
+                const date = String(record.ds);
+                if (!seen.has(date)) { seen.add(date); dates.push(date); }
+                let item = items.get(record.unique_id);
+                if (!item) items.set(record.unique_id, item = { id: record.unique_id, cells: {}, matches: new Set() });
+                item.cells[date] = record;
+                if (!hit || hit.has(record)) item.matches.add(date);
+            }
+            if (sortDates && dates.every(date => /^\d{4}-\d{2}-\d{2}/.test(date))) dates.sort();
+            return { dates, total: items.size, searched: !!hit, items: [...items.values()].filter(item => item.matches.size > 0) };
+        };
+        // What one cell of that preview shows. With prepared data: the prepared value, and how it came about.
+        const horizontalPreviewCell = (row, prepared) => {
+            if (!row) return { text: '', tone: null };
+            if (!prepared) return { text: String(row.quantity ?? ''), tone: null };
+            const cells = preparationPreviewCells(row);
+            const tone = row.conflict || row.prepared == null ? 'missing' : row.missing || row.set_aside || (row.closed && row.original !== row.prepared) ? 'estimate' : row.unusual && !row.closed ? 'unusual' : null;
+            return { text: cells[3], tone, original: cells[2], method: cells[4] };
+        };
+        // At most about 6,000 cells a page, so a file with very many periods stays quick to scroll.
+        const horizontalPreviewPageSize = (periods) => Math.max(5, Math.min(20, Math.floor(6000 / Math.max(1, periods))));
         const MissingDataReview = ({review,update,locale='en-US',frequencyAuto,detectedFrequency,detectionFailed,handlingLocked,handlingStatus,recommendationsLocked,previewError}) => {
             const tr=value=>window.ForecastDialogI18n.translate(value,locale);
             const policy=review.policy, affected=review.items.filter(item=>item.missing || item.conflicts);
@@ -7947,9 +7981,27 @@
                 ? [...new Set((review?.records || []).map(row=>String(row.unique_id)))]
                 : [...new Set(rawVerticalRecords.map(row=>row.unique_id).filter(Boolean))],[preparedPreview,review?.records,rawVerticalRecords]);
             const rawPreviewRows = useMemo(()=>filterPreparationRecords({records:searchPreviewRows(rawSearchIndex,searchTerms)},itemFilter,false,false),[rawSearchIndex,searchTerms,itemFilter]);
-            const previewRowCount = preparedPreview ? previewRecords.length : rawPreviewRows.length;
-            const unsearchedRowCount = preparedPreview ? filterPreparationRecords(review,itemFilter,false,false).length : filterPreparationRecords({records:rawVerticalRecords},itemFilter,false,false).length;
-            useEffect(()=>{setPage(current=>Math.min(current, Math.max(0, Math.ceil(previewRowCount/pageSize)-1)));},[previewRowCount]);
+            const widePreview = useMemo(()=>{
+                if (source?.format !== 'horizontal') return null;
+                const all = filterPreparationRecords(preparedPreview ? review : {records:rawVerticalRecords},itemFilter,false,false);
+                const found = !searchTerms.length ? all : filterPreparationRecords({...(preparedPreview ? review : {}),records:preparedPreview ? searchedRecords : searchPreviewRows(rawSearchIndex,searchTerms)},itemFilter,false,false);
+                return horizontalForecastPreview(all,found,preparedPreview);
+            },[source?.format,preparedPreview,review,rawVerticalRecords,itemFilter,searchTerms,searchedRecords,rawSearchIndex]);
+            const tablePageSize = widePreview ? horizontalPreviewPageSize(widePreview.dates.length) : pageSize;
+            // Prepared periods come back as full dates; a column keeps the heading it has in the file where one stands for that date.
+            const wideHeaderByDate = useMemo(()=>{
+                const found = new Map();
+                if (source?.format !== 'horizontal') return found;
+                const start = source.headers.indexOf(source.mapping.start), end = source.headers.indexOf(source.mapping.end);
+                for (const header of start >= 0 && end >= start ? source.headers.slice(start, end + 1) : []) {
+                    const time = parseForecastHeaderDate(header);
+                    if (Number.isFinite(time) && !found.has(time)) found.set(time, header);
+                }
+                return found;
+            },[source]);
+            const previewRowCount = widePreview ? widePreview.items.length : preparedPreview ? previewRecords.length : rawPreviewRows.length;
+            const unsearchedRowCount = widePreview ? widePreview.total : preparedPreview ? filterPreparationRecords(review,itemFilter,false,false).length : filterPreparationRecords({records:rawVerticalRecords},itemFilter,false,false).length;
+            useEffect(()=>{setPage(current=>Math.min(current, Math.max(0, Math.ceil(previewRowCount/tablePageSize)-1)));},[previewRowCount,tablePageSize]);
             const changePreviewQuery = value => {
                 setPreviewQuery(value);setPage(0);
                 const table=dialogRef.current?.querySelector('.fc-source-table-wrap');
@@ -7959,6 +8011,10 @@
             const displayHeader = header => {
                 const label = source?.format === 'horizontal' ? formatForecastHeader(header, locale) : header;
                 return mode === 'template' ? tr(label) : label;
+            };
+            const wideHeading = date => {
+                const header = preparedPreview ? wideHeaderByDate.get(parseForecastHeaderDate(String(date).replace(/T00:00:00(?:\.0+)?Z?$/, ''))) : date;
+                return header != null ? displayHeader(header) : formatForecastDate(date, t.numberLocale);
             };
             const uploadControl = <button type="button" className="fc-source-upload" data-empty={!source && !loading ? "true" : "false"}
                                 disabled={loading} onClick={() => inputRef.current?.click()} title={`${source?.file.name || t('mapping.upload_prompt')} · ${t('mapping.upload_formats')}`} aria-label={tr(t(source ? 'mapping.replace_file' : 'mapping.choose_file'))}>
@@ -8021,8 +8077,20 @@
                             {mode === 'custom' && <details className="fc-source-foldout"><summary>{tr("Save & download")}<span>{tr("Keep a private version or export prepared data")}</span></summary><div className="fc-prep-save"><input aria-label={tr("Save dataset as")} disabled={!!source.datasetId} title={tr(source.datasetId ? "Rename this dataset in My datasets" : undefined)} maxLength={120} placeholder={tr("Dataset name (optional)")} value={datasetName} onChange={e=>setDatasetName(e.target.value)} /><button type="button" className="fc-source-secondary" disabled={!info.valid || calendarDirty || saving} onClick={saveDataset}>{source.datasetId?tr('Save new version'):tr('Save to My datasets')}</button><button type="button" className="fc-source-secondary" disabled={!info.valid || calendarDirty} onClick={()=>downloadPreparedPreview(review,source.file.name)}>{tr("Download prepared data")}</button></div>
                             {saveMessage && <p role="status" className="fc-prep-help">{tr(saveMessage)}</p>}</details>}
                             <div className="fc-source-preview-heading"><h3>{t('mapping.preview')}</h3>{previewItemIds.length > 0 && <fieldset className="fc-prep-dependent fc-preview-filters" aria-label={tr("Data Preview filters")}><div className="fc-prep-controls"><label><select aria-label={tr("Preview item")} value={itemFilter} onChange={e=>{setItemFilter(e.target.value);setPage(0);}}><option value="">{tr("All items")}</option>{previewItemIds.map(id=><option key={id} value={id}>{id}</option>)}</select></label></div></fieldset>}<div className="fc-preview-search"><input type="search" aria-label={tr("Search Data Preview")} placeholder={tr("Search preview…")} value={previewQuery} onChange={e=>changePreviewQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape' && previewQuery){e.preventDefault();e.stopPropagation();changePreviewQuery('');}}}/>{previewQuery && <button type="button" aria-label={tr("Clear preview search")} onClick={()=>changePreviewQuery('')}>×</button>}</div><span>{info.items} {t('mapping.items')} <span aria-hidden="true">·</span> {info.count} {t('mapping.months_detected')}</span></div>
-                            {searchTerms.length > 0 && <p className="fc-preview-search-results" role="status">{previewRowCount} {tr("of")} {unsearchedRowCount} {tr("rows match within the current filters.")}</p>}
-                            {preparedPreview ? <>
+                            {searchTerms.length > 0 && <p className="fc-preview-search-results" role="status">{previewRowCount} {tr("of")} {unsearchedRowCount} {tr(widePreview ? "items match within the current filters." : "rows match within the current filters.")}</p>}
+                            {widePreview ? <>
+                            <div className="fc-source-table-wrap scroller" tabIndex={0} role="region" aria-label={tr(t('mapping.preview'))}>
+                                <table className="fc-source-table" data-format="horizontal"><thead><tr><th scope="col" className="fc-source-id">{tr("Item ID")}</th>{widePreview.dates.map(date => <th key={date} scope="col">{wideHeading(date)}</th>)}</tr></thead>
+                                    <tbody>{!widePreview.items.length && <tr><td colSpan={1 + widePreview.dates.length} className="fc-preview-empty">{tr("No rows match. Try another search or adjust the preview filters.")}</td></tr>}{widePreview.items.slice(page * tablePageSize, (page + 1) * tablePageSize).map(item => <tr key={item.id}><td className="fc-source-id">{item.id}</td>{widePreview.dates.map(date => {
+                                        const cell = horizontalPreviewCell(item.cells[date], preparedPreview);
+                                        return <td key={date} data-tone={cell.tone || undefined} data-match={widePreview.searched && item.matches.has(date) ? 'true' : undefined} title={cell.method ? `${tr("Original")}: ${tr(cell.original)} · ${tr("Method")}: ${tr(cell.method)}` : undefined}>{preparedPreview ? tr(cell.text) : cell.text}</td>;
+                                    })}</tr>)}</tbody>
+                                </table>
+                            </div>
+                            <div className="fc-source-preview-footer"><span>{widePreview.items.length ? page * tablePageSize + 1 : 0}–{Math.min((page + 1) * tablePageSize, widePreview.items.length)} / {widePreview.items.length} {preparedPreview ? tr("items · Amber = prepared value") : t('mapping.items')}{preparedPreview && (review?.unresolved > 0 || review?.conflict_count > 0) && tr(' · Red = unresolved or conflict')}</span>
+                                {widePreview.items.length > tablePageSize && <div><button type="button" disabled={page === 0} onClick={() => setPage(p => p - 1)} aria-label={tr(t('mapping.previous'))}><ChevronLeftIcon /></button><button type="button" disabled={(page + 1) * tablePageSize >= widePreview.items.length} onClick={() => setPage(p => p + 1)} aria-label={tr(t('mapping.next'))}><ChevronRightIcon /></button></div>}
+                            </div>
+                            </> : preparedPreview ? <>
                                 <div className="fc-source-table-wrap scroller" tabIndex={0} role="region" aria-label={tr("Data Preview")}><table className="fc-source-table fc-prep-table"><thead><tr><th>{tr("Item ID")}</th><th>{tr("Date")}</th><th>{tr("Original")}</th><th>{tr("Prepared")}</th><th>{tr("Method")}</th></tr></thead><tbody>{!previewRecords.length && <tr><td colSpan={5} className="fc-preview-empty">{tr("No rows match. Try another search or adjust the preview filters.")}</td></tr>}{previewRecords.slice(page*pageSize,(page+1)*pageSize).map((row,i)=><tr key={i} className={row.conflict ? 'fc-prep-conflict' : row.prepared == null ? 'fc-prep-unresolved' : row.closed ? 'fc-prep-closed' : undefined}><td>{row.unique_id}</td><td>{formatForecastDate(row.ds,t.numberLocale)}</td><td className={row.original == null ? 'fc-prep-missing' : ''}>{tr(preparationPreviewCells(row)[2])}</td><td className={(row.missing || row.set_aside) && row.prepared!==null?'fc-prep-estimate':''}>{tr(preparationPreviewCells(row)[3])}</td><td className={!row.conflict && (row.calendar_conflict_resolved || row.set_aside || (row.missing && row.prepared != null && row.method && row.method !== 'none')) ? 'fc-prep-resolved' : row.unusual && !row.closed && !row.conflict ? 'fc-prep-unusual' : undefined} title={tr(row.calendar_conflict_resolved && !row.conflict ? (row.closed ? 'Closed exception applied. Prepared sales set to zero; original sales retained in Original.' : 'Previously marked closed. Calendar corrected; original sales retained.') : undefined)}>{tr(preparationPreviewCells(row)[4])}</td></tr>)}</tbody></table></div>
                                 <div className="fc-source-preview-footer"><span>{previewRecords.length ? page*pageSize+1 : 0}–{Math.min((page+1)*pageSize,previewRecords.length)} / {previewRecords.length} {tr("rows · Amber = prepared value")}{tr(' · Green = applied method or calendar')}{(review?.unresolved > 0 || review?.conflict_count > 0) && tr(' · Red = unresolved or conflict')}</span><div><button disabled={page===0} aria-label={tr("Previous rows")} onClick={()=>setPage(p=>p-1)}><ChevronLeftIcon/></button><button disabled={(page+1)*pageSize>=previewRecords.length} aria-label={tr("Next rows")} onClick={()=>setPage(p=>p+1)}><ChevronRightIcon/></button></div></div>
                             </> : <>
