@@ -81,7 +81,7 @@ test('the changelog page reads the data file and every view label exists in all 
 test('every site page has the Resources footer column with the changelog links, and Blog left Company', () => {
     const pages = ['index.html', 'why-aps.html', 'platform.html', 'about.html', 'blog.html', 'contact.html', 'privacy.html',
         'terms.html', 'imprint.html', 'changelog.html', 'api-docs.html', 'blog-abc-xyz-analysis.html', 'blog-inventory-optimizer.html',
-        'blog-ml-forecaster.html', 'blog-vehicle-routing.html', 'blog-workforce-scheduling.html'];
+        'blog-ml-forecaster.html', 'blog-vehicle-routing.html', 'blog-workforce-scheduling.html', 'blog-container-optimization.html'];
     for (const page of pages) {
         const html = fs.readFileSync(path.join(root, page), 'utf8');
         const footer = html.slice(html.indexOf('const SiteFooter = '));

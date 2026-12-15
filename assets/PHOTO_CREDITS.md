@@ -28,4 +28,6 @@ Each file was cropped, colour-graded toward the Operartis navy/gold palette and 
 | `blog-abcxyz-matrix.png` | ABC-XYZ post screenshot | Own product screenshot (project template data) |
 | `blog-workforce-hero.jpg` | Workforce post hero (`blog-workforce-scheduling.html`) — wide crop of the `lp-workforce.jpg` photo | https://unsplash.com/photos/fpPf0lxu0-4 |
 | `blog-workforce-roster-en.svg`, `-vi.svg`, `-de.svg` | Workforce post figure | Own drawing from a real engine run on the Berlin demo hospital |
+| `blog-container-hero.jpg` | Container post hero (`blog-container-optimization.html`) — wide crop of the 960 px `lp-container.jpg` | https://unsplash.com/photos/3jtEN0ZxT4Y |
+| `blog-container-load-en.svg`, `-vi.svg`, `-de.svg` | Container post figure | Own drawing from a real engine run on the Container template |
 | `video/operartis-intro-en.mp4`, `video/operartis-intro-vi.mp4` (+ posters) | Intro video behind the hero "Watch the intro" button | Own production: animation built from the assets above, original synthesised music |
