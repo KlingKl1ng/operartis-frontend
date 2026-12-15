@@ -15,6 +15,7 @@ const cleanRoutes = new Set([
   'blog',
   'accept-invite',
   'admin',
+  'api-docs',
   'blog-abc-xyz-analysis',
   'blog-inventory-optimizer',
   'blog-ml-forecaster',
