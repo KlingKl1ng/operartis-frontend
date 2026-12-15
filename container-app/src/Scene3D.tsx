@@ -13,6 +13,9 @@ interface Scene3DProps {
   colourOf: (itemId: string) => string;
   selected: string | null;
   onSelect: (itemId: string | null) => void;
+  /** Moving boxes by hand: a click picks one box, by its place in ``boxes``. */
+  onPick?: (index: number | null) => void;
+  picked?: number | null;
   describe: (itemId: string) => { title: string; detail: string };
   view: CameraView;
   dark: boolean;
@@ -135,13 +138,13 @@ function clear(group: THREE.Group) {
   group.clear();
 }
 
-export default function Scene3D({ container, boxes, shown, colourOf, selected, onSelect, describe, view, dark, unavailable }: Scene3DProps) {
+export default function Scene3D({ container, boxes, shown, colourOf, selected, onSelect, onPick, picked = null, describe, view, dark, unavailable }: Scene3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [failed, setFailed] = useState(false);
   const [tip, setTip] = useState<{ x: number; y: number; id: string } | null>(null);
-  const latest = useRef({ boxes, onSelect });
-  latest.current = { boxes, onSelect };
+  const latest = useRef({ boxes, onSelect, onPick });
+  latest.current = { boxes, onSelect, onPick };
   const refit = useRef<() => void>(() => {});
 
   // The scene is drawn only when something changes, so an idle page costs nothing.
@@ -186,18 +189,24 @@ export default function Scene3D({ container, boxes, shown, colourOf, selected, o
     resize.observe(element);
 
     const ray = new THREE.Raycaster();
-    const hit = (event: PointerEvent): string | null => {
+    const hitIndex = (event: PointerEvent): number | null => {
       const mesh = goods.children[0] as THREE.InstancedMesh | undefined;
       if (!mesh) return null;
       const area = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((event.clientX - area.left) / area.width) * 2 - 1, -((event.clientY - area.top) / area.height) * 2 + 1), camera);
-      const index = ray.intersectObject(mesh)[0]?.instanceId;
-      return index === undefined ? null : latest.current.boxes[index]?.item_id ?? null;
+      return ray.intersectObject(mesh)[0]?.instanceId ?? null;
+    };
+    const hit = (event: PointerEvent): string | null => {
+      const index = hitIndex(event);
+      return index === null ? null : latest.current.boxes[index]?.item_id ?? null;
     };
     let pressed: [number, number] | null = null;
     const down = (event: PointerEvent) => { pressed = [event.clientX, event.clientY]; setTip(null); };
     const up = (event: PointerEvent) => {
-      if (pressed && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) < 5) latest.current.onSelect(hit(event));
+      if (pressed && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) < 5) {
+        const { onPick: pick, onSelect: select } = latest.current;
+        if (pick) pick(hitIndex(event)); else select(hit(event));
+      }
       pressed = null;
     };
     const move = (event: PointerEvent) => {
@@ -295,12 +304,12 @@ export default function Scene3D({ container, boxes, shown, colourOf, selected, o
     const faded = new THREE.Color(dark ? '#334155' : '#e2e8f0');
     boxes.forEach((box, index) => {
       colour.set(colourOf(box.item_id));
-      if (selected && box.item_id !== selected) colour.lerp(faded, 0.85);
+      if (picked !== null ? index !== picked : selected && box.item_id !== selected) colour.lerp(faded, picked !== null ? 0.7 : 0.85);
       mesh.setColorAt(index, colour);
     });
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     now.draw();
-  }, [boxes, colourOf, selected, dark]);
+  }, [boxes, colourOf, selected, picked, dark]);
 
   useEffect(() => {
     const now = stage.current;

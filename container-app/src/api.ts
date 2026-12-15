@@ -1,6 +1,6 @@
 import { createApi, sleep } from '../../app-shared/api';
 import type { LangCode } from '../../app-shared/hooks';
-import type { Container, Item, LoadPlan, OpenedVersion, Result, SaveAnswer, SavedPlan, SavedResult } from './types';
+import type { BoxPlace, Container, Item, LayoutCheck, LoadPlan, OpenedVersion, Result, SaveAnswer, SavedPlan, SavedResult } from './types';
 
 const api = createApi('/container');
 
@@ -46,7 +46,12 @@ export async function solve(plan: LoadPlan, onProgress: (job: Job) => void): Pro
   }
 }
 
-export const cancelJob = (jobId: string) => api.post(`/container/jobs/${jobId}/cancel`);
+// Boxes moved by hand: checked on every change, kept as a run of its own.
+const layout = (plan: LoadPlan, loads: BoxPlace[][]) => ({ plan, containers: loads.map((placements) => ({ placements: placements.map(({ item_id, x, y, z, l, w, h }) => ({ item_id, x, y, z, l, w, h })) })) });
+export const checkLayout = (plan: LoadPlan, loads: BoxPlace[][]) => api.post<LayoutCheck>('/container/layout/check', layout(plan, loads));
+export const keepLayout = (plan: LoadPlan, loads: BoxPlace[][]) => api.post<{ job_id: string; result: Result }>('/container/layout', layout(plan, loads));
+
+export const cancelJob =(jobId: string) => api.post(`/container/jobs/${jobId}/cancel`);
 export const exportResult = (jobId: string, lang: LangCode) => api.getForDownload(`/container/jobs/${jobId}/export?lang=${lang}`, 'operartis-load-plan.xlsx');
 
 // The private library of saved plans.

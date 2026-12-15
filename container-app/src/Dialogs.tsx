@@ -1,11 +1,11 @@
 // The popups: choose the input data, edit the goods, choose the container.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Boxes, Check, Container as ContainerIcon, Download, FileSpreadsheet, FolderOpen, PencilLine, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Boxes, Check, Container as ContainerIcon, Download, FileSpreadsheet, FolderOpen, PencilLine, Plus, Snowflake, Trash2, Upload, X } from 'lucide-react';
 import { VehicleArt } from './FlatViews';
 import { listSaved, type RowProblem } from './api';
 import { vehicleName, type TextKey, type Translator } from './i18n';
 import { emptyItem, wrongFields } from './model';
-import type { Container, Item, Rotation } from './types';
+import { HAZARD_CLASSES, TEMPERATURES, type Container, type Item, type Rotation, type Temperature } from './types';
 
 export function Dialog({ icon, title, subtitle, wide, onClose, footer, children, t }: {
   icon: ReactNode; title: string; subtitle: string; wide?: boolean; onClose: () => void; footer?: ReactNode; children: ReactNode; t: Translator;
@@ -125,7 +125,7 @@ export function GoodsDialog({ items, onApply, onClose, t }: { items: Item[]; onA
     setChecked(true);
     if (rows.length && units <= 3000 && faults.every((fault) => !fault.size)) onApply(rows);
   };
-  const columns: TextKey[] = ['sku', 'name', 'length', 'width', 'height', 'weight', 'quantity', 'rotation', 'onTop', 'stopShort', 'customer', 'order', 'priority'];
+  const columns: TextKey[] = ['sku', 'name', 'length', 'width', 'height', 'weight', 'quantity', 'rotation', 'onTop', 'stopShort', 'customer', 'order', 'priority', 'temperature', 'hazardClass', 'unNumber'];
   return (
     <Dialog
       wide icon={<PencilLine size={19} />} title={t('editGoods')} subtitle={t('goodsHint')} onClose={onClose} t={t}
@@ -157,6 +157,9 @@ export function GoodsDialog({ items, onApply, onClose, t }: { items: Item[]; onA
                   <td className="is-number"><NumberCell value={row.max_top_kg} wrong={wrong('max_top_kg')} label={t('onTop')} placeholder="∞" onChange={(value) => change(row.id, { max_top_kg: value })} /></td>
                   {number('stop', 'stopShort')}{text('customer', 'customer')}{text('order', 'order')}
                   <td className="is-check"><input type="checkbox" checked={row.priority} aria-label={t('priority')} onChange={(event) => change(row.id, { priority: event.target.checked })} /></td>
+                  <td><select className="ops-select" value={row.temperature ?? 'ambient'} aria-label={t('temperature')} onChange={(event) => change(row.id, { temperature: event.target.value as Temperature })}>{TEMPERATURES.map((key) => <option key={key} value={key}>{t(`temp_${key}`)}</option>)}</select></td>
+                  <td><select className="ops-select" value={row.dg_class ?? ''} aria-label={t('hazardClass')} onChange={(event) => change(row.id, { dg_class: event.target.value })}><option value="">–</option>{HAZARD_CLASSES.map((key) => <option key={key} value={key}>{key}</option>)}</select></td>
+                  <td><input className="ops-input cnt-un" value={row.un_number ?? ''} maxLength={7} placeholder="UN…" aria-label={t('unNumber')} aria-invalid={wrong('un_number')} onChange={(event) => change(row.id, { un_number: event.target.value })} /></td>
                   <td><button type="button" className="cnt-row-button" aria-label={`${t('removeLine')}: ${row.sku}`} title={t('removeLine')} onClick={() => setRows((now) => now.filter((other) => other.id !== row.id))}><Trash2 size={14} /></button></td>
                 </tr>
               );
@@ -193,7 +196,7 @@ export function ContainerDialog({ standards, value, onApply, onClose, t }: { sta
           const shown = active ? chosen : container;
           return (
             <button key={container.id} type="button" role="radio" aria-checked={active} className={active ? 'is-active' : ''} onClick={() => setChosen(container)}>
-              <span><strong>{vehicleName(container, t)}</strong><small>{[shown.length_cm, shown.width_cm, shown.height_cm].map((side) => t.n(side / 100, 2)).join(' × ')} m</small><small>{t('payload')} {t.n(shown.payload_kg)} kg</small></span>
+              <span><strong>{vehicleName(container, t)}{shown.reefer && <Snowflake size={12} aria-label={t('reefer')} />}</strong><small>{[shown.length_cm, shown.width_cm, shown.height_cm].map((side) => t.n(side / 100, 2)).join(' × ')} m</small><small>{t('payload')} {t.n(shown.payload_kg)} kg</small></span>
               <VehicleArt container={container} />
             </button>
           );
@@ -206,6 +209,7 @@ export function ContainerDialog({ standards, value, onApply, onClose, t }: { sta
             <label key={field} className="ops-field"><span>{t(text)}{field !== 'payload_kg' && ' (cm)'}</span><NumberCell value={chosen[field]} wrong={!(chosen[field] > 0)} label={t(text)} onChange={(number) => setChosen((now) => ({ ...now, [field]: number ?? 0 }))} /></label>
           ))}
         </div>
+        <label className="cnt-reefer"><input type="checkbox" checked={Boolean(chosen.reefer)} onChange={(event) => setChosen((now) => ({ ...now, reefer: event.target.checked }))} /><Snowflake size={14} /><span><strong>{t('reefer')}</strong><small>{t('reeferHint')}</small></span></label>
         {axles && (
           <>
             <p className="ops-field-label">{t('axleData')}</p>

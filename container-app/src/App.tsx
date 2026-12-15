@@ -1,17 +1,19 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Box, Boxes, Check, ChevronLeft, ChevronRight, Download, FolderOpen, LoaderCircle, MoreHorizontal, Pause, PencilLine, Play, RotateCcw, Save, Search, Sparkles, Square, TriangleAlert, Upload } from 'lucide-react';
+import { Box, Boxes, Check, ChevronLeft, ChevronRight, Download, FolderOpen, LoaderCircle, MoreHorizontal, Move, Pause, PencilLine, Play, RotateCcw, Save, Search, Snowflake, Sparkles, Square, TriangleAlert, Upload } from 'lucide-react';
 import { SettingsModal } from '../../app-shared/SettingsModal';
 import { AppShell, EmptyWatermark } from '../../app-shared/Shell';
 import { useLang, useStoredFlag, useTheme } from '../../app-shared/hooks';
 import { SectionLabel, Segmented, Toast, type ToastKind, type ToastMessage } from '../../app-shared/ui';
-import { attachResult, cancelJob, downloadTemplate, exportResult, exportSaved, importFile, ImportError, listContainers, openTemplate, saveNew, saveVersion, solve } from './api';
+import { attachResult, cancelJob, checkLayout, downloadTemplate, exportResult, exportSaved, importFile, ImportError, keepLayout, listContainers, openTemplate, saveNew, saveVersion, solve } from './api';
+import { LoadDiagram } from './Diagram';
 import { ContainerDialog, GoodsDialog, InputDialog, type ImportTrouble } from './Dialogs';
+import { EditPanel } from './Editor';
 import { LibraryPane, SaveDialog, type OpenSaved } from './Library';
 import { BaysView, PlanView, VehicleArt } from './FlatViews';
 import { useTranslator, vehicleName, type TextKey, type Translator } from './i18n';
-import { bays as cutBays, colours, millimetres, signature, steps as loadSteps, unitsPerContainer, type ColourMode } from './model';
+import { bays as cutBays, colours, freeSpot, millimetres, moved, notLoaded, signature, spotRules, steps as loadSteps, turns, unitsPerContainer, type ColourMode } from './model';
 import type { CameraView } from './Scene3D';
-import { DEFAULT_SETTINGS, type Container, type Item, type Load, type LoadPlan, type OpenedVersion, type Result, type SaveAnswer, type Settings } from './types';
+import { DEFAULT_SETTINGS, type BoxPlace, type Container, type Item, type LayoutCheck, type Load, type LoadPlan, type OpenedVersion, type Result, type SaveAnswer, type Settings } from './types';
 
 // Three.js is large; it loads with the first 3D view.
 const Scene3D = lazy(() => import('./Scene3D'));
@@ -22,6 +24,8 @@ const VIEWS: Array<[View, TextKey]> = [['3d', 'view3d'], ['side', 'viewSide'], [
 /** A result on screen; `stored` says where it is kept in the library, so it can be exported after its job has expired. */
 interface Solved { jobId: string | null; result: Result; plan: LoadPlan; signature: string; stored?: { planId: string; versionId: string; resultId: string } }
 interface Run { jobId: string | null; progress: number; waiting: boolean }
+/** Every container's boxes as moved so far, the earlier states for undo, and the box being moved. */
+interface Draft { loads: BoxPlace[][]; history: BoxPlace[][][]; picked: number | null }
 
 function ActionsMenu({ canExport, onExport, onReset, t }: { canExport: boolean; onExport: () => void; onReset: () => void; t: Translator }) {
   const [open, setOpen] = useState(false);
@@ -61,7 +65,8 @@ function Switch({ label, hint, checked, disabled, onChange }: { label: string; h
 }
 
 /** Axle loads at departure and after each stop, or the centre of gravity of a container. */
-function WeightCard({ load, container, checked, t }: { load: Load; container: Container; checked: boolean; t: Translator }) {
+function WeightCard({ load, container, settings, t }: { load: Load; container: Container; settings: Settings; t: Translator }) {
+  const checked = settings.weight_rules;
   const metres = (value: number) => t.n(value / 1000, 2);
   const highest = Math.max(0, ...load.stages.flatMap((stage) => stage.axles.map((axle) => axle.load_kg / axle.limit_kg)));
   const state = !checked ? null : !load.weight_rules_met ? 'bad' : highest > 0.95 ? 'warn' : 'good';
@@ -114,7 +119,10 @@ function WeightCard({ load, container, checked, t }: { load: Load; container: Co
         {!checked && <li>{t('notChecked')}</li>}
         {load.front_gap_mm > 0 && <li className="is-note">{t('frontGap', metres(load.front_gap_mm))}</li>}
         {!load.loading_path_clear && <li className="is-note">{t('pathBlocked')}</li>}
+        {load.temperature && load.temperature !== 'ambient' && <li><Snowflake size={12} />{t('loadTemperature', t(`temp_${load.temperature}`))}</li>}
+        {load.dangerous_goods && load.dangerous_goods.length > 0 && <li className="is-note">{t('loadHazards', load.dangerous_goods.join(', '))}</li>}
       </ul>
+      {checked && <LoadDiagram container={container} settings={settings} load={load} t={t} />}
     </section>
   );
 }
@@ -133,6 +141,12 @@ export default function App() {
   const [plan, setPlan] = useState<LoadPlan | null>(null);
   const [solved, setSolved] = useState<Solved | null>(null);
   const [run, setRun] = useState<Run | null>(null);
+  // Boxes moved by hand: a draft of every container, checked by the server after each change.
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draftCheck, setDraftCheck] = useState<LayoutCheck | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [keeping, setKeeping] = useState(false);
+  const [stepCm, setStepCm] = useState(10);
   const [dialog, setDialog] = useState<'input' | 'goods' | 'container' | 'save' | null>(null);
   const [reading, setReading] = useState(false);
   const [trouble, setTrouble] = useState<ImportTrouble | null>(null);
@@ -164,18 +178,22 @@ export default function App() {
     listContainers().then(setStandards).catch((problem) => notify('error', t('connectionFailed'), explain(problem)));
   }, [dialog, standards.length, notify, explain, t]);
 
-  const result = solved?.result ?? null;
+  // While boxes are moved by hand, the figures come from the last check of the draft.
+  const result = (draft && draftCheck?.result) || (solved?.result ?? null);
   const load = result?.containers[number - 1] ?? null;
   const outdated = Boolean(solved && plan && solved.signature !== signature(plan));
   // What is drawn belongs to the plan that was solved, not to changes made since.
-  const container = (load ? solved?.plan.container : plan?.container) ?? null;
-  const drawnItems = useMemo(() => (load && solved ? solved.plan.items : plan?.items ?? []), [load, solved, plan]);
+  const container = (load || draft ? solved?.plan.container : plan?.container) ?? null;
+  const drawnItems = useMemo(() => ((load || draft) && solved ? solved.plan.items : plan?.items ?? []), [load, draft, solved, plan]);
   const itemMap = useMemo(() => new Map(drawnItems.map((item) => [item.id, item])), [drawnItems]);
   const palette = useMemo(() => colours(drawnItems, colourMode), [drawnItems, colourMode]);
   const steps = useMemo(() => loadSteps(load), [load]);
   const bayList = useMemo(() => (container ? cutBays(load, millimetres(container), itemMap) : []), [load, container, itemMap]);
   const perContainer = useMemo(() => unitsPerContainer(result), [result]);
-  const placements = useMemo(() => load?.placements ?? [], [load]);
+  const placements = useMemo(
+    () => (draft ? (draft.loads[number - 1] ?? []).map((box) => ({ ...box, stop: itemMap.get(box.item_id)?.stop ?? 1 })) : load?.placements ?? []),
+    [draft, number, itemMap, load],
+  );
   const stepNow = steps.findIndex((step) => step.to >= shown) + 1;
 
   useEffect(() => { setShown(placements.length); setPlaying(false); setBay(null); }, [placements]);
@@ -286,6 +304,132 @@ export default function App() {
     const done = solved.stored ? exportSaved(solved.stored.planId, solved.stored.versionId, solved.stored.resultId, lang) : solved.jobId ? exportResult(solved.jobId, lang) : null;
     void done?.catch((problem) => notify('error', t('export'), explain(problem)));
   };
+
+  // ---- Moving boxes by hand ----
+  const size = container ? millimetres(container) : null;
+  const startEdit = () => {
+    if (!solved || outdated || run) return;
+    setDraft({ loads: solved.result.containers.map((one) => one.placements.map(({ item_id, x, y, z, l, w, h }) => ({ item_id, x, y, z, l, w, h }))), history: [], picked: null });
+    setDraftCheck(null);
+    setPlaying(false);
+    setSelected(null);
+    if (view === 'plan' || view === 'bays') setView('3d');
+  };
+  const endEdit = () => { setDraft(null); setDraftCheck(null); setChecking(false); };
+  /**
+   * A new state of the draft, showing container ``at`` with box ``picked`` afterwards.
+   * Containers left empty are dropped, so the numbers stay those the check returns.
+   */
+  const change = (loads: BoxPlace[][], picked: number | null, at = number) => {
+    if (!draft) return;
+    const kept = loads.filter((boxes) => boxes.length);
+    const before = loads.slice(0, at - 1).filter((boxes) => !boxes.length).length;
+    const target = Math.min(Math.max(1, at - before), Math.max(1, kept.length));
+    setDraft({ loads: kept, history: [...draft.history.slice(-49), draft.loads], picked: loads[at - 1]?.length ? picked : null });
+    if (target !== number) { skipUnpick.current = true; setNumber(target); }
+  };
+  const skipUnpick = useRef(false);
+  const current = draft?.loads[number - 1] ?? [];
+  const pickedBox = draft && draft.picked !== null ? current[draft.picked] ?? null : null;
+  const pickedItem = pickedBox ? itemMap.get(pickedBox.item_id) ?? null : null;
+  const withBox = (boxes: BoxPlace[], index: number, box: BoxPlace | null) => (box ? boxes.map((one, k) => (k === index ? box : one)) : boxes.filter((_, k) => k !== index));
+  const nudge = (dx: number, dy: number) => {
+    if (!draft || draft.picked === null || !size) return;
+    const loads = draft.loads.map((boxes, k) => (k === number - 1 ? withBox(boxes, draft.picked as number, moved(boxes, draft.picked as number, size, { dx, dy })) : boxes));
+    change(loads, draft.picked);
+  };
+  const otherTurn = pickedItem && pickedBox ? turns(pickedItem).find((side) => side.join() !== [pickedBox.l, pickedBox.w, pickedBox.h].join()) : undefined;
+  const turnBox = () => {
+    if (!draft || draft.picked === null || !size || !pickedItem || !pickedBox) return;
+    const all = turns(pickedItem);
+    const now = all.findIndex((side) => side.join() === [pickedBox.l, pickedBox.w, pickedBox.h].join());
+    const next = all[(now + 1) % all.length];
+    const loads = draft.loads.map((boxes, k) => (k === number - 1 ? withBox(boxes, draft.picked as number, moved(boxes, draft.picked as number, size, { turn: next })) : boxes));
+    change(loads, draft.picked);
+  };
+  const takeOut = () => {
+    if (!draft || draft.picked === null) return;
+    change(draft.loads.map((boxes, k) => (k === number - 1 ? withBox(boxes, draft.picked as number, null) : boxes)), null);
+  };
+  /** Into another container, or a new one, wherever there is a free spot. */
+  const moveTo = (target: number) => {
+    if (!draft || draft.picked === null || !size || !pickedItem) return;
+    const loads = draft.loads.map((boxes) => [...boxes]);
+    if (target > loads.length) loads.push([]);
+    const spot = freeSpot(loads[target - 1], pickedItem, size, spotRules(loads[target - 1], itemMap, solved!.plan.settings));
+    if (!spot) { notify('warning', t('editNoSpot', pickedItem.sku), t('containerN', target)); return; }
+    loads[number - 1] = withBox(loads[number - 1], draft.picked, null);
+    loads[target - 1] = [...loads[target - 1], spot];
+    change(loads, loads[target - 1].length - 1, target);
+  };
+  const putIn = (itemId: string) => {
+    const item = itemMap.get(itemId);
+    if (!draft || !size || !item || !solved) return;
+    const spot = freeSpot(current, item, size, spotRules(current, itemMap, solved.plan.settings));
+    if (!spot) { notify('warning', t('editNoSpot', item.sku), t('containerN', number)); return; }
+    change(draft.loads.map((boxes, k) => (k === number - 1 ? [...boxes, spot] : boxes)), current.length);
+  };
+  const undo = () => {
+    if (!draft?.history.length) return;
+    const loads = draft.history[draft.history.length - 1];
+    setDraft({ loads, history: draft.history.slice(0, -1), picked: null });
+    if (number > loads.length) setNumber(loads.length);
+  };
+  const keepEdit = async () => {
+    if (!draft || !solved || keeping) return;
+    setKeeping(true);
+    try {
+      const answer = await keepLayout(solved.plan, draft.loads);
+      setSolved({ jobId: answer.job_id, result: answer.result, plan: solved.plan, signature: solved.signature });
+      endEdit();
+      const filed = saved && savedSignature === solved.signature ? await attach(saved, answer.job_id) : false;
+      notify('success', t('editKept'), filed ? t('withResult') : undefined);
+    } catch (problem) {
+      notify('error', t('editKeepFailed'), explain(problem));
+    } finally {
+      setKeeping(false);
+    }
+  };
+  // Every change is checked by the server shortly after the last click; an older answer is thrown away.
+  const asked = useRef(0);
+  useEffect(() => {
+    if (!draft || !solved || !draft.history.length) return;
+    const ask = ++asked.current;
+    setChecking(true);
+    const timer = window.setTimeout(() => {
+      checkLayout(solved.plan, draft.loads)
+        .then((answer) => { if (ask === asked.current) setDraftCheck(answer); })
+        .catch((problem) => { if (ask === asked.current) notify('error', t('editCheckFailed'), explain(problem)); })
+        .finally(() => { if (ask === asked.current) setChecking(false); });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [draft?.loads]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A change of the goods, or a new run, ends the editing.
+  useEffect(() => { if (draft && (outdated || run)) endEdit(); }, [outdated, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Walking to another container lets go of the box, unless the box itself was moved there.
+  useEffect(() => {
+    if (skipUnpick.current) { skipUnpick.current = false; return; }
+    setDraft((now) => (now && now.picked !== null ? { ...now, picked: null } : now));
+  }, [number]);
+  // Keys: arrows move, R turns, Delete takes out, Escape lets go, Ctrl+Z undoes.
+  useEffect(() => {
+    if (!draft) return;
+    const press = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable) || dialog) return;
+      const step = stepCm * 10;
+      const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); undo(); return; }
+      if (draft.picked === null) return;
+      if (moves[event.key]) { event.preventDefault(); nudge(...moves[event.key]); }
+      else if (event.key.toLowerCase() === 'r') { event.preventDefault(); turnBox(); }
+      else if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); takeOut(); }
+      else if (event.key === 'Escape') setDraft({ ...draft, picked: null });
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  });
+  const editState = { checking, passed: draftCheck ? draftCheck.check.passed : null, errors: draftCheck?.check.errors ?? [] };
 
   const enabled = plan?.items.filter((item) => item.enabled) ?? [];
   const units = enabled.reduce((sum, item) => sum + item.quantity, 0);
@@ -424,7 +568,10 @@ export default function App() {
         )}
         belowHeader={plan && (
           <div className="cnt-tab-row">
-            <div className="cnt-views" role="tablist">{VIEWS.map(([id, text]) => <button key={id} type="button" role="tab" aria-selected={view === id} className={view === id ? 'is-active' : ''} onClick={() => setView(id)}>{t(text)}</button>)}</div>
+            <div className="cnt-views" role="tablist">{VIEWS.map(([id, text]) => <button key={id} type="button" role="tab" aria-selected={view === id} disabled={Boolean(draft) && (id === 'plan' || id === 'bays')} className={view === id ? 'is-active' : ''} onClick={() => setView(id)}>{t(text)}</button>)}</div>
+            {solved && !outdated && !draft && solved.result.containers.length > 0 && (
+              <button type="button" className="cnt-button cnt-edit-start" disabled={Boolean(run)} onClick={startEdit} title={t('editStartHint')}><Move size={14} />{t('editStart')}</button>
+            )}
             {result && result.containers.length > 0 && (
               <div className="cnt-walk">
                 <button type="button" disabled={number <= 1} onClick={() => setNumber(number - 1)} aria-label={t('previousContainer')}><ChevronLeft size={15} /></button>
@@ -454,14 +601,25 @@ export default function App() {
                     : view === 'bays' ? <BaysView container={container} load={load} bays={bayList} selectedBay={bay} onBay={setBay} colourOf={palette.of} t={t} />
                       : (
                         <Suspense fallback={<div className="cnt-scene is-message"><LoaderCircle size={22} className="cnt-spin" /></div>}>
-                          <Scene3D container={container} boxes={placements} shown={shown} colourOf={palette.of} selected={selected} onSelect={(id) => setSelected((now) => (now === id ? null : id))} describe={describe} view={view} dark={dark} unavailable={t('no3d')} />
+                          <Scene3D container={container} boxes={placements} shown={draft ? placements.length : shown} colourOf={palette.of} selected={selected} onSelect={(id) => setSelected((now) => (now === id ? null : id))}
+                            onPick={draft ? (index) => setDraft((now) => now && { ...now, picked: index === now.picked ? null : index }) : undefined} picked={draft?.picked ?? null}
+                            describe={describe} view={view} dark={dark} unavailable={t('no3d')} />
                         </Suspense>
                       )}
-                  {!load && view !== 'plan' && <p className="cnt-canvas-hint">{t('emptyContainer')}</p>}
+                  {!load && !draft && view !== 'plan' && <p className="cnt-canvas-hint">{t('emptyContainer')}</p>}
                 </div>
-                {load && (
+                {/* Floats over the view on wide screens, stands below it on a phone. */}
+                {draft && (
+                  <EditPanel
+                    t={t} items={itemMap} box={pickedBox} item={pickedItem} number={number} containers={draft.loads.length}
+                    stepCm={stepCm} onStep={setStepCm} onMove={nudge} canTurn={Boolean(otherTurn)} onTurn={turnBox} onTakeOut={takeOut} onMoveTo={moveTo}
+                    missing={solved ? notLoaded(solved.plan.items, draft.loads) : []} onPutIn={putIn}
+                    state={editState} canUndo={draft.history.length > 0} onUndo={undo} onDiscard={endEdit} onKeep={() => void keepEdit()} keeping={keeping} changed={draft.history.length > 0}
+                  />
+                )}
+                {(load || draft) && (
                   <footer className="cnt-canvas-foot">
-                    {view !== 'bays' && (
+                    {view !== 'bays' && !draft && (
                       <div className="cnt-playback">
                         <button type="button" onClick={() => { if (!playing && shown >= placements.length) setShown(0); setPlaying(!playing); }} aria-label={t(playing ? 'pause' : 'play')} title={t(playing ? 'pause' : 'play')}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
                         <input type="range" min={0} max={steps.length} value={shown ? stepNow : 0} aria-label={t('loadingStep')} onChange={(event) => { setPlaying(false); setShown(steps[Number(event.target.value) - 1]?.to ?? 0); }} />
@@ -475,7 +633,7 @@ export default function App() {
                   </footer>
                 )}
               </section>
-              {load && solved && <WeightCard load={load} container={container} checked={solved.plan.settings.weight_rules} t={t} />}
+              {load && solved && <WeightCard load={load} container={container} settings={solved.plan.settings} t={t} />}
             </div>
 
             <section className="ops-card cnt-list">
@@ -501,7 +659,11 @@ export default function App() {
                           <tr key={item.id} className={`${selected === item.id ? 'is-selected' : ''} ${item.enabled ? '' : 'is-off'}`} onClick={() => setSelected(selected === item.id ? null : item.id)}>
                             <td onClick={(event) => event.stopPropagation()}><input type="checkbox" checked={item.enabled} disabled={Boolean(run)} aria-label={`${t('include')}: ${item.sku}`} title={t('include')} onChange={(event) => setPlan((now) => now && { ...now, items: now.items.map((other) => (other.id === item.id ? { ...other, enabled: event.target.checked } : other)) })} /></td>
                             <td className="is-code">{item.sku}</td>
-                            <td>{item.name}{item.priority && <span className="ops-pill is-gold">{t('priority')}</span>}</td>
+                            <td>
+                              {item.name}{item.priority && <span className="ops-pill is-gold">{t('priority')}</span>}
+                              {item.temperature && item.temperature !== 'ambient' && <span className="cnt-tag is-cold" title={t(`temp_${item.temperature}`)}><Snowflake size={10} />{t(`temp_${item.temperature}`)}</span>}
+                              {item.dg_class && <span className="cnt-tag is-hazard" title={`${t('hazardClass')} ${item.dg_class}${item.un_number ? ` · ${item.un_number}` : ''}`}><i aria-hidden="true" />{item.dg_class}{item.un_number ? ` · ${item.un_number}` : ''}</span>}
+                            </td>
                             <td className="is-number">{[item.length_cm, item.width_cm, item.height_cm].map((side) => t.n(side, side % 1 ? 1 : 0)).join(' × ')}</td>
                             <td className="is-number">{t.n(item.weight_kg, item.weight_kg % 1 ? 1 : 0)}</td>
                             <td className="is-number">{t.n(item.quantity)}</td>

@@ -238,6 +238,81 @@ const TEXTS = {
   noRows: ['No goods match.', 'Không có hàng phù hợp.', 'Keine passenden Waren.'],
   selection: ['Selected: {0} units · {1} kg · {2} m³', 'Đã chọn: {0} kiện · {1} kg · {2} m³', 'Ausgewählt: {0} Packstücke · {1} kg · {2} m³'],
   clearSelection: ['Show all goods', 'Hiện tất cả hàng', 'Alle Waren zeigen'],
+
+  // Temperature and dangerous goods
+  temperature: ['Temperature', 'Nhiệt độ', 'Temperatur'],
+  temp_ambient: ['Ambient', 'Thường', 'Normal'],
+  temp_chilled: ['Chilled', 'Mát', 'Gekühlt'],
+  temp_frozen: ['Frozen', 'Đông lạnh', 'Tiefgekühlt'],
+  hazardClass: ['Hazard class', 'Loại nguy hiểm', 'Gefahrgutklasse'],
+  unNumber: ['UN number', 'Số UN', 'UN-Nummer'],
+  reefer: ['Reefer', 'Container lạnh', 'Kühlcontainer'],
+  reeferHint: ['Refrigerated: takes chilled and frozen goods', 'Có làm lạnh: nhận hàng mát và đông lạnh', 'Gekühlt: nimmt gekühlte und tiefgekühlte Waren'],
+  reefer20: ['20 ft Reefer', 'Container lạnh 20 ft', '20-ft-Kühlcontainer'],
+  reefer40: ['40 ft High Cube Reefer', 'Container lạnh 40 ft High Cube', '40-ft-High-Cube-Kühlcontainer'],
+  needs_reefer: ['Needs a reefer container', 'Cần container lạnh', 'Braucht einen Kühlcontainer'],
+  left_out: ['Not loaded: no room, or taken out by hand', 'Chưa xếp: hết chỗ hoặc đã lấy ra bằng tay', 'Nicht verladen: kein Platz oder von Hand herausgenommen'],
+  loadTemperature: ['{0} goods', 'Hàng {0}', 'Ware: {0}'],
+  loadHazards: ['Dangerous goods, class {0}. Have the plan checked by a dangerous goods expert.', 'Hàng nguy hiểm loại {0}. Hãy nhờ chuyên gia hàng nguy hiểm kiểm tra phương án.', 'Gefahrgut der Klasse {0}. Lassen Sie den Plan von einer Gefahrgutfachkraft prüfen.'],
+
+  // Load distribution diagram
+  diagramTitle: ['Load distribution', 'Biểu đồ phân bố tải', 'Lastverteilungsplan'],
+  diagramAxlesHint: ['Payload the axles allow for each position of its centre of gravity', 'Tải trọng các trục cho phép theo từng vị trí trọng tâm', 'Zulässige Nutzlast der Achsen je Lage des Schwerpunkts'],
+  diagramCentreHint: ['The centre of gravity must lie in the band around the middle', 'Trọng tâm phải nằm trong dải quanh điểm giữa', 'Der Schwerpunkt muss im Band um die Mitte liegen'],
+  diagramX: ['Centre of gravity from the front wall (m)', 'Trọng tâm tính từ vách trước (m)', 'Schwerpunkt ab Stirnwand (m)'],
+  diagramAllowed: ['Allowed', 'Cho phép', 'Zulässig'],
+  diagramStops: ['After each stop', 'Sau mỗi điểm giao', 'Nach jedem Stopp'],
+  diagramTip: ['{0} kg at {1} m · allowed here: {2} kg', '{0} kg tại {1} m · cho phép tại đây: {2} kg', '{0} kg bei {1} m · hier zulässig: {2} kg'],
+  diagramAria: ['Load distribution: {0} t with the centre of gravity at {1} m, {2}', 'Phân bố tải: {0} t, trọng tâm tại {1} m, {2}', 'Lastverteilung: {0} t mit Schwerpunkt bei {1} m, {2}'],
+
+  // Moving boxes by hand
+  editStart: ['Move boxes', 'Di chuyển kiện', 'Packstücke verschieben'],
+  editStartHint: ['Change the load by hand; every change is checked against the rules', 'Chỉnh phương án bằng tay; mỗi thay đổi đều được kiểm tra theo các điều kiện', 'Ladung von Hand ändern; jede Änderung wird gegen die Regeln geprüft'],
+  editTitle: ['Move boxes', 'Di chuyển kiện', 'Packstücke verschieben'],
+  editChecking: ['Checking…', 'Đang kiểm tra…', 'Wird geprüft …'],
+  editProblems: ['{0} problems', '{0} lỗi', '{0} Probleme'],
+  editLegal: ['All rules kept', 'Đạt mọi điều kiện', 'Alle Regeln eingehalten'],
+  editDiscard: ['Discard changes', 'Bỏ thay đổi', 'Änderungen verwerfen'],
+  editMore: ['and {0} more', 'và {0} lỗi khác', 'und {0} weitere'],
+  editPosition: ['{0} m from the front wall · {1} m from the side · {2} m up', 'Cách vách trước {0} m · cách vách bên {1} m · cao {2} m', '{0} m ab Stirnwand · {1} m ab Seitenwand · {2} m hoch'],
+  editMove: ['Move', 'Di chuyển', 'Verschieben'],
+  editFront: ['Towards the front wall (←)', 'Về phía vách trước (←)', 'Zur Stirnwand (←)'],
+  editDoors: ['Towards the doors (→)', 'Về phía cửa (→)', 'Zur Tür (→)'],
+  editFar: ['Towards the far side wall (↑)', 'Về phía vách bên xa (↑)', 'Zur hinteren Seitenwand (↑)'],
+  editNear: ['Towards the near side wall (↓)', 'Về phía vách bên gần (↓)', 'Zur vorderen Seitenwand (↓)'],
+  editStep: ['Step', 'Bước', 'Schritt'],
+  editTurn: ['Turn', 'Xoay', 'Drehen'],
+  editTurnKey: ['Turn the box (R)', 'Xoay kiện (R)', 'Packstück drehen (R)'],
+  editTakeOut: ['Take out', 'Lấy ra', 'Herausnehmen'],
+  editTakeOutKey: ['Take the box out (Delete)', 'Lấy kiện ra (Delete)', 'Packstück herausnehmen (Entf)'],
+  editMoveTo: ['Move to', 'Chuyển sang', 'Verschieben nach'],
+  editNewContainer: ['New container', 'Container mới', 'Neuer Container'],
+  editHint: ['Click a box to move it. Arrow keys move it, R turns it, Delete takes it out.', 'Nhấp vào một kiện để di chuyển. Phím mũi tên để di chuyển, R để xoay, Delete để lấy ra.', 'Klicken Sie auf ein Packstück, um es zu verschieben. Pfeiltasten verschieben, R dreht, Entf nimmt es heraus.'],
+  editNotLoaded: ['Not loaded', 'Chưa xếp', 'Nicht verladen'],
+  editUnits: ['{0} units · {1} cm', '{0} kiện · {1} cm', '{0} Stück · {1} cm'],
+  editPutIn: ['Put into this container', 'Xếp vào container này', 'In diesen Container laden'],
+  editUndo: ['Undo', 'Hoàn tác', 'Rückgängig'],
+  editUndoKey: ['Undo (Ctrl+Z)', 'Hoàn tác (Ctrl+Z)', 'Rückgängig (Strg+Z)'],
+  editKeep: ['Keep changes', 'Giữ thay đổi', 'Änderungen übernehmen'],
+  editNoSpot: ['No free spot for {0}', 'Không còn chỗ trống cho {0}', 'Kein freier Platz für {0}'],
+  editKept: ['Changes kept as a new load plan', 'Đã giữ thay đổi thành phương án xếp mới', 'Änderungen als neuer Beladeplan übernommen'],
+  editKeepFailed: ['The changes could not be kept', 'Không thể giữ thay đổi', 'Die Änderungen konnten nicht übernommen werden'],
+  editCheckFailed: ['The load could not be checked', 'Không thể kiểm tra phương án', 'Die Ladung konnte nicht geprüft werden'],
+  containerN: ['Container {0}', 'Container {0}', 'Container {0}'],
+  ruleOverlap: ['overlaps another box', 'chồng lên kiện khác', 'überschneidet ein anderes Packstück'],
+  ruleOutside: ['sticks out of the container', 'nằm ngoài container', 'ragt aus dem Container'],
+  ruleSupport: ['does not stand fully on the floor or on boxes', 'không đặt hoàn toàn trên sàn hoặc trên kiện khác', 'steht nicht ganz auf dem Boden oder auf Packstücken'],
+  ruleOnTop: ['carries more weight on top than allowed', 'chịu tải phía trên quá mức cho phép', 'trägt mehr Auflast als erlaubt'],
+  ruleUnstackable: ['stands on a box that takes nothing on top', 'đặt trên kiện không được xếp chồng', 'steht auf einem nicht stapelbaren Packstück'],
+  rulePayload: ['payload exceeded', 'vượt tải trọng', 'Nutzlast überschritten'],
+  ruleReach: ['too far behind the goods of a later stop', 'nằm quá sâu sau hàng của điểm giao sau', 'zu weit hinter Waren eines späteren Stopps'],
+  ruleBlocks: ['blocks the goods of an earlier stop', 'chắn hàng của điểm giao trước', 'versperrt Waren eines früheren Stopps'],
+  ruleRotation: ['turned in a way that is not allowed', 'xoay theo cách không được phép', 'unzulässig gedreht'],
+  ruleTemperatures: ['goods of different temperatures together', 'hàng khác nhiệt độ ở chung', 'Waren verschiedener Temperaturen zusammen'],
+  ruleReefer: ['chilled or frozen goods without a reefer', 'hàng mát hoặc đông lạnh không có container lạnh', 'gekühlte Waren ohne Kühlcontainer'],
+  ruleHazards: ['dangerous goods of different classes together', 'hàng nguy hiểm khác loại ở chung', 'Gefahrgut verschiedener Klassen zusammen'],
+  ruleTooMany: ['more containers than the goal allows', 'nhiều container hơn mục tiêu cho phép', 'mehr Container als das Ziel erlaubt'],
+  ruleOther: ['breaks a rule', 'vi phạm một điều kiện', 'verletzt eine Regel'],
 } satisfies Record<string, [string, string, string]>;
 
 export type TextKey = keyof typeof TEXTS;
@@ -260,6 +335,12 @@ export function translator(lang: LangCode): Translator {
 }
 
 /** The standard trucks in the language of the page; own names stay as they are. */
-export const vehicleName = (container: { id: string; name: string }, t: Translator) => (container.id === 'truck18' && container.name === 'Box truck 18 t' ? t('truck18') : container.id === 'trailer136' && container.name === 'Semi-trailer 13.6 m' ? t('trailer136') : container.name);
+const STANDARD_NAMES: Record<string, [string, TextKey]> = {
+  truck18: ['Box truck 18 t', 'truck18'], trailer136: ['Semi-trailer 13.6 m', 'trailer136'], '20rf': ['20 ft Reefer', 'reefer20'], '40rh': ['40 ft High Cube Reefer', 'reefer40'],
+};
+export const vehicleName = (container: { id: string; name: string }, t: Translator) => {
+  const standard = STANDARD_NAMES[container.id];
+  return standard && standard[0] === container.name ? t(standard[1]) : container.name;
+};
 
 export const useTranslator =(lang: LangCode) => useMemo(() => translator(lang), [lang]);
