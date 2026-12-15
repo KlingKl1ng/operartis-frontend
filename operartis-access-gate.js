@@ -99,6 +99,11 @@
             vi: 'Tối Ưu Hóa Container',
             de: 'Container-Optimierung',
         },
+        workforce: {
+            en: 'Workforce Scheduling',
+            vi: 'Điều Phối Nhân Sự',
+            de: 'Personaleinsatzplanung',
+        },
     };
 
     function resolveModuleKey() {

@@ -4277,6 +4277,7 @@
             abcxyz: { label: 'ABC-XYZ Analysis', href: './abcxyz.html', code: 'AX' },
             vrp: { label: 'Vehicle Routing', href: './vrp/', code: 'VR' },
             container: { label: 'Container Optimization', href: './container/', code: 'CO' },
+            workforce: { label: 'Workforce Scheduling', href: './workforce/', code: 'WF' },
         };
         const shortcuts = [
             { href: './forecaster.html', code: 'SF' },
@@ -4286,6 +4287,19 @@
             { href: './vrp/', code: 'VR' },
             { href: './container/', code: 'CO' },
         ];
+        // Modules that can be switched off on a server: their tile appears only once the module answers.
+        const optionalModules = [{ href: './workforce/', code: 'WF', health: '/workforce/health' }];
+        let optionalModulesChecked = false;
+        function checkOptionalModules() {
+            if (optionalModulesChecked) return;
+            optionalModulesChecked = true;
+            optionalModules.forEach(item => window.OperartisApi.apiFetch(item.health).then(response => {
+                if (!response.ok || shortcuts.some(shortcut => shortcut.code === item.code)) return;
+                shortcuts.push({ href: item.href, code: item.code });
+                renderShortcuts();
+                if (state.user) renderAccount();
+            }).catch(() => {}));
+        }
 
         const shortcutThemes = {
             SF: 'shortcut-theme-gold',
@@ -4294,6 +4308,7 @@
             AX: 'shortcut-theme-gold',
             VR: 'shortcut-theme-gold',
             CO: 'shortcut-theme-gold',
+            WF: 'shortcut-theme-gold',
         };
         const moduleIconSvg = {
             SF: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
@@ -4301,6 +4316,7 @@
             IO: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
             AX: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>',
             CO: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="13" rx="1.5"/><path d="M6 9v5M10 9v5M14 9v5M18 9v5M5 21h14"/></svg>',
+            WF: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="14" r="2"/><path d="M8.5 19a3.5 3.5 0 0 1 7 0"/></svg>',
             VR: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="16" cy="19" r="2"/><path d="M5 19 12 5 19 12 16 19 5 19"/></svg>',
         };
 
@@ -5066,6 +5082,7 @@
 
         async function loadDashboard(options = {}) {
             const silent = options.silent === true;
+            checkOptionalModules();
             if (!silent) showMessage('');
             const parts = Object.keys(DASHBOARD_PARTS);
             // First load, or a retry after a block failed: each block appears as soon as its own data arrives.

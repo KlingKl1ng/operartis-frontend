@@ -13,6 +13,10 @@
     "build:container": "vite build --config container-app/vite.config.ts",
     "typecheck:container": "tsc -p container-app/tsconfig.json",
     "test:container": "vitest run --config container-app/vite.config.ts",
+    "dev:workforce": "vite --config workforce-app/vite.config.ts",
+    "build:workforce": "vite build --config workforce-app/vite.config.ts",
+    "typecheck:workforce": "tsc -p workforce-app/tsconfig.json",
+    "test:workforce": "vitest run --config workforce-app/vite.config.ts",
     "typecheck:inventory": "tsc -p inventory-app/tsconfig.json",
     "test:inventory": "vitest run --config inventory-app/vite.config.ts"
   },

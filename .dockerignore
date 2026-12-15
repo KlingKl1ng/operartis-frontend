@@ -10,6 +10,7 @@ ABC-XYZ-Generator.py
 .coolify/
 inventory-app/
 container-app/
+workforce-app/
 app-shared/
 package.json
 pnpm-lock.yaml

@@ -547,6 +547,10 @@
                     label: 'Container Optimization',
                     desc: 'Load plans for containers and trucks in 3D and 2D.',
                 },
+                WF: {
+                    label: 'Workforce Scheduling',
+                    desc: 'Hospital rosters that keep labour law, cover and fairness.',
+                },
             },
             module_names: {
                 sales_forecaster: 'ML Forecaster',
@@ -556,6 +560,7 @@
                 abcxyz: 'ABC-XYZ Analysis',
                 vrp: 'Vehicle Routing',
                 container: 'Container Optimization',
+                workforce: 'Workforce Scheduling',
             },
             messages: {
                 lang_saved: 'Language preference saved.',
@@ -1136,6 +1141,10 @@
                     label: 'Tối Ưu Hóa Container',
                     desc: 'Kế hoạch xếp hàng cho container và xe tải ở dạng 3D và 2D.',
                 },
+                WF: {
+                    label: 'Điều Phối Nhân Sự',
+                    desc: 'Lịch trực bệnh viện đúng luật lao động, đủ người và công bằng.',
+                },
             },
             module_names: {
                 sales_forecaster: 'Dự Báo Học Máy',
@@ -1145,6 +1154,7 @@
                 abcxyz: 'Phân tích ABC-XYZ',
                 vrp: 'Định Tuyến Phương Tiện',
                 container: 'Tối Ưu Hóa Container',
+                workforce: 'Điều Phối Nhân Sự',
             },
             messages: {
                 lang_saved: 'Đã lưu tùy chọn ngôn ngữ.',
@@ -1725,6 +1735,10 @@
                     label: 'Container-Optimierung',
                     desc: 'Beladepläne für Container und Lkw in 3D und 2D.',
                 },
+                WF: {
+                    label: 'Personaleinsatzplanung',
+                    desc: 'Dienstpläne fürs Krankenhaus mit Arbeitszeitrecht, Besetzung und Fairness.',
+                },
             },
             module_names: {
                 sales_forecaster: 'ML-Prognose',
@@ -1734,6 +1748,7 @@
                 abcxyz: 'ABC-XYZ-Analyse',
                 vrp: 'Fahrzeugroutenplanung',
                 container: 'Container-Optimierung',
+                workforce: 'Personaleinsatzplanung',
             },
             messages: {
                 lang_saved: 'Spracheinstellung gespeichert.',
