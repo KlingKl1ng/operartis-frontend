@@ -9,11 +9,14 @@
     <script src="./operartis-theme.js?v=20260623-theme-sync"></script>
     <script src="./operartis-lang.js"></script>
     <script src="./operartis-format.js"></script>
-    <script src="./operartis-dashboard-i18n.js?v=20261130-timezone"></script>
+    <script src="./operartis-dashboard-i18n.js?v=20261216-api-texts"></script>
     <script src="./operartis-language-catalog.js"></script>
     <script src="./operartis-language-picker.js"></script>
     <script src="./operartis-security.js"></script>
     <script src="./operartis-api.js?v=20260910-stable-csrf"></script>
+    <script src="./operartis-markdown.js?v=20261216-api-section"></script>
+    <script src="./changelog-data.js?v=20261216-api-section"></script>
+    <script src="./operartis-api-catalog.js?v=20261216-api-catalog"></script>
     <script>
         window.OPERARTIS_AUTH_AUTO_PROMPT = false;
         window.OPERARTIS_AUTH_FLOATING_ACCOUNT = false;
@@ -1686,6 +1689,182 @@
             padding: 0 12px;
             font-size: 13px;
         }
+        .api-new-dot {
+            width: 7px;
+            height: 7px;
+            margin-left: 7px;
+            border-radius: 999px;
+            background: var(--gold);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, .18);
+            flex-shrink: 0;
+        }
+        .nav-btn[data-section="api"] { position: relative; }
+        .nav-btn .api-new-dot { position: absolute; top: 50%; right: 14px; margin: 0; transform: translateY(-50%); }
+        .shell.sidebar-collapsed .nav-btn .api-new-dot { top: 7px; right: 7px; transform: none; }
+        .filter-tab.active .api-new-dot { background: #111827; box-shadow: none; }
+        .api-picker {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .api-pick {
+            position: relative;
+            display: grid;
+            gap: 6px;
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            background: var(--surface-card);
+            color: var(--text);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: border-color .2s var(--ease), background .2s var(--ease);
+        }
+        .api-pick:hover { border-color: var(--line-strong); }
+        .api-pick[aria-pressed="true"] { border-color: rgba(245, 158, 11, .55); background: linear-gradient(180deg, rgba(245, 158, 11, .1), rgba(245, 158, 11, .03)), var(--surface-card); }
+        .api-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+        .api-pick-head { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; }
+        .api-pick-version { padding: 1px 7px; border-radius: 999px; background: rgba(148, 163, 184, .14); color: var(--soft); font-size: 11px; font-weight: 700; }
+        .api-pick[aria-pressed="true"] .api-pick-version { background: rgba(245, 158, 11, .16); color: var(--gold-text); }
+        .api-pick code { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; word-break: break-all; }
+        .api-pick-summary { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+        .api-pick .api-new-dot { position: absolute; top: 14px; right: 14px; margin: 0; }
+        .api-docs-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .api-docs-meta { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; }
+        .api-docs-meta dt { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        .api-docs-meta dd { margin: 3px 0 0; color: var(--text); font-size: 13px; font-weight: 700; }
+        .api-docs-meta code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 600; word-break: break-all; }
+        .api-docs-status { color: var(--muted); font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .api-docs-status:empty { display: none; }
+        #api-docs-lang-note { margin: 0 0 12px; }
+        .api-docs-layout {
+            display: grid;
+            grid-template-columns: 240px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+        .api-docs-toc {
+            position: sticky;
+            top: 0;
+            max-height: calc(100vh - var(--shell-header-height) - 48px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            display: grid;
+            gap: 2px;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            background: var(--surface-card);
+        }
+        .api-docs-toc button {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            padding: 7px 10px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--soft);
+            font: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.35;
+            text-align: left;
+            cursor: pointer;
+        }
+        .api-docs-toc button:hover { background: rgba(148, 163, 184, .12); color: var(--text); }
+        .api-docs-toc button.active { background: rgba(245, 158, 11, .12); color: var(--gold-text); }
+        .api-docs-toc .toc-num { min-width: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .api-docs-toc button.active .toc-num { color: inherit; }
+        .api-docs-toc .toc-num:empty { display: none; }
+        .api-docs-article { padding: clamp(18px, 2.4vw, 32px); min-width: 0; }
+        .api-doc-section { scroll-margin-top: 12px; }
+        .api-doc-section + .api-doc-section { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+        .api-doc-section > h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; color: var(--text); font-size: 22px; letter-spacing: -.01em; }
+        .api-doc-section > h2 .toc-num { color: var(--gold-text); font-size: 15px; font-variant-numeric: tabular-nums; }
+        .doc-prose { font-size: 14px; line-height: 1.7; color: var(--soft); }
+        .doc-prose .api-doc-body > * + * { margin-top: 14px; }
+        .doc-prose p, .doc-prose ul, .doc-prose ol { margin: 0; }
+        .doc-prose h3 { margin: 32px 0 0; color: var(--text); font-size: 16px; scroll-margin-top: 12px; }
+        .doc-prose h4 { margin: 24px 0 0; color: var(--text); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; scroll-margin-top: 12px; }
+        .doc-prose .api-doc-body > h3 + *, .doc-prose .api-doc-body > h4 + * { margin-top: 8px; }
+        .doc-prose strong { color: var(--text); font-weight: 700; }
+        .doc-prose a { color: var(--gold-text); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(245, 158, 11, .45); text-underline-offset: 3px; }
+        .doc-prose a:hover { text-decoration-color: currentColor; }
+        html:not(.dark) .doc-prose a { color: #b45309; }
+        .doc-prose ul { padding: 0; list-style: none; }
+        .doc-prose ul > li { position: relative; padding-left: 20px; }
+        .doc-prose ul > li::before { content: ''; position: absolute; left: 3px; top: .72em; width: 6px; height: 6px; border-radius: 999px; background: var(--gold); }
+        .doc-prose ol { padding-left: 22px; }
+        .doc-prose ol > li::marker { color: var(--gold-text); font-weight: 700; }
+        .doc-prose li + li { margin-top: 6px; }
+        .doc-prose hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+        .doc-prose :not(pre) > code {
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: rgba(148, 163, 184, .14);
+            color: var(--text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: .86em;
+            overflow-wrap: anywhere;
+        }
+        .doc-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+        .doc-table table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.55; }
+        .doc-table th { padding: 8px 12px; background: rgba(148, 163, 184, .1); color: var(--text); font-weight: 700; text-align: left; white-space: nowrap; }
+        .doc-table td { padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+        .doc-table td:first-child { white-space: nowrap; }
+        .doc-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .doc-code { overflow: hidden; border-radius: 10px; background: #0b1220; box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .18); }
+        .doc-code-bar { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px 5px 14px; border-bottom: 1px solid rgba(148, 163, 184, .14); }
+        .doc-code-lang { color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+        .doc-code-copy { padding: 3px 10px; border: 0; border-radius: 6px; background: transparent; color: #cbd5e1; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .doc-code-copy:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+        .doc-code-copy:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+        .doc-code pre { margin: 0; padding: 14px 16px; overflow-x: auto; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; }
+        .api-docs-sample-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+        .api-docs-sample { display: flex; flex-direction: column; gap: 10px; }
+        .api-docs-sample h2 { margin: 0; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+        .api-docs-sample p { flex: 1; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+        .api-docs-sample .button-secondary { align-self: flex-start; }
+        .api-changes { display: grid; gap: 0; }
+        .api-change { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
+        .api-change:first-child { border-top: 0; padding-top: 0; }
+        .api-change-date { color: var(--muted); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .api-change-date .api-new-label { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, .14); color: var(--gold-text); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+        .api-change h3 { margin: 0 0 10px; color: var(--text); font-size: 15px; }
+        .api-change ul { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; margin: 0; padding: 0; list-style: none; }
+        .api-change li { display: contents; }
+        .api-change-type { align-self: start; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: rgba(148, 163, 184, .14); color: var(--soft); }
+        .api-change-type--added { background: rgba(16, 185, 129, .14); color: var(--text-success); }
+        .api-change-type--changed { background: rgba(56, 189, 248, .14); color: #7dd3fc; }
+        .api-change-type--deprecated { background: rgba(245, 158, 11, .14); color: var(--gold-text); }
+        .api-change-type--removed { background: rgba(239, 68, 68, .14); color: var(--text-danger); }
+        html:not(.dark) .api-change-type--added { color: #047857; }
+        html:not(.dark) .api-change-type--changed { color: #0369a1; }
+        html:not(.dark) .api-change-type--deprecated { color: #b45309; }
+        html:not(.dark) .api-change-type--removed { color: #b91c1c; }
+        .api-change-text { color: var(--soft); font-size: 13.5px; line-height: 1.55; }
+        .api-change-text code { padding: 1px 5px; border-radius: 5px; background: rgba(148, 163, 184, .14); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; }
+        @media (max-width: 1100px) {
+            .api-docs-layout { grid-template-columns: minmax(0, 1fr); }
+            .api-docs-toc { position: static; max-height: none; display: flex; gap: 6px; overflow-x: auto; padding: 6px; }
+            .api-docs-toc button { flex: 0 0 auto; width: auto; white-space: nowrap; }
+            .api-docs-sample-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 640px) {
+            .api-change { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+            .api-docs-strip .button-secondary { width: 100%; }
+            #api-docs-tabs { display: flex; width: 100%; overflow-x: auto; }
+        }
         .stack { display: grid; gap: 16px; }
         .card {
             border: 1px solid var(--line);
@@ -3017,6 +3196,7 @@
                 <button class="nav-btn" type="button" data-section="reports"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 18v-2"/><path d="M12 18v-4"/><path d="M16 18v-6"/></svg></span><span>Reports</span></button>
                 <button class="nav-btn" type="button" data-section="profile"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>Profile</span></button>
                 <button class="nav-btn" type="button" data-section="security"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span><span>Security</span></button>
+                <button class="nav-btn" type="button" data-section="api"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span>API</span><i id="api-nav-dot" class="api-new-dot hidden" aria-hidden="true"></i></button>
                 <div class="side-label admin-only">Admin Dashboard</div>
                 <button class="nav-btn admin-only" type="button" data-section="admin-overview"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span><span>Admin Overview</span></button>
                 <button class="nav-btn admin-only" type="button" data-section="admin-users"><span class="nav-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Users</span></button>
@@ -3369,7 +3549,7 @@
                         <div>
                             <div class="hero-eyebrow">Account Protection</div>
                             <h1>Security</h1>
-                            <p class="sub">Change your password, manage Forecast API keys, and keep your member account protected.</p>
+                            <p class="sub">Change your password, manage your API keys, and keep your member account protected.</p>
                         </div>
                     </div>
                     <div id="security-filter-controls" class="filter-tabs" role="tablist" aria-label="Security sections" data-i18n-aria="sections.security.tablist_aria">
@@ -3431,7 +3611,7 @@
                                 </div>
                                 <div class="grid api-key-create-grid">
                                     <label><span data-i18n="sections.security.key_name">Name</span>
-                                        <input id="api-key-name" type="text" maxlength="80" autocomplete="off" data-i18n-placeholder="sections.security.key_name_placeholder" placeholder="Forecast API key">
+                                        <input id="api-key-name" type="text" maxlength="80" autocomplete="off" data-i18n-placeholder="sections.security.key_name_placeholder" placeholder="e.g. Planning system">
                                     </label>
                                     <label><span data-i18n="sections.security.key_expiry">Expires</span>
                                         <select id="api-key-expiry">
@@ -3480,8 +3660,8 @@
                         <div class="card" style="margin-top:16px">
                             <div class="section-head">
                                 <div>
-                                    <h2 data-i18n="sections.security.recent_api_jobs">Recent API forecasts</h2>
-                                    <p class="section-sub" data-i18n="sections.security.recent_api_jobs_sub">Jobs started with one of your Forecast API keys. Polling a job is not listed separately.</p>
+                                    <h2 data-i18n="sections.security.recent_api_jobs">Recent API jobs</h2>
+                                    <p class="section-sub" data-i18n="sections.security.recent_api_jobs_sub">Jobs started with one of your API keys. Checking a job’s status is not listed separately.</p>
                                 </div>
                             </div>
                             <div class="table-wrap">
@@ -3498,6 +3678,54 @@
                                     <tbody id="api-jobs-body"></tbody>
                                 </table>
                             </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="section-api" class="section">
+                    <div class="hero">
+                        <div>
+                            <div class="hero-eyebrow">Developers</div>
+                            <h1>API</h1>
+                            <p class="sub">Connect your systems to Operartis. Every module with an API has its full guide, sample files and changes here.</p>
+                        </div>
+                    </div>
+                    <div id="api-picker" class="api-picker" role="group" aria-label="APIs" data-i18n-aria="sections.api.picker_aria"></div>
+                    <div class="card api-docs-strip">
+                        <dl class="api-docs-meta">
+                            <div><dt data-i18n="sections.api.base_url">Base URL</dt><dd><code id="api-docs-base-url">-</code></dd></div>
+                            <div><dt data-i18n="sections.api.version">Version</dt><dd id="api-docs-version">-</dd></div>
+                            <div><dt data-i18n="sections.api.last_change">Last API change</dt><dd id="api-docs-last-change">-</dd></div>
+                            <div><dt data-i18n="sections.api.your_keys">Your API keys</dt><dd id="api-docs-key-count">-</dd></div>
+                        </dl>
+                        <button id="api-docs-manage-keys" class="button-secondary" type="button" data-i18n="sections.api.manage_keys">Manage API keys</button>
+                    </div>
+                    <div id="api-docs-tabs" class="filter-tabs" role="tablist" aria-label="API sections" data-i18n-aria="sections.api.tablist_aria">
+                        <span id="api-docs-indicator" class="filter-tab-indicator" aria-hidden="true"></span>
+                        <button class="filter-tab active" type="button" data-api-panel="guide" aria-pressed="true"><span class="filter-tab-label" data-i18n="sections.api.tab_guide">Guide</span></button>
+                        <button class="filter-tab" type="button" data-api-panel="samples" aria-pressed="false"><span class="filter-tab-label" data-i18n="sections.api.tab_samples">Sample files</span></button>
+                        <button class="filter-tab" type="button" data-api-panel="changes" aria-pressed="false"><span class="filter-tab-label" data-i18n="sections.api.tab_changes">What's new</span><i id="api-tab-dot" class="api-new-dot hidden" aria-hidden="true"></i></button>
+                    </div>
+                    <div id="api-docs-guide-panel">
+                        <p id="api-docs-lang-note" class="inline-note hidden" data-i18n="sections.api.english_only">The technical guide is in English, so field names and examples match the API exactly.</p>
+                        <div id="api-docs-guide-status" class="card api-docs-status" role="status"></div>
+                        <div id="api-docs-guide" class="api-docs-layout hidden">
+                            <nav id="api-docs-toc" class="api-docs-toc" aria-label="Guide sections" data-i18n-aria="sections.api.toc_aria"></nav>
+                            <article id="api-docs-article" class="card api-docs-article doc-prose" lang="en"></article>
+                        </div>
+                    </div>
+                    <div id="api-docs-samples-panel" class="hidden">
+                        <div id="api-docs-samples" class="grid api-docs-sample-grid"></div>
+                    </div>
+                    <div id="api-docs-changes-panel" class="hidden">
+                        <div class="card">
+                            <div class="section-head">
+                                <div>
+                                    <h2 data-i18n="sections.api.changes_title">API changelog</h2>
+                                    <p class="section-sub" data-i18n="sections.api.changes_sub">Every change to this API, newest first. Within a version the API only grows; a breaking change comes as a new version and is announced here first.</p>
+                                </div>
+                            </div>
+                            <div id="api-docs-changes" class="api-changes"></div>
                         </div>
                     </div>
                 </section>
@@ -3941,6 +4169,10 @@
             notificationFilter: 'all',
             notificationFocus: null,
             securityPanel: 'password',
+            apiPanel: 'guide',
+            apiModule: null,
+            apiGuides: {},
+            apiDocTarget: null,
             apiKeys: [],
             adminOverview: null,
             adminUsers: [],
@@ -3960,6 +4192,7 @@
             reports: ['Reports', 'Download retained outputs before cleanup.'],
             profile: ['Profile', 'Manage your member information.'],
             security: ['Security', 'Update your password, API keys, and account access.'],
+            api: ['API', 'Guides, sample files and changes for each API.'],
             settings: ['Settings', 'Theme and language preferences.'],
             'admin-overview': ['Admin Overview', 'Manage organization-level activity.'],
             'admin-users': ['Users', 'Manage roles and account status.'],
@@ -4703,6 +4936,8 @@
                 filter: ['all', 'module-runs', 'system'].includes(filter) ? filter : null,
                 focus,
                 userId: rawSection === 'admin-user' ? userId : null,
+                doc: rawSection === 'api' ? params.get('doc') : null,
+                module: rawSection === 'api' ? params.get('module') : null,
             };
         }
 
@@ -4717,6 +4952,7 @@
             if (section === 'admin-user' && state.adminUserId) {
                 return `admin-user?id=${encodeURIComponent(state.adminUserId)}`;
             }
+            if (section === 'api' && currentApi()) return `api?module=${encodeURIComponent(currentApi().id)}`;
             return section;
         }
 
@@ -4738,6 +4974,7 @@
             document.querySelector('.main')?.classList.toggle('main-fill', section === 'notifications' || section === 'admin-jobs' || section === 'admin-audit');
             topTitle.textContent = sectionCopy[section][0];
             topSubtitle.textContent = sectionCopy[section][1];
+            if (section === 'api' && request.module) state.apiModule = request.module;
             window.location.hash = sectionHash(section);
             if (section === 'notifications') {
                 renderNotificationEvents();
@@ -4751,6 +4988,11 @@
             }
             if (section === 'admin-user') renderAdminUserDetail();
             if (section === 'security') requestAnimationFrame(updateSecurityFilterIndicator);
+            if (section === 'api') {
+                if (request.doc) state.apiDocTarget = request.doc;
+                renderApiDocs();
+                openApiSection();
+            }
             setSidebarOpen(false);
         }
 
@@ -4800,6 +5042,7 @@
             state.jobs = [];
             state.artifacts = [];
             state.apiKeys = [];
+            state.apiGuides = {};
         }
 
         function dashboardFullyLoaded() {
@@ -4818,6 +5061,7 @@
             if (state.loaded.notifications) renderNotifications();
             if (state.loaded.runStatistics) renderReportRunStatistics();
             if (state.loaded.apiKeys) renderSecurityApi();
+            renderApiDocs();
         }
 
         async function loadDashboard(options = {}) {
@@ -4930,6 +5174,7 @@
                 || targetFilter !== state.notificationFilter
                 || currentFocusKey !== targetFocusKey
                 || (targetSection === 'admin-user' && targetUserId !== currentUserId)
+                || (targetSection === 'api' && request.module && request.module !== state.apiModule)
             ) {
                 setSection(hash);
             }
@@ -6335,6 +6580,347 @@
             });
         }
 
+        // The API section: one entry per module API (operartis-api-catalog.js). Each guide comes from the
+        // backend after sign-in, so it is never a public file.
+        let apiTocObserver = null;
+        const apiGuideUrl = id => `/auth/api-docs/${encodeURIComponent(id)}/guide`;
+        const apiFileUrl = (id, name) => `/auth/api-docs/${encodeURIComponent(id)}/files/${encodeURIComponent(name)}`;
+
+        function apiCatalog() {
+            return (window.OPERARTIS_API_CATALOG && window.OPERARTIS_API_CATALOG.apis) || [];
+        }
+
+        function currentApi() {
+            const apis = apiCatalog();
+            return apis.find(item => item.id === state.apiModule) || apis[0] || null;
+        }
+
+        function apiGuideState(id = currentApi()?.id) {
+            if (!state.apiGuides[id]) state.apiGuides[id] = { status: 'idle', data: null, error: '' };
+            return state.apiGuides[id];
+        }
+
+        function apiLang() {
+            return window.getOperartisLang ? window.getOperartisLang() : 'en';
+        }
+
+        function apiLangText(value) {
+            if (!value || typeof value !== 'object') return String(value || '');
+            return value[apiLang()] || value.en || '';
+        }
+
+        function apiChangelog(api = currentApi()) {
+            const entries = (window.OPERARTIS_CHANGELOG && window.OPERARTIS_CHANGELOG.API) || [];
+            return api ? entries.filter(entry => entry.area === api.area) : [];
+        }
+
+        function apiCodeText(text) {
+            const node = document.createDocumentFragment();
+            String(text || '').split('`').forEach((part, index) => {
+                if (!part) return;
+                node.appendChild(index % 2 ? el('code', { text: part }) : document.createTextNode(part));
+            });
+            return node;
+        }
+
+        function apiDateLabel(isoDate) {
+            if (!isoDate) return '-';
+            const [year, month, day] = String(isoDate).split('-').map(Number);
+            if (!year || !month || !day) return isoDate;
+            const locale = { en: 'en-GB', vi: 'vi-VN', de: 'de-DE' }[apiLang()] || 'en-GB';
+            return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, day)));
+        }
+
+        const apiSeenKey = api => `operartis-api-changes-seen:${api.id}`;
+
+        function apiChangesSeen(api = currentApi()) {
+            if (!api) return '';
+            try { return window.localStorage.getItem(apiSeenKey(api)) || ''; } catch (error) { return ''; }
+        }
+
+        function hasUnseenApiChanges(api = currentApi()) {
+            const latest = apiChangelog(api)[0];
+            return Boolean(latest && latest.date > apiChangesSeen(api));
+        }
+
+        function markApiChangesSeen() {
+            const api = currentApi();
+            const latest = apiChangelog(api)[0];
+            if (!latest) return;
+            try { window.localStorage.setItem(apiSeenKey(api), latest.date); } catch (error) { /* private mode */ }
+        }
+
+        function updateApiDocsIndicator() {
+            updateFilterTabIndicator('api-docs-tabs', 'api-docs-indicator', 'api');
+        }
+
+        function setApiPanel(panel) {
+            state.apiPanel = ['guide', 'samples', 'changes'].includes(panel) ? panel : 'guide';
+            document.getElementById('api-docs-guide-panel')?.classList.toggle('hidden', state.apiPanel !== 'guide');
+            document.getElementById('api-docs-samples-panel')?.classList.toggle('hidden', state.apiPanel !== 'samples');
+            document.getElementById('api-docs-changes-panel')?.classList.toggle('hidden', state.apiPanel !== 'changes');
+            document.querySelectorAll('[data-api-panel]').forEach(button => {
+                const active = button.dataset.apiPanel === state.apiPanel;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            if (state.apiPanel === 'changes') {
+                markApiChangesSeen();
+                renderApiChanges();
+            }
+            renderApiChangeDots();
+            requestAnimationFrame(updateApiDocsIndicator);
+        }
+
+        function setApiModule(id) {
+            const api = apiCatalog().find(item => item.id === id);
+            if (!api || api.id === currentApi()?.id) return;
+            state.apiModule = api.id;
+            state.apiDocTarget = null;
+            if (state.activeSection === 'api') history.replaceState(null, '', `#${sectionHash('api')}`);
+            renderApiDocs();
+            openApiSection();
+        }
+
+        function renderApiChangeDots() {
+            document.getElementById('api-nav-dot')?.classList.toggle('hidden', !apiCatalog().some(api => hasUnseenApiChanges(api)));
+            document.getElementById('api-tab-dot')?.classList.toggle('hidden', !hasUnseenApiChanges());
+            document.querySelectorAll('#api-picker [data-api-id]').forEach(button => {
+                const api = apiCatalog().find(item => item.id === button.dataset.apiId);
+                button.querySelector('.api-new-dot')?.classList.toggle('hidden', !api || !hasUnseenApiChanges(api));
+            });
+        }
+
+        async function loadApiGuide() {
+            const entry = currentApi();
+            if (!state.user || !entry) return;
+            const guide = apiGuideState(entry.id);
+            if (guide.status === 'loading') return;
+            guide.status = 'loading';
+            renderApiGuide();
+            try {
+                guide.data = await api(apiGuideUrl(entry.id));
+                guide.status = 'ready';
+            } catch (error) {
+                guide.status = 'error';
+                guide.error = error.message;
+            }
+            if (currentApi()?.id !== entry.id) return;
+            renderApiGuide();
+            renderApiSamples();
+            scrollToApiDocTarget();
+        }
+
+        function openApiSection() {
+            setApiPanel(state.apiPanel);
+            const guide = apiGuideState();
+            if (guide.status === 'idle' || guide.status === 'error') loadApiGuide();
+            else {
+                renderApiGuide();
+                renderApiSamples();
+                scrollToApiDocTarget();
+            }
+        }
+
+        function apiDocElement(id) {
+            const target = String(id || '').replace(/^#/, '').replace(/^api-doc-/, '');
+            return target ? document.getElementById(`api-doc-${target}`) : null;
+        }
+
+        function scrollToApiDocTarget() {
+            if (!state.apiDocTarget || apiGuideState().status !== 'ready') return;
+            const target = apiDocElement(state.apiDocTarget);
+            state.apiDocTarget = null;
+            if (!target) return;
+            setApiPanel('guide');
+            requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+        }
+
+        function setActiveApiTocItem(id) {
+            document.querySelectorAll('#api-docs-toc [data-doc-target]').forEach(button => {
+                const active = button.dataset.docTarget === id;
+                button.classList.toggle('active', active);
+                if (active) button.setAttribute('aria-current', 'true');
+                else button.removeAttribute('aria-current');
+            });
+        }
+
+        function renderApiPicker() {
+            const picker = document.getElementById('api-picker');
+            if (!picker) return;
+            clear(picker);
+            const active = currentApi();
+            apiCatalog().forEach(item => {
+                picker.appendChild(el('button', {
+                    class: 'api-pick',
+                    type: 'button',
+                    'aria-pressed': item.id === active?.id ? 'true' : 'false',
+                    dataset: { apiId: item.id },
+                }, [
+                    el('span', { class: 'api-pick-head' }, [
+                        el('span', { text: apiLangText(item.name) }),
+                        el('span', { class: 'api-pick-version', text: item.version }),
+                    ]),
+                    el('code', { text: item.basePath }),
+                    el('span', { class: 'api-pick-summary', text: apiLangText(item.summary) }),
+                    el('i', { class: 'api-new-dot hidden', 'aria-hidden': 'true' }),
+                ]));
+            });
+        }
+
+        function renderApiGuide() {
+            const status = document.getElementById('api-docs-guide-status');
+            const layout = document.getElementById('api-docs-guide');
+            const toc = document.getElementById('api-docs-toc');
+            const article = document.getElementById('api-docs-article');
+            if (!status || !layout || !toc || !article) return;
+            const guide = apiGuideState();
+            document.getElementById('api-docs-lang-note')?.classList.toggle('hidden', apiLang() === 'en' || guide.status !== 'ready');
+            clear(status);
+            if (guide.status !== 'ready') {
+                layout.classList.add('hidden');
+                if (guide.status === 'error') {
+                    status.appendChild(el('span', { text: guide.error || dt('sections.api.load_failed') }));
+                    status.appendChild(el('button', { class: 'button-secondary', type: 'button', dataset: { action: 'retry-api-guide' }, text: dt('sections.api.retry') }));
+                } else {
+                    status.appendChild(el('span', { text: dt('sections.api.loading') }));
+                }
+                return;
+            }
+            const scroller = document.querySelector('.main');
+            const keepScroll = scroller ? scroller.scrollTop : 0;
+            const sameGuide = article.dataset.apiId === currentApi().id;
+            const doc = window.OperartisMarkdown.convert(guide.data.markdown || '', { idPrefix: 'api-doc-', copyLabel: dt('sections.api.copy') });
+            clear(toc);
+            doc.sections.forEach(section => {
+                const label = section.id === 'api-doc-overview' ? dt('sections.api.overview') : section.title;
+                toc.appendChild(el('button', { type: 'button', dataset: { docTarget: section.id } }, [
+                    el('span', { class: 'toc-num', text: section.number || '' }),
+                    el('span', { text: label }),
+                ]));
+            });
+            // The guide is our own text from the backend; the converter escapes everything it does not turn into markup
+            article.innerHTML = doc.sections.map(section => {
+                const number = section.number ? `<span class="toc-num">${section.number}</span>` : '';
+                const heading = section.id === 'api-doc-overview'
+                    ? window.OperartisMarkdown.escapeHtml(doc.title || 'Overview')
+                    : section.titleHtml;
+                return `<section class="api-doc-section" id="${section.id}"><h2>${number}<span>${heading}</span></h2><div class="api-doc-body">${section.html}</div></section>`;
+            }).join('');
+            article.dataset.apiId = currentApi().id;
+            layout.classList.remove('hidden');
+            if (scroller && state.activeSection === 'api' && sameGuide) scroller.scrollTop = keepScroll;
+            if (apiTocObserver) apiTocObserver.disconnect();
+            apiTocObserver = new IntersectionObserver(entries => {
+                const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+                if (visible) setActiveApiTocItem(visible.target.id);
+            }, { root: scroller, rootMargin: '0px 0px -70% 0px' });
+            article.querySelectorAll('.api-doc-section').forEach(section => apiTocObserver.observe(section));
+            setActiveApiTocItem(doc.sections[0]?.id);
+        }
+
+        function renderApiSamples() {
+            const grid = document.getElementById('api-docs-samples');
+            if (!grid) return;
+            clear(grid);
+            const api = currentApi();
+            const guide = apiGuideState();
+            const files = guide.data?.files || [];
+            if (!files.length) {
+                grid.appendChild(el('div', { class: 'card api-docs-status', text: guide.status === 'error' ? (guide.error || dt('sections.api.load_failed')) : dt('sections.api.loading') }));
+                return;
+            }
+            files.forEach(name => {
+                grid.appendChild(el('div', { class: 'card api-docs-sample' }, [
+                    el('h2', { text: name }),
+                    el('p', { text: apiLangText(api?.files?.[name]) }),
+                    el('button', { class: 'button-secondary', type: 'button', dataset: { apiFile: name }, text: dt('sections.api.download') }),
+                ]));
+            });
+        }
+
+        function renderApiChanges() {
+            const list = document.getElementById('api-docs-changes');
+            if (!list) return;
+            clear(list);
+            const seen = apiChangesSeen();
+            const entries = apiChangelog();
+            if (!entries.length) {
+                list.appendChild(el('p', { class: 'empty', text: dt('sections.api.no_changes') }));
+                return;
+            }
+            entries.forEach(entry => {
+                const dateCellNode = el('div', { class: 'api-change-date' }, [el('div', { text: apiDateLabel(entry.date) })]);
+                if (seen && entry.date > seen) dateCellNode.appendChild(el('span', { class: 'api-new-label', text: dt('sections.api.new') }));
+                const items = (entry.changes || []).map(change => el('li', {}, [
+                    el('span', { class: `api-change-type api-change-type--${change.type}`, text: dt(`sections.api.type_${change.type}`) }),
+                    el('span', { class: 'api-change-text' }, [apiCodeText(apiLangText(change.text))]),
+                ]));
+                list.appendChild(el('article', { class: 'api-change', id: `api-change-${entry.id}` }, [
+                    dateCellNode,
+                    el('div', {}, [el('h3', { text: apiLangText(entry.title) }), el('ul', {}, items)]),
+                ]));
+            });
+        }
+
+        function renderApiDocs() {
+            const api = currentApi();
+            renderApiPicker();
+            const host = (window.OPERARTIS_API_CATALOG && window.OPERARTIS_API_CATALOG.host) || '';
+            const baseUrl = document.getElementById('api-docs-base-url');
+            if (baseUrl) baseUrl.textContent = api ? `${host}${api.basePath}` : '-';
+            const version = document.getElementById('api-docs-version');
+            if (version) version.textContent = api?.version || '-';
+            const keyCount = document.getElementById('api-docs-key-count');
+            if (keyCount) keyCount.textContent = state.loaded.apiKeys ? dt('sections.api.keys_active', { count: activeApiKeyCount() }) : '-';
+            const lastChange = document.getElementById('api-docs-last-change');
+            if (lastChange) lastChange.textContent = apiDateLabel(apiChangelog(api)[0]?.date);
+            renderApiChangeDots();
+            renderApiChanges();
+            const guide = apiGuideState();
+            if (guide.status !== 'idle') {
+                renderApiGuide();
+                renderApiSamples();
+            }
+            if (state.activeSection === 'api') {
+                // Opened before the account was known (a link to #api): load the guide once it is
+                if (state.user && guide.status === 'idle') loadApiGuide();
+                requestAnimationFrame(updateApiDocsIndicator);
+            }
+        }
+
+        async function downloadApiSample(button) {
+            const name = button.dataset.apiFile;
+            const api = currentApi();
+            if (!name || !api) return;
+            button.setAttribute('aria-busy', 'true');
+            try {
+                const response = await window.OperartisApi.apiFetch(apiFileUrl(api.id, name));
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(readError(data, dt('messages.download_failed')));
+                }
+                window.OperartisSecurity.downloadBlob(await response.blob(), name);
+                showMessage(dt('messages.download_started'), 'success');
+            } catch (error) {
+                showMessage(error.message || dt('messages.download_failed'), 'error');
+            } finally {
+                button.removeAttribute('aria-busy');
+            }
+        }
+
+        async function copyApiCode(button) {
+            const code = button.closest('.doc-code')?.querySelector('pre code');
+            if (!code) return;
+            try {
+                await navigator.clipboard.writeText(code.textContent);
+                button.textContent = dt('sections.api.copied');
+            } catch (error) {
+                button.textContent = dt('sections.api.copy_failed');
+            }
+            window.setTimeout(() => { button.textContent = dt('sections.api.copy'); }, 1600);
+        }
+
         function showApiKeySecretModal(token) {
             pendingApiKeySecret = token || '';
             const modal = document.getElementById('api-key-secret-modal');
@@ -6480,6 +7066,7 @@
             renderJobs();
             renderArtifacts();
             renderSecurityApi();
+            renderApiDocs();
             renderAdminAll();
             fillProfileForm();
             renderSettings();
@@ -6636,6 +7223,58 @@
             window.addEventListener('resize', updateNotificationFilterIndicator);
             requestAnimationFrame(updateNotificationFilterIndicator);
         })();
+        document.getElementById('api-docs-tabs')?.addEventListener('click', event => {
+            const button = event.target.closest('[data-api-panel]');
+            if (!button) return;
+            setApiPanel(button.dataset.apiPanel);
+        });
+        (function bindApiDocsIndicator() {
+            const track = document.getElementById('api-docs-tabs');
+            if (!track) return;
+            const observer = new ResizeObserver(() => updateApiDocsIndicator());
+            observer.observe(track);
+            track.querySelectorAll('.filter-tab').forEach(button => observer.observe(button));
+            window.addEventListener('resize', updateApiDocsIndicator);
+        })();
+        document.getElementById('api-docs-manage-keys')?.addEventListener('click', () => {
+            setSection('security');
+            setSecurityPanel('api-keys');
+        });
+        document.getElementById('section-api')?.addEventListener('click', event => {
+            const pick = event.target.closest('[data-api-id]');
+            if (pick) {
+                setApiModule(pick.dataset.apiId);
+                return;
+            }
+            const tocButton = event.target.closest('[data-doc-target]');
+            if (tocButton) {
+                apiDocElement(tocButton.dataset.docTarget)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                setActiveApiTocItem(tocButton.dataset.docTarget);
+                return;
+            }
+            const anchor = event.target.closest('a[data-doc-anchor]');
+            if (anchor) {
+                // In-guide links scroll; the dashboard's own address (#api) stays as it is
+                event.preventDefault();
+                apiDocElement(anchor.getAttribute('href'))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                return;
+            }
+            const fileButton = event.target.closest('[data-api-file]');
+            if (fileButton) {
+                event.preventDefault();
+                downloadApiSample(fileButton);
+                return;
+            }
+            const copyButton = event.target.closest('[data-copy]');
+            if (copyButton) {
+                copyApiCode(copyButton);
+                return;
+            }
+            if (event.target.closest('[data-action="retry-api-guide"]')) {
+                event.stopPropagation();
+                loadApiGuide();
+            }
+        });
         document.getElementById('security-filter-controls')?.addEventListener('click', event => {
             const button = event.target.closest('[data-security-panel]');
             if (!button) return;
