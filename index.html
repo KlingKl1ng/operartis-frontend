@@ -6857,6 +6857,20 @@
             text-transform: uppercase;
             color: #64748b;
         }
+        /* A card whose problem is already a ready module (hospital rostering) */
+        .lp3-cus-live {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 0.5rem;
+            padding: 0.0625rem 0.375rem;
+            border-radius: 9999px;
+            background: rgba(245, 158, 11, 0.15);
+            color: #d97706;
+            font-size: 0.5625rem;
+            letter-spacing: 0.1em;
+            vertical-align: 0.0625rem;
+        }
+        .dark .lp3-cus-live { color: #fbbf24; }
         .lp3-cus-tab-title {
             display: block;
             margin-top: 0.1rem;
@@ -8024,7 +8038,7 @@
                     cus_draft: "Draft",
                     cus_optimized: "Optimized",
                     cus_items: [
-                        { id: 'hospital', tag: "Hospital", title: "Staff rostering", decide: "Who works which shift on which ward", limits: ["Qualifications per shift", "Legal rest times", "Staff preferences"], goal: "Every ward covered, workload shared fairly", legend: { rows: "Staff", keys: ["Early shift", "Late shift", "Night shift"], off: "Day off" } },
+                        { id: 'hospital', module: './workforce/', tag: "Hospital", title: "Staff rostering", decide: "Who works which shift on which ward", limits: ["Qualifications per shift", "Legal rest times", "Staff preferences"], goal: "Every ward covered, workload shared fairly", legend: { rows: "Staff", keys: ["Early shift", "Late shift", "Night shift"], off: "Day off" } },
                         { id: 'resort', tag: "Resort & hotel", title: "Shift planning by occupancy", decide: "How many staff at reception, in housekeeping and in service each day", limits: ["Bookings and season", "Working time rules", "Skills per area"], goal: "Service quality kept at the lowest staffing cost", legend: { rows: "Staff", keys: ["Day shift", "Evening shift"], off: "Day off" } },
                         { id: 'restaurant', tag: "Restaurant", title: "Shifts that follow demand", decide: "How many kitchen and service staff in each hour", limits: ["Expected guests per hour", "Shift lengths and breaks", "Staff availability"], goal: "No rush understaffed, no quiet hour overstaffed", legend: { rows: "Staff", keys: ["Long shift", "Short shift"], off: "Day off" } },
                         { id: 'pharmacy', tag: "24/7 pharmacy", title: "Round-the-clock coverage", decide: "Who takes the day, night and holiday shifts", limits: ["A pharmacist on duty at all times", "Rest after night shifts", "Weekends taken in turn"], goal: "Open around the clock with a fair rotation", legend: { rows: "Staff", keys: ["Day shift", "Evening shift", "Night shift"], off: "Day off" } },
@@ -8033,6 +8047,7 @@
                     cus_note: "Your problem is not on the list? Describe the decision, the limits and the goal, and we will tell you whether it can be optimized.",
                     cus_cta: "Tell us your problem",
                     cus_process_link: "See how a project runs",
+                    cus_module_link: "Try it in Workforce Scheduling",
                     or_process_eyebrow: "How a Tailored Project Works",
                     or_process_title: "From your problem to a working solution",
                     or_process_subtitle: "Whether you need a tailored APS or a standalone optimization solution, the project follows the same eight steps. Here is how we work together.",
@@ -8538,7 +8553,7 @@
                     cus_draft: "Bản nháp",
                     cus_optimized: "Đã tối ưu",
                     cus_items: [
-                        { id: 'hospital', tag: "Bệnh viện", title: "Xếp lịch trực", decide: "Ai trực ca nào, ở khoa nào", limits: ["Chuyên môn theo từng ca", "Thời gian nghỉ theo quy định", "Nguyện vọng của nhân viên"], goal: "Khoa nào cũng đủ người, công việc được chia đều", legend: { rows: "Nhân viên", keys: ["Ca sáng", "Ca chiều", "Ca đêm"], off: "Nghỉ" } },
+                        { id: 'hospital', module: './workforce/', tag: "Bệnh viện", title: "Xếp lịch trực", decide: "Ai trực ca nào, ở khoa nào", limits: ["Chuyên môn theo từng ca", "Thời gian nghỉ theo quy định", "Nguyện vọng của nhân viên"], goal: "Khoa nào cũng đủ người, công việc được chia đều", legend: { rows: "Nhân viên", keys: ["Ca sáng", "Ca chiều", "Ca đêm"], off: "Nghỉ" } },
                         { id: 'resort', tag: "Nghỉ dưỡng & khách sạn", title: "Xếp ca theo công suất phòng", decide: "Mỗi ngày cần bao nhiêu người ở lễ tân, buồng phòng và phục vụ", limits: ["Lượng đặt phòng và mùa vụ", "Quy định về giờ làm việc", "Kỹ năng theo từng bộ phận"], goal: "Giữ chất lượng phục vụ với chi phí nhân sự thấp nhất", legend: { rows: "Nhân viên", keys: ["Ca ngày", "Ca tối"], off: "Nghỉ" } },
                         { id: 'restaurant', tag: "Nhà hàng", title: "Xếp ca theo lượng khách", decide: "Mỗi giờ cần bao nhiêu nhân viên bếp và phục vụ", limits: ["Lượng khách dự kiến theo giờ", "Độ dài ca và giờ nghỉ", "Lịch rảnh của nhân viên"], goal: "Giờ cao điểm không thiếu người, giờ vắng không thừa người", legend: { rows: "Nhân viên", keys: ["Ca dài", "Ca ngắn"], off: "Nghỉ" } },
                         { id: 'pharmacy', tag: "Nhà thuốc 24/7", title: "Trực suốt ngày đêm", decide: "Ai nhận ca ngày, ca đêm và ca ngày lễ", limits: ["Luôn có dược sĩ trực", "Nghỉ bù sau ca đêm", "Cuối tuần trực luân phiên"], goal: "Mở cửa suốt ngày đêm với lịch luân phiên công bằng", legend: { rows: "Nhân viên", keys: ["Ca ngày", "Ca tối", "Ca đêm"], off: "Nghỉ" } },
@@ -8547,6 +8562,7 @@
                     cus_note: "Bài toán của bạn chưa có trong danh sách? Hãy mô tả quyết định cần đưa ra, các điều kiện và mục tiêu, chúng tôi sẽ cho bạn biết có thể tối ưu được hay không.",
                     cus_cta: "Chia sẻ bài toán của bạn",
                     cus_process_link: "Xem quy trình dự án",
+                    cus_module_link: "Dùng thử trong Điều Phối Nhân Sự",
                     or_process_eyebrow: "Quy trình của một dự án tùy chỉnh",
                     or_process_title: "Từ bài toán của bạn đến giải pháp sẵn sàng vận hành",
                     or_process_subtitle: "Dù bạn cần một hệ thống APS riêng hay một giải pháp tối ưu độc lập, dự án đều đi qua cùng tám bước. Đây là cách chúng tôi làm việc cùng bạn.",
@@ -9052,7 +9068,7 @@
                     cus_draft: "Entwurf",
                     cus_optimized: "Optimiert",
                     cus_items: [
-                        { id: 'hospital', tag: "Krankenhaus", title: "Dienstplanung", decide: "Wer arbeitet in welcher Schicht auf welcher Station", limits: ["Qualifikation je Schicht", "Gesetzliche Ruhezeiten", "Wünsche der Mitarbeitenden"], goal: "Jede Station besetzt, Belastung fair verteilt", legend: { rows: "Personal", keys: ["Frühdienst", "Spätdienst", "Nachtdienst"], off: "Frei" } },
+                        { id: 'hospital', module: './workforce/', tag: "Krankenhaus", title: "Dienstplanung", decide: "Wer arbeitet in welcher Schicht auf welcher Station", limits: ["Qualifikation je Schicht", "Gesetzliche Ruhezeiten", "Wünsche der Mitarbeitenden"], goal: "Jede Station besetzt, Belastung fair verteilt", legend: { rows: "Personal", keys: ["Frühdienst", "Spätdienst", "Nachtdienst"], off: "Frei" } },
                         { id: 'resort', tag: "Resort & Hotel", title: "Schichtplanung nach Auslastung", decide: "Wie viele Kräfte pro Tag an der Rezeption, im Housekeeping und im Service", limits: ["Buchungen und Saison", "Arbeitszeitregeln", "Qualifikation je Bereich"], goal: "Servicequalität halten bei geringsten Personalkosten", legend: { rows: "Personal", keys: ["Frühschicht", "Spätschicht"], off: "Frei" } },
                         { id: 'restaurant', tag: "Restaurant", title: "Schichten nach Gästeaufkommen", decide: "Wie viele Kräfte in Küche und Service in jeder Stunde", limits: ["Erwartete Gäste pro Stunde", "Schichtlängen und Pausen", "Verfügbarkeit des Teams"], goal: "Kein Ansturm unterbesetzt, keine ruhige Stunde überbesetzt", legend: { rows: "Personal", keys: ["Lange Schicht", "Kurze Schicht"], off: "Frei" } },
                         { id: 'pharmacy', tag: "24/7-Apotheke", title: "Besetzung rund um die Uhr", decide: "Wer übernimmt Tag-, Nacht- und Feiertagsdienste", limits: ["Approbierte Fachkraft jederzeit im Dienst", "Ruhezeit nach Nachtdiensten", "Wochenenden im Wechsel"], goal: "Rund um die Uhr geöffnet, fair rotiert", legend: { rows: "Personal", keys: ["Tagdienst", "Spätdienst", "Nachtdienst"], off: "Frei" } },
@@ -9061,6 +9077,7 @@
                     cus_note: "Ihr Problem steht nicht auf der Liste? Beschreiben Sie uns die Entscheidung, die Grenzen und das Ziel, und wir sagen Ihnen, ob es sich optimieren lässt.",
                     cus_cta: "Schildern Sie uns Ihr Problem",
                     cus_process_link: "So läuft ein Projekt ab",
+                    cus_module_link: "In der Personaleinsatzplanung ausprobieren",
                     or_process_eyebrow: "So läuft ein individuelles Projekt ab",
                     or_process_title: "Von Ihrem Problem zur fertigen Lösung",
                     or_process_subtitle: "Ob individuelles APS oder eigenständige Optimierungslösung: Jedes Projekt folgt denselben acht Schritten. So arbeiten wir zusammen.",
@@ -14982,7 +14999,7 @@
                                         >
                                             <span className="lp3-cus-tab-icon" aria-hidden="true">{CUSTOM_PROJECT_ICONS[item.id]}</span>
                                             <span className="min-w-0">
-                                                <span className="lp3-cus-tab-tag">{item.tag}</span>
+                                                <span className="lp3-cus-tab-tag">{item.tag}{item.module && <span className="lp3-cus-live">{ui.badge_live}</span>}</span>
                                                 <span className="lp3-cus-tab-title">{item.title}</span>
                                             </span>
                                             {i === active && auto && (
@@ -15048,6 +15065,11 @@
                                                     </dd>
                                                 </div>
                                             </dl>
+                                            {item.module && (
+                                                <a href={item.module} tabIndex={i === active ? 0 : -1} className="lp3-int-link mt-6 inline-flex items-center gap-2 text-sm md:text-base font-semibold text-slate-900 dark:text-white [&>svg]:h-4 [&>svg]:w-4">
+                                                    {ui.cus_module_link} <ArrowRightIcon />
+                                                </a>
+                                            )}
                                         </div>
                                         );
                                     })}
