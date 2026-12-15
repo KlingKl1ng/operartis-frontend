@@ -6170,6 +6170,46 @@
 
         .fcp[data-phase="forecast"] .fcp-ring { animation: fcp-ring 1.4s ease-out 1.6s infinite; }
 
+        /* Workforce preview: empty week, wishes, then the roster fills day by day */
+        .wfp-label { font: 600 9px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #94a3b8; }
+        .dark .wfp-label { fill: #64748b; }
+        .wfp-pop {
+            transform-box: fill-box;
+            transform-origin: center;
+            transform: scale(0.6);
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) var(--wfp-pop, 0ms), opacity 0.25s ease var(--wfp-pop, 0ms);
+        }
+        .fcp:not([data-phase="reset"]) .wfp-pop { transform: scale(1); opacity: 1; }
+        .wfp-slot {
+            fill: rgba(15, 23, 42, 0.06);
+            stroke: transparent;
+            stroke-width: 1.4;
+            stroke-dasharray: 3 2;
+            transition: stroke 0.4s ease var(--wfp-wish, 0ms);
+        }
+        .dark .wfp-slot { fill: rgba(255, 255, 255, 0.05); }
+        .fcp[data-phase="model"] .wfp-wish,
+        .fcp[data-phase="forecast"] .wfp-wish,
+        .fcp[data-phase="out"] .wfp-wish { stroke: #94a3b8; }
+        .wfp-fill {
+            opacity: 0;
+            transition: opacity 0.35s ease var(--wfp-fill, 0ms);
+        }
+        .fcp[data-phase="forecast"] .wfp-fill,
+        .fcp[data-phase="out"] .wfp-fill { opacity: 1; }
+        .wfp-a { fill: #f59e0b; }
+        .wfp-b { fill: rgba(245, 158, 11, 0.42); }
+        .wfp-c { fill: #334155; }
+        .dark .wfp-b { fill: rgba(245, 158, 11, 0.4); }
+        .dark .wfp-c { fill: #94a3b8; }
+        .wfp-check { opacity: 0; transition: opacity 0.3s ease var(--wfp-check, 0ms); }
+        .wfp-check circle { fill: rgba(245, 158, 11, 0.15); }
+        .wfp-check path { fill: none; stroke: #d97706; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        .dark .wfp-check path { stroke: #fbbf24; }
+        .fcp[data-phase="forecast"] .wfp-check,
+        .fcp[data-phase="out"] .wfp-check { opacity: 1; }
+
         @media (prefers-reduced-motion: reduce) {
             .fcp *,
             .fcp *::before,
@@ -6845,6 +6885,20 @@
             text-transform: uppercase;
             color: #64748b;
         }
+        /* A card whose problem is already a ready module (hospital rostering) */
+        .lp3-cus-live {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 0.5rem;
+            padding: 0.0625rem 0.375rem;
+            border-radius: 9999px;
+            background: rgba(245, 158, 11, 0.15);
+            color: #d97706;
+            font-size: 0.5625rem;
+            letter-spacing: 0.1em;
+            vertical-align: 0.0625rem;
+        }
+        .dark .lp3-cus-live { color: #fbbf24; }
         .lp3-cus-tab-title {
             display: block;
             margin-top: 0.1rem;
@@ -7851,6 +7905,8 @@
         const ShortestPathIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="5" cy="19" r="2.5"></circle><circle cx="19" cy="5" r="2.5"></circle><path d="M7.5 16.5 16.5 7.5"></path><path d="M5 19c4-1 6-4 7-7" strokeOpacity="0.35"></path><path d="M7 12h10" strokeOpacity="0.35"></path><path d="M12 5c1 3 3 6 7 7" strokeOpacity="0.35"></path></svg>;
         const LogisticsControlIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"></path><path d="m2 17 10 5 10-5"></path><path d="m2 12 10 5 10-5"></path></svg>;
         const VrpIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="5" cy="19" r="2"></circle><circle cx="12" cy="5" r="2"></circle><circle cx="19" cy="12" r="2"></circle><circle cx="16" cy="19" r="2"></circle><path d="M5 19 12 5 19 12 16 19 5 19"></path></svg>;
+        const RosterIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M8 2v4"></path><path d="M16 2v4"></path><path d="M3 10h18"></path><circle cx="9" cy="15" r="1.5"></circle><path d="M13 15h4"></path></svg>;
+        const ContainerIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="6" width="20" height="13" rx="1.5"></rect><path d="M7 9v7"></path><path d="M12 9v7"></path><path d="M17 9v7"></path></svg>;
         const StoreIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9 12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>;
         const ProcurementIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 16h6"></path><path d="M19 13v6"></path><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><path d="M7.5 4.21 12 6.81l4.5-2.6"></path><path d="M3.29 7 12 12l8.71-5"></path><path d="M12 22V12"></path></svg>;
         const TargetIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>;
@@ -8012,7 +8068,7 @@
                     cus_draft: "Draft",
                     cus_optimized: "Optimized",
                     cus_items: [
-                        { id: 'hospital', tag: "Hospital", title: "Staff rostering", decide: "Who works which shift on which ward", limits: ["Qualifications per shift", "Legal rest times", "Staff preferences"], goal: "Every ward covered, workload shared fairly", legend: { rows: "Staff", keys: ["Early shift", "Late shift", "Night shift"], off: "Day off" } },
+                        { id: 'hospital', module: './workforce/', tag: "Hospital", title: "Staff rostering", decide: "Who works which shift on which ward", limits: ["Qualifications per shift", "Legal rest times", "Staff preferences"], goal: "Every ward covered, workload shared fairly", legend: { rows: "Staff", keys: ["Early shift", "Late shift", "Night shift"], off: "Day off" } },
                         { id: 'resort', tag: "Resort & hotel", title: "Shift planning by occupancy", decide: "How many staff at reception, in housekeeping and in service each day", limits: ["Bookings and season", "Working time rules", "Skills per area"], goal: "Service quality kept at the lowest staffing cost", legend: { rows: "Staff", keys: ["Day shift", "Evening shift"], off: "Day off" } },
                         { id: 'restaurant', tag: "Restaurant", title: "Shifts that follow demand", decide: "How many kitchen and service staff in each hour", limits: ["Expected guests per hour", "Shift lengths and breaks", "Staff availability"], goal: "No rush understaffed, no quiet hour overstaffed", legend: { rows: "Staff", keys: ["Long shift", "Short shift"], off: "Day off" } },
                         { id: 'pharmacy', tag: "24/7 pharmacy", title: "Round-the-clock coverage", decide: "Who takes the day, night and holiday shifts", limits: ["A pharmacist on duty at all times", "Rest after night shifts", "Weekends taken in turn"], goal: "Open around the clock with a fair rotation", legend: { rows: "Staff", keys: ["Day shift", "Evening shift", "Night shift"], off: "Day off" } },
@@ -8021,6 +8077,7 @@
                     cus_note: "Your problem is not on the list? Describe the decision, the limits and the goal, and we will tell you whether it can be optimized.",
                     cus_cta: "Tell us your problem",
                     cus_process_link: "See how a project runs",
+                    cus_module_link: "Try it in Workforce Scheduling",
                     or_process_eyebrow: "How a Tailored Project Works",
                     or_process_title: "From your problem to a working solution",
                     or_process_subtitle: "Whether you need a tailored APS or a standalone optimization solution, the project follows the same eight steps. Here is how we work together.",
@@ -8175,6 +8232,9 @@
                     vrp_data: "Stops",
                     vrp_model: "Assign",
                     vrp_forecast: "Routes",
+                    wfp_data: "Staff",
+                    wfp_model: "Rules",
+                    wfp_forecast: "Roster",
                     nav_supply_chain: "Supply Chain",
                     nav_data_phases: "Data Phases",
                     nav_industry_40: "Industry 4.0",
@@ -8305,6 +8365,8 @@
                     'center_prob': { name: 'Center Problem', desc: 'Finding a central location to minimize maximum distance to any customer.' },
                     'warehouse_loc': { name: 'Warehouse Location Problem', desc: 'Determining optimal warehouse sites to balance costs and service.' },
                     'hub_loc': { name: 'Hub Location Problem', desc: 'Locating hubs to consolidate flow and minimize network costs.' },
+                    'workforce': { name: 'Workforce Scheduling', desc: 'Shift rosters for wards and teams: qualifications, legal rest times, wishes, and a fair share of nights and weekends.' },
+                    'container': { name: 'Container Optimization', desc: 'Loads boxes into containers and trucks in 3D: unloading order by stop, weight and axle limits, temperature and dangerous-goods separation.' },
                     'shortest_path': { name: 'Shortest Path Problem', desc: 'Optimizing routes to find the quickest or shortest path between points.' },
                 },
                 matrix: [
@@ -8350,7 +8412,7 @@
                     },
                     {
                         id: 'operational', title: 'Operational', subtitle: 'Weeks to Hours',
-                        definition: 'Operational planning focuses on short-term execution (days to weeks) and immediate order fulfillment. It involves detailed scheduling, vehicle routing, and shop floor control to meet specific customer requirements within fixed constraints.',
+                        definition: 'Operational planning focuses on short-term execution (days to weeks) and immediate order fulfillment. It involves detailed scheduling, staff rostering, vehicle routing, and shop floor control to meet specific customer requirements within fixed constraints.',
                         blocks: [
                             {
                                 name: 'Production Planning & Detailed Scheduling',
@@ -8364,7 +8426,14 @@
                                 desc: 'Optimizing Logistics',
                                 fullDesc: 'Planning movement of goods, load consolidation, and route optimization.',
                                 icon: <TruckIcon />,
-                                subModules: ['logistics', 'vrp', 'shortest_path']
+                                subModules: ['logistics', 'vrp', 'container', 'shortest_path']
+                            },
+                            {
+                                name: 'Workforce Scheduling',
+                                desc: 'Shift Rostering',
+                                fullDesc: 'Rosters that cover every ward and shift with the right qualifications, keep legal rest times and share nights and weekends fairly.',
+                                icon: <RosterIcon />,
+                                subModules: ['workforce']
                             }
                         ]
                     },
@@ -8526,7 +8595,7 @@
                     cus_draft: "Bản nháp",
                     cus_optimized: "Đã tối ưu",
                     cus_items: [
-                        { id: 'hospital', tag: "Bệnh viện", title: "Xếp lịch trực", decide: "Ai trực ca nào, ở khoa nào", limits: ["Chuyên môn theo từng ca", "Thời gian nghỉ theo quy định", "Nguyện vọng của nhân viên"], goal: "Khoa nào cũng đủ người, công việc được chia đều", legend: { rows: "Nhân viên", keys: ["Ca sáng", "Ca chiều", "Ca đêm"], off: "Nghỉ" } },
+                        { id: 'hospital', module: './workforce/', tag: "Bệnh viện", title: "Xếp lịch trực", decide: "Ai trực ca nào, ở khoa nào", limits: ["Chuyên môn theo từng ca", "Thời gian nghỉ theo quy định", "Nguyện vọng của nhân viên"], goal: "Khoa nào cũng đủ người, công việc được chia đều", legend: { rows: "Nhân viên", keys: ["Ca sáng", "Ca chiều", "Ca đêm"], off: "Nghỉ" } },
                         { id: 'resort', tag: "Nghỉ dưỡng & khách sạn", title: "Xếp ca theo công suất phòng", decide: "Mỗi ngày cần bao nhiêu người ở lễ tân, buồng phòng và phục vụ", limits: ["Lượng đặt phòng và mùa vụ", "Quy định về giờ làm việc", "Kỹ năng theo từng bộ phận"], goal: "Giữ chất lượng phục vụ với chi phí nhân sự thấp nhất", legend: { rows: "Nhân viên", keys: ["Ca ngày", "Ca tối"], off: "Nghỉ" } },
                         { id: 'restaurant', tag: "Nhà hàng", title: "Xếp ca theo lượng khách", decide: "Mỗi giờ cần bao nhiêu nhân viên bếp và phục vụ", limits: ["Lượng khách dự kiến theo giờ", "Độ dài ca và giờ nghỉ", "Lịch rảnh của nhân viên"], goal: "Giờ cao điểm không thiếu người, giờ vắng không thừa người", legend: { rows: "Nhân viên", keys: ["Ca dài", "Ca ngắn"], off: "Nghỉ" } },
                         { id: 'pharmacy', tag: "Nhà thuốc 24/7", title: "Trực suốt ngày đêm", decide: "Ai nhận ca ngày, ca đêm và ca ngày lễ", limits: ["Luôn có dược sĩ trực", "Nghỉ bù sau ca đêm", "Cuối tuần trực luân phiên"], goal: "Mở cửa suốt ngày đêm với lịch luân phiên công bằng", legend: { rows: "Nhân viên", keys: ["Ca ngày", "Ca tối", "Ca đêm"], off: "Nghỉ" } },
@@ -8535,6 +8604,7 @@
                     cus_note: "Bài toán của bạn chưa có trong danh sách? Hãy mô tả quyết định cần đưa ra, các điều kiện và mục tiêu, chúng tôi sẽ cho bạn biết có thể tối ưu được hay không.",
                     cus_cta: "Chia sẻ bài toán của bạn",
                     cus_process_link: "Xem quy trình dự án",
+                    cus_module_link: "Dùng thử trong Điều Phối Nhân Sự",
                     or_process_eyebrow: "Quy trình của một dự án tùy chỉnh",
                     or_process_title: "Từ bài toán của bạn đến giải pháp sẵn sàng vận hành",
                     or_process_subtitle: "Dù bạn cần một hệ thống APS riêng hay một giải pháp tối ưu độc lập, dự án đều đi qua cùng tám bước. Đây là cách chúng tôi làm việc cùng bạn.",
@@ -8689,6 +8759,9 @@
                     vrp_data: "Điểm giao",
                     vrp_model: "Phân xe",
                     vrp_forecast: "Lộ trình",
+                    wfp_data: "Nhân sự",
+                    wfp_model: "Điều kiện",
+                    wfp_forecast: "Lịch trực",
                     nav_supply_chain: "Chuỗi cung ứng",
                     nav_data_phases: "Giai đoạn dữ liệu",
                     nav_industry_40: "Công nghiệp 4.0",
@@ -8819,6 +8892,8 @@
                     'center_prob': { name: 'Bài Toán Trung Tâm', desc: 'Tìm vị trí trung tâm để giảm thiểu khoảng cách tối đa đến bất kỳ khách hàng nào.' },
                     'warehouse_loc': { name: 'Định Vị Kho Bãi', desc: 'Xác định vị trí kho tối ưu để cân bằng chi phí và dịch vụ.' },
                     'hub_loc': { name: 'Định Vị Trung Chuyển', desc: 'Đặt trạm trung chuyển để gom dòng hàng và giảm chi phí mạng lưới.' },
+                    'workforce': { name: 'Điều Phối Nhân Sự', desc: 'Lịch trực cho khoa và nhóm: chuyên môn, thời gian nghỉ theo luật, nguyện vọng và chia đều ca đêm, cuối tuần.' },
+                    'container': { name: 'Tối Ưu Hóa Container', desc: 'Xếp hàng vào container và xe tải theo 3D: thứ tự dỡ hàng theo điểm giao, giới hạn tải trọng và trục xe, tách nhiệt độ và hàng nguy hiểm.' },
                     'shortest_path': { name: 'Đường Đi Ngắn Nhất', desc: 'Tối ưu hóa lộ trình để có thời gian hoặc khoảng cách ngắn nhất.' },
                 },
                 matrix: [
@@ -8864,7 +8939,7 @@
                     },
                     {
                         id: 'operational', title: 'Vận Hành', subtitle: 'Tuần đến Giờ',
-                        definition: 'Hoạch định vận hành tập trung vào thực thi ngắn hạn (ngày đến tuần) và đáp ứng đơn hàng ngay lập tức. Bao gồm lịch trình chi tiết, định tuyến xe và kiểm soát sản xuất để đáp ứng yêu cầu cụ thể của khách hàng trong các điều kiện cố định.',
+                        definition: 'Hoạch định vận hành tập trung vào thực thi ngắn hạn (ngày đến tuần) và đáp ứng đơn hàng ngay lập tức. Bao gồm lịch trình chi tiết, xếp lịch trực, định tuyến xe và kiểm soát sản xuất để đáp ứng yêu cầu cụ thể của khách hàng trong các điều kiện cố định.',
                         blocks: [
                             {
                                 name: 'Hoạch Định Sản Xuất & Lịch Trình Chi Tiết',
@@ -8878,7 +8953,14 @@
                                 desc: 'Tối Ưu Hóa Logistics',
                                 fullDesc: 'Lập kế hoạch di chuyển hàng hóa, gom hàng và tối ưu hóa lộ trình.',
                                 icon: <TruckIcon />,
-                                subModules: ['logistics', 'vrp', 'shortest_path']
+                                subModules: ['logistics', 'vrp', 'container', 'shortest_path']
+                            },
+                            {
+                                name: 'Điều Phối Nhân Sự',
+                                desc: 'Xếp Lịch Trực',
+                                fullDesc: 'Lịch trực đủ người cho mọi khoa và mọi ca, đúng chuyên môn, đủ thời gian nghỉ theo luật và chia đều ca đêm, cuối tuần.',
+                                icon: <RosterIcon />,
+                                subModules: ['workforce']
                             }
                         ]
                     },
@@ -9040,7 +9122,7 @@
                     cus_draft: "Entwurf",
                     cus_optimized: "Optimiert",
                     cus_items: [
-                        { id: 'hospital', tag: "Krankenhaus", title: "Dienstplanung", decide: "Wer arbeitet in welcher Schicht auf welcher Station", limits: ["Qualifikation je Schicht", "Gesetzliche Ruhezeiten", "Wünsche der Mitarbeitenden"], goal: "Jede Station besetzt, Belastung fair verteilt", legend: { rows: "Personal", keys: ["Frühdienst", "Spätdienst", "Nachtdienst"], off: "Frei" } },
+                        { id: 'hospital', module: './workforce/', tag: "Krankenhaus", title: "Dienstplanung", decide: "Wer arbeitet in welcher Schicht auf welcher Station", limits: ["Qualifikation je Schicht", "Gesetzliche Ruhezeiten", "Wünsche der Mitarbeitenden"], goal: "Jede Station besetzt, Belastung fair verteilt", legend: { rows: "Personal", keys: ["Frühdienst", "Spätdienst", "Nachtdienst"], off: "Frei" } },
                         { id: 'resort', tag: "Resort & Hotel", title: "Schichtplanung nach Auslastung", decide: "Wie viele Kräfte pro Tag an der Rezeption, im Housekeeping und im Service", limits: ["Buchungen und Saison", "Arbeitszeitregeln", "Qualifikation je Bereich"], goal: "Servicequalität halten bei geringsten Personalkosten", legend: { rows: "Personal", keys: ["Frühschicht", "Spätschicht"], off: "Frei" } },
                         { id: 'restaurant', tag: "Restaurant", title: "Schichten nach Gästeaufkommen", decide: "Wie viele Kräfte in Küche und Service in jeder Stunde", limits: ["Erwartete Gäste pro Stunde", "Schichtlängen und Pausen", "Verfügbarkeit des Teams"], goal: "Kein Ansturm unterbesetzt, keine ruhige Stunde überbesetzt", legend: { rows: "Personal", keys: ["Lange Schicht", "Kurze Schicht"], off: "Frei" } },
                         { id: 'pharmacy', tag: "24/7-Apotheke", title: "Besetzung rund um die Uhr", decide: "Wer übernimmt Tag-, Nacht- und Feiertagsdienste", limits: ["Approbierte Fachkraft jederzeit im Dienst", "Ruhezeit nach Nachtdiensten", "Wochenenden im Wechsel"], goal: "Rund um die Uhr geöffnet, fair rotiert", legend: { rows: "Personal", keys: ["Tagdienst", "Spätdienst", "Nachtdienst"], off: "Frei" } },
@@ -9049,6 +9131,7 @@
                     cus_note: "Ihr Problem steht nicht auf der Liste? Beschreiben Sie uns die Entscheidung, die Grenzen und das Ziel, und wir sagen Ihnen, ob es sich optimieren lässt.",
                     cus_cta: "Schildern Sie uns Ihr Problem",
                     cus_process_link: "So läuft ein Projekt ab",
+                    cus_module_link: "In der Personaleinsatzplanung ausprobieren",
                     or_process_eyebrow: "So läuft ein individuelles Projekt ab",
                     or_process_title: "Von Ihrem Problem zur fertigen Lösung",
                     or_process_subtitle: "Ob individuelles APS oder eigenständige Optimierungslösung: Jedes Projekt folgt denselben acht Schritten. So arbeiten wir zusammen.",
@@ -9203,6 +9286,9 @@
                     vrp_data: "Stopps",
                     vrp_model: "Zuordnung",
                     vrp_forecast: "Touren",
+                    wfp_data: "Personal",
+                    wfp_model: "Regeln",
+                    wfp_forecast: "Dienstplan",
                     nav_supply_chain: "Lieferkette",
                     nav_data_phases: "Datenphasen",
                     nav_industry_40: "Industry 4.0",
@@ -9333,6 +9419,8 @@
                     'center_prob': { name: 'Center-Problem', desc: 'Ermittlung eines zentralen Standorts zur Minimierung der maximalen Entfernung zu jedem Kunden.' },
                     'warehouse_loc': { name: 'Lagerstandortplanung', desc: 'Bestimmung optimaler Lagerstandorte zum Ausgleich von Kosten und Service.' },
                     'hub_loc': { name: 'Hub-Standortplanung', desc: 'Platzierung von Hubs zur Bündelung von Flüssen und Minimierung der Netzwerkkosten.' },
+                    'workforce': { name: 'Personaleinsatzplanung', desc: 'Dienstpläne für Stationen und Teams: Qualifikationen, gesetzliche Ruhezeiten, Wünsche und eine faire Verteilung von Nächten und Wochenenden.' },
+                    'container': { name: 'Container-Optimierung', desc: 'Belädt Container und Lkw in 3D: Entladereihenfolge nach Stopp, Gewichts- und Achslastgrenzen, Trennung nach Temperatur und Gefahrgut.' },
                     'shortest_path': { name: 'Kürzester-Weg-Problem', desc: 'Optimierung von Routen für den schnellsten oder kürzesten Weg zwischen Punkten.' },
                 },
                 matrix: [
@@ -9378,7 +9466,7 @@
                     },
                     {
                         id: 'operational', title: 'Operativ', subtitle: 'Wochen bis Stunden',
-                        definition: 'Die operative Planung konzentriert sich auf kurzfristige Ausführung (Tage bis Wochen) und unmittelbare Auftragserfüllung. Sie umfasst detaillierte Terminierung, Fahrzeugrouting und Shopfloor-Steuerung unter festen Rahmenbedingungen.',
+                        definition: 'Die operative Planung konzentriert sich auf kurzfristige Ausführung (Tage bis Wochen) und unmittelbare Auftragserfüllung. Sie umfasst detaillierte Terminierung, Dienstplanung, Fahrzeugrouting und Shopfloor-Steuerung unter festen Rahmenbedingungen.',
                         blocks: [
                             {
                                 name: 'Produktionsplanung & Feinterminierung',
@@ -9392,7 +9480,14 @@
                                 desc: 'Logistik optimieren',
                                 fullDesc: 'Planung von Warenströmen, Ladungskonsolidierung und Routenoptimierung.',
                                 icon: <TruckIcon />,
-                                subModules: ['logistics', 'vrp', 'shortest_path']
+                                subModules: ['logistics', 'vrp', 'container', 'shortest_path']
+                            },
+                            {
+                                name: 'Personaleinsatzplanung',
+                                desc: 'Dienstplanung',
+                                fullDesc: 'Dienstpläne, die jede Station und Schicht mit der passenden Qualifikation besetzen, gesetzliche Ruhezeiten einhalten und Nächte und Wochenenden fair verteilen.',
+                                icon: <RosterIcon />,
+                                subModules: ['workforce']
                             }
                         ]
                     },
@@ -9427,6 +9522,8 @@
             'inventory': { id: 'inventory', icon: <BoxIcon />, status: 'live', href: './inventory/', version: 'v1.0_LIVE' },
             'logistics': { id: 'logistics', icon: <LogisticsControlIcon />, status: 'planned', href: '#', version: 'CONCEPT' },
             'vrp': { id: 'vrp', icon: <VrpIcon />, status: 'live', href: './vrp/', version: 'v1.0_LIVE' },
+            'container': { id: 'container', icon: <ContainerIcon />, status: 'live', href: './container/', version: 'v1.0_LIVE' },
+            'workforce': { id: 'workforce', icon: <RosterIcon />, status: 'live', href: './workforce/', version: 'v1.0_LIVE' },
             'clsp': { id: 'clsp', icon: <SettingsIcon />, status: 'planned', href: '#', version: 'CONCEPT' },
             'median_prob': { id: 'median_prob', icon: <MedianIcon />, status: 'planned', href: '#', version: 'CONCEPT' },
             'cover_prob': { id: 'cover_prob', icon: <CoverIcon />, status: 'planned', href: '#', version: 'CONCEPT' },
@@ -9445,7 +9542,7 @@
         const MATRIX_STRUCTURE = [
             { id: 'strategic', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['median_prob', 'cover_prob', 'facility_loc', 'center_prob', 'warehouse_loc', 'hub_loc']] },
             { id: 'tactical', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['forecaster', 'advanced_forecaster'], ['aggregated_planning'], ['abc', 'inventory']] },
-            { id: 'operational', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['clsp', 'cap_main_planning', 'scheduling_prob'], ['logistics', 'vrp', 'shortest_path']] },
+            { id: 'operational', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['clsp', 'cap_main_planning', 'scheduling_prob'], ['logistics', 'vrp', 'container', 'shortest_path'], ['workforce']] },
             { id: 'cross', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['queuing_sim'], ['atp']] }
         ];
 
@@ -9487,6 +9584,7 @@
             forecaster: { animated: 'forecast' },
             inventory: { animated: 'inventory' },
             vrp: { animated: 'vrp' },
+            workforce: { animated: 'roster' },
         };
         const blockHasLive = (block) => (Array.isArray(block && block.subModules) ? block.subModules : [])
             .some(id => (MODULE_STATIC_DATA[id] || {}).status === 'live');
@@ -9848,6 +9946,63 @@
             );
         };
 
+        // Animated preview for the workforce block: staff and empty week -> wishes and needs -> the roster fills day by day
+        // a / b / c are early, late and night shifts, a dot is a day off; every day has one of each shift, and no early follows a night
+        const WFP_MS = { reset: 120, data: 1700, model: 1900, forecast: 4900, out: 450 };
+        const WFP_ROSTER = ['aabb..c', 'b.aabb.', 'cc..aab', '.bccc.a', 'ab.a.c.'];
+        const WFP_WISHES = [[0, 4], [1, 1], [2, 2], [4, 6]];
+
+        const RosterPreview = ({ ui }) => {
+            const { rootRef, chartRef, size, phase } = usePreviewLoop(WFP_MS);
+            const days = (ui && ui.cus_days) || ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+            let scene = null;
+            if (size) {
+                const { w, h } = size;
+                const rows = WFP_ROSTER.length, cols = 7;
+                const padL = 18, padR = 8, padT = 18, padB = 20, gap = 3;
+                const cw = (w - padL - padR) / cols;
+                const ch = (h - padT - padB) / rows;
+                const x = (c) => padL + c * cw;
+                const y = (r) => padT + r * ch;
+                const isWish = (r, c) => WFP_WISHES.some(([wr, wc]) => wr === r && wc === c);
+
+                scene = (
+                    <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
+                        <g className="fcp-scene">
+                            {days.map((d, c) => (
+                                <text key={`d${c}`} className="wfp-label" x={x(c) + cw / 2} y={padT - 7} textAnchor="middle">{d}</text>
+                            ))}
+                            {WFP_ROSTER.map((_, r) => (
+                                <text key={`n${r}`} className="wfp-label" x={padL - 8} y={y(r) + ch / 2 + 3} textAnchor="middle">{String.fromCharCode(65 + r)}</text>
+                            ))}
+                            {WFP_ROSTER.map((row, r) => row.split('').map((cell, c) => (
+                                <g key={`c${r}-${c}`} className="wfp-pop" style={{ '--wfp-pop': `${r * 90 + c * 30}ms` }}>
+                                    <rect className={`wfp-slot${isWish(r, c) ? ' wfp-wish' : ''}`} x={x(c) + gap / 2} y={y(r) + gap / 2} width={cw - gap} height={ch - gap} rx="3" style={{ '--wfp-wish': `${(r + c) * 70}ms` }} />
+                                    {cell !== '.' && (
+                                        <rect className={`wfp-fill wfp-${cell}`} x={x(c) + gap / 2} y={y(r) + gap / 2} width={cw - gap} height={ch - gap} rx="3" style={{ '--wfp-fill': `${c * 420 + r * 70}ms` }} />
+                                    )}
+                                </g>
+                            )))}
+                            {days.map((_, c) => (
+                                <g key={`k${c}`} className="wfp-check" style={{ '--wfp-check': `${c * 420 + 520}ms` }}>
+                                    <circle cx={x(c) + cw / 2} cy={h - padB / 2} r="5" />
+                                    <path d={`M${x(c) + cw / 2 - 2.4},${h - padB / 2} l1.7,1.7 l3.1,-3.3`} />
+                                </g>
+                            ))}
+                        </g>
+                    </svg>
+                );
+            }
+
+            return (
+                <div className="fcp" data-phase={phase} ref={rootRef}>
+                    <PreviewSteps labels={[ui.wfp_data, ui.wfp_model, ui.wfp_forecast]} phase={phase} ms={WFP_MS} />
+                    <div className="fcp-chart" ref={chartRef}>{scene}</div>
+                </div>
+            );
+        };
+
         const ModulaBlock = ({ block, blockId, content, onClick, activeQuickViewBlockId, onQuickViewActive }) => {
             const quickViewScrollRef = useRef(null);
             const touchRef = useRef({
@@ -10105,6 +10260,7 @@
                                 {shot.animated === 'forecast' && <ForecastPreview ui={content.ui} />}
                                 {shot.animated === 'inventory' && <InventoryPreview ui={content.ui} />}
                                 {shot.animated === 'vrp' && <VrpPreview ui={content.ui} />}
+                                {shot.animated === 'roster' && <RosterPreview ui={content.ui} />}
                                 {!shot.animated && <span style={{ backgroundImage: `url('./assets/${shot.file}')`, backgroundPosition: shot.pos }}></span>}
                             </div>
                         )}
@@ -14970,7 +15126,7 @@
                                         >
                                             <span className="lp3-cus-tab-icon" aria-hidden="true">{CUSTOM_PROJECT_ICONS[item.id]}</span>
                                             <span className="min-w-0">
-                                                <span className="lp3-cus-tab-tag">{item.tag}</span>
+                                                <span className="lp3-cus-tab-tag">{item.tag}{item.module && <span className="lp3-cus-live">{ui.badge_live}</span>}</span>
                                                 <span className="lp3-cus-tab-title">{item.title}</span>
                                             </span>
                                             {i === active && auto && (
@@ -15036,6 +15192,11 @@
                                                     </dd>
                                                 </div>
                                             </dl>
+                                            {item.module && (
+                                                <a href={item.module} tabIndex={i === active ? 0 : -1} className="lp3-int-link mt-6 inline-flex items-center gap-2 text-sm md:text-base font-semibold text-slate-900 dark:text-white [&>svg]:h-4 [&>svg]:w-4">
+                                                    {ui.cus_module_link} <ArrowRightIcon />
+                                                </a>
+                                            )}
                                         </div>
                                         );
                                     })}
