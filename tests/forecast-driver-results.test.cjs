@@ -84,6 +84,12 @@ test('an effect is told in the words of its scale', () => {
     assert.equal(range(units.columns[2], t), '—');
     assert.equal(range({...percent.columns[1], effect_high: 0.003}, t), '-0.47 – 0');                // what rounds to nothing has no sign
     assert.equal(range({...percent.columns[1], effect_high: -0.003}, t), '-0.47 – 0');
+    // A small effect per unit, such as spend in dollars, keeps two significant digits.
+    const spend = {name: 'Spend', type: 'amount', status: 'estimated', effect: 0.257296, effect_low: 0.228595, effect_high: 0.285997, effect_unit: 'units'};
+    assert.equal(effect(spend, t), '+0.26 units for each +1');
+    assert.equal(range(spend, t), '+0.23 – +0.29');
+    assert.equal(effect({...spend, effect: 0.0123}, t), '+0.012 units for each +1');
+    assert.equal(effect({...spend, effect: 0.00001234}, t), '0 units for each +1');
     assert.equal(effect(units.columns[0], translator(de, 'de-DE')), '+262,1 Einheiten in einer Periode mit dem Ereignis');
     assert.equal(effect(units.columns[1], translator(vi, 'vi-VN')), '-10,9 đơn vị cho mỗi +1');
 });
@@ -113,9 +119,9 @@ test('every text of the Drivers view exists in English, Vietnamese and German', 
         assert.deepEqual((other[key].match(/\{\w+\}/g) || []).sort(), (value.match(/\{\w+\}/g) || []).sort(), key);
     }
     const used = new Set([...source.matchAll(/t\('drivers\.(\w+)'\)/g)].map(match => match[1]));
-    for (const key of ['effect_units_event', 'effect_units_level', 'effect_percent_event', 'effect_percent_level', 'effect_elasticity', 'type_event', 'type_level',
+    for (const key of ['effect_units_event', 'effect_units_level', 'effect_percent_event', 'effect_percent_level', 'effect_elasticity', 'type_event', 'type_level', 'type_amount',
         'status_constant', 'status_too_few_changes', 'status_follows_season', 'status_follows_other_driver', 'used_joint', 'used_cleansed', 'used_learned', 'not_used',
-        'plan_file', 'plan_none_event', 'plan_none_level', 'evidence_clear', 'evidence_unclear']) used.add(key);
+        'plan_file', 'plan_none_event', 'plan_none_level', 'plan_none_amount', 'evidence_clear', 'evidence_unclear']) used.add(key);
     for (const key of used) assert.ok(key in en, key);
     for (const key of Object.keys(en)) assert.ok(used.has(key), key + ' is not used');
     for (const value of Object.values(vi)) assert.ok(!/ràng buộc/i.test(value));
