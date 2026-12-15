@@ -94,6 +94,11 @@
             vi: 'Định Tuyến Phương Tiện',
             de: 'Fahrzeugroutenplanung',
         },
+        container: {
+            en: 'Container Optimization',
+            vi: 'Tối Ưu Hóa Container',
+            de: 'Container-Optimierung',
+        },
     };
 
     function resolveModuleKey() {

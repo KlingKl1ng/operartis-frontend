@@ -9,6 +9,10 @@
     "dev:inventory": "vite --config inventory-app/vite.config.ts",
     "build:inventory": "vite build --config inventory-app/vite.config.ts",
     "preview:inventory": "vite preview --config inventory-app/vite.config.ts",
+    "dev:container": "vite --config container-app/vite.config.ts",
+    "build:container": "vite build --config container-app/vite.config.ts",
+    "typecheck:container": "tsc -p container-app/tsconfig.json",
+    "test:container": "vitest run --config container-app/vite.config.ts",
     "typecheck:inventory": "tsc -p inventory-app/tsconfig.json",
     "test:inventory": "vitest run --config inventory-app/vite.config.ts"
   },
@@ -19,12 +23,14 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "recharts": "^3.10.1",
+    "three": "0.187.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
+    "@types/three": "0.187.0",
     "@vitejs/plugin-react": "^5.0.1",
     "typescript": "^5.9.2",
     "vite": "^7.1.3",

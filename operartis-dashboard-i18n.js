@@ -506,6 +506,10 @@
                     label: 'Vehicle Routing',
                     desc: 'Multi-depot route planning with trips and time windows.',
                 },
+                CO: {
+                    label: 'Container Optimization',
+                    desc: 'Load plans for containers and trucks in 3D and 2D.',
+                },
             },
             module_names: {
                 sales_forecaster: 'ML Forecaster',
@@ -514,6 +518,7 @@
                 inventory: 'Inventory Optimizer',
                 abcxyz: 'ABC-XYZ Analysis',
                 vrp: 'Vehicle Routing',
+                container: 'Container Optimization',
             },
             messages: {
                 lang_saved: 'Language preference saved.',
@@ -1053,6 +1058,10 @@
                     label: 'Định Tuyến Phương Tiện',
                     desc: 'Lập tuyến đa kho với nhiều chuyến và khung thời gian.',
                 },
+                CO: {
+                    label: 'Tối Ưu Hóa Container',
+                    desc: 'Kế hoạch xếp hàng cho container và xe tải ở dạng 3D và 2D.',
+                },
             },
             module_names: {
                 sales_forecaster: 'Dự Báo Học Máy',
@@ -1061,6 +1070,7 @@
                 inventory: 'Tối Ưu Hóa Tồn Kho',
                 abcxyz: 'Phân tích ABC-XYZ',
                 vrp: 'Định Tuyến Phương Tiện',
+                container: 'Tối Ưu Hóa Container',
             },
             messages: {
                 lang_saved: 'Đã lưu tùy chọn ngôn ngữ.',
@@ -1600,6 +1610,10 @@
                     label: 'Fahrzeugroutenplanung',
                     desc: 'Mehrdepot-Routenplanung mit Fahrten und Zeitfenstern.',
                 },
+                CO: {
+                    label: 'Container-Optimierung',
+                    desc: 'Beladepläne für Container und Lkw in 3D und 2D.',
+                },
             },
             module_names: {
                 sales_forecaster: 'ML-Prognose',
@@ -1608,6 +1622,7 @@
                 inventory: 'Bestandsoptimierer',
                 abcxyz: 'ABC-XYZ-Analyse',
                 vrp: 'Fahrzeugroutenplanung',
+                container: 'Container-Optimierung',
             },
             messages: {
                 lang_saved: 'Spracheinstellung gespeichert.',

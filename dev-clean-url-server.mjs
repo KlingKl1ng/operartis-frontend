@@ -20,6 +20,7 @@ const cleanRoutes = new Set([
   'blog-ml-forecaster',
   'blog-vehicle-routing',
   'contact',
+  'container',
   'dashboard',
   'forecaster',
   'imprint',
@@ -80,10 +81,10 @@ function redirectLocation(slug, search) {
   return `/${slug}${search}`;
 }
 
-// The built VRP and inventory pages call "/api/vrp/…" and "/api/inventory/…" when run
+// The built module pages call "/api/vrp/…", "/api/inventory/…" and "/api/container/…" when run
 // locally (app-shared/api.ts); the backend serves them without "/api".
 function backendProxyPath(url) {
-  return /^\/api\/(vrp|inventory)(\/|\?|$)/.test(url) ? url.slice('/api'.length) : url;
+  return /^\/api\/(vrp|inventory|container)(\/|\?|$)/.test(url) ? url.slice('/api'.length) : url;
 }
 
 function proxyApi(req, res) {

@@ -9,6 +9,7 @@ DESIGN_SYSTEM.md
 ABC-XYZ-Generator.py
 .coolify/
 inventory-app/
+container-app/
 app-shared/
 package.json
 pnpm-lock.yaml
