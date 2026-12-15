@@ -12,6 +12,8 @@ Each file was cropped, colour-graded toward the Operartis navy/gold palette and 
 | `lp-inventory.jpg` | Decisions card — Inventory | https://unsplash.com/photos/h3pVxOIpnzk |
 | `lp-factory.jpg` | Platform banner | https://unsplash.com/photos/8gr6bObQLOI |
 | `lp-shifts.jpg` | Custom projects banner | https://unsplash.com/photos/80GJUuOhXgA |
+| `lp-container.jpg` | Decisions card — Loading (not colour-graded) | https://unsplash.com/photos/3jtEN0ZxT4Y |
+| `lp-workforce.jpg` | Decisions card — Staffing (not colour-graded) | https://unsplash.com/photos/fpPf0lxu0-4 |
 | `hero-production-day.jpg`, `hero-production-night.jpg` | Hero console background, Production tab (light / dark grade) | https://unsplash.com/photos/jHZ70nRk7Ns |
 | `contact-hero.jpg` | Contact page hero (`contact.html`) | https://unsplash.com/photos/YxMdnFDlMHs |
 | `privacy-hero.jpg` | Privacy Policy hero (`privacy.html`) | https://unsplash.com/photos/M5tzZtFCOfs |
@@ -24,4 +26,6 @@ Each file was cropped, colour-graded toward the Operartis navy/gold palette and 
 | `blog-inventory-simulation.png` | Inventory post screenshot | Own product screenshot (test fixture data) |
 | `blog-abcxyz-hero.jpg` | ABC-XYZ post hero (`blog-abc-xyz-analysis.html`) — wide crop of `lp-assortment.jpg` | https://unsplash.com/photos/ECMRLse82Pc |
 | `blog-abcxyz-matrix.png` | ABC-XYZ post screenshot | Own product screenshot (project template data) |
+| `blog-workforce-hero.jpg` | Workforce post hero (`blog-workforce-scheduling.html`) — wide crop of the `lp-workforce.jpg` photo | https://unsplash.com/photos/fpPf0lxu0-4 |
+| `blog-workforce-roster-en.svg`, `-vi.svg`, `-de.svg` | Workforce post figure | Own drawing from a real engine run on the Berlin demo hospital |
 | `video/operartis-intro-en.mp4`, `video/operartis-intro-vi.mp4` (+ posters) | Intro video behind the hero "Watch the intro" button | Own production: animation built from the assets above, original synthesised music |

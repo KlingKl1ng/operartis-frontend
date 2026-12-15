@@ -20,6 +20,7 @@ const cleanRoutes = new Set([
   'blog-inventory-optimizer',
   'blog-ml-forecaster',
   'blog-vehicle-routing',
+  'blog-workforce-scheduling',
   'changelog',
   'contact',
   'container',

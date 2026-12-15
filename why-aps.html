@@ -11874,7 +11874,7 @@
         // Decisions — the planning questions each live module answers
         const DECISION_PHOTOS = { forecaster: 'demand', vrp: 'routing', abc: 'assortment', inventory: 'inventory', container: 'container', workforce: 'workforce' };
         // Decision cards that open a post instead of the tool itself
-        const DECISION_POSTS = { forecaster: './blog-ml-forecaster', vrp: './blog-vehicle-routing', inventory: './blog-inventory-optimizer', abc: './blog-abc-xyz-analysis' };
+        const DECISION_POSTS = { forecaster: './blog-ml-forecaster', vrp: './blog-vehicle-routing', inventory: './blog-inventory-optimizer', abc: './blog-abc-xyz-analysis', workforce: './blog-workforce-scheduling' };
         const DecisionsSection = ({ content }) => {
             const ui = content.ui;
             const items = (ui.decisions_items || []).filter(item => MODULE_STATIC_DATA[item.module]);
