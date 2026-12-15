@@ -8129,7 +8129,8 @@
                         { module: 'vrp', name: "Vehicle Routing", tag: "Routing", question: "Which vehicle visits which customer, and in what order?" },
                         { module: 'abc', tag: "Assortment", question: "Which items deserve the tightest control?" },
                         { module: 'inventory', tag: "Inventory", question: "How much safety stock do we need, and when do we reorder?" },
-                        { module: 'container', tag: "Loading", question: "How do we fit every order into the fewest containers?" }
+                        { module: 'container', tag: "Loading", question: "How do we fit every order into the fewest containers?" },
+                        { module: 'workforce', tag: "Staffing", question: "Who works which shift, with every ward covered and the work shared fairly?" }
                     ],
                     aibuild_nav: "APS vs. AI",
                     aibuild_eyebrow: "APS and AI",
@@ -8657,7 +8658,8 @@
                         { module: 'vrp', name: "Định Tuyến Xe", tag: "Định tuyến", question: "Xe tải nên giao cho khách hàng nào, thứ tự ra sao?" },
                         { module: 'abc', tag: "Danh mục", question: "Mặt hàng nào cần được kiểm soát chặt chẽ nhất?" },
                         { module: 'inventory', tag: "Tồn kho", question: "Cần bao nhiêu tồn kho an toàn và khi nào nên đặt hàng lại?" },
-                        { module: 'container', tag: "Xếp hàng", question: "Làm sao xếp hết đơn hàng vào ít container nhất?" }
+                        { module: 'container', tag: "Xếp hàng", question: "Làm sao xếp hết đơn hàng vào ít container nhất?" },
+                        { module: 'workforce', tag: "Nhân sự", question: "Ai trực ca nào để khoa nào cũng đủ người và việc được chia đều?" }
                     ],
                     aibuild_nav: "APS và AI",
                     aibuild_eyebrow: "APS và AI",
@@ -9185,7 +9187,8 @@
                         { module: 'vrp', name: "Vehicle Routing", tag: "Touren", question: "Welches Fahrzeug fährt zu welchem Kunden, und in welcher Reihenfolge?" },
                         { module: 'abc', tag: "Sortiment", question: "Welche Artikel verlangen die engste Steuerung?" },
                         { module: 'inventory', tag: "Bestand", question: "Wie viel Sicherheitsbestand brauchen wir, und wann bestellen wir nach?" },
-                        { module: 'container', tag: "Beladung", question: "Wie passen alle Aufträge in möglichst wenige Container?" }
+                        { module: 'container', tag: "Beladung", question: "Wie passen alle Aufträge in möglichst wenige Container?" },
+                        { module: 'workforce', tag: "Personal", question: "Wer arbeitet in welcher Schicht, damit jede Station besetzt und die Arbeit fair verteilt ist?" }
                     ],
                     aibuild_nav: "APS und KI",
                     aibuild_eyebrow: "APS und KI",
@@ -11869,7 +11872,7 @@
         );
 
         // Decisions — the planning questions each live module answers
-        const DECISION_PHOTOS = { forecaster: 'demand', vrp: 'routing', abc: 'assortment', inventory: 'inventory', container: 'container' };
+        const DECISION_PHOTOS = { forecaster: 'demand', vrp: 'routing', abc: 'assortment', inventory: 'inventory', container: 'container', workforce: 'workforce' };
         // Decision cards that open a post instead of the tool itself
         const DECISION_POSTS = { forecaster: './blog-ml-forecaster', vrp: './blog-vehicle-routing', inventory: './blog-inventory-optimizer', abc: './blog-abc-xyz-analysis' };
         const DecisionsSection = ({ content }) => {
@@ -11879,7 +11882,7 @@
             return (
                 <div>
                     <SectionHeading eyebrow={ui.decisions_eyebrow} title={ui.decisions_title} muted={ui.decisions_title_muted} />
-                    <div className={`grid sm:grid-cols-2 ${items.length === 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-4'} gap-4`}>
+                    <div className={`grid sm:grid-cols-2 ${items.length >= 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-4'} gap-4`}>
                         {items.map((item, i) => {
                             const module = MODULE_STATIC_DATA[item.module];
                             const text = (content.registry && content.registry[item.module]) || { name: item.module };
@@ -11888,7 +11891,7 @@
                             const cardHref = DECISION_POSTS[item.module] || (isLive ? module.href : null);
                             const Tag = cardHref ? 'a' : 'div';
                             return (
-                                <Reveal key={item.module} delay={i * 80} className={`h-full${items.length === 5 ? (i < 3 ? ' lg:col-span-2' : ' lg:col-span-3') : ''}${items.length % 2 && i === items.length - 1 ? ' sm:col-span-2 lg:col-span-3' : ''}`}>
+                                <Reveal key={item.module} delay={i * 80} className={`h-full${items.length === 6 ? ' lg:col-span-2' : items.length === 5 ? (i < 3 ? ' lg:col-span-2' : ' lg:col-span-3') : ''}${items.length % 2 && i === items.length - 1 ? ' sm:col-span-2 lg:col-span-3' : ''}`}>
                                     <Tag
                                         {...(cardHref ? { href: cardHref } : {})}
                                         className="lp3-decision-card lp3-decision-card--photo group flex h-full min-h-[15rem] sm:min-h-[19rem] lg:min-h-[23rem] flex-col rounded-2xl p-5 md:p-6"
