@@ -1328,6 +1328,9 @@
                 footer_privacy: 'Privacy Policy',
                 footer_imprint: 'Imprint',
                 footer_terms: 'Terms of Service',
+                footer_resources: 'Resources',
+                footer_changelog: 'Changelog',
+                footer_api_changelog: 'API changelog',
                 cta_why: 'Why Operartis',
             },
             vi: {
@@ -1384,6 +1387,9 @@
                 footer_privacy: 'Chính sách bảo mật',
                 footer_imprint: 'Thông tin pháp lý',
                 footer_terms: 'Điều khoản dịch vụ',
+                footer_resources: 'Tài nguyên',
+                footer_changelog: 'Nhật ký cập nhật',
+                footer_api_changelog: 'Cập nhật API',
                 cta_why: 'Vì Sao Chọn Operartis',
             },
             de: {
@@ -1440,6 +1446,9 @@
                 footer_privacy: 'Datenschutz',
                 footer_imprint: 'Impressum',
                 footer_terms: 'Nutzungsbedingungen',
+                footer_resources: 'Ressourcen',
+                footer_changelog: 'Änderungen',
+                footer_api_changelog: 'API-Änderungen',
                 cta_why: 'Warum Operartis',
             },
         };
@@ -2975,8 +2984,13 @@
             const companyLinks = [
                 { href: './about', label: ui.nav_about },
                 { href: './about#about-why', label: ui.cta_why },
-                { href: './blog', label: ui.nav_blog },
                 { href: './contact', label: ui.nav_contact },
+            ];
+
+            const resourceLinks = [
+                { href: './changelog', label: ui.footer_changelog },
+                { href: './changelog#api', label: ui.footer_api_changelog },
+                { href: './blog', label: ui.nav_blog },
             ];
 
             const legalLinks = [
@@ -3033,6 +3047,16 @@
                                     </ul>
                                 </FooterAccordion>
 
+                                <FooterAccordion title={ui.footer_resources}>
+                                    <ul className="space-y-0.5 pb-3">
+                                        {resourceLinks.map((link) => (
+                                            <li key={link.href}>
+                                                <a href={link.href} className={footerMobileLinkClass}>{link.label}</a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </FooterAccordion>
+
                                 <FooterAccordion title={ui.footer_legal}>
                                     <ul className="space-y-0.5 pb-3">
                                         {legalLinks.map((link) => (
@@ -3052,8 +3076,8 @@
                             </a>
                         </div>
 
-                        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))] gap-6 lg:gap-8 xl:gap-10">
-                            <div className="md:col-span-2 lg:col-span-1">
+                        <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(5,minmax(0,1fr))] gap-6 lg:gap-8 xl:gap-10">
+                            <div className="md:col-span-3 lg:col-span-1">
                                 <div className="flex items-center gap-3 mb-5">
                                     <img
                                         src="./icononly_transparent_nobuffer.png"
@@ -3093,6 +3117,17 @@
                                 <ul className="space-y-2.5">
                                     {companyLinks.map((link, i) => (
                                         <li key={`${link.label}-${i}`}>
+                                            <a href={link.href} className={footerLinkClass}>{link.label}</a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">{ui.footer_resources}</h3>
+                                <ul className="space-y-2.5">
+                                    {resourceLinks.map((link) => (
+                                        <li key={link.href}>
                                             <a href={link.href} className={footerLinkClass}>{link.label}</a>
                                         </li>
                                     ))}

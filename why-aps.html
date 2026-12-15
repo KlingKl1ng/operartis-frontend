@@ -8042,6 +8042,9 @@
                     footer_privacy: "Privacy Policy",
                     footer_imprint: "Imprint",
                     footer_terms: "Terms of Service",
+                    footer_resources: "Resources",
+                    footer_changelog: "Changelog",
+                    footer_api_changelog: "API changelog",
                     footer_tagline: "An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.",
                     footer_platform: "Platform",
                     footer_solutions: "Solutions",
@@ -8552,6 +8555,9 @@
                     footer_privacy: "Chính sách bảo mật",
                     footer_imprint: "Thông tin pháp lý",
                     footer_terms: "Điều khoản dịch vụ",
+                    footer_resources: "Tài nguyên",
+                    footer_changelog: "Nhật ký cập nhật",
+                    footer_api_changelog: "Cập nhật API",
                     footer_tagline: "Nền tảng APS tối ưu hoá dữ liệu ERP và MES thành kế hoạch thực thi chi tiết và cụ thể cho toàn bộ chuỗi cung ứng.",
                     footer_platform: "Nền tảng",
                     footer_solutions: "Giải pháp",
@@ -9062,6 +9068,9 @@
                     footer_privacy: "Datenschutz",
                     footer_imprint: "Impressum",
                     footer_terms: "Nutzungsbedingungen",
+                    footer_resources: "Ressourcen",
+                    footer_changelog: "Änderungen",
+                    footer_api_changelog: "API-Änderungen",
                     footer_tagline: "Eine APS-Optimierungsplattform, die ERP- und MES-Daten in umsetzbare Pläne für die Lieferkette verwandelt.",
                     footer_platform: "Plattform",
                     footer_solutions: "Lösungen",
@@ -15159,8 +15168,13 @@
             const companyLinks = [
                 { id: 'about', label: ui.nav_about, href: './about' },
                 { id: 'about-why', label: ui.cta_why, href: './about#about-why' },
-                { id: 'blog', label: ui.nav_blog, href: './blog' },
                 { id: 'contact', label: ui.nav_contact, href: './contact' },
+            ];
+
+            const resourceLinks = [
+                { href: './changelog', label: ui.footer_changelog },
+                { href: './changelog#api', label: ui.footer_api_changelog },
+                { href: './blog', label: ui.nav_blog },
             ];
 
             const legalLinks = [
@@ -15227,6 +15241,16 @@
                                     </ul>
                                 </FooterAccordion>
 
+                                <FooterAccordion title={ui.footer_resources}>
+                                    <ul className="space-y-0.5 pb-3">
+                                        {resourceLinks.map((link) => (
+                                            <li key={link.href}>
+                                                <a href={link.href} className={footerMobileLinkClass}>{link.label}</a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </FooterAccordion>
+
                                 <FooterAccordion title={ui.footer_legal}>
                                     <ul className="space-y-0.5 pb-3">
                                         {legalLinks.map((link) => (
@@ -15246,8 +15270,8 @@
                             </a>
                         </div>
 
-                        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))] gap-6 lg:gap-8 xl:gap-10">
-                            <div className="md:col-span-2 lg:col-span-1">
+                        <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(5,minmax(0,1fr))] gap-6 lg:gap-8 xl:gap-10">
+                            <div className="md:col-span-3 lg:col-span-1">
                                 <div className="flex items-center gap-3 mb-5">
                                     <img
                                         src="./icononly_transparent_nobuffer.png"
@@ -15298,6 +15322,17 @@
                                                     {link.label}
                                                 </button>
                                             )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">{ui.footer_resources}</h3>
+                                <ul className="space-y-2.5">
+                                    {resourceLinks.map((link) => (
+                                        <li key={link.href}>
+                                            <a href={link.href} className={footerLinkClass}>{link.label}</a>
                                         </li>
                                     ))}
                                 </ul>
