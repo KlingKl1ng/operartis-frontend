@@ -80,17 +80,17 @@ test('the changelog page reads the data file and every view label exists in all 
 
 test('every site page has the Resources footer column with the changelog links, and Blog left Company', () => {
     const pages = ['index.html', 'why-aps.html', 'platform.html', 'about.html', 'blog.html', 'contact.html', 'privacy.html',
-        'terms.html', 'imprint.html', 'changelog.html', 'blog-abc-xyz-analysis.html', 'blog-inventory-optimizer.html',
+        'terms.html', 'imprint.html', 'changelog.html', 'api-docs.html', 'blog-abc-xyz-analysis.html', 'blog-inventory-optimizer.html',
         'blog-ml-forecaster.html', 'blog-vehicle-routing.html'];
     for (const page of pages) {
         const html = fs.readFileSync(path.join(root, page), 'utf8');
         const footer = html.slice(html.indexOf('const SiteFooter = '));
-        assert.match(footer, /const resourceLinks = \[\n\s+\{ href: '\.\/changelog', label: ui\.footer_changelog \},\n\s+\{ href: '\.\/changelog#api', label: ui\.footer_api_changelog \},\n\s+\{ href: '\.\/blog', label: ui\.nav_blog \},/, page);
+        assert.match(footer, /const resourceLinks = \[\n\s+\{ href: '\.\/changelog', label: ui\.footer_changelog \},\n\s+\{ href: '\.\/changelog#api', label: ui\.footer_api_changelog \},\n\s+\{ href: '\.\/api-docs', label: ui\.footer_api_docs \},\n\s+\{ href: '\.\/blog', label: ui\.nav_blog \},/, page);
         const company = footer.slice(footer.indexOf('const companyLinks = ['), footer.indexOf('const resourceLinks = ['));
         assert.doesNotMatch(company, /nav_blog/, `${page}: Blog is still under Company`);
         assert.equal(footer.split('{resourceLinks.map(').length - 1, 2, `${page}: the column is missing on phones or wide screens`);
         assert.match(footer, /lg:grid-cols-\[minmax\(0,1\.6fr\)_repeat\(5,minmax\(0,1fr\)\)\]/, page);
-        for (const key of ['footer_resources', 'footer_changelog', 'footer_api_changelog']) {
+        for (const key of ['footer_resources', 'footer_changelog', 'footer_api_changelog', 'footer_api_docs']) {
             assert.equal(html.split(`${key}: `).length - 1, 3, `${page}: ${key} is not in all three languages`);
         }
     }

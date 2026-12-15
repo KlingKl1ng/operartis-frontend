@@ -492,6 +492,106 @@
                 } },
             ],
         },
+        {
+            id: '2026-09-13-api-forecaster',
+            date: '2026-09-13',
+            area: 'forecaster',
+            title: {
+                en: 'Missing-data preparation and previews',
+                vi: 'Chuẩn bị dữ liệu thiếu và xem trước',
+                de: 'Aufbereitung fehlender Daten und Vorschau',
+            },
+            changes: [
+                { type: 'added', text: {
+                    en: '`POST /api/v1/forecaster/preview/json` and `POST /api/v1/forecaster/preview`: check gaps and the fill policy before a job.',
+                    vi: '`POST /api/v1/forecaster/preview/json` và `POST /api/v1/forecaster/preview`: kiểm tra chỗ thiếu và cách điền trước khi chạy tác vụ.',
+                    de: '`POST /api/v1/forecaster/preview/json` und `POST /api/v1/forecaster/preview`: Lücken und Auffüllregel vor einem Auftrag prüfen.',
+                } },
+                { type: 'added', text: {
+                    en: '`preparation` on file and JSON jobs. Requests without it keep the strict validation, so clean-input integrations need no change.',
+                    vi: '`preparation` cho tác vụ tệp và JSON. Yêu cầu không có trường này vẫn được kiểm tra chặt như trước, nên tích hợp với dữ liệu đầy đủ không cần thay đổi.',
+                    de: '`preparation` für Datei- und JSON-Aufträge. Anfragen ohne das Feld werden weiter streng geprüft; Integrationen mit vollständigen Daten brauchen keine Änderung.',
+                } },
+                { type: 'added', text: {
+                    en: 'Prepared results may carry `preparation`, `imputed_count`, `prepared_actual` and `preparation_method`.',
+                    vi: 'Kết quả đã chuẩn bị có thể có `preparation`, `imputed_count`, `prepared_actual` và `preparation_method`.',
+                    de: 'Aufbereitete Ergebnisse können `preparation`, `imputed_count`, `prepared_actual` und `preparation_method` enthalten.',
+                } },
+            ],
+        },
+        {
+            id: '2026-09-12-api-forecaster',
+            date: '2026-09-12',
+            area: 'forecaster',
+            title: {
+                en: 'Vertical files',
+                vi: 'Tệp dạng dọc',
+                de: 'Vertikale Dateien',
+            },
+            changes: [
+                { type: 'added', text: {
+                    en: '`data_format=vertical` with `date_col_idx` and `quantity_col_idx`: one row per item and date. Horizontal requests work as before.',
+                    vi: '`data_format=vertical` với `date_col_idx` và `quantity_col_idx`: mỗi dòng một mặt hàng và một ngày. Yêu cầu dạng ngang vẫn hoạt động như trước.',
+                    de: '`data_format=vertical` mit `date_col_idx` und `quantity_col_idx`: eine Zeile je Artikel und Datum. Horizontale Anfragen funktionieren wie bisher.',
+                } },
+            ],
+        },
+        {
+            id: '2026-09-10-api-forecaster',
+            date: '2026-09-10',
+            area: 'forecaster',
+            title: {
+                en: 'Validation details',
+                vi: 'Chi tiết kiểm định',
+                de: 'Details der Validierung',
+            },
+            changes: [
+                { type: 'added', text: {
+                    en: 'Results carry `validation_summary`, `validation_forecasts` and `final_training_periods`. Jobs run before this date do not have them.',
+                    vi: 'Kết quả có `validation_summary`, `validation_forecasts` và `final_training_periods`. Các tác vụ chạy trước ngày này không có các trường đó.',
+                    de: 'Ergebnisse enthalten `validation_summary`, `validation_forecasts` und `final_training_periods`. Vor diesem Datum gelaufene Aufträge haben sie nicht.',
+                } },
+            ],
+        },
+        {
+            id: '2026-09-08-api-forecaster',
+            date: '2026-09-08',
+            area: 'forecaster',
+            title: {
+                en: 'Ranked model fallback and TES seasonality',
+                vi: 'Thay thế mô hình theo thứ hạng và tính mùa vụ của TES',
+                de: 'Modellersatz nach Rang und TES-Saisonalität',
+            },
+            changes: [
+                { type: 'changed', text: {
+                    en: 'New jobs retry the next-best validated model when the winner fails its final fit, and TES chooses additive or multiplicative seasonality by validation. Forecasts and scores can differ from earlier runs with the same input; stored jobs are not recomputed. Requests need no change.',
+                    vi: 'Tác vụ mới thử mô hình đã kiểm định tốt kế tiếp khi mô hình thắng không khớp được ở lần cuối, và TES chọn mùa vụ cộng hay nhân theo kiểm định. Dự báo và điểm số có thể khác các lần chạy trước với cùng dữ liệu; tác vụ đã lưu không được tính lại. Yêu cầu không cần thay đổi.',
+                    de: 'Neue Aufträge versuchen das nächstbeste validierte Modell, wenn der Gewinner in der letzten Anpassung scheitert, und TES wählt additive oder multiplikative Saisonalität per Validierung. Prognosen und Werte können von früheren Läufen mit denselben Daten abweichen; gespeicherte Aufträge werden nicht neu berechnet. Anfragen brauchen keine Änderung.',
+                } },
+                { type: 'added', text: {
+                    en: 'Results carry `requested_models`, `initially_selected_model` and `model_configuration`, and the Excel export adds matching columns.',
+                    vi: 'Kết quả có `requested_models`, `initially_selected_model` và `model_configuration`, và tệp Excel xuất ra có thêm các cột tương ứng.',
+                    de: 'Ergebnisse enthalten `requested_models`, `initially_selected_model` und `model_configuration`, und der Excel-Export erhält passende Spalten.',
+                } },
+            ],
+        },
+        {
+            id: '2026-09-06-api-forecaster',
+            date: '2026-09-06',
+            area: 'forecaster',
+            title: {
+                en: 'The Forecast API',
+                vi: 'API Dự báo',
+                de: 'Die Prognose-API',
+            },
+            changes: [
+                { type: 'added', text: {
+                    en: 'API keys, file jobs (`POST /api/v1/forecaster/jobs`), JSON jobs (`POST /api/v1/forecaster/jobs/json`), job status, results and Excel export, and `value_domain` for signed series.',
+                    vi: 'Khóa API, tác vụ tệp (`POST /api/v1/forecaster/jobs`), tác vụ JSON (`POST /api/v1/forecaster/jobs/json`), trạng thái tác vụ, kết quả và xuất Excel, cùng `value_domain` cho chuỗi có giá trị âm.',
+                    de: 'API-Schlüssel, Dateiaufträge (`POST /api/v1/forecaster/jobs`), JSON-Aufträge (`POST /api/v1/forecaster/jobs/json`), Auftragsstatus, Ergebnisse und Excel-Export sowie `value_domain` für Reihen mit Vorzeichen.',
+                } },
+            ],
+        },
     ];
 
     window.OPERARTIS_CHANGELOG = { MODULES, PRODUCT, API };

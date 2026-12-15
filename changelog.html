@@ -1357,7 +1357,7 @@
     <script src="./vendor/react-dom-17.0.2.production.min.js"></script>
     <script src="./vendor/babel-standalone-7.26.10.min.js"></script>
     <script src="./operartis-logo-mark.js?v=20260815-mobile-scroll-intro"></script>
-    <script src="./changelog-data.js?v=20261215-changelog"></script>
+    <script src="./changelog-data.js?v=20261215-api-docs"></script>
     <script type="text/babel">
         const { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } = React;
         const OperartisLogoMark = window.OperartisLogoMark;
@@ -1420,6 +1420,7 @@
                 footer_resources: 'Resources',
                 footer_changelog: 'Changelog',
                 footer_api_changelog: 'API changelog',
+                footer_api_docs: 'API documentation',
                 cta_why: 'Why Operartis',
             },
             vi: {
@@ -1479,6 +1480,7 @@
                 footer_resources: 'Tài nguyên',
                 footer_changelog: 'Nhật ký cập nhật',
                 footer_api_changelog: 'Cập nhật API',
+                footer_api_docs: 'Tài liệu API',
                 cta_why: 'Vì Sao Chọn Operartis',
             },
             de: {
@@ -1538,6 +1540,7 @@
                 footer_resources: 'Ressourcen',
                 footer_changelog: 'Änderungen',
                 footer_api_changelog: 'API-Änderungen',
+                footer_api_docs: 'API-Dokumentation',
                 cta_why: 'Warum Operartis',
             },
         };
@@ -1558,6 +1561,7 @@
                 kind_fixed: 'Fixed',
                 api_about: 'About the API changelog',
                 api_intro: 'The customer API is versioned under `/api/v1` and currently covers the ML Forecaster. Every change to it is listed here, newest first.',
+                api_docs_link: 'Read the API documentation',
                 types_title: 'What the labels mean',
                 type_added: 'Added',
                 type_added_desc: 'A new field, value or endpoint. Existing integrations keep working.',
@@ -1586,6 +1590,7 @@
                 kind_fixed: 'Sửa lỗi',
                 api_about: 'Về nhật ký cập nhật API',
                 api_intro: 'API dành cho khách hàng được đánh phiên bản dưới `/api/v1` và hiện dành cho Dự Báo Học Máy. Mọi thay đổi được liệt kê tại đây, mới nhất ở trên.',
+                api_docs_link: 'Đọc tài liệu API',
                 types_title: 'Ý nghĩa các nhãn',
                 type_added: 'Thêm mới',
                 type_added_desc: 'Một trường, giá trị hoặc điểm cuối mới. Tích hợp hiện có vẫn hoạt động.',
@@ -1614,6 +1619,7 @@
                 kind_fixed: 'Behoben',
                 api_about: 'Über die API-Änderungen',
                 api_intro: 'Die Kunden-API ist unter `/api/v1` versioniert und umfasst derzeit die ML-Prognose. Jede Änderung steht hier, die neueste zuerst.',
+                api_docs_link: 'Zur API-Dokumentation',
                 types_title: 'Was die Kennzeichen bedeuten',
                 type_added: 'Hinzugefügt',
                 type_added_desc: 'Ein neues Feld, ein neuer Wert oder Endpunkt. Bestehende Integrationen funktionieren weiter.',
@@ -2733,6 +2739,7 @@
             const resourceLinks = [
                 { href: './changelog', label: ui.footer_changelog },
                 { href: './changelog#api', label: ui.footer_api_changelog },
+                { href: './api-docs', label: ui.footer_api_docs },
                 { href: './blog', label: ui.nav_blog },
             ];
 
@@ -3237,6 +3244,9 @@
                                             <>
                                                 <h2 className="text-xs font-bold uppercase contact-eyebrow text-brand-gold mb-4">{cl.api_about}</h2>
                                                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{codeText(cl.api_intro)}</p>
+                                                <a href="./api-docs" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-gold hover:underline">
+                                                    {cl.api_docs_link} <span aria-hidden="true">→</span>
+                                                </a>
                                                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 mt-6 mb-3">{cl.types_title}</h3>
                                                 <dl className="space-y-3">
                                                     {API_TYPES.map((type) => (
