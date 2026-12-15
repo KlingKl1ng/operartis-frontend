@@ -2682,11 +2682,11 @@
                     test_horizon_cap: "Test horizon is capped at {max} periods.",
                     fc_h: "Forecast Horizon",
                     forecast_horizon_cap: "Forecast horizon is capped at {max} periods.",
-                    plan_gap: "The file plans the drivers for {planned} periods. For {periods} no event is assumed, and levels such as a price keep their last value. You can change this in the Drivers tab after the run.",
+                    plan_gap: "The file plans the drivers for {planned} periods. For {periods} events and amounts are taken as 0, and levels such as a price keep their last value. You can change this in the Drivers tab after the run.",
                     plan_gap_period: "period {from}",
                     plan_gap_periods: "periods {from}–{to}",
-                    plan_gap_some: "Some items plan only {fewest} periods. For their later periods no event is assumed, and levels keep their last value.",
-                    plan_gap_none: "The file has no plan for the drivers. In the forecast periods no event is assumed, and levels keep their last value.",
+                    plan_gap_some: "Some items plan only {fewest} periods. For their later periods events and amounts are taken as 0, and levels keep their last value.",
+                    plan_gap_none: "The file has no plan for the drivers. In the forecast periods events and amounts are taken as 0, and levels keep their last value.",
                     total_periods: "Total time periods",
                     detected_frequency: "Detected frequency",
                     history_too_long: "This {frequency} file has {count} periods; the maximum is {max}.",
@@ -2753,6 +2753,7 @@
                     type: "Type",
                     type_event: "Event",
                     type_level: "Level",
+                    type_amount: "Amount",
                     effect: "Effect on demand",
                     range: "Likely range",
                     evidence: "In the history",
@@ -2762,9 +2763,10 @@
                     plan_file: "In the file",
                     plan_none_event: "None: no event assumed",
                     plan_none_level: "None: last level kept",
+                    plan_none_amount: "None: 0 assumed",
                     plan_file_part: "In the file for {count} of {total} periods",
                     no_plan: "No plan",
-                    no_plan_note: "Periods marked “No plan” come after the plan in the file: no event is assumed there, and levels keep their last value.",
+                    no_plan_note: "Periods marked “No plan” come after the plan in the file: events and amounts are 0 there, and levels keep their last value.",
                     effect_units_event: "{value} units in a period with the event",
                     effect_units_level: "{value} units for each +1",
                     effect_percent_event: "{value} % in a period with the event",
@@ -2775,7 +2777,7 @@
                     status_follows_season: "Moves with the season, so its effect cannot be told apart",
                     status_follows_other_driver: "Moves with another driver, so its effect cannot be told apart",
                     parts: "What the forecast is made of",
-                    parts_note: "Before rounding and bias correction. A driver's part is what it adds compared with no event or with the last level of the history.",
+                    parts_note: "Before rounding and bias correction. A driver's part is what it adds compared with no event, an amount of 0, or the last level of the history.",
                     baseline: "Without drivers",
                     forecast: "Forecast",
                     whatif: "What-if",
@@ -3161,11 +3163,11 @@
                     test_horizon_cap: "Chu kỳ kiểm định được giới hạn tối đa ở {max} kỳ.",
                     fc_h: "Chu kỳ dự báo",
                     forecast_horizon_cap: "Chu kỳ dự báo được giới hạn tối đa ở {max} kỳ.",
-                    plan_gap: "Tệp có kế hoạch nhân tố tác động cho {planned} kỳ. Với {periods}, giả định không có sự kiện và các mức như giá giữ giá trị gần nhất. Bạn có thể thay đổi trong thẻ Nhân tố tác động sau khi chạy.",
+                    plan_gap: "Tệp có kế hoạch nhân tố tác động cho {planned} kỳ. Với {periods}, sự kiện và khoản được tính là 0, còn các mức như giá giữ giá trị gần nhất. Bạn có thể thay đổi trong thẻ Nhân tố tác động sau khi chạy.",
                     plan_gap_period: "kỳ {from}",
                     plan_gap_periods: "các kỳ {from}–{to}",
-                    plan_gap_some: "Một số mã hàng chỉ có kế hoạch cho {fewest} kỳ. Với các kỳ sau đó, giả định không có sự kiện và các mức giữ giá trị gần nhất.",
-                    plan_gap_none: "Tệp không có kế hoạch cho nhân tố tác động. Trong các kỳ dự báo, giả định không có sự kiện và các mức giữ giá trị gần nhất.",
+                    plan_gap_some: "Một số mã hàng chỉ có kế hoạch cho {fewest} kỳ. Với các kỳ sau đó, sự kiện và khoản được tính là 0, còn các mức giữ giá trị gần nhất.",
+                    plan_gap_none: "Tệp không có kế hoạch cho nhân tố tác động. Trong các kỳ dự báo, sự kiện và khoản được tính là 0, còn các mức giữ giá trị gần nhất.",
                     total_periods: "Tổng số chu kỳ",
                     detected_frequency: "Tần suất phát hiện",
                     history_too_long: "Tệp {frequency} này có {count} chu kỳ; tối đa là {max}.",
@@ -3232,6 +3234,7 @@
                     type: "Loại",
                     type_event: "Sự kiện",
                     type_level: "Mức",
+                    type_amount: "Khoản",
                     effect: "Tác động lên nhu cầu",
                     range: "Khoảng khả dĩ",
                     evidence: "Trong lịch sử",
@@ -3241,9 +3244,10 @@
                     plan_file: "Có trong tệp",
                     plan_none_event: "Không có: giả định không có sự kiện",
                     plan_none_level: "Không có: giữ mức gần nhất",
+                    plan_none_amount: "Không có: tính là 0",
                     plan_file_part: "Có trong tệp cho {count}/{total} kỳ",
                     no_plan: "Không có kế hoạch",
-                    no_plan_note: "Các kỳ ghi “Không có kế hoạch” nằm sau kế hoạch trong tệp: giả định không có sự kiện và các mức giữ giá trị gần nhất.",
+                    no_plan_note: "Các kỳ ghi “Không có kế hoạch” nằm sau kế hoạch trong tệp: sự kiện và khoản được tính là 0, còn các mức giữ giá trị gần nhất.",
                     effect_units_event: "{value} đơn vị trong kỳ có sự kiện",
                     effect_units_level: "{value} đơn vị cho mỗi +1",
                     effect_percent_event: "{value} % trong kỳ có sự kiện",
@@ -3254,7 +3258,7 @@
                     status_follows_season: "Biến động cùng mùa vụ nên không tách riêng được tác động",
                     status_follows_other_driver: "Biến động cùng một nhân tố khác nên không tách riêng được tác động",
                     parts: "Các thành phần của dự báo",
-                    parts_note: "Trước khi làm tròn và hiệu chỉnh độ lệch. Phần của một nhân tố là lượng nó cộng thêm so với khi không có sự kiện hoặc so với mức cuối cùng trong lịch sử.",
+                    parts_note: "Trước khi làm tròn và hiệu chỉnh độ lệch. Phần của một nhân tố là lượng nó cộng thêm so với khi không có sự kiện, khoản bằng 0, hoặc mức cuối cùng trong lịch sử.",
                     baseline: "Không có nhân tố",
                     forecast: "Dự báo",
                     whatif: "Kịch bản giả định",
@@ -3640,11 +3644,11 @@
                     test_horizon_cap: "Der Test-Horizont ist auf {max} Perioden begrenzt.",
                     fc_h: "Prognose-Horizont",
                     forecast_horizon_cap: "Der Prognose-Horizont ist auf {max} Perioden begrenzt.",
-                    plan_gap: "Die Datei plant die Treiber für {planned} Perioden. Für {periods} wird kein Ereignis angenommen, und Niveaus wie ein Preis behalten ihren letzten Wert. Sie können das nach dem Lauf im Tab Treiber ändern.",
+                    plan_gap: "Die Datei plant die Treiber für {planned} Perioden. Für {periods} gelten Ereignisse und Beträge als 0, und Niveaus wie ein Preis behalten ihren letzten Wert. Sie können das nach dem Lauf im Tab Treiber ändern.",
                     plan_gap_period: "Periode {from}",
                     plan_gap_periods: "die Perioden {from}–{to}",
-                    plan_gap_some: "Einige Artikel planen nur {fewest} Perioden. Für die späteren Perioden wird kein Ereignis angenommen, und Niveaus behalten ihren letzten Wert.",
-                    plan_gap_none: "Die Datei enthält keinen Plan für die Treiber. In den Prognoseperioden wird kein Ereignis angenommen, und Niveaus behalten ihren letzten Wert.",
+                    plan_gap_some: "Einige Artikel planen nur {fewest} Perioden. Für die späteren Perioden gelten Ereignisse und Beträge als 0, und Niveaus behalten ihren letzten Wert.",
+                    plan_gap_none: "Die Datei enthält keinen Plan für die Treiber. In den Prognoseperioden gelten Ereignisse und Beträge als 0, und Niveaus behalten ihren letzten Wert.",
                     total_periods: "Gesamtzeiträume",
                     detected_frequency: "Erkannte Frequenz",
                     history_too_long: "Diese {frequency}-Datei hat {count} Perioden; das Maximum ist {max}.",
@@ -3711,6 +3715,7 @@
                     type: "Typ",
                     type_event: "Ereignis",
                     type_level: "Niveau",
+                    type_amount: "Betrag",
                     effect: "Wirkung auf die Nachfrage",
                     range: "Wahrscheinlicher Bereich",
                     evidence: "In der Historie",
@@ -3720,9 +3725,10 @@
                     plan_file: "In der Datei",
                     plan_none_event: "Keiner: kein Ereignis angenommen",
                     plan_none_level: "Keiner: letztes Niveau bleibt",
+                    plan_none_amount: "Keiner: 0 angenommen",
                     plan_file_part: "In der Datei für {count} von {total} Perioden",
                     no_plan: "Kein Plan",
-                    no_plan_note: "Mit „Kein Plan“ markierte Perioden liegen nach dem Plan der Datei: Dort wird kein Ereignis angenommen, und Niveaus behalten ihren letzten Wert.",
+                    no_plan_note: "Mit „Kein Plan“ markierte Perioden liegen nach dem Plan der Datei: Dort gelten Ereignisse und Beträge als 0, und Niveaus behalten ihren letzten Wert.",
                     effect_units_event: "{value} Einheiten in einer Periode mit dem Ereignis",
                     effect_units_level: "{value} Einheiten je +1",
                     effect_percent_event: "{value} % in einer Periode mit dem Ereignis",
@@ -3733,7 +3739,7 @@
                     status_follows_season: "Bewegt sich mit der Saison, daher lässt sich die Wirkung nicht trennen",
                     status_follows_other_driver: "Bewegt sich mit einem anderen Treiber, daher lässt sich die Wirkung nicht trennen",
                     parts: "Woraus die Prognose besteht",
-                    parts_note: "Vor Rundung und Bias-Korrektur. Der Anteil eines Treibers ist das, was er gegenüber keinem Ereignis oder dem letzten Niveau der Historie hinzufügt.",
+                    parts_note: "Vor Rundung und Bias-Korrektur. Der Anteil eines Treibers ist das, was er gegenüber keinem Ereignis, einem Betrag von 0 oder dem letzten Niveau der Historie hinzufügt.",
                     baseline: "Ohne Treiber",
                     forecast: "Prognose",
                     whatif: "Was-wäre-wenn",
@@ -5309,7 +5315,7 @@
             const raw = edits?.[column.name]?.[index];
             if (raw == null || raw === '') return { planned, value: planned, edited: false, valid: true };
             const value = Number(raw);
-            const valid = Number.isFinite(value) && (!column.logged || value > 0) && (column.type !== 'event' || value === 0 || value === 1);
+            const valid = Number.isFinite(value) && (!column.logged || value > 0) && (column.type !== 'event' || value === 0 || value === 1) && (column.type !== 'amount' || value >= 0);
             return { planned, value: valid ? value : planned, edited: valid && value !== planned, valid };
         };
         const driverScenarioForecast = (drivers, forecasts, edits, valueDomain) => {
@@ -5338,14 +5344,21 @@
             // A figure that rounds to nothing carries no sign.
             return /[1-9]/.test(text) ? (value > 0 ? '+' : '') + text : text.replace(/^[-−]/, '');
         };
+        // Decimals of an effect: an elasticity has two; a small effect per unit, such as 0.26 units for
+        // each dollar of spend, gets enough to keep two significant digits.
+        const driverEffectDigits = column => {
+            if (column.effect_unit === 'elasticity') return 2;
+            const size = Math.abs(Number(column.effect) || 0);
+            return size >= 1 || size === 0 ? 1 : Math.min(4, 1 - Math.floor(Math.log10(size)));
+        };
         const driverEffectText = (column, t) => {
             if (column.status !== 'estimated' || column.effect == null) return t(`drivers.status_${column.status}`);
             const elastic = column.effect_unit === 'elasticity';
             const key = elastic ? 'effect_elasticity' : `effect_${column.effect_unit === 'percent' ? 'percent' : 'units'}_${column.type === 'event' ? 'event' : 'level'}`;
-            return t(`drivers.${key}`).replace('{value}', driverSigned(column.effect, t.numberLocale, elastic ? 2 : 1));
+            return t(`drivers.${key}`).replace('{value}', driverSigned(column.effect, t.numberLocale, driverEffectDigits(column)));
         };
         const driverRangeText = (column, t) => column.status !== 'estimated' || column.effect_low == null || column.effect_high == null ? '—'
-            : `${driverSigned(column.effect_low, t.numberLocale, column.effect_unit === 'elasticity' ? 2 : 1)} – ${driverSigned(column.effect_high, t.numberLocale, column.effect_unit === 'elasticity' ? 2 : 1)}`;
+            : `${driverSigned(column.effect_low, t.numberLocale, driverEffectDigits(column))} – ${driverSigned(column.effect_high, t.numberLocale, driverEffectDigits(column))}`;
         const driverScenarioCsv = (columns, rows, edits, labels) => {
             const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
             // A header that came from the file must not be read as a formula by a spreadsheet.
@@ -5401,13 +5414,13 @@
                             </tr></thead>
                             <tbody>{drivers.columns.map(column => <tr key={column.name}>
                                 <th scope="row" className="px-3 py-2 text-left font-semibold">{column.name}</th>
-                                <td className="px-3 py-2 text-left">{t(`drivers.type_${column.type === 'event' ? 'event' : 'level'}`)}</td>
+                                <td className="px-3 py-2 text-left">{t(`drivers.type_${forecastDriverType(column.type)}`)}</td>
                                 <td className="px-3 py-2 text-left">{driverEffectText(column, t)}</td>
                                 <td className="px-3 py-2">{driverRangeText(column, t)}</td>
                                 <td className="px-3 py-2 text-left">{column.distinct_from_zero == null || column.status !== 'estimated' ? '—' : t(column.distinct_from_zero ? 'drivers.evidence_clear' : 'drivers.evidence_unclear')}</td>
                                 <td className="px-3 py-2 text-left">{column.planned && column.future_planned?.includes(false)
                                     ? t('drivers.plan_file_part').replace('{count}', String(column.future_planned.filter(Boolean).length)).replace('{total}', String(column.future_planned.length))
-                                    : t(column.planned ? 'drivers.plan_file' : column.type === 'event' ? 'drivers.plan_none_event' : 'drivers.plan_none_level')}</td>
+                                    : t(column.planned ? 'drivers.plan_file' : `drivers.plan_none_${forecastDriverType(column.type)}`)}</td>
                             </tr>)}</tbody>
                         </table>
                     </div>
@@ -6822,7 +6835,7 @@
         const forecastTemplateFormat = (template) => template === 'drivers' ? 'vertical' : template;
         const forecastTemplateDrivers = (source) => {
             const columns = forecastDriverCandidates(source).slice(0, MAX_FORECAST_DRIVERS)
-                .map(item => ({ header: item.header, type: item.binary ? 'event' : 'level' }));
+                .map(item => ({ header: item.header, type: forecastDriverDefaultType(item) }));
             return columns.length ? { columns, scale: 'units' } : undefined;
         };
 
@@ -6987,23 +7000,38 @@
         // The source keeps them by header, like the column mapping; the backend takes column positions.
         const MAX_FORECAST_DRIVERS = 8;
         const blankForecastCell = value => value == null || String(value).trim() === '';
+        // Driver types: an event is 0 or 1; an amount is a number where 0 means none (spend, a discount);
+        // a level is always there (a price). Where the plan says nothing, events and amounts are 0 and a
+        // level keeps its last value, so a column never at 0 in the history cannot be an amount.
+        const FORECAST_DRIVER_TYPES = ['event', 'level', 'amount'];
+        const forecastDriverType = type => FORECAST_DRIVER_TYPES.includes(type) ? type : 'level';
+        // A share of history periods at 0 from which a column starts as an amount.
+        const FORECAST_AMOUNT_ZERO_SHARE = 0.25;
+        const forecastDriverDefaultType = candidate => candidate.binary ? 'event' : candidate.amount && candidate.zeroShare >= FORECAST_AMOUNT_ZERO_SHARE ? 'amount' : 'level';
         const forecastDriverCandidates = (source) => {
             if (!source || source.format !== 'vertical') return [];
             const mapped = new Set(Object.values(source.mapping || {}));
+            const quantity = (source.headers || []).indexOf(source.mapping?.value);
             return (source.headers || []).map((header, column) => {
                 if (mapped.has(header) || blankForecastCell(header)) return null;
-                let filled = 0, binary = true;
+                let filled = 0, binary = true, negative = false, history = 0, zeros = 0;
                 for (const [index, row] of (source.rows || []).entries()) {
                     const raw = source.rawRows?.[index]?.[column] ?? row[column];
-                    if (blankForecastCell(raw)) continue;
+                    // A history row has a quantity; an empty amount cell there counts as 0.
+                    const past = quantity < 0 || !blankForecastCell(source.rawRows?.[index]?.[quantity] ?? row[quantity]);
+                    if (past) history += 1;
+                    if (blankForecastCell(raw)) { if (past) zeros += 1; continue; }
                     // A date cell is a number underneath: it is no driver.
                     if (typeof raw === 'number' && /^\d{4}-\d{2}-\d{2}/.test(String(row[column]))) return null;
                     const number = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw) : NaN;
                     if (!Number.isFinite(number)) return null;
                     filled += 1;
                     if (number !== 0 && number !== 1) binary = false;
+                    if (number < 0) negative = true;
+                    if (past && number === 0) zeros += 1;
                 }
-                return filled ? { header, column, binary } : null;
+                const amount = !negative && zeros > 0;
+                return filled ? { header, column, binary, amount, zeroShare: history ? zeros / history : 0 } : null;
             }).filter(Boolean);
         };
         const forecastDriverConfig = (source) => {
@@ -7012,7 +7040,7 @@
             const columns = source.drivers.columns
                 .filter(item => source.headers.includes(item.header) && !mapped.has(item.header))
                 .slice(0, MAX_FORECAST_DRIVERS)
-                .map(item => ({ column: source.headers.indexOf(item.header), type: item.type === 'event' ? 'event' : 'level', ...(item.direction ? { direction: item.direction } : {}) }));
+                .map(item => ({ column: source.headers.indexOf(item.header), type: forecastDriverType(item.type), ...(item.direction ? { direction: item.direction } : {}) }));
             return columns.length ? { columns, scale: source.drivers.scale === 'percent' ? 'percent' : 'units' } : null;
         };
         // Rows that hold a driver value and no quantity: plans, once their columns are used as drivers.
@@ -7753,10 +7781,11 @@
             const set=(header,patch)=>change({...drivers,columns:drivers.columns.map(item=>item.header===header ? {...item,...patch} : item)});
             const toggle=candidate=>change({...drivers,columns:used.has(candidate.header)
                 ? drivers.columns.filter(item=>item.header!==candidate.header)
-                : [...drivers.columns,{header:candidate.header,type:candidate.binary ? 'event' : 'level'}]});
+                : [...drivers.columns,{header:candidate.header,type:forecastDriverDefaultType(candidate)}]});
             return <section className="fc-prep-panel fc-drivers" aria-label={tr("Drivers")}>
                 <p>{tr("A driver is a column that moves demand and that you can plan: a promotion, a price, an event. The forecast learns its effect from the history and applies your plan.")}</p>
-                <p>{tr("To give the plan, add rows after the last sale of each item: the date and the driver values, with the quantity left empty. Where there is no plan, the forecast assumes no event and keeps the last level.")}</p>
+                <p>{tr("To give the plan, add rows after the last sale of each item: the date and the driver values, with the quantity left empty. Where there is no plan, the forecast takes events and amounts as 0 and keeps the last level.")}</p>
+                <p>{tr("Use Amount for a number where 0 means none, such as promotion spend or a discount. Use Level for a value that is always there, such as a price: as an amount it would drop to 0 after the plan.")}</p>
                 <div className="fc-drivers-table scroller" tabIndex={0} role="region" aria-label={tr("Drivers")}><table>
                     <thead><tr><th scope="col">{tr("Column")}</th><th scope="col">{tr("Type")}</th><th scope="col">{tr("Direction")}</th><th scope="col">{tr("Plan")}</th></tr></thead>
                     <tbody>{candidates.map(candidate=>{
@@ -7764,10 +7793,10 @@
                         return <tr key={candidate.header} data-used={!!item}>
                             <td><label className="fc-driver-use"><input type="checkbox" checked={!!item} disabled={!item && full} onChange={()=>toggle(candidate)} /><span>{candidate.header}</span></label></td>
                             <td>{item ? <select aria-label={`${tr("Type")} · ${candidate.header}`} value={item.type} onChange={event=>set(candidate.header,{type:event.target.value})}>
-                                <option value="event" disabled={!candidate.binary}>{tr("Event (0 or 1)")}</option><option value="level">{tr("Level (a number)")}</option></select> : '—'}</td>
+                                <option value="event" disabled={!candidate.binary}>{tr("Event (0 or 1)")}</option><option value="amount" disabled={!candidate.amount}>{tr("Amount (0 = none)")}</option><option value="level">{tr("Level (a number)")}</option></select> : '—'}</td>
                             <td>{item ? <select aria-label={`${tr("Direction")} · ${candidate.header}`} value={item.direction || ''} onChange={event=>set(candidate.header,{direction:event.target.value || undefined})}>
                                 <option value="">{tr("Learned from the data")}</option><option value="raises">{tr("Raises demand")}</option><option value="lowers">{tr("Lowers demand")}</option></select> : '—'}</td>
-                            <td>{!item ? '—' : !column ? '…' : column.planned ? tr("In the file") : item.type==='event' ? tr("None: no event assumed") : tr("None: last level kept")}</td>
+                            <td>{!item ? '—' : !column ? '…' : column.planned ? tr("In the file") : item.type==='event' ? tr("None: no event assumed") : item.type==='amount' ? tr("None: 0 assumed") : tr("None: last level kept")}</td>
                         </tr>;
                     })}</tbody>
                 </table></div>

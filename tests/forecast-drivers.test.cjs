@@ -25,7 +25,8 @@ test('the numeric columns that are not mapped can be drivers, and 0/1 columns ca
     assert.equal(data.format, 'vertical');
     assert.deepEqual(data.mapping, {sku:'Item ID', date:'Date', value:'Quantity'});
     assert.deepEqual(candidates(data), [
-        {header:'Promotion', column:3, binary:true}, {header:'Price', column:4, binary:false}, {header:'Region', column:5, binary:false}]);
+        {header:'Promotion', column:3, binary:true, amount:true, zeroShare:4 / 6}, {header:'Price', column:4, binary:false, amount:false, zeroShare:0},
+        {header:'Region', column:5, binary:false, amount:false, zeroShare:0}]);
     // Text is no driver; neither is a column without a value, nor one that is mapped.
     assert.ok(!candidates(data).some(candidate => candidate.header === 'Note'));
     assert.deepEqual(candidates({...data, mapping:{...data.mapping, value:'Price'}}).map(candidate => candidate.header), ['Quantity', 'Promotion', 'Region']);

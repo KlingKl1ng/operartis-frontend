@@ -24,10 +24,10 @@ test('no note while the horizon stays within the plan of every item', () => {
 
 test('a horizon past the plan names the periods without a plan', () => {
     assert.equal(forecastPlanNote({most: 6, fewest: 6}, 7, t),
-        'The file plans the drivers for 6 periods. For period 7 no event is assumed, and levels such as a price keep their last value. You can change this in the Drivers tab after the run.');
-    assert.match(forecastPlanNote({most: 6, fewest: 6}, '9', t), /For periods 7–9 no event/);
+        'The file plans the drivers for 6 periods. For period 7 events and amounts are taken as 0, and levels such as a price keep their last value. You can change this in the Drivers tab after the run.');
+    assert.match(forecastPlanNote({most: 6, fewest: 6}, '9', t), /For periods 7–9 events and amounts are taken as 0/);
     assert.match(forecastPlanNote({most: 6, fewest: 6}, 7, tFor('vi')), /cho 6 kỳ\. Với kỳ 7,/);
-    assert.match(forecastPlanNote({most: 6, fewest: 6}, 8, tFor('de')), /Für die Perioden 7–8 wird/);
+    assert.match(forecastPlanNote({most: 6, fewest: 6}, 8, tFor('de')), /Für die Perioden 7–8 gelten Ereignisse und Beträge als 0/);
 });
 
 test('items with shorter plans and files without a plan get their own note', () => {
