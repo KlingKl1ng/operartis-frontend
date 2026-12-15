@@ -11,23 +11,35 @@
 
 /* ---------- Sidebar ---------- */
 
-.wfs-source { position: relative; display: grid; gap: 5px; justify-items: start; width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); text-align: left; }
-.wfs-source strong { max-width: 100%; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+/* Data card, as in the Inventory sidebar: centred, soft box, one status line, equal buttons below */
+.wfs-source { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 18px 12px 12px; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--bg-soft); text-align: center; }
+.dark .wfs-source { background: rgba(30, 41, 59, 0.5); }
 .wfs-source small { color: var(--muted); font-size: 11px; }
-.wfs-source > div { display: flex; gap: 6px; margin-top: 4px; }
-.wfs-source .ops-icon-button { width: 32px; height: 32px; }
-.wfs-source.is-empty { justify-items: center; padding: 22px 12px; border-style: dashed; border-color: var(--border-strong); text-align: center; cursor: pointer; }
+.wfs-source-name { max-width: 100%; margin-bottom: 2px; padding: 0 6px; overflow: hidden; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.wfs-source-name:hover:not(:disabled) { color: var(--brand-gold-text); }
+.wfs-source-name:disabled { cursor: default; }
+.wfs-source-status { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 2px; padding: 0; border: 0; background: none; color: var(--good); font: inherit; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+button.wfs-source-status { cursor: pointer; }
+button.wfs-source-status:hover { text-decoration: underline; }
+.wfs-source-status.is-warn { color: var(--brand-gold-text); }
+.wfs-source-status.is-bad { color: var(--bad); }
+.wfs-source-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 10px; }
+.wfs-source-action { display: grid; place-items: center; min-width: 0; padding: 8px 2px; border: 1px solid transparent; border-radius: 8px; background: var(--surface-muted); color: var(--muted); cursor: pointer; }
+.wfs-source-action:hover:not(:disabled) { background: var(--surface); color: var(--brand-gold-text); }
+.wfs-source-action.is-attention { border-color: var(--brand-gold-line); background: var(--brand-gold-tint); color: var(--brand-gold-text); }
+.wfs-source-action:disabled { opacity: 0.5; cursor: default; }
+/* Empty: the dashed upload card */
+.wfs-source.is-empty { padding: 22px 12px; border-style: dashed; border-color: var(--border-strong); cursor: pointer; }
+.wfs-source.is-empty strong { font-size: 13px; }
 .wfs-source.is-empty:hover:not(:disabled) { border-color: var(--brand-gold); background: var(--brand-gold-tint); }
 .wfs-source.is-empty svg { color: var(--brand-gold-text); }
-.wfs-source-note { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--brand-gold-text); font-size: 11px; font-weight: 600; cursor: pointer; }
-.wfs-source-note.is-bad { color: var(--bad); }
-.wfs-source-note:hover { text-decoration: underline; }
 
 .wfs-box { display: grid; gap: 10px; padding: 10px; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--bg-soft); }
 .dark .wfs-box { background: rgba(30, 41, 59, 0.5); }
 .wfs-box p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
 .wfs-box .ops-select, .wfs-box .ops-input { font-size: 12px; }
-.wfs-pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+/* Side by side when the sidebar is wide enough, else stacked: a date field needs about 8.5rem for its digits and calendar button */
+.wfs-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr)); gap: 8px; }
 .wfs-check { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
 .wfs-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--brand-gold); cursor: pointer; }
 .wfs-check span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -43,6 +55,12 @@
 .wfs-status.is-bad { color: var(--bad); }
 .wfs-progress { height: 5px; overflow: hidden; border-radius: 99px; background: var(--surface-muted); }
 .wfs-progress i { display: block; height: 100%; border-radius: inherit; background: var(--brand-gold); transition: width 0.4s ease; }
+/* Collapsed sidebar while planning: Stop with the progress drawn round its edge, the percentage below */
+.wfs-rail-progress { display: grid; justify-items: center; gap: 4px; }
+.wfs-rail-progress small { display: grid; place-items: center; min-height: 14px; color: var(--brand-gold-text); font-family: var(--font-mono); font-size: 10px; font-weight: 700; }
+.ops-rail-button.wfs-rail-stop { position: relative; color: var(--text-soft); }
+.wfs-rail-ring { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; }
+.wfs-rail-ring rect { fill: none; stroke: var(--brand-gold); stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray 0.4s ease; }
 .wfs-run { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #fbbf24, var(--brand-gold)); color: #3c2600; font-size: 13px; font-weight: 750; cursor: pointer; box-shadow: 0 6px 14px -6px rgba(245, 158, 11, 0.55); }
 .wfs-run:hover:not(:disabled) { box-shadow: 0 9px 22px -6px rgba(245, 158, 11, 0.7); }
 .wfs-run:disabled { opacity: 0.5; box-shadow: none; cursor: default; }
@@ -100,6 +118,7 @@
 .wfs-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .wfs-legend i.is-absent { background: repeating-linear-gradient(135deg, var(--surface-muted) 0 3px, var(--border-strong) 3px 4px); }
 .wfs-legend i.is-wish { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-gold); }
+.wfs-legend i.is-other-ward { background: var(--surface-muted); outline: 1.5px dashed var(--text-soft); outline-offset: -1.5px; }
 .wfs-note { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--bg-soft); color: var(--muted); font-size: 12px; }
 .wfs-none { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 24px; color: var(--muted); font-size: 13px; text-align: center; }
 .wfs-none.is-good { color: var(--good); font-weight: 600; }
@@ -224,6 +243,9 @@
 .wfs-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text-soft); font-size: 12px; font-weight: 700; cursor: pointer; }
 .wfs-button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-muted); }
 .wfs-button.is-primary { border-color: transparent; background: linear-gradient(135deg, #fbbf24, var(--brand-gold)); color: #3c2600; box-shadow: 0 7px 18px rgba(245, 158, 11, 0.22); }
+/* Keep gold (and red) buttons in their colour on hover, as .inv-dialog-button.is-primary does; the plain hover above would turn them grey */
+.wfs-button.is-primary:hover:not(:disabled) { border-color: transparent; background: linear-gradient(135deg, #fbbf24, var(--brand-gold)); box-shadow: 0 9px 24px rgba(245, 158, 11, 0.32); }
+.wfs-button.is-danger:hover:not(:disabled) { border-color: transparent; background: var(--bad); filter: brightness(1.08); }
 .wfs-button:disabled { opacity: 0.55; box-shadow: none; cursor: default; }
 .wfs-templates { display: grid; gap: 10px; }
 .wfs-template { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--brand-gold-line); border-radius: 12px; background: var(--brand-gold-tint); }
@@ -378,8 +400,8 @@
 }
 
 /* ---- Library of saved inputs (as in Container Optimization) ---- */
-.wfs-source .ops-icon-button.is-attention { border-color: var(--brand-gold-line); color: var(--brand-gold-text); background: var(--brand-gold-tint); }
 .wfs-save-state { display: flex; align-items: center; gap: 4px; }
+.wfs-save-state.is-new { color: var(--brand-gold-text) !important; font-weight: 600; }
 .wfs-save-state.is-saved { color: var(--good) !important; }
 .wfs-save-state.is-changed { color: var(--brand-gold-text) !important; font-weight: 600; }
 .wfs-button.is-danger { border-color: transparent; background: var(--bad); color: #fff; }

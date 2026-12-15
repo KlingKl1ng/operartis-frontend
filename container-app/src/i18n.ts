@@ -4,6 +4,8 @@ import type { LangCode } from '../../app-shared/hooks';
 
 const TEXTS = {
   title: ['Container Optimization', 'Tối Ưu Hóa Container', 'Container-Optimierung'],
+  environmentLocal: ['Local', 'Local', 'Lokal'],
+  environmentStaging: ['Staging', 'Staging', 'Staging'],
   expandSidebar: ['Expand sidebar', 'Mở rộng thanh bên', 'Seitenleiste ausklappen'],
   collapseSidebar: ['Collapse sidebar', 'Thu gọn thanh bên', 'Seitenleiste einklappen'],
   openMenu: ['Open menu', 'Mở menu', 'Menü öffnen'],

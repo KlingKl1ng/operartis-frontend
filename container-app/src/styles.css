@@ -9,12 +9,22 @@
 
 /* ---------- Sidebar ---------- */
 
-.cnt-source { position: relative; display: grid; gap: 5px; justify-items: start; width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); text-align: left; }
-.cnt-source strong { max-width: 100%; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+/* Data card, as in the Inventory and Workforce sidebars: centred, soft box, one status line, equal buttons below */
+.cnt-source { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 18px 12px 12px; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--bg-soft); text-align: center; }
+.dark .cnt-source { background: rgba(30, 41, 59, 0.5); }
 .cnt-source small { color: var(--muted); font-size: 11px; }
-.cnt-source > div { display: flex; gap: 6px; margin-top: 4px; }
-.cnt-source .ops-icon-button { width: 32px; height: 32px; }
-.cnt-source.is-empty { justify-items: center; padding: 22px 12px; border-style: dashed; border-color: var(--border-strong); text-align: center; cursor: pointer; }
+.cnt-source-name { max-width: 100%; margin-bottom: 2px; padding: 0 6px; overflow: hidden; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.cnt-source-name:hover:not(:disabled) { color: var(--brand-gold-text); }
+.cnt-source-name:disabled { cursor: default; }
+.cnt-source-status { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 2px; color: var(--good); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.cnt-source-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 10px; }
+.cnt-source-action { display: grid; place-items: center; min-width: 0; padding: 8px 2px; border: 1px solid transparent; border-radius: 8px; background: var(--surface-muted); color: var(--muted); cursor: pointer; }
+.cnt-source-action:hover:not(:disabled) { background: var(--surface); color: var(--brand-gold-text); }
+.cnt-source-action.is-attention { border-color: var(--brand-gold-line); background: var(--brand-gold-tint); color: var(--brand-gold-text); }
+.cnt-source-action:disabled { opacity: 0.5; cursor: default; }
+/* Empty: the dashed upload card */
+.cnt-source.is-empty { padding: 22px 12px; border-style: dashed; border-color: var(--border-strong); cursor: pointer; }
+.cnt-source.is-empty strong { font-size: 13px; }
 .cnt-source.is-empty:hover { border-color: var(--brand-gold); background: var(--brand-gold-tint); }
 .cnt-source.is-empty svg { color: var(--brand-gold-text); }
 
@@ -42,6 +52,12 @@
 .cnt-status.is-warn { color: var(--brand-gold-text); }
 .cnt-progress { height: 5px; overflow: hidden; border-radius: 99px; background: var(--surface-muted); }
 .cnt-progress i { display: block; height: 100%; border-radius: inherit; background: var(--brand-gold); transition: width 0.4s ease; }
+/* Collapsed sidebar while optimizing: Stop with the progress drawn round its edge, the percentage below */
+.cnt-rail-progress { display: grid; justify-items: center; gap: 4px; }
+.cnt-rail-progress small { display: grid; place-items: center; min-height: 14px; color: var(--brand-gold-text); font-family: var(--font-mono); font-size: 10px; font-weight: 700; }
+.ops-rail-button.cnt-rail-stop { position: relative; color: var(--text-soft); }
+.cnt-rail-ring { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; }
+.cnt-rail-ring rect { fill: none; stroke: var(--brand-gold); stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray 0.4s ease; }
 .cnt-run { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #fbbf24, var(--brand-gold)); color: #3c2600; font-size: 13px; font-weight: 750; cursor: pointer; box-shadow: 0 6px 14px -6px rgba(245, 158, 11, 0.55); }
 .cnt-run:hover:not(:disabled) { box-shadow: 0 9px 22px -6px rgba(245, 158, 11, 0.7); }
 .cnt-run:disabled { opacity: 0.5; box-shadow: none; }
@@ -251,6 +267,9 @@
 .cnt-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text-soft); font-size: 12px; font-weight: 700; cursor: pointer; }
 .cnt-button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-muted); }
 .cnt-button.is-primary { border-color: transparent; background: linear-gradient(135deg, #fbbf24, var(--brand-gold)); color: #3c2600; box-shadow: 0 7px 18px rgba(245, 158, 11, 0.22); }
+/* Keep gold (and red) buttons in their colour on hover, as .inv-dialog-button.is-primary does; the plain hover above would turn them grey */
+.cnt-button.is-primary:hover:not(:disabled) { border-color: transparent; background: linear-gradient(135deg, #fbbf24, var(--brand-gold)); box-shadow: 0 9px 24px rgba(245, 158, 11, 0.32); }
+.cnt-button.is-danger:hover:not(:disabled) { border-color: transparent; background: var(--bad); filter: brightness(1.08); }
 .cnt-button:disabled { opacity: 0.55; box-shadow: none; }
 .cnt-template { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--brand-gold-line); border-radius: 12px; background: var(--brand-gold-tint); }
 .cnt-template > svg { width: 130px; }
@@ -378,9 +397,9 @@
 
 /* Library and saving */
 .cnt-save-state { display: flex; align-items: center; gap: 4px; }
+.cnt-save-state.is-new { color: var(--brand-gold-text) !important; font-weight: 600; }
 .cnt-save-state.is-saved { color: var(--good) !important; }
 .cnt-save-state.is-changed { color: var(--brand-gold-text) !important; font-weight: 600; }
-.cnt-source .ops-icon-button.is-attention { border-color: var(--brand-gold-line); color: var(--brand-gold-text); background: var(--brand-gold-tint); }
 .cnt-button.is-danger { border-color: transparent; background: var(--bad); color: #fff; }
 .cnt-row-button.is-plain:hover { background: var(--surface-muted); color: var(--text-soft); }
 .cnt-library-status { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 36px 0; color: var(--muted); font-size: 13px; }

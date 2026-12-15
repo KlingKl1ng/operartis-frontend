@@ -4,6 +4,7 @@ import {
   MoreHorizontal, RotateCcw, Save, Scale, ShieldCheck, Sparkles, Square, Upload, UserX,
 } from 'lucide-react';
 import { AppShell, EmptyWatermark } from '../../app-shared/Shell';
+import { SettingsModal } from '../../app-shared/SettingsModal';
 import { useLang, useStoredFlag, useTheme } from '../../app-shared/hooks';
 import { SectionLabel, Toast, type ToastKind, type ToastMessage } from '../../app-shared/ui';
 import {
@@ -69,9 +70,24 @@ function ActionsMenu({ canExport, onExport, onReset, t }: { canExport: boolean; 
   );
 }
 
+// Shows which server the page talks to, like the Inventory page: "Local" or "Staging", nothing in production.
+function environmentLabel(): 'environmentLocal' | 'environmentStaging' | null {
+  const host = window.location.hostname;
+  if (['localhost', '127.0.0.1', '::1'].includes(host)) return 'environmentLocal';
+  return host.startsWith('staging.') ? 'environmentStaging' : null;
+}
+
 export default function App() {
-  const { dark } = useTheme();
-  const { lang } = useLang();
+  const environment = environmentLabel();
+  const { theme, dark, setTheme } = useTheme();
+  const { lang, setLang } = useLang();
+  // "Setting" in the account menu (operartis-auth-ui.js) asks the page to open its settings popup, as on the other module pages
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setSettingsOpen(true);
+    window.addEventListener('operartis:open-settings', open);
+    return () => window.removeEventListener('operartis:open-settings', open);
+  }, []);
   const t = useTranslator(lang);
   const [collapsed, setCollapsed] = useStoredFlag('wfs-sidebar-collapsed');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -379,21 +395,23 @@ export default function App() {
         {!scenario ? (
           <button type="button" className="wfs-source is-empty" disabled={unavailable} onClick={() => setDialog(true)}><Upload size={20} /><strong>{t('chooseData')}</strong><small>{t('chooseDataHint')}</small></button>
         ) : (
+          // Same card as the Inventory sidebar: the name opens the data popup, one status line, the meta and save state, then equal buttons below.
           <div className="wfs-source">
-            <strong title={saved?.name ?? scenario.name}>{saved?.name ?? scenario.name}</strong>
-            <span className="ops-pill is-good"><Check size={10} />{t('loaded')}</span>
-            <small>{t('sourceMeta', t.n(scenario.staff.length), t.n(scenario.wards.length), t.n(scenario.shifts.length))}</small>
-            {check && (problems > 0 || check.warnings.length > 0) && (
-              <button type="button" className={`wfs-source-note ${problems ? 'is-bad' : ''}`} onClick={() => setView('rules')}>
-                <AlertTriangle size={11} />{problems ? t('inputProblems', problems) : t('inputNotesCount', check.warnings.length)}
-              </button>
+            <button type="button" className="wfs-source-name" disabled={Boolean(run)} onClick={() => setDialog(true)} title={`${saved?.name ?? scenario.name} · ${t('replaceData')}`}>{saved?.name ?? scenario.name}</button>
+            {check && problems > 0 ? (
+              <button type="button" className="wfs-source-status is-bad" onClick={() => setView('rules')}><AlertTriangle size={11} />{problems === 1 ? t('inputProblemOne') : t('inputProblems', problems)}</button>
+            ) : check && check.warnings.length > 0 ? (
+              <button type="button" className="wfs-source-status is-warn" onClick={() => setView('rules')}><AlertTriangle size={11} />{check.warnings.length === 1 ? t('inputNoteOne') : t('inputNotesCount', check.warnings.length)}</button>
+            ) : (
+              <span className="wfs-source-status"><Check size={11} />{check ? t('inputReady') : t('loaded')}</span>
             )}
-            <small className={`wfs-save-state ${changed ? 'is-changed' : saved ? 'is-saved' : ''}`}>
-              {saved && !changed && <Check size={11} />}{!saved ? t('notSaved') : t(changed ? 'unsavedVersion' : 'savedVersion', saved.versionNumber)}
+            <small>{t('sourceMeta', t.n(scenario.staff.length), t.n(scenario.wards.length), t.n(scenario.shifts.length))}</small>
+            <small className={`wfs-save-state ${changed ? 'is-changed' : saved ? 'is-saved' : 'is-new'}`}>
+              {!saved ? t('notSaved') : t(changed ? 'unsavedVersion' : 'savedVersion', saved.versionNumber)}
             </small>
-            <div>
-              <button type="button" className={`ops-icon-button ${!saved || changed ? 'is-attention' : ''}`} disabled={Boolean(run)} onClick={() => { setSaveError(null); setSaveOpen(true); }} title={t('save')} aria-label={t('save')}><Save size={15} /></button>
-              <button type="button" className="ops-icon-button" disabled={Boolean(run)} onClick={() => setDialog(true)} title={t('replaceData')} aria-label={t('replaceData')}><FolderOpen size={15} /></button>
+            <div className="wfs-source-actions">
+              <button type="button" className="wfs-source-action" disabled={Boolean(run)} onClick={() => setDialog(true)} title={t('replaceData')} aria-label={t('replaceData')}><FolderOpen size={15} /></button>
+              <button type="button" className={`wfs-source-action ${!saved || changed ? 'is-attention' : ''}`} disabled={Boolean(run)} onClick={() => { setSaveError(null); setSaveOpen(true); }} title={t('save')} aria-label={t('save')}><Save size={15} /></button>
             </div>
           </div>
         )}
@@ -488,6 +506,7 @@ export default function App() {
     <>
       <AppShell
         title={t('title')}
+        headerActions={environment && <span className="ops-pill is-good">{t(environment)}</span>}
         labels={{ expandSidebar: t('expandSidebar'), collapseSidebar: t('collapseSidebar'), openMenu: t('openMenu'), closeMenu: t('closeMenu'), footerTitle: t('footerTitle'), footerTagline: t('footerTagline') }}
         collapsed={collapsed} onCollapsedChange={setCollapsed} mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen}
         sidebar={sidebar}
@@ -501,7 +520,20 @@ export default function App() {
         rail={(
           <>
             <button type="button" className="ops-rail-button" onClick={() => setDialog(true)} title={t('chooseData')} aria-label={t('chooseData')}><Hospital size={18} /></button>
-            <button type="button" className="ops-rail-button is-primary" disabled={!canRun} onClick={() => void start()} title={t('run')} aria-label={t('run')}>{run ? <LoaderCircle size={18} className="wfs-spin" /> : <Sparkles size={18} />}</button>
+            {run ? (
+              // While planning, the collapsed sidebar shows what the full one does: progress as a ring with the percentage, and Stop.
+              <div className="wfs-rail-progress" role="status" title={status}>
+                <button type="button" className="ops-rail-button wfs-rail-stop" disabled={!run.jobId} onClick={() => run.jobId && void cancelJob(run.jobId).catch(() => undefined)} title={`${t('stop')} · ${status}`} aria-label={`${t('stop')} · ${status}`}>
+                  {run.job && run.job.status !== 'queued' && (
+                    <svg className="wfs-rail-ring" viewBox="0 0 44 44" aria-hidden="true"><rect x="1.5" y="1.5" width="41" height="41" rx="11" pathLength={100} strokeDasharray={`${run.job.progress} 100`} /></svg>
+                  )}
+                  <Square size={14} />
+                </button>
+                <small>{run.job && run.job.status !== 'queued' ? `${Math.round(run.job.progress)} %` : <LoaderCircle size={12} className="wfs-spin" />}</small>
+              </div>
+            ) : (
+              <button type="button" className="ops-rail-button is-primary" disabled={!canRun} onClick={() => void start()} title={t('run')} aria-label={t('run')}><Sparkles size={18} /></button>
+            )}
           </>
         )}
         belowHeader={scenario && (
@@ -580,6 +612,7 @@ export default function App() {
         />
       )}
       <Toast toast={toast} onClose={() => setToast(null)} closeLabel={t('close')} />
+      <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} theme={theme} setTheme={setTheme} lang={lang} setLang={setLang} />
     </>
   );
 }

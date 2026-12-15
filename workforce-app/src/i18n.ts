@@ -4,6 +4,8 @@ import type { LangCode } from '../../app-shared/hooks';
 
 const TEXTS = {
   title: ['Workforce Scheduling', 'Điều Phối Nhân Sự', 'Personaleinsatzplanung'],
+  environmentLocal: ['Local', 'Local', 'Lokal'],
+  environmentStaging: ['Staging', 'Staging', 'Staging'],
   expandSidebar: ['Expand sidebar', 'Mở rộng thanh bên', 'Seitenleiste ausklappen'],
   collapseSidebar: ['Collapse sidebar', 'Thu gọn thanh bên', 'Seitenleiste einklappen'],
   openMenu: ['Open menu', 'Mở menu', 'Menü öffnen'],
@@ -24,6 +26,9 @@ const TEXTS = {
   sourceMeta: ['{0} people · {1} wards · {2} shifts', '{0} nhân sự · {1} khoa · {2} ca', '{0} Personen · {1} Stationen · {2} Schichten'],
   inputProblems: ['{0} problems in the input', '{0} lỗi trong dữ liệu đầu vào', '{0} Fehler in der Eingabe'],
   inputNotesCount: ['{0} notes on the input', '{0} lưu ý về dữ liệu đầu vào', '{0} Hinweise zur Eingabe'],
+  inputProblemOne: ['1 problem in the input', '1 lỗi trong dữ liệu đầu vào', '1 Fehler in der Eingabe'],
+  inputNoteOne: ['1 note on the input', '1 lưu ý về dữ liệu đầu vào', '1 Hinweis zur Eingabe'],
+  inputReady: ['Ready to plan', 'Sẵn sàng xếp lịch', 'Bereit zur Planung'],
   period: ['Planning period', 'Kỳ lập lịch', 'Planungszeitraum'],
   startDate: ['First day', 'Ngày bắt đầu', 'Erster Tag'],
   length: ['Length', 'Độ dài', 'Dauer'],
@@ -91,6 +96,8 @@ const TEXTS = {
   unlockCell: ['Unlock this day', 'Mở khóa ngày này', 'Tag lösen'],
   cancel: ['Cancel', 'Hủy', 'Abbrechen'],
   legendMoved: ['Changed by the repair', 'Thay đổi khi sửa lịch', 'Durch die Reparatur geändert'],
+  legendOtherWard: ['Other ward', 'Khoa khác', 'Andere Station'],
+  legendOtherWardHint: ['Works this shift on another ward than their own; hover a shift to see which', 'Trực ca này ở khoa khác với khoa của mình; di chuột lên ca để xem khoa nào', 'Arbeitet diese Schicht auf einer anderen als der eigenen Station; Maus über die Schicht zeigt welche'],
   absenceButton: ['Report absence', 'Báo vắng mặt', 'Abwesenheit melden'],
   absenceTitle: ['Report an absence', 'Báo vắng mặt', 'Abwesenheit melden'],
   absenceSubtitle: ['The roster is repaired with as few changes as possible', 'Lịch được sửa với ít thay đổi nhất có thể', 'Der Dienstplan wird mit so wenigen Änderungen wie möglich repariert'],

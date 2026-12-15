@@ -127,13 +127,27 @@ function WeightCard({ load, container, settings, t }: { load: Load; container: C
   );
 }
 
+// Shows which server the page talks to, like the Inventory page: "Local" or "Staging", nothing in production.
+function environmentLabel(): 'environmentLocal' | 'environmentStaging' | null {
+  const host = window.location.hostname;
+  if (['localhost', '127.0.0.1', '::1'].includes(host)) return 'environmentLocal';
+  return host.startsWith('staging.') ? 'environmentStaging' : null;
+}
+
 export default function App() {
+  const environment = environmentLabel();
   const { theme, dark, setTheme } = useTheme();
   const { lang, setLang } = useLang();
   const t = useTranslator(lang);
   const [collapsed, setCollapsed] = useStoredFlag('cnt-sidebar-collapsed');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // "Setting" in the account menu (operartis-auth-ui.js) asks the page to open its settings popup
+  useEffect(() => {
+    const open = () => setSettingsOpen(true);
+    window.addEventListener('operartis:open-settings', open);
+    return () => window.removeEventListener('operartis:open-settings', open);
+  }, []);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const notify = useCallback((kind: ToastKind, title: string, detail?: string) => setToast({ id: Date.now() + Math.random(), kind, title, detail }), []);
 
@@ -467,17 +481,18 @@ export default function App() {
         {!plan ? (
           <button type="button" className="cnt-source is-empty" onClick={() => setDialog('input')}><Upload size={20} /><strong>{t('chooseData')}</strong><small>{t('chooseDataHint')}</small></button>
         ) : (
+          // Same card as the Inventory and Workforce sidebars: the name opens the data popup, one status line, the meta and save state, then equal buttons below.
           <div className="cnt-source">
-            <strong title={plan.name}>{plan.name}</strong>
-            <span className="ops-pill is-good"><Check size={10} />{t('loaded')}</span>
+            <button type="button" className="cnt-source-name" disabled={Boolean(run)} onClick={() => setDialog('input')} title={`${plan.name} · ${t('replaceData')}`}>{plan.name}</button>
+            <span className="cnt-source-status"><Check size={11} />{t('loaded')}</span>
             <small>{t('linesAndUnits', t.n(enabled.length), t.n(units))}</small>
-            <small className={`cnt-save-state ${changed ? 'is-changed' : saved ? 'is-saved' : ''}`}>
-              {saved && !changed && <Check size={11} />}{!saved ? t('notSaved') : t(changed ? 'unsavedVersion' : 'savedVersion', saved.versionNumber)}
+            <small className={`cnt-save-state ${changed ? 'is-changed' : saved ? 'is-saved' : 'is-new'}`}>
+              {!saved ? t('notSaved') : t(changed ? 'unsavedVersion' : 'savedVersion', saved.versionNumber)}
             </small>
-            <div>
-              <button type="button" className={`ops-icon-button ${!saved || changed ? 'is-attention' : ''}`} disabled={Boolean(run)} onClick={() => { setSaveError(null); setDialog('save'); }} title={t('save')} aria-label={t('save')}><Save size={15} /></button>
-              <button type="button" className="ops-icon-button" disabled={Boolean(run)} onClick={() => setDialog('goods')} title={t('editGoods')} aria-label={t('editGoods')}><PencilLine size={15} /></button>
-              <button type="button" className="ops-icon-button" disabled={Boolean(run)} onClick={() => setDialog('input')} title={t('replaceData')} aria-label={t('replaceData')}><FolderOpen size={15} /></button>
+            <div className="cnt-source-actions">
+              <button type="button" className="cnt-source-action" disabled={Boolean(run)} onClick={() => setDialog('input')} title={t('replaceData')} aria-label={t('replaceData')}><FolderOpen size={15} /></button>
+              <button type="button" className="cnt-source-action" disabled={Boolean(run)} onClick={() => setDialog('goods')} title={t('editGoods')} aria-label={t('editGoods')}><PencilLine size={15} /></button>
+              <button type="button" className={`cnt-source-action ${!saved || changed ? 'is-attention' : ''}`} disabled={Boolean(run)} onClick={() => { setSaveError(null); setDialog('save'); }} title={t('save')} aria-label={t('save')}><Save size={15} /></button>
             </div>
           </div>
         )}
@@ -550,6 +565,7 @@ export default function App() {
     <>
       <AppShell
         title={t('title')}
+        headerActions={environment && <span className="ops-pill is-good">{t(environment)}</span>}
         labels={{ expandSidebar: t('expandSidebar'), collapseSidebar: t('collapseSidebar'), openMenu: t('openMenu'), closeMenu: t('closeMenu'), footerTitle: t('footerTitle'), footerTagline: t('footerTagline') }}
         collapsed={collapsed} onCollapsedChange={setCollapsed} mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen}
         sidebar={sidebar}
@@ -563,7 +579,20 @@ export default function App() {
         rail={(
           <>
             <button type="button" className="ops-rail-button" onClick={() => setDialog('input')} title={t('chooseData')} aria-label={t('chooseData')}><Boxes size={18} /></button>
-            <button type="button" className="ops-rail-button is-primary" disabled={!enabled.length || Boolean(run)} onClick={() => void optimize()} title={t('optimize')} aria-label={t('optimize')}>{run ? <LoaderCircle size={18} className="cnt-spin" /> : <Sparkles size={18} />}</button>
+            {run ? (
+              // While optimizing, the collapsed sidebar shows what the full one does: progress as a ring with the percentage, and Stop.
+              <div className="cnt-rail-progress" role="status" title={status}>
+                <button type="button" className="ops-rail-button cnt-rail-stop" disabled={!run.jobId} onClick={() => run.jobId && void cancelJob(run.jobId)} title={`${t('stop')} · ${status}`} aria-label={`${t('stop')} · ${status}`}>
+                  {!run.waiting && (
+                    <svg className="cnt-rail-ring" viewBox="0 0 44 44" aria-hidden="true"><rect x="1.5" y="1.5" width="41" height="41" rx="11" pathLength={100} strokeDasharray={`${run.progress} 100`} /></svg>
+                  )}
+                  <Square size={14} />
+                </button>
+                <small>{run.waiting ? <LoaderCircle size={12} className="cnt-spin" /> : `${Math.round(run.progress)} %`}</small>
+              </div>
+            ) : (
+              <button type="button" className="ops-rail-button is-primary" disabled={!enabled.length} onClick={() => void optimize()} title={t('optimize')} aria-label={t('optimize')}><Sparkles size={18} /></button>
+            )}
           </>
         )}
         belowHeader={plan && (

@@ -246,9 +246,17 @@ function useLang() {
   return { lang, setLang };
 }
 
+// Shows which server the page talks to, like the other module pages: "Local" or "Staging", nothing in production.
+function environmentLabel(lang: 'en' | 'vi' | 'de'): string | null {
+  const host = window.location.hostname;
+  if (['localhost', '127.0.0.1', '::1'].includes(host)) return lang === 'de' ? 'Lokal' : 'Local';
+  return host.startsWith('staging.') ? 'Staging' : null;
+}
+
 function App() {
   const { theme, dark, setTheme } = useTheme();
   const { lang, setLang } = useLang();
+  const environment = environmentLabel(lang);
   const [scenario, setScenario] = useState<VrpScenario | null>(null);
   const [solution, setSolution] = useState<VrpSolution | null>(null);
   const [validation, setValidation] = useState<ValidationResponse | null>(null);
@@ -722,6 +730,7 @@ function App() {
             </div>
 
             <div className="header-actions">
+              {environment && <span className="env-pill">{environment}</span>}
               <OperartisAuthTopbarSlot />
             </div>
           </header>

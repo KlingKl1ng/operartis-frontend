@@ -78,6 +78,9 @@ function routeTarget(pathname) {
   // Like nginx's try_files $uri.html $uri/index.html: a clean route whose page
   // moved into a folder (/inventory) falls through to that folder's index.html.
   if (cleanRoutes.has(slug) && existsSync(join(root, `${slug}.html`))) return `/${slug}.html`;
+  // Like nginx's try_files $uri.html: any top-level page works without its .html,
+  // also one added after this server started (a new blog post).
+  if (/^[A-Za-z0-9_-]+$/.test(slug) && !existsSync(join(root, slug)) && existsSync(join(root, `${slug}.html`))) return `/${slug}.html`;
   return pathname;
 }
 

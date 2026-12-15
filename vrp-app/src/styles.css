@@ -157,6 +157,9 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 
 .header-actions { justify-content: flex-end; gap: 8px; }
+/* Same look as .ops-pill.is-good in app-shared/shell.css (the Inventory, Container and Workforce headers) */
+.env-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: #059669; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.5; text-transform: uppercase; white-space: nowrap; }
+.dark .env-pill { color: #34d399; }
 .button, .icon-button { justify-content: center; border: 0; cursor: pointer; transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
 .button:hover:not(:disabled), .icon-button:hover:not(:disabled) { transform: translateY(-1px); }
 .button { min-height: 36px; gap: 7px; padding: 0 12px; border-radius: 9px; font-size: 11px; font-weight: 750; }

@@ -46,6 +46,12 @@ export function RosterView({ scenario, result, dark, onCell, onAbsence, t }: {
   const wardNames = useMemo(() => new Map(scenario.wards.map((item) => [item.id, item.name])), [scenario]);
   const skillNames = useMemo(() => new Map(scenario.skills.map((item) => [item.id, item.name])), [scenario]);
   const moved = useMemo(() => movedCells(result), [result]);
+  // Shifts on another ward than the person's home ward get a dashed outline; the legend names it only when the roster has one
+  const lent = useMemo(() => {
+    if (!result) return false;
+    const home = new Map(scenario.staff.map((person) => [person.id, person.home_ward_id]));
+    return result.assignments.some((assignment) => assignment.ward_id !== home.get(assignment.staff_id));
+  }, [result, scenario.staff]);
   const breached = useMemo(() => new Set((result?.verification.breaches ?? []).filter((item) => item.staff_id && item.date).map((item) => `${item.staff_id}|${item.date}`)), [result]);
 
   const words = query.trim().toLowerCase();
@@ -75,6 +81,7 @@ export function RosterView({ scenario, result, dark, onCell, onAbsence, t }: {
           {scenario.shifts.map((shift) => <span key={shift.id} title={shiftTimes(shift)}><i style={{ background: shiftColour(scenario, shift.id, dark) }} />{shift.id} {shift.name}</span>)}
           <span><i className="is-absent" />{t('absent')}</span>
           <span><i className="is-wish" />{t('wishMark')}</span>
+          {lent && <span title={t('legendOtherWardHint')}><i className="is-other-ward" />{t('legendOtherWard')}</span>}
           <span><Lock size={10} />{t('locked')}</span>
           {moved.size > 0 && <span><i className="is-moved" />{t('legendMoved')}</span>}
         </div>
