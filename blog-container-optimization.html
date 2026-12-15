@@ -4,6 +4,7 @@
     Blog post: Container Optimization. Same shell as blog-ml-forecaster.html (contact.html header, canvas,
     glass panels and footer). Post text lives in POST_COPY (en / vi / de).
     The load figure, assets/blog-container-load-{en,vi,de}.svg, is drawn from a real engine run on the Container template.
+    The screenshots, assets/blog-container-3d-{en,vi,de}.jpg, show the module's 3D view (light theme, 1440 px wide at 2x) after a real engine run on the same template.
 -->
 
 <head>
@@ -1625,6 +1626,14 @@
                                 "h": 703
                             },
                             {
+                                "t": "img",
+                                "src": "./assets/blog-container-3d-en.jpg",
+                                "alt": "The Container Optimization page with a 40 ft High Cube container loaded in 3D, the key figures above it and the centre of gravity and load distribution beside it",
+                                "cap": "The same template in the Container Optimization module. The load plan is shown in 3D, with the key figures above it and the centre of gravity and load distribution beside it. You can turn the container, play the loading step by step, or switch to the side, top and 2D views.",
+                                "w": 2000,
+                                "h": 1080
+                            },
+                            {
                                 "t": "p",
                                 "v": "The result is a load plan the warehouse can follow: which box goes where and in which order, which rules were checked, and what, if anything, did not fit."
                             }
@@ -1730,6 +1739,14 @@
                                 "h": 703
                             },
                             {
+                                "t": "img",
+                                "src": "./assets/blog-container-3d-vi.jpg",
+                                "alt": "Trang Tối Ưu Hóa Container với một container 40 ft High Cube xếp hàng ở dạng 3D, các chỉ số chính ở phía trên, trọng tâm và phân bố tải ở bên cạnh",
+                                "cap": "Cùng mẫu dữ liệu đó trong mô-đun Tối Ưu Hóa Container. Phương án xếp hàng hiện ở dạng 3D, các chỉ số chính ở phía trên, trọng tâm và phân bố tải ở bên cạnh. Bạn có thể xoay container, xem lại từng bước xếp hàng, hoặc chuyển sang hình nhìn bên, nhìn từ trên và bản vẽ 2D.",
+                                "w": 2000,
+                                "h": 996
+                            },
+                            {
                                 "t": "p",
                                 "v": "Kết quả là một phương án xếp hàng mà kho có thể làm theo: kiện nào đặt ở đâu và theo thứ tự nào, những điều kiện nào đã được kiểm tra, và kiện nào, nếu có, không xếp được."
                             }
@@ -1833,6 +1850,14 @@
                                 "cap": "Ein Beispiel aus der Container-Vorlage: 682 Packstücke für drei Kunden passen in zwei 40-Fuß-High-Cube-Container, die kleinstmögliche Zahl. Das ist der erste Container, die Waren jedes Stopps so platziert, dass sie in der richtigen Reihenfolge entladen werden können.",
                                 "w": 1130,
                                 "h": 703
+                            },
+                            {
+                                "t": "img",
+                                "src": "./assets/blog-container-3d-de.jpg",
+                                "alt": "Die Seite Container-Optimierung mit einem beladenen 40-Fuß-High-Cube-Container in 3D, darüber die wichtigsten Kennzahlen, daneben Schwerpunkt und Lastverteilung",
+                                "cap": "Dieselbe Vorlage im Modul Container-Optimierung. Der Ladeplan erscheint in 3D, darüber die wichtigsten Kennzahlen, daneben Schwerpunkt und Lastverteilung. Sie können den Container drehen, die Beladung Schritt für Schritt abspielen oder zur Seiten-, Drauf- und 2D-Ansicht wechseln.",
+                                "w": 2000,
+                                "h": 996
                             },
                             {
                                 "t": "p",
@@ -3146,9 +3171,13 @@
                     const items = toc.querySelectorAll('li');
                     if (!sections.length) return;
                     const mainTop = main.getBoundingClientRect().top;
-                    // A section counts as "being read" once its title passes 30% of the viewport
-                    const probe = main.clientHeight * 0.3;
                     const tops = sections.map(el => el.getBoundingClientRect().top - mainTop);
+                    // A section counts as "being read" once its title passes 30% of the viewport.
+                    // Near the end the line slides down to the bottom, so the last sections are reached
+                    // when the end of the content comes into view, not only after scrolling on to the footer.
+                    const view = main.clientHeight;
+                    const contentEnd = tops[tops.length - 1] + sections[sections.length - 1].offsetHeight;
+                    const probe = main.scrollTop > 0 ? Math.max(view * 0.3, 2 * view - contentEnd) : view * 0.3;
                     let idx = 0;
                     tops.forEach((top, i) => { if (top <= probe) idx = i; });
                     const start = tops[idx];
@@ -3165,9 +3194,16 @@
                 measure();
                 main.addEventListener('scroll', onScroll, { passive: true });
                 window.addEventListener('resize', onScroll);
+                window.addEventListener('load', onScroll);
+                // Measure again when the content changes size (pictures and fonts arriving), so the
+                // list does not keep a reading from before the page was laid out
+                const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(onScroll) : null;
+                if (resized) Array.from(main.children).concat(Array.from(main.querySelectorAll('.policy-section'))).forEach(el => resized.observe(el));
                 return () => {
                     main.removeEventListener('scroll', onScroll);
                     window.removeEventListener('resize', onScroll);
+                    window.removeEventListener('load', onScroll);
+                    if (resized) resized.disconnect();
                     if (frame) cancelAnimationFrame(frame);
                 };
             }, [lang]);

@@ -2962,9 +2962,13 @@
                     const items = toc.querySelectorAll('li');
                     if (!sections.length) return;
                     const mainTop = main.getBoundingClientRect().top;
-                    // A section counts as "being read" once its title passes 30% of the viewport
-                    const probe = main.clientHeight * 0.3;
                     const tops = sections.map(el => el.getBoundingClientRect().top - mainTop);
+                    // A section counts as "being read" once its title passes 30% of the viewport.
+                    // Near the end the line slides down to the bottom, so the last sections are reached
+                    // when the end of the content comes into view, not only after scrolling on to the footer.
+                    const view = main.clientHeight;
+                    const contentEnd = tops[tops.length - 1] + sections[sections.length - 1].offsetHeight;
+                    const probe = main.scrollTop > 0 ? Math.max(view * 0.3, 2 * view - contentEnd) : view * 0.3;
                     let idx = 0;
                     tops.forEach((top, i) => { if (top <= probe) idx = i; });
                     const start = tops[idx];
@@ -2981,9 +2985,16 @@
                 measure();
                 main.addEventListener('scroll', onScroll, { passive: true });
                 window.addEventListener('resize', onScroll);
+                window.addEventListener('load', onScroll);
+                // Measure again when the content changes size (pictures and fonts arriving), so the
+                // list does not keep a reading from before the page was laid out
+                const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(onScroll) : null;
+                if (resized) Array.from(main.children).concat(Array.from(main.querySelectorAll('.policy-section'))).forEach(el => resized.observe(el));
                 return () => {
                     main.removeEventListener('scroll', onScroll);
                     window.removeEventListener('resize', onScroll);
+                    window.removeEventListener('load', onScroll);
+                    if (resized) resized.disconnect();
                     if (frame) cancelAnimationFrame(frame);
                 };
             }, [lang]);
