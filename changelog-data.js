@@ -19,6 +19,34 @@
 
     const PRODUCT = [
         {
+            id: '2026-12-16-platform-api-section',
+            date: '2026-12-16',
+            module: 'platform',
+            kind: 'new',
+            title: {
+                en: 'An API section in the dashboard',
+                vi: 'Mục API trong bảng điều khiển',
+                de: 'Ein API-Bereich im Dashboard',
+            },
+            points: {
+                en: [
+                    'One place for every module with an API, each with its own card. The ML Forecaster is the first.',
+                    'For the chosen API: its address, version, last change and your active keys, the full guide with a list of contents, sample files to download, and What\'s new, with a dot when something changed since your last visit.',
+                    'The full guides and sample files are for signed-in customers. The public API page now gives an overview of all APIs and links to the guides.',
+                ],
+                vi: [
+                    'Một nơi cho mọi mô-đun có API, mỗi API có thẻ riêng. Dự Báo Học Máy là API đầu tiên.',
+                    'Với API đã chọn: địa chỉ, phiên bản, thay đổi gần nhất và các khóa đang hoạt động của bạn, hướng dẫn đầy đủ có mục lục, tệp mẫu để tải về và mục Có gì mới, kèm một chấm khi có thay đổi kể từ lần xem trước.',
+                    'Hướng dẫn đầy đủ và tệp mẫu dành cho khách hàng đã đăng nhập. Trang API công khai nay giới thiệu tổng quan tất cả API và dẫn tới các hướng dẫn.',
+                ],
+                de: [
+                    'Ein Ort für jedes Modul mit API, jede mit eigener Karte. Die ML-Prognose ist die erste.',
+                    'Für die gewählte API: Adresse, Version, letzte Änderung und Ihre aktiven Schlüssel, die vollständige Anleitung mit Inhaltsverzeichnis, Beispieldateien zum Herunterladen und Neuigkeiten, mit einem Punkt, wenn sich seit Ihrem letzten Besuch etwas geändert hat.',
+                    'Die vollständigen Anleitungen und Beispieldateien sind für angemeldete Kunden. Die öffentliche API-Seite gibt jetzt einen Überblick über alle APIs und verweist auf die Anleitungen.',
+                ],
+            },
+        },
+        {
             id: '2026-12-15-forecaster-amount',
             date: '2026-12-15',
             module: 'forecaster',
@@ -367,6 +395,28 @@
     ];
 
     const API = [
+        {
+            id: '2026-12-16-api-forecaster',
+            date: '2026-12-16',
+            area: 'forecaster',
+            title: {
+                en: 'The guide and the OpenAPI description move into the dashboard',
+                vi: 'Hướng dẫn và mô tả OpenAPI chuyển vào bảng điều khiển',
+                de: 'Anleitung und OpenAPI-Beschreibung ziehen ins Dashboard',
+            },
+            changes: [
+                { type: 'added', text: {
+                    en: 'The full guide, the sample files and an `openapi.json` for the Forecast API are in the dashboard under API → ML Forecaster, after sign-in.',
+                    vi: 'Hướng dẫn đầy đủ, tệp mẫu và `openapi.json` của API Dự báo nằm trong bảng điều khiển, mục API → Dự Báo Học Máy, sau khi đăng nhập.',
+                    de: 'Die vollständige Anleitung, die Beispieldateien und eine `openapi.json` der Prognose-API finden Sie nach der Anmeldung im Dashboard unter API → ML-Prognose.',
+                } },
+                { type: 'removed', text: {
+                    en: '`/docs`, `/redoc` and `/openapi.json` on `api.operartis.io` are no longer public, from 16 December 2026. If a tool reads `/openapi.json`, download `openapi.json` from the Sample files tab instead. The API addresses and their behaviour do not change.',
+                    vi: '`/docs`, `/redoc` và `/openapi.json` trên `api.operartis.io` không còn công khai từ ngày 16 tháng 12 năm 2026. Nếu một công cụ đọc `/openapi.json`, hãy tải `openapi.json` từ thẻ Tệp mẫu. Các địa chỉ API và cách hoạt động không thay đổi.',
+                    de: '`/docs`, `/redoc` und `/openapi.json` auf `api.operartis.io` sind ab dem 16. Dezember 2026 nicht mehr öffentlich. Wenn ein Werkzeug `/openapi.json` liest, laden Sie stattdessen `openapi.json` im Reiter Beispieldateien herunter. Die API-Adressen und ihr Verhalten ändern sich nicht.',
+                } },
+            ],
+        },
         {
             id: '2026-12-15-api-forecaster',
             date: '2026-12-15',
