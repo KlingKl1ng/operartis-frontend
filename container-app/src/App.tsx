@@ -407,7 +407,9 @@ export default function App() {
   // Every change is checked by the server shortly after the last click; an older answer is thrown away.
   const asked = useRef(0);
   useEffect(() => {
-    if (!draft || !solved || !draft.history.length) return;
+    if (!draft || !solved) return;
+    // Undone back to the start: the plan is the solved one again, so its own check holds; drop any answer on its way.
+    if (!draft.history.length) { asked.current++; setDraftCheck(null); setChecking(false); return; }
     const ask = ++asked.current;
     setChecking(true);
     const timer = window.setTimeout(() => {
