@@ -6599,7 +6599,7 @@
 
         // The API section: one entry per module API (operartis-api-catalog.js). Each guide comes from the
         // backend after sign-in, so it is never a public file.
-        let apiTocObserver = null;
+        let apiTocPinned = null;
         const apiGuideUrl = id => `/auth/api-docs/${encodeURIComponent(id)}/guide`;
         const apiFileUrl = (id, name) => `/auth/api-docs/${encodeURIComponent(id)}/files/${encodeURIComponent(name)}`;
 
@@ -6827,13 +6827,31 @@
             article.dataset.apiId = currentApi().id;
             layout.classList.remove('hidden');
             if (scroller && state.activeSection === 'api' && sameGuide) scroller.scrollTop = keepScroll;
-            if (apiTocObserver) apiTocObserver.disconnect();
-            apiTocObserver = new IntersectionObserver(entries => {
-                const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-                if (visible) setActiveApiTocItem(visible.target.id);
-            }, { root: scroller, rootMargin: '0px 0px -70% 0px' });
-            article.querySelectorAll('.api-doc-section').forEach(section => apiTocObserver.observe(section));
+            apiTocPinned = null;
             setActiveApiTocItem(doc.sections[0]?.id);
+            updateApiTocFromScroll();
+        }
+
+        // The contents list follows the reading position: the last section whose heading has passed the top
+        // third of the window. At the bottom of the page the last section is marked, since a short last
+        // section can never reach that line. A section picked in the list stays marked until the reader
+        // scrolls by hand.
+        function updateApiTocFromScroll() {
+            if (apiTocPinned || state.activeSection !== 'api') return;
+            const scroller = document.querySelector('.main');
+            const sections = [...document.querySelectorAll('#api-docs-article .api-doc-section')];
+            if (!scroller || !sections.length || document.getElementById('api-docs-guide')?.classList.contains('hidden')) return;
+            const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4;
+            const line = scroller.getBoundingClientRect().top + scroller.clientHeight * 0.3;
+            const current = atBottom
+                ? sections[sections.length - 1]
+                : sections.filter(section => section.getBoundingClientRect().top <= line).pop() || sections[0];
+            setActiveApiTocItem(current.id);
+        }
+
+        function pinApiTocItem(id) {
+            apiTocPinned = id;
+            setActiveApiTocItem(id);
         }
 
         function renderApiSamples() {
@@ -7257,6 +7275,32 @@
             setSection('security');
             setSecurityPanel('api-keys');
         });
+        (() => {
+            const scroller = document.querySelector('.main');
+            if (!scroller) return;
+            let frame = 0;
+            scroller.addEventListener('scroll', () => {
+                if (frame) return;
+                frame = requestAnimationFrame(() => {
+                    frame = 0;
+                    updateApiTocFromScroll();
+                });
+            }, { passive: true });
+            // Scrolling by hand ends a pick from the contents list
+            const unpin = () => {
+                if (!apiTocPinned) return;
+                apiTocPinned = null;
+                updateApiTocFromScroll();
+            };
+            ['wheel', 'touchstart'].forEach(type => scroller.addEventListener(type, unpin, { passive: true }));
+            document.addEventListener('keydown', event => {
+                if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) unpin();
+            });
+            scroller.addEventListener('mousedown', event => {
+                if (event.target === scroller) unpin(); // dragging the scrollbar
+            });
+        })();
+
         document.getElementById('section-api')?.addEventListener('click', event => {
             const pick = event.target.closest('[data-api-id]');
             if (pick) {
@@ -7266,14 +7310,17 @@
             const tocButton = event.target.closest('[data-doc-target]');
             if (tocButton) {
                 apiDocElement(tocButton.dataset.docTarget)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-                setActiveApiTocItem(tocButton.dataset.docTarget);
+                pinApiTocItem(tocButton.dataset.docTarget);
                 return;
             }
             const anchor = event.target.closest('a[data-doc-anchor]');
             if (anchor) {
                 // In-guide links scroll; the dashboard's own address (#api) stays as it is
                 event.preventDefault();
-                apiDocElement(anchor.getAttribute('href'))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                const target = apiDocElement(anchor.getAttribute('href'));
+                target?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                const section = target?.closest('.api-doc-section');
+                if (section) pinApiTocItem(section.id);
                 return;
             }
             const fileButton = event.target.closest('[data-api-file]');
