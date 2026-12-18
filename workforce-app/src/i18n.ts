@@ -253,7 +253,7 @@ const TEXTS = {
   presentOf: ['{0} of {1}', '{0} / {1}', '{0} von {1}'],
 
   // Rotation
-  rotationNone: ['This input has no rotation groups. A group shares one repeating weekly pattern: add it in the Rotations sheet of the Excel file.', 'Dữ liệu này chưa có nhóm luân phiên. Một nhóm dùng chung một mẫu tuần lặp lại: hãy thêm vào trang Rotations của tệp Excel.', 'Diese Eingabe hat keine Rotationsgruppen. Eine Gruppe teilt ein sich wiederholendes Wochenmuster: Fügen Sie sie im Blatt Rotations der Excel-Datei hinzu.'],
+  rotationNone: ['This input has no rotation groups. A group shares one repeating weekly pattern: add it in the Rotations sheet of the Excel file.', 'Dữ liệu này chưa có nhóm luân phiên. Một nhóm dùng chung một mẫu tuần lặp lại: hãy thêm vào trang Luân phiên của tệp Excel.', 'Diese Eingabe hat keine Rotationsgruppen. Eine Gruppe teilt ein sich wiederholendes Wochenmuster: Fügen Sie sie im Blatt Rotationen der Excel-Datei hinzu.'],
   rotationBeforeRun: ['The pattern is made when the roster is planned.', 'Mẫu luân phiên được tạo khi lập lịch.', 'Das Muster entsteht bei der Planung.'],
   rotationPeople: ['{0} people · {1} lines', '{0} người · {1} dòng', '{0} Personen · {1} Zeilen'],
   rotationKeeps: ['Pattern keeps every rule', 'Mẫu đáp ứng mọi điều kiện', 'Muster hält jede Regel ein'],
