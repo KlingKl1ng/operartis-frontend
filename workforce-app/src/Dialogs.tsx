@@ -4,6 +4,7 @@ import { Check, Download, FileSpreadsheet, FolderOpen, Hospital, Upload, X } fro
 import { listSaved, listTemplates } from './api';
 import type { TextKey, Translator } from './i18n';
 import type { TemplateInfo } from './types';
+import type { LangCode } from '../../app-shared/hooks';
 
 export function Dialog({ icon, title, subtitle, onClose, footer, children, t }: {
   icon: ReactNode; title: string; subtitle: string; onClose: () => void; footer?: ReactNode; children: ReactNode; t: Translator;
@@ -31,7 +32,7 @@ export function Dialog({ icon, title, subtitle, onClose, footer, children, t }: 
   );
 }
 
-export function InputDialog({ busy, trouble, library, onTemplate, onDownload, onFile, onClose, t }: {
+export function InputDialog({ busy, trouble, library, onTemplate, onDownload, onFile, onClose, t, lang }: {
   busy: string | null;
   trouble: string | null;
   /** The "My inputs" tab; it gets a way to switch to the templates. */
@@ -41,6 +42,7 @@ export function InputDialog({ busy, trouble, library, onTemplate, onDownload, on
   onFile: (file: File) => void;
   onClose: () => void;
   t: Translator;
+  lang: LangCode;
 }) {
   const [tab, setTab] = useState<'library' | 'template' | 'upload'>(trouble ? 'upload' : 'template');
   const touched = useRef(false);
@@ -51,7 +53,7 @@ export function InputDialog({ busy, trouble, library, onTemplate, onDownload, on
   const [failed, setFailed] = useState(false);
   const [over, setOver] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
-  useEffect(() => { listTemplates().then(setTemplates).catch(() => setFailed(true)); }, []);
+  useEffect(() => { listTemplates(lang).then(setTemplates).catch(() => setFailed(true)); }, [lang]);
   const tabs: Array<[typeof tab, TextKey, ReactNode]> = [
     ['library', 'tabLibrary', <FolderOpen size={15} />], ['template', 'tabTemplate', <FileSpreadsheet size={15} />], ['upload', 'tabUpload', <Upload size={15} />],
   ];
@@ -73,7 +75,8 @@ export function InputDialog({ busy, trouble, library, onTemplate, onDownload, on
               <div key={template.id} className="wfs-template">
                 <span className="wfs-template-flag">{template.rule_set}</span>
                 <span>
-                  <strong>{t.maybe(`template_${template.id}`, template.name)}</strong>
+                  {/* The server names the example in the page language, the same name the data card shows once loaded. */}
+                  <strong>{template.name}</strong>
                   <small>{t.maybe(`template_${template.id}_text`, template.description || '')}</small>
                   <small className="wfs-template-meta">{t('templateMeta', t.n(template.counts.staff), t.n(template.counts.wards), t.n(template.days), t.day(template.start_date))}</small>
                 </span>

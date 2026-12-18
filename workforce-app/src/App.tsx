@@ -160,7 +160,7 @@ export default function App() {
   };
   const takeTemplate = async (template: TemplateInfo) => {
     setReading(template.id);
-    try { take(await openTemplate(template.id)); } catch (problem) { notify('error', t('importFailed'), explain(problem)); } finally { setReading(null); }
+    try { take(await openTemplate(template.id, lang)); } catch (problem) { notify('error', t('importFailed'), explain(problem)); } finally { setReading(null); }
   };
   const takeFile = async (file: File) => {
     setReading('file');
@@ -589,9 +589,9 @@ export default function App() {
       </AppShell>
       {dialog && (
         <InputDialog
-          t={t} busy={reading ?? (run ? 'run' : null)} trouble={trouble} library={library}
+          t={t} lang={lang} busy={reading ?? (run ? 'run' : null)} trouble={trouble} library={library}
           onTemplate={(template) => void takeTemplate(template)}
-          onDownload={(template) => void downloadTemplate(template).catch((problem) => notify('error', t('downloadTemplate'), explain(problem)))}
+          onDownload={(template) => void downloadTemplate(template, lang).catch((problem) => notify('error', t('downloadTemplate'), explain(problem)))}
           onFile={(file) => void takeFile(file)}
           onClose={() => { setDialog(false); setTrouble(null); }}
         />

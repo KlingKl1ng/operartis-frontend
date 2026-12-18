@@ -1,12 +1,15 @@
 import { ApiError, createApi, sleep } from '../../app-shared/api';
+import type { LangCode } from '../../app-shared/hooks';
 import type { Assignment, CellAnswer, Checked, Imported, JobStatus, OpenedVersion, Result, RotationOutcome, RuleSet, SaveAnswer, SavedInput, SavedRoster, Scenario, TemplateInfo, Validation } from './types';
 
 const api = createApi('/workforce');
 
-export const listTemplates = () => api.get<{ templates: TemplateInfo[] }>('/workforce/templates').then((answer) => answer.templates);
-export const openTemplate = (id: string) => api.post<Imported>(`/workforce/templates/${encodeURIComponent(id)}/import`);
-export const downloadTemplate = (template: TemplateInfo) =>
-  api.getForDownload(`/workforce/templates/${encodeURIComponent(template.id)}/download`, template.filename);
+// The example hospitals come with their ward, role and shift names in the page language.
+export const listTemplates = (lang: LangCode) =>
+  api.get<{ templates: TemplateInfo[] }>(`/workforce/templates?lang=${lang}`).then((answer) => answer.templates);
+export const openTemplate = (id: string, lang: LangCode) => api.post<Imported>(`/workforce/templates/${encodeURIComponent(id)}/import?lang=${lang}`);
+export const downloadTemplate = (template: TemplateInfo, lang: LangCode) =>
+  api.getForDownload(`/workforce/templates/${encodeURIComponent(template.id)}/download?lang=${lang}`, template.filename);
 export const listRuleSets = () => api.get<{ rule_sets: RuleSet[] }>('/workforce/rule-sets').then((answer) => answer.rule_sets);
 export const validate = (scenario: Scenario) => api.post<Validation>('/workforce/scenarios/validate', scenario);
 
