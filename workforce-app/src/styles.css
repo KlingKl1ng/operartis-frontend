@@ -478,25 +478,15 @@ button.wfs-source-status:hover { text-decoration: underline; }
   .wfs-rotation tbody td.wfs-cell { height: 36px; }
 }
 
-/* The bar at the bottom of a phone or tablet. The sidebar is a slide-in panel there, so the status and the main button
-   (choose data, create roster, stop) stay in reach without opening it. */
-.wfs-mobile-bar { display: none; }
-
 @media (max-width: 1023px) {
   .wfs-tab-row { padding: 8px 8px 0; }
-  .ops-main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-  .wfs-mobile-bar { position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); border-top: 1px solid var(--border); background: var(--surface); box-shadow: 0 -8px 20px -14px rgba(15, 23, 42, 0.35); }
-  .wfs-mobile-bar > div { display: grid; flex: 1; gap: 5px; min-width: 0; }
-  .wfs-mobile-bar .wfs-status { font-size: 12px; line-height: 1.3; }
-  .wfs-mobile-bar .wfs-run { flex: 0 0 auto; width: auto; min-width: 132px; min-height: 44px; padding: 0 18px; }
-  .wfs-mobile-bar > .wfs-run:only-child { flex: 1; }
-  /* The grids scroll in their own box, which fills what is left between the header and the bar */
-  .wfs-grid-scroll { max-height: max(260px, calc(100dvh - 190px - env(safe-area-inset-bottom))); }
+  /* The grids scroll in their own box, which fills what is left under the header and the views */
+  .wfs-grid-scroll { max-height: max(260px, calc(100dvh - 130px - env(safe-area-inset-bottom))); }
 }
 
 @media (max-width: 720px) {
   /* Day: the 24 hours keep a readable width and scroll sideways; the names stay in sight */
-  .wfs-tl { max-height: max(260px, calc(100dvh - 190px - env(safe-area-inset-bottom))); padding: 0 0 12px; overflow: auto; }
+  .wfs-tl { max-height: max(260px, calc(100dvh - 130px - env(safe-area-inset-bottom))); padding: 0 0 12px; overflow: auto; }
   .wfs-tl-row { grid-template-columns: 118px minmax(0, 1fr); min-width: 860px; min-height: 36px; padding-right: 14px; }
   .wfs-tl-hours { z-index: 2; }
   .wfs-tl-hours > span { position: sticky; left: 0; z-index: 1; align-self: stretch; background: var(--surface); }
@@ -532,7 +522,7 @@ button.wfs-source-status:hover { text-decoration: underline; }
   .wfs-note { padding: 8px; }
 
   /* Grids: a narrower name column leaves room for the days */
-  .wfs-grid-scroll, .wfs-tl { max-height: max(260px, calc(100dvh - 230px - env(safe-area-inset-bottom))); }
+  .wfs-grid-scroll, .wfs-tl { max-height: max(260px, calc(100dvh - 172px - env(safe-area-inset-bottom))); }
   .wfs-person-head, .wfs-person { min-width: 126px; max-width: 126px; }
   .wfs-roster thead .wfs-person-head, .wfs-person { padding-right: 6px; padding-left: 8px; }
   .wfs-group th { padding-left: 8px; }

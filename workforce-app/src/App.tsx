@@ -587,22 +587,6 @@ export default function App() {
           </div>
         )}
       </AppShell>
-      {/* Phones and tablets: the sidebar is a slide-in panel, so the status and the main button also stand at the bottom of the screen */}
-      {!unavailable && (
-        <div className="wfs-mobile-bar">
-          {scenario ? (
-            <>
-              <div>
-                <p className={`wfs-status ${tone}`} role="status">{(run || !check) && <LoaderCircle size={13} className="wfs-spin" />}{status}</p>
-                {run?.job && run.job.status !== 'queued' && <div className="wfs-progress"><i style={{ width: `${run.job.progress}%` }} /></div>}
-              </div>
-              {runButton}
-            </>
-          ) : (
-            <button type="button" className="wfs-run" onClick={() => setDialog(true)}><Upload size={16} />{t('chooseData')}</button>
-          )}
-        </div>
-      )}
       {dialog && (
         <InputDialog
           t={t} lang={lang} busy={reading ?? (run ? 'run' : null)} trouble={trouble} library={library}
