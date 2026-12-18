@@ -1,5 +1,5 @@
 // The Rotation view (repeating weekly patterns) and the Day view (one day of one ward, with breaks).
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Repeat } from 'lucide-react';
 import type { Translator } from './i18n';
 import { DAY, STEP, WINDOW, dayBars, dayBreakGaps, needed, onBreak, presence, steps } from './day';
@@ -177,6 +177,18 @@ export function DayView({ scenario, result, dark, t }: { scenario: Scenario; res
   const gaps = useMemo(() => dayBreakGaps(result?.verification.break_gaps ?? [], shown, wardId, skillId), [result, shown, wardId, skillId]);
   const skillNames = new Map(scenario.skills.map((item) => [item.id, item.name]));
   const selection = (result?.shift_selection ?? []).filter((item) => item.ward_id === wardId && (!skillId || item.skill_id === skillId));
+  const timeline = useRef<HTMLDivElement>(null);
+  // On a phone the day is wider than the screen: start at the first shift of the day instead of at an empty night.
+  useEffect(() => {
+    const box = timeline.current;
+    if (!box || box.scrollWidth <= box.clientWidth) return;
+    const marks = [...box.querySelectorAll<HTMLElement>('.wfs-tl-bar')];
+    if (!marks.length) return;
+    const edge = box.getBoundingClientRect().left - box.scrollLeft;
+    const first = Math.min(...marks.map((mark) => mark.getBoundingClientRect().left - edge));
+    const names = box.querySelector<HTMLElement>('.wfs-tl-name')?.offsetWidth ?? 0;
+    box.scrollLeft = Math.max(0, first - names - 16);
+  }, [bars]);
   if (!result) return <section className="ops-card wfs-empty-view"><p>{t('dayBeforeRun')}</p></section>;
   const index = dates.indexOf(shown);
 
@@ -209,7 +221,7 @@ export function DayView({ scenario, result, dark, t }: { scenario: Scenario; res
         <p className="wfs-note">{t('shiftsChosen', t.n(selection.reduce((sum, item) => sum + item.short_minutes, 0) / 60), t.n(selection.reduce((sum, item) => sum + item.extra_minutes, 0) / 60))}</p>
       )}
       {!bars.length ? <p className="wfs-none">{t('dayNobody')}</p> : (
-        <div className="wfs-tl">
+        <div className="wfs-tl" ref={timeline}>
           <div className="wfs-tl-row wfs-tl-hours" aria-hidden>
             <span />
             <div>{HOURS.map((minutes) => <small key={minutes} style={{ left: at(minutes) }}>{clock(minutes % DAY)}</small>)}</div>

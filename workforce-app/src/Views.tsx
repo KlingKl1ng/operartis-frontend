@@ -311,7 +311,7 @@ export function FairnessView({ scenario, result, t }: { scenario: Scenario; resu
     <section className="ops-card wfs-list">
       {!result && <p className="wfs-note">{t('fairnessBeforeRun')}</p>}
       <div className="wfs-table-scroll">
-        <table className="wfs-table">
+        <table className="wfs-table wfs-fairness">
           <thead><tr>{columns.map(([key, text, number]) => head(key, text, number))}<th className="is-number">{t('colTarget')}</th></tr></thead>
           <tbody>
             {rows.map(({ person, summary, difference }) => (
