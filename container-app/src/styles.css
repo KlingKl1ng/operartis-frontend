@@ -78,7 +78,7 @@
 .cnt-walk button:disabled { opacity: 0.4; }
 .cnt-walk span { padding: 0 6px; color: var(--text-soft); font-size: 12px; font-weight: 600; white-space: nowrap; }
 
-.cnt-actions { position: relative; margin-left: auto; }
+.cnt-actions { position: relative; flex: 0 0 auto; margin-left: auto; }
 .cnt-actions > .ops-icon-button { width: 34px; height: 34px; border-radius: 8px; }
 .cnt-actions-panel { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: 220px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-float); }
 .cnt-actions-panel button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -232,7 +232,8 @@
 .cnt-table thead .is-number { font-family: inherit; text-align: right; }
 .cnt-table .is-code { font-family: var(--font-mono); font-size: 12px; }
 .cnt-table tbody tr:not(.cnt-group) { cursor: pointer; }
-.cnt-table tbody tr:not(.cnt-group):hover { background: var(--bg-soft); }
+/* Row highlight only where there is a pointer to hover with: on a touch screen it would stay on the last row touched */
+@media (hover: hover) { .cnt-table tbody tr:not(.cnt-group):hover { background: var(--bg-soft); } }
 .cnt-table tr.is-selected, .cnt-table tbody tr.is-selected:hover { background: var(--brand-gold-tint); }
 .cnt-table tr.is-off td:not(:first-child) { opacity: 0.5; }
 .cnt-table input[type='checkbox'], .cnt-goods input[type='checkbox'] { width: 16px; height: 16px; margin: 0; accent-color: var(--brand-gold); cursor: pointer; vertical-align: middle; }
@@ -433,14 +434,14 @@
 
 @media (max-width: 1180px) {
   .cnt-work { grid-template-columns: minmax(0, 1fr); }
+  /* The weight card is as wide as the page here: the diagram keeps the size it has in the side column */
+  .cnt-diagram { max-width: 440px; }
 }
 @media (max-width: 1023px) {
   .cnt-tab-row { padding: 8px 8px 0; }
 }
 @media (max-width: 767px) {
   .cnt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cnt-tab-row > .cnt-views { order: 2; width: 100%; }
-  .cnt-tab-row > .cnt-views button { flex: 1; padding: 0 4px; }
   .cnt-vehicles, .cnt-own-grid, .cnt-own-grid.is-axles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cnt-library { grid-template-columns: minmax(0, 1fr); }
   /* On a phone the panel stands below the view, so the whole load stays visible. */
@@ -449,9 +450,91 @@
   .cnt-editor-box > div:first-child, .cnt-editor-steps, .cnt-editor-actions { grid-column: 1 / -1; }
   .cnt-editor-pad { grid-row: 1; grid-column: 2; }
   .cnt-editor-box > div:first-child { grid-column: 1; }
+  /* While moving boxes the view is lower, so the box and its controls fit one screen */
+  .cnt-canvas:has(.cnt-editor) .cnt-canvas-body { flex-basis: clamp(220px, 34dvh, 320px); }
+  .cnt-canvas:has(.cnt-editor) .cnt-canvas-foot { order: 3; }
+  .cnt-canvas:has(.cnt-editor) .cnt-editor { margin-top: 8px; }
   .cnt-dialog-tabs button { flex-direction: column; gap: 2px; font-size: 11px; }
   .cnt-search { width: 100%; margin-left: 0; }
   .cnt-search input { flex: 1; }
   .cnt-bays-vehicle { width: 820px; flex: 0 0 auto; }
   .cnt-bays { align-items: flex-start; }
+}
+
+/* ---------- Phones and tablets ---------- */
+
+/* Touch screens (iPad, iPhone, Android): everything that is tapped gets a larger target. A tablet with a mouse or
+   trackpad reports a fine pointer and keeps the desktop sizes. */
+@media (pointer: coarse) {
+  .cnt-views button { min-height: 36px; }
+  .cnt-walk button { width: 38px; height: 38px; }
+  .cnt-actions > .ops-icon-button { width: 40px; height: 40px; }
+  .cnt-actions-panel button { min-height: 44px; }
+  .cnt-button, .cnt-dialog-tabs button { min-height: 40px; }
+  .cnt-edit-start { min-height: 38px; }
+  .cnt-search { height: 40px; }
+  .cnt-source-name { padding-top: 5px; padding-bottom: 5px; }
+  .cnt-source-action { padding: 11px 2px; }
+  .cnt-link { min-height: 32px; }
+  .cnt-box .ops-select, .cnt-dialog .ops-select, .cnt-dialog .ops-input { min-height: 40px; }
+  .cnt-switch input { width: 44px; height: 26px; }
+  .cnt-switch input::after { top: 3px; left: 3px; width: 20px; height: 20px; }
+  .cnt-switch input:checked::after { transform: translateX(18px); }
+  .cnt-playback button { width: 38px; height: 38px; }
+  .cnt-playback input { height: 26px; }
+  .cnt-legend .ops-select { height: 36px; }
+  .cnt-table td { padding-top: 11px; padding-bottom: 11px; }
+  .cnt-table input[type='checkbox'], .cnt-goods input[type='checkbox'], .cnt-reefer input { width: 20px; height: 20px; }
+  .cnt-where { padding: 6px 9px; }
+  .cnt-goods .ops-input, .cnt-goods .ops-select { height: 38px; min-height: 38px; }
+  .cnt-row-button { width: 38px; height: 38px; }
+  .cnt-library-actions .cnt-button { min-height: 36px; }
+  .cnt-editor-pad { grid-template-columns: repeat(3, 44px); gap: 4px; }
+  .cnt-editor-pad button { width: 44px; height: 40px; }
+  .cnt-editor-steps button { min-height: 36px; }
+  .cnt-editor-actions .cnt-button, .cnt-editor footer .cnt-button { min-height: 38px; }
+  .cnt-editor-move .ops-select { height: 38px; }
+  .cnt-editor header .ops-icon-button { width: 38px; height: 38px; }
+}
+
+@media (max-width: 767px) {
+  /* Row under the header: the views with the menu beside them; moving boxes and the container walk on a row of their own */
+  .cnt-tab-row > .cnt-views { display: flex; flex: 1 1 calc(100% - 56px); min-width: 0; }
+  .cnt-tab-row > .cnt-views button { flex: 1 1 auto; min-width: 0; padding: 0 4px; }
+  .cnt-tab-row > .cnt-actions { margin-left: 0; }
+  .cnt-tab-row > .cnt-edit-start { order: 2; margin-left: 0; }
+  .cnt-tab-row > .cnt-walk { order: 3; margin-left: auto; }
+  .cnt-tab-row > .cnt-edit-start + .cnt-walk { margin-left: auto; }
+}
+
+@media (max-width: 560px) {
+  /* Figures: one row to swipe through, so the load itself stays in sight */
+  .cnt-kpis { display: flex; margin: 0 -8px; padding: 0 8px; overflow-x: auto; scroll-padding: 0 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .cnt-kpis::-webkit-scrollbar { display: none; }
+  .cnt-kpi { flex: 0 0 148px; padding: 8px 10px; scroll-snap-align: start; }
+
+  .cnt-canvas-foot { gap: 8px 12px; padding: 8px; }
+  .cnt-playback { flex-basis: 100%; }
+  .cnt-weight { padding: 12px; }
+
+  /* Goods: the three tabs share the row, the search stands below */
+  .cnt-list > header { gap: 8px; padding: 8px; }
+  .cnt-list > header > .cnt-views { max-width: 100%; }
+  .cnt-list > header > .cnt-views button { min-width: 0; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; }
+  .cnt-table thead th, .cnt-table td, .cnt-group th { padding-right: 8px; padding-left: 8px; }
+  .cnt-list > footer { padding: 9px 8px; }
+
+  /* Popups: tighter edges, and the dialog body is the only thing that scrolls */
+  .cnt-dialog-header { padding: 12px 14px; }
+  .cnt-dialog-body { padding: 14px; }
+  .cnt-dialog-footer { flex-wrap: wrap; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .cnt-dialog-note { flex: 1 1 100%; margin-right: 0; }
+  .cnt-dialog-footer .cnt-button { flex: 1 1 auto; }
+  .cnt-dialog-tabs button svg { display: none; }
+  .cnt-dialog-tabs button { padding: 0 2px; line-height: 1.2; }
+  .cnt-library-list, .cnt-library-versions { max-height: none; overflow: visible; }
+  .cnt-vehicles button { min-height: 0; padding: 10px; }
+  .cnt-save-new .cnt-button, .cnt-save-current .cnt-button { flex: 1 1 auto; }
+  /* Goods editor: the article number stays in sight while the columns scroll */
+  .cnt-goods th:first-child, .cnt-goods td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
 }
