@@ -201,8 +201,8 @@ export default function App() {
     if (!solved) return;
     const { stored, jobId } = solved;
     const done = solved.edited || (!stored && !jobId)
-      ? exportRoster({ ...rosterBody(solved), metadata: solved.result.metadata, repair: solved.result.repair }, format)
-      : stored ? exportSaved(stored.inputId, stored.versionId, stored.rosterId, format) : exportResult(jobId!, format);
+      ? exportRoster({ ...rosterBody(solved), metadata: solved.result.metadata, repair: solved.result.repair }, format, lang)
+      : stored ? exportSaved(stored.inputId, stored.versionId, stored.rosterId, format, lang) : exportResult(jobId!, format, lang);
     done.catch((problem) => notify('error', t(format === 'xlsx' ? 'exportExcel' : 'exportJson'), explain(problem)));
   };
   const reset = () => { setScenario(null); setSolved(null); setCheck(null); setWardIds([]); setCell(null); setSaved(null); setSavedSignature(null); setSourceFile(null); };

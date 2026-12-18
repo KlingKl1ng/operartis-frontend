@@ -31,8 +31,9 @@ export const repair = (body: RosterBody & { from_date: string }, onProgress: (jo
   follow(api.post<JobStatus>('/workforce/repair', body), onProgress);
 export const checkRoster = (body: RosterBody) => api.post<Checked>('/workforce/roster/check', body);
 export const explainCell = (body: RosterBody & { staff_id: string; date: string }) => api.post<CellAnswer>('/workforce/roster/cell', body);
-export const exportRoster = (body: RosterBody & { metadata: Result['metadata']; repair?: Result['repair'] }, format: 'xlsx' | 'json') =>
-  api.postForDownload(`/workforce/roster/export?format=${format}`, body, `operartis-roster.${format}`);
+// `lang` is the language of the Excel file.
+export const exportRoster = (body: RosterBody & { metadata: Result['metadata']; repair?: Result['repair'] }, format: 'xlsx' | 'json', lang: LangCode) =>
+  api.postForDownload(`/workforce/roster/export?format=${format}&lang=${lang}`, body, `operartis-roster.${format}`);
 
 async function follow(started: Promise<JobStatus>, onProgress: (job: JobStatus) => void): Promise<{ jobId: string; result: Result | null }> {
   let job = await started;
@@ -48,8 +49,8 @@ async function follow(started: Promise<JobStatus>, onProgress: (job: JobStatus) 
 }
 
 export const cancelJob = (jobId: string) => api.post<JobStatus>(`/workforce/jobs/${jobId}/cancel`);
-export const exportResult = (jobId: string, format: 'xlsx' | 'json') =>
-  api.getForDownload(`/workforce/jobs/${jobId}/export?format=${format}`, `operartis-roster.${format}`);
+export const exportResult = (jobId: string, format: 'xlsx' | 'json', lang: LangCode) =>
+  api.getForDownload(`/workforce/jobs/${jobId}/export?format=${format}&lang=${lang}`, `operartis-roster.${format}`);
 
 /** The module is switched off on this server (404) or not open for this account (403). */
 export const isUnavailable = (problem: unknown) => problem instanceof ApiError && (problem.status === 404 || problem.status === 403);
@@ -70,5 +71,5 @@ export const saveRoster = (inputId: string, versionId: string, wardIds: string[]
   api.post<{ roster: SavedRoster; created: boolean }>(saved(`/${inputId}/versions/${versionId}/rosters`), { ward_ids: wardIds, ...source });
 export const renameSaved = (inputId: string, name: string) => api.patch<SavedInput>(saved(`/${inputId}`), { name });
 export const deleteSaved = (inputId: string) => api.delete(saved(`/${inputId}`));
-export const exportSaved = (inputId: string, versionId: string, rosterId: string, format: 'xlsx' | 'json') =>
-  api.getForDownload(saved(`/${inputId}/versions/${versionId}/rosters/${rosterId}/export?format=${format}`), `operartis-roster.${format}`);
+export const exportSaved = (inputId: string, versionId: string, rosterId: string, format: 'xlsx' | 'json', lang: LangCode) =>
+  api.getForDownload(saved(`/${inputId}/versions/${versionId}/rosters/${rosterId}/export?format=${format}&lang=${lang}`), `operartis-roster.${format}`);
