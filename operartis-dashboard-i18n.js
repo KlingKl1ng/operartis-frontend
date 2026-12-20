@@ -551,6 +551,10 @@
                     label: 'Workforce Scheduling',
                     desc: 'Hospital rosters that keep labour law, cover and fairness.',
                 },
+                SU: {
+                    label: 'Surgery Scheduling',
+                    desc: 'Operating theatre plans that keep due dates, beds and surgeon hours.',
+                },
             },
             module_names: {
                 sales_forecaster: 'ML Forecaster',
@@ -561,6 +565,7 @@
                 vrp: 'Vehicle Routing',
                 container: 'Container Optimization',
                 workforce: 'Workforce Scheduling',
+                surgery: 'Surgery Scheduling',
             },
             messages: {
                 lang_saved: 'Language preference saved.',
@@ -1145,6 +1150,10 @@
                     label: 'Điều Phối Nhân Sự',
                     desc: 'Lịch trực bệnh viện đúng luật lao động, đủ người và công bằng.',
                 },
+                SU: {
+                    label: 'Lập Lịch Phẫu Thuật',
+                    desc: 'Lịch mổ đúng hạn, đủ giường và trong giờ làm của phẫu thuật viên.',
+                },
             },
             module_names: {
                 sales_forecaster: 'Dự Báo Học Máy',
@@ -1155,6 +1164,7 @@
                 vrp: 'Định Tuyến Phương Tiện',
                 container: 'Tối Ưu Hóa Container',
                 workforce: 'Điều Phối Nhân Sự',
+                surgery: 'Lập Lịch Phẫu Thuật',
             },
             messages: {
                 lang_saved: 'Đã lưu tùy chọn ngôn ngữ.',
@@ -1739,6 +1749,10 @@
                     label: 'Personaleinsatzplanung',
                     desc: 'Dienstpläne fürs Krankenhaus mit Arbeitszeitrecht, Besetzung und Fairness.',
                 },
+                SU: {
+                    label: 'OP-Planung',
+                    desc: 'OP-Pläne, die Zieltermine, Betten und Operateurzeiten einhalten.',
+                },
             },
             module_names: {
                 sales_forecaster: 'ML-Prognose',
@@ -1749,6 +1763,7 @@
                 vrp: 'Fahrzeugroutenplanung',
                 container: 'Container-Optimierung',
                 workforce: 'Personaleinsatzplanung',
+                surgery: 'OP-Planung',
             },
             messages: {
                 lang_saved: 'Spracheinstellung gespeichert.',

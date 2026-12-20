@@ -71,7 +71,7 @@ pnpm build:inventory
 and commit the updated `inventory/` folder together with the source.
 
 - The built page is served at `/inventory/`, and the site menu and the dashboard link there (with the trailing slash, like `/vrp/`). The old single-file `inventory.html` is removed, so `/inventory` and `/inventory.html` now open the built page too: Nginx's `try_files` falls through to `inventory/index.html`, and the existing redirect sends `/inventory.html` to `/inventory`. No Nginx change is needed for this.
-- The Nginx configurations in `.coolify/` deny requests to `node_modules`, `inventory-app`, `container-app`, `workforce-app`, `app-shared`, `package.json` and the pnpm files; paste the updated configuration into Coolify when deploying this change.
+- The Nginx configurations in `.coolify/` deny requests to `node_modules`, `inventory-app`, `container-app`, `workforce-app`, `surgery-app`, `app-shared`, `package.json` and the pnpm files; paste the updated configuration into Coolify when deploying this change.
 - Local development: `pnpm dev:inventory` (http://127.0.0.1:4176/inventory/, needs the backend on port 8000). `pnpm preview:inventory` serves the built files on port 4177.
 
 ## Root Page

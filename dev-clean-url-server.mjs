@@ -34,6 +34,7 @@ const cleanRoutes = new Set([
   'platform',
   'privacy',
   'reset-password',
+  'surgery',
   'terminal',
   'terms',
   'why-aps',
@@ -89,10 +90,10 @@ function redirectLocation(slug, search) {
   return `/${slug}${search}`;
 }
 
-// The built module pages call "/api/vrp/…", "/api/inventory/…", "/api/container/…" and "/api/workforce/…" when run
-// locally (app-shared/api.ts); the backend serves them without "/api".
+// The built module pages call "/api/vrp/…", "/api/inventory/…", "/api/container/…", "/api/workforce/…" and
+// "/api/surgery/…" when run locally (app-shared/api.ts); the backend serves them without "/api".
 function backendProxyPath(url) {
-  return /^\/api\/(vrp|inventory|container|workforce)(\/|\?|$)/.test(url) ? url.slice('/api'.length) : url;
+  return /^\/api\/(vrp|inventory|container|workforce|surgery)(\/|\?|$)/.test(url) ? url.slice('/api'.length) : url;
 }
 
 function proxyApi(req, res) {

@@ -104,6 +104,11 @@
             vi: 'Điều Phối Nhân Sự',
             de: 'Personaleinsatzplanung',
         },
+        surgery: {
+            en: 'Surgery Scheduling',
+            vi: 'Lập Lịch Phẫu Thuật',
+            de: 'OP-Planung',
+        },
     };
 
     function resolveModuleKey() {
