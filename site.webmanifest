@@ -1,7 +1,7 @@
 {
   "name": "Operartis",
   "short_name": "Operartis",
-  "description": "An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.",
+  "description": "An operations planning and optimization platform: it forecasts demand, manages stock, plans routes and loads, and schedules staff and operating theatres.",
   "start_url": "/",
   "icons": [
     { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },

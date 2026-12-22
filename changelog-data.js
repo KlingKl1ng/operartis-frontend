@@ -14,10 +14,106 @@
         inventory: { en: 'Inventory Optimizer', vi: 'Tối Ưu Hóa Tồn Kho', de: 'Bestandsoptimierer' },
         abcxyz: { en: 'ABC-XYZ Analysis', vi: 'Phân tích ABC-XYZ', de: 'ABC-XYZ-Analyse' },
         vrp: { en: 'Vehicle Routing', vi: 'Định Tuyến Phương Tiện', de: 'Fahrzeugroutenplanung' },
+        container: { en: 'Container Optimization', vi: 'Tối Ưu Hóa Container', de: 'Container-Optimierung' },
+        workforce: { en: 'Workforce Scheduling', vi: 'Điều Phối Nhân Sự', de: 'Personaleinsatzplanung' },
+        surgery: { en: 'Surgery Scheduling', vi: 'Lập Lịch Phẫu Thuật', de: 'OP-Planung' },
         platform: { en: 'Platform', vi: 'Nền tảng', de: 'Plattform' },
     };
 
     const PRODUCT = [
+        {
+            id: '2026-12-21-surgery-new',
+            date: '2026-12-21',
+            module: 'surgery',
+            kind: 'new',
+            title: {
+                en: 'Surgery Scheduling: a day and a theatre for every operation',
+                vi: 'Lập Lịch Phẫu Thuật: ngày mổ và phòng mổ cho từng ca',
+                de: 'OP-Planung: ein Tag und ein Saal für jede Operation',
+            },
+            points: {
+                en: [
+                    'A new module for hospitals. From your theatres, surgeons, beds and waiting list it plans which operation takes place on which day and in which theatre.',
+                    'Theatre time, surgeon hours, equipment, teams and beds are hard limits. Every finished plan is checked again separately, and for each case still waiting you see why.',
+                    'When something changes, plan again: the next days stay as they are, and every changed date is listed. Cases can also be moved by hand.',
+                    'It can read which surgeons are on duty and how many theatre teams there are from a roster saved in Workforce Scheduling. Cases carry a number only, no patient names.',
+                ],
+                vi: [
+                    'Mô-đun mới cho bệnh viện. Từ phòng mổ, phẫu thuật viên, giường bệnh và danh sách chờ, mô-đun xếp ca nào mổ ngày nào và ở phòng mổ nào.',
+                    'Giờ phòng mổ, giờ của phẫu thuật viên, thiết bị, kíp mổ và giường bệnh là điều kiện bắt buộc. Mỗi lịch hoàn chỉnh được kiểm tra lại độc lập, và với mỗi ca còn chờ bạn thấy lý do.',
+                    'Khi có thay đổi, hãy lập lịch lại: những ngày sắp tới giữ nguyên, và mọi ngày mổ bị thay đổi được liệt kê. Bạn cũng có thể chuyển ca bằng tay.',
+                    'Mô-đun có thể đọc phẫu thuật viên nào đi làm và có bao nhiêu kíp mổ từ lịch trực đã lưu trong Điều Phối Nhân Sự. Mỗi ca chỉ mang mã số, không có tên bệnh nhân.',
+                ],
+                de: [
+                    'Ein neues Modul für Krankenhäuser. Aus Sälen, Operateuren, Betten und Warteliste plant es, welche Operation an welchem Tag in welchem Saal stattfindet.',
+                    'Saalzeit, Stunden der Operateure, Ausstattung, Teams und Betten sind feste Grenzen. Jeder fertige Plan wird noch einmal getrennt geprüft, und für jeden wartenden Fall sehen Sie den Grund.',
+                    'Ändert sich etwas, planen Sie neu: Die nächsten Tage bleiben, wie sie sind, und jeder geänderte Termin wird aufgelistet. Fälle lassen sich auch von Hand verschieben.',
+                    'Aus einem Dienstplan, der in der Personaleinsatzplanung gespeichert ist, liest es, welche Operateure Dienst haben und wie viele OP-Teams es gibt. Fälle tragen nur eine Nummer, keine Patientennamen.',
+                ],
+            },
+        },
+        {
+            id: '2026-12-18-workforce-new',
+            date: '2026-12-18',
+            module: 'workforce',
+            kind: 'new',
+            title: {
+                en: 'Workforce Scheduling: rosters for wards and shifts',
+                vi: 'Điều Phối Nhân Sự: lịch trực cho các khoa và các ca',
+                de: 'Personaleinsatzplanung: Dienstpläne für Stationen und Schichten',
+            },
+            points: {
+                en: [
+                    'A new module that plans who works which shift on which ward, for several wards at once.',
+                    'Qualifications, rest times, working time limits and leave are hard limits, and every finished roster is checked again before you see it.',
+                    'Nights, weekends and wishes for days off are shared fairly, and the result shows how evenly.',
+                    'When someone reports sick, the roster is repaired from that day on with as few changes as possible.',
+                ],
+                vi: [
+                    'Mô-đun mới xếp ai trực ca nào ở khoa nào, cho nhiều khoa cùng lúc.',
+                    'Chuyên môn, thời gian nghỉ, giới hạn giờ làm và ngày nghỉ phép là điều kiện bắt buộc, và mỗi lịch hoàn chỉnh được kiểm tra lại trước khi hiển thị.',
+                    'Ca đêm, cuối tuần và nguyện vọng ngày nghỉ được chia công bằng, và kết quả cho thấy chúng đều đến mức nào.',
+                    'Khi có người báo ốm, lịch trực được sửa từ ngày đó trở đi với ít thay đổi nhất có thể.',
+                ],
+                de: [
+                    'Ein neues Modul, das plant, wer in welcher Schicht auf welcher Station arbeitet, für mehrere Stationen auf einmal.',
+                    'Qualifikationen, Ruhezeiten, Arbeitszeitgrenzen und Urlaub sind feste Grenzen, und jeder fertige Dienstplan wird vor der Anzeige noch einmal geprüft.',
+                    'Nächte, Wochenenden und Wünsche nach freien Tagen werden fair verteilt, und das Ergebnis zeigt, wie gleichmäßig.',
+                    'Meldet sich jemand krank, wird der Dienstplan ab diesem Tag mit so wenigen Änderungen wie möglich repariert.',
+                ],
+            },
+        },
+        {
+            id: '2026-12-18-container-new',
+            date: '2026-12-18',
+            module: 'container',
+            kind: 'new',
+            title: {
+                en: 'Container Optimization: load plans in 3D',
+                vi: 'Tối Ưu Hóa Container: phương án xếp hàng trong 3D',
+                de: 'Container-Optimierung: Ladepläne in 3D',
+            },
+            points: {
+                en: [
+                    'A new module that loads your goods into as few containers or trucks as possible, and shows the plan in 3D and 2D.',
+                    'Goods are loaded in unloading order: those for the first stop are near the door.',
+                    'Rotation, the weight a box may carry, the centre of gravity and, for trucks, every axle limit are checked, also after each stop.',
+                    'Chilled goods go only into reefers, and dangerous goods of different classes into separate containers.',
+                ],
+                vi: [
+                    'Mô-đun mới xếp hàng của bạn vào ít container hoặc xe tải nhất có thể, và hiển thị phương án trong 3D và 2D.',
+                    'Hàng được xếp theo thứ tự dỡ: hàng cho điểm giao đầu tiên nằm gần cửa.',
+                    'Hướng xoay, sức nặng một kiện chịu được, trọng tâm và, với xe tải, giới hạn từng trục đều được kiểm tra, kể cả sau mỗi điểm giao.',
+                    'Hàng mát chỉ vào container lạnh, và hàng nguy hiểm thuộc các loại khác nhau được xếp vào các container riêng.',
+                ],
+                de: [
+                    'Ein neues Modul, das Ihre Waren in möglichst wenige Container oder Lkw lädt und den Plan in 3D und 2D zeigt.',
+                    'Geladen wird in Entladereihenfolge: Waren für den ersten Stopp stehen nahe der Tür.',
+                    'Drehung, die Traglast der Packstücke, der Schwerpunkt und bei Lkw jede Achslast werden geprüft, auch nach jedem Stopp.',
+                    'Gekühlte Waren kommen nur in Kühlcontainer, Gefahrgut verschiedener Klassen in getrennte Container.',
+                ],
+            },
+        },
         {
             id: '2026-12-16-platform-api-section',
             date: '2026-12-16',

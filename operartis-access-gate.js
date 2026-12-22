@@ -18,7 +18,7 @@
             back: 'Back To Site',
             helpPrompt: "Don't have an account yet?",
             helpLink: 'Contact Operartis',
-            asideText: 'An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.',
+            asideText: 'One platform that turns your data into plans you can use, from demand and stock to routes, staff and operating theatres.',
             dashboard: {
                 subtitle: 'Dashboard',
                 body: 'Sign in with your invited account to manage your profile, open modules, view retained reports, and change your password.',
@@ -36,7 +36,7 @@
             back: 'Về trang chủ',
             helpPrompt: 'Bạn vẫn chưa có tài khoản riêng?',
             helpLink: 'Liên hệ Operartis',
-            asideText: 'Nền tảng APS tối ưu hoá dữ liệu ERP và MES thành kế hoạch thực thi chi tiết và cụ thể cho toàn bộ chuỗi cung ứng.',
+            asideText: 'Một nền tảng biến dữ liệu của bạn thành kế hoạch thực thi được, từ nhu cầu và tồn kho đến tuyến giao hàng, nhân sự và phòng mổ.',
             dashboard: {
                 subtitle: 'Bảng điều khiển',
                 body: 'Đăng nhập bằng tài khoản được mời để quản lý hồ sơ, mở mô-đun, xem báo cáo được lưu và đổi mật khẩu.',
@@ -54,7 +54,7 @@
             back: 'Zur Startseite',
             helpPrompt: 'Sie haben noch kein eigenes Konto?',
             helpLink: 'Operartis kontaktieren',
-            asideText: 'Eine APS-Optimierungsplattform, die ERP- und MES-Daten in umsetzbare Pläne für die Lieferkette verwandelt.',
+            asideText: 'Eine Plattform, die Ihre Daten in umsetzbare Pläne verwandelt, von Bedarf und Bestand bis zu Touren, Personal und OP-Sälen.',
             dashboard: {
                 subtitle: 'Dashboard',
                 body: 'Melden Sie sich mit Ihrem eingeladenen Konto an, um Ihr Profil zu verwalten, Module zu offnen, gespeicherte Berichte anzusehen und Ihr Passwort zu andern.',

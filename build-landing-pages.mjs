@@ -15,9 +15,9 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)));
 
 const HOME = {
-  title: 'Operartis | An Optimization System For The Entire Supply Chain',
-  description: 'Operartis is an APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.',
-  socialDescription: 'An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.',
+  title: 'Operartis | Operations Planning and Optimization Platform',
+  description: 'Forecast demand, manage stock, plan routes and loads, and schedule staff and operating theatres. One platform that turns your data into plans you can use.',
+  socialDescription: 'Forecast demand, manage stock, plan routes and loads, and schedule staff and operating theatres. One platform that turns your data into plans you can use.',
   url: 'https://operartis.io/',
 };
 

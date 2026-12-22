@@ -4,16 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Operartis | An Optimization System For The Entire Supply Chain</title>
-    <meta name="description" content="Operartis is an APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.">
+    <title>Operartis | Operations Planning and Optimization Platform</title>
+    <meta name="description" content="Forecast demand, manage stock, plan routes and loads, and schedule staff and operating theatres. One platform that turns your data into plans you can use.">
     <link rel="canonical" href="https://operartis.io/">
     <meta name="theme-color" content="#020617">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Operartis">
     <meta property="og:url" content="https://operartis.io/">
-    <meta property="og:title" content="Operartis | An Optimization System For The Entire Supply Chain">
-    <meta property="og:description" content="An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.">
+    <meta property="og:title" content="Operartis | Operations Planning and Optimization Platform">
+    <meta property="og:description" content="Forecast demand, manage stock, plan routes and loads, and schedule staff and operating theatres. One platform that turns your data into plans you can use.">
     <meta property="og:image" content="https://operartis.io/assets/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -21,8 +21,8 @@
     <meta property="og:locale:alternate" content="vi_VN">
     <meta property="og:locale:alternate" content="de_DE">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Operartis | An Optimization System For The Entire Supply Chain">
-    <meta name="twitter:description" content="An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.">
+    <meta name="twitter:title" content="Operartis | Operations Planning and Optimization Platform">
+    <meta name="twitter:description" content="Forecast demand, manage stock, plan routes and loads, and schedule staff and operating theatres. One platform that turns your data into plans you can use.">
     <meta name="twitter:image" content="https://operartis.io/assets/og-image.jpg">
 
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
@@ -38,7 +38,7 @@
         "url": "https://operartis.io/",
         "logo": "https://operartis.io/android-chrome-512x512.png",
         "slogan": "Optimizing today, Growing tomorrow.",
-        "description": "An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.",
+        "description": "An operations planning and optimization platform: it forecasts demand, manages stock, plans routes and loads, and schedules staff and operating theatres.",
         "email": "info@operartis.io"
     }
     </script>
@@ -7690,7 +7690,7 @@
     <noscript>
         <div style="max-width:40rem;margin:0 auto;padding:4rem 1.5rem;font-family:system-ui,sans-serif;line-height:1.6;color:#e2e8f0;background:#020617;min-height:100vh">
             <h1 style="font-size:2rem;line-height:1.2;margin:0 0 1rem;color:#fff">Operartis — Advanced Planning &amp; Scheduling System</h1>
-            <p>Operartis is an APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain: demand forecasting, inventory optimization, production planning and logistics.</p>
+            <p>Operartis is an operations planning and optimization platform. It turns your data into plans you can use: demand forecasts, stock levels, delivery routes, container loads, staff rosters and operating theatre plans.</p>
             <p>This site needs JavaScript to display the full experience. Please enable JavaScript, or contact us at <a href="mailto:info@operartis.io" style="color:#f59e0b">info@operartis.io</a>.</p>
             <p><a href="/contact" style="color:#f59e0b">Contact Operartis</a></p>
         </div>
@@ -7919,6 +7919,8 @@
         const VrpIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="5" cy="19" r="2"></circle><circle cx="12" cy="5" r="2"></circle><circle cx="19" cy="12" r="2"></circle><circle cx="16" cy="19" r="2"></circle><path d="M5 19 12 5 19 12 16 19 5 19"></path></svg>;
         // Same drawing as the Workforce tile on the dashboard (dashboard.html, WF)
         const RosterIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M3 9h18M8 2v4M16 2v4"></path><circle cx="12" cy="14" r="2"></circle><path d="M8.5 19a3.5 3.5 0 0 1 7 0"></path></svg>;
+        // Same drawing as the Surgery tile on the dashboard (dashboard.html, SU)
+        const SurgeryIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 2v2"></path><path d="M5 2v2"></path><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"></path><path d="M8 15a6 6 0 0 0 12 0v-3"></path><circle cx="20" cy="10" r="2"></circle></svg>;
         // Same drawing as the Container tile on the dashboard (dashboard.html, CO)
         const ContainerIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="13" rx="1.5"></rect><path d="M6 9v5M10 9v5M14 9v5M18 9v5M5 21h14"></path></svg>;
         const StoreIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9 12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>;
@@ -7948,7 +7950,7 @@
         const TRANSLATIONS = {
             en: {
                 ui: {
-                    page_title: "Operartis | An Optimization System For The Entire Supply Chain",
+                    page_title: "Operartis | Operations Planning and Optimization Platform",
                     system_terminal: "System Terminal",
                     hero_pipeline_label: "APS pipeline for production",
                     hero_tab_production: "Production",
@@ -8092,6 +8094,7 @@
                     cus_cta: "Tell us your problem",
                     cus_process_link: "See how a project runs",
                     cus_module_link: "Try it in Workforce Scheduling",
+                    cus_surgery_link: "Plan operations in Surgery Scheduling",
                     or_process_eyebrow: "How a Tailored Project Works",
                     or_process_title: "From your problem to a working solution",
                     or_process_subtitle: "Whether you need a tailored APS or a standalone optimization solution, the project follows the same eight steps. Here is how we work together.",
@@ -8117,7 +8120,7 @@
                     footer_changelog: "Changelog",
                     footer_api_changelog: "API changelog",
                     footer_api_docs: "API documentation",
-                    footer_tagline: "An APS optimization platform that transforms ERP and MES data into actionable plans across the supply chain.",
+                    footer_tagline: "One platform that turns your data into plans you can use, from demand and stock to routes, staff and operating theatres.",
                     footer_platform: "Platform",
                     footer_solutions: "Solutions",
                     footer_legal: "Legal",
@@ -8144,7 +8147,8 @@
                         { module: 'abc', tag: "Assortment", question: "Which items deserve the tightest control?" },
                         { module: 'inventory', tag: "Inventory", question: "How much safety stock do we need, and when do we reorder?" },
                         { module: 'container', tag: "Loading", question: "How do we fit every order into the fewest containers?" },
-                        { module: 'workforce', tag: "Staffing", question: "Who works which shift, with every ward covered and the work shared fairly?" }
+                        { module: 'workforce', tag: "Staffing", question: "Who works which shift, with every ward covered and the work shared fairly?" },
+                        { module: 'surgery', tag: "Surgery", question: "Which operation goes into which theatre, on which day, with a bed free afterwards?" }
                     ],
                     aibuild_nav: "APS vs. AI",
                     aibuild_eyebrow: "APS and AI",
@@ -8382,6 +8386,7 @@
                     'warehouse_loc': { name: 'Warehouse Location Problem', desc: 'Determining optimal warehouse sites to balance costs and service.' },
                     'hub_loc': { name: 'Hub Location Problem', desc: 'Locating hubs to consolidate flow and minimize network costs.' },
                     'workforce': { name: 'Workforce Scheduling', desc: 'Shift rosters for wards and teams: qualifications, legal rest times, wishes, and a fair share of nights and weekends.' },
+                    'surgery': { name: 'Surgery Scheduling', desc: 'A day and an operating theatre for every case on the waiting list: urgency, due dates, surgeons, theatre teams and beds.' },
                     'container': { name: 'Container Optimization', desc: 'Loads boxes into containers and trucks in 3D: unloading order by stop, weight and axle limits, temperature and dangerous-goods separation.' },
                     'shortest_path': { name: 'Shortest Path Problem', desc: 'Optimizing routes to find the quickest or shortest path between points.' },
                 },
@@ -8450,6 +8455,13 @@
                                 fullDesc: 'Rosters that cover every ward and shift with the right qualifications, keep legal rest times and share nights and weekends fairly.',
                                 icon: <RosterIcon />,
                                 subModules: ['workforce']
+                            },
+                            {
+                                name: 'Surgery Scheduling',
+                                desc: 'Operating Theatre Planning',
+                                fullDesc: 'Plans which operation takes place on which day and in which theatre, within the hours of the surgeons, the theatre teams on duty and the beds free afterwards.',
+                                icon: <SurgeryIcon />,
+                                subModules: ['surgery']
                             }
                         ]
                     },
@@ -8477,7 +8489,7 @@
             },
             vi: {
                 ui: {
-                    page_title: "Operartis | Hệ Thống Tối Ưu Hóa Cho Toàn Bộ Chuỗi Cung Ứng",
+                    page_title: "Operartis | Nền Tảng Hoạch Định và Tối Ưu Hóa Vận Hành",
                     system_terminal: "Bảng Điều Hành Hệ Thống",
                     hero_pipeline_label: "Luồng APS cho sản xuất",
                     hero_tab_production: "Sản xuất",
@@ -8621,6 +8633,7 @@
                     cus_cta: "Chia sẻ bài toán của bạn",
                     cus_process_link: "Xem quy trình dự án",
                     cus_module_link: "Dùng thử trong Điều Phối Nhân Sự",
+                    cus_surgery_link: "Xếp lịch mổ trong Lập Lịch Phẫu Thuật",
                     or_process_eyebrow: "Quy trình của một dự án tùy chỉnh",
                     or_process_title: "Từ bài toán của bạn đến giải pháp sẵn sàng vận hành",
                     or_process_subtitle: "Dù bạn cần một hệ thống APS riêng hay một giải pháp tối ưu độc lập, dự án đều đi qua cùng tám bước. Đây là cách chúng tôi làm việc cùng bạn.",
@@ -8646,7 +8659,7 @@
                     footer_changelog: "Nhật ký cập nhật",
                     footer_api_changelog: "Cập nhật API",
                     footer_api_docs: "Tài liệu API",
-                    footer_tagline: "Nền tảng APS tối ưu hoá dữ liệu ERP và MES thành kế hoạch thực thi chi tiết và cụ thể cho toàn bộ chuỗi cung ứng.",
+                    footer_tagline: "Một nền tảng biến dữ liệu của bạn thành kế hoạch thực thi được, từ nhu cầu và tồn kho đến tuyến giao hàng, nhân sự và phòng mổ.",
                     footer_platform: "Nền tảng",
                     footer_solutions: "Giải pháp",
                     footer_legal: "Pháp lý",
@@ -8673,7 +8686,8 @@
                         { module: 'abc', tag: "Danh mục", question: "Mặt hàng nào cần được kiểm soát chặt chẽ nhất?" },
                         { module: 'inventory', tag: "Tồn kho", question: "Cần bao nhiêu tồn kho an toàn và khi nào nên đặt hàng lại?" },
                         { module: 'container', tag: "Xếp hàng", question: "Làm sao xếp hết đơn hàng vào ít container nhất?" },
-                        { module: 'workforce', tag: "Nhân sự", question: "Ai trực ca nào để khoa nào cũng đủ người và việc được chia đều?" }
+                        { module: 'workforce', tag: "Nhân sự", question: "Ai trực ca nào để khoa nào cũng đủ người và việc được chia đều?" },
+                        { module: 'surgery', tag: "Phẫu thuật", question: "Ca nào mổ ngày nào, ở phòng mổ nào, để sau mổ luôn có giường trống?" }
                     ],
                     aibuild_nav: "APS và AI",
                     aibuild_eyebrow: "APS và AI",
@@ -8911,6 +8925,7 @@
                     'warehouse_loc': { name: 'Định Vị Kho Bãi', desc: 'Xác định vị trí kho tối ưu để cân bằng chi phí và dịch vụ.' },
                     'hub_loc': { name: 'Định Vị Trung Chuyển', desc: 'Đặt trạm trung chuyển để gom dòng hàng và giảm chi phí mạng lưới.' },
                     'workforce': { name: 'Điều Phối Nhân Sự', desc: 'Lịch trực cho khoa và nhóm: chuyên môn, thời gian nghỉ theo luật, nguyện vọng và chia đều ca đêm, cuối tuần.' },
+                    'surgery': { name: 'Lập Lịch Phẫu Thuật', desc: 'Ngày mổ và phòng mổ cho mọi ca trong danh sách chờ: mức độ khẩn, hạn mổ, phẫu thuật viên, kíp mổ và giường bệnh.' },
                     'container': { name: 'Tối Ưu Hóa Container', desc: 'Xếp hàng vào container và xe tải theo 3D: thứ tự dỡ hàng theo điểm giao, giới hạn tải trọng và trục xe, tách nhiệt độ và hàng nguy hiểm.' },
                     'shortest_path': { name: 'Đường Đi Ngắn Nhất', desc: 'Tối ưu hóa lộ trình để có thời gian hoặc khoảng cách ngắn nhất.' },
                 },
@@ -8979,6 +8994,13 @@
                                 fullDesc: 'Lịch trực đủ người cho mọi khoa và mọi ca, đúng chuyên môn, đủ thời gian nghỉ theo luật và chia đều ca đêm, cuối tuần.',
                                 icon: <RosterIcon />,
                                 subModules: ['workforce']
+                            },
+                            {
+                                name: 'Lập Lịch Phẫu Thuật',
+                                desc: 'Hoạch Định Phòng Mổ',
+                                fullDesc: 'Xếp ca nào mổ ngày nào và ở phòng mổ nào, trong giờ làm của phẫu thuật viên, số kíp mổ trực và số giường còn trống sau mổ.',
+                                icon: <SurgeryIcon />,
+                                subModules: ['surgery']
                             }
                         ]
                     },
@@ -9006,7 +9028,7 @@
             },
             de: {
                 ui: {
-                    page_title: "Operartis | Ein Optimierungssystem für die gesamte Lieferkette",
+                    page_title: "Operartis | Plattform für operative Planung und Optimierung",
                     system_terminal: "Systemterminal",
                     hero_pipeline_label: "Live-APS-Pipeline",
                     hero_tab_production: "Produktion",
@@ -9150,6 +9172,7 @@
                     cus_cta: "Schildern Sie uns Ihr Problem",
                     cus_process_link: "So läuft ein Projekt ab",
                     cus_module_link: "In der Personaleinsatzplanung ausprobieren",
+                    cus_surgery_link: "Operationen in der OP-Planung planen",
                     or_process_eyebrow: "So läuft ein individuelles Projekt ab",
                     or_process_title: "Von Ihrem Problem zur fertigen Lösung",
                     or_process_subtitle: "Ob individuelles APS oder eigenständige Optimierungslösung: Jedes Projekt folgt denselben acht Schritten. So arbeiten wir zusammen.",
@@ -9175,7 +9198,7 @@
                     footer_changelog: "Änderungen",
                     footer_api_changelog: "API-Änderungen",
                     footer_api_docs: "API-Dokumentation",
-                    footer_tagline: "Eine APS-Optimierungsplattform, die ERP- und MES-Daten in umsetzbare Pläne für die Lieferkette verwandelt.",
+                    footer_tagline: "Eine Plattform, die Ihre Daten in umsetzbare Pläne verwandelt, von Bedarf und Bestand bis zu Touren, Personal und OP-Sälen.",
                     footer_platform: "Plattform",
                     footer_solutions: "Lösungen",
                     footer_legal: "Rechtliches",
@@ -9202,7 +9225,8 @@
                         { module: 'abc', tag: "Sortiment", question: "Welche Artikel verlangen die engste Steuerung?" },
                         { module: 'inventory', tag: "Bestand", question: "Wie viel Sicherheitsbestand brauchen wir, und wann bestellen wir nach?" },
                         { module: 'container', tag: "Beladung", question: "Wie passen alle Aufträge in möglichst wenige Container?" },
-                        { module: 'workforce', tag: "Personal", question: "Wer arbeitet in welcher Schicht, damit jede Station besetzt und die Arbeit fair verteilt ist?" }
+                        { module: 'workforce', tag: "Personal", question: "Wer arbeitet in welcher Schicht, damit jede Station besetzt und die Arbeit fair verteilt ist?" },
+                        { module: 'surgery', tag: "Chirurgie", question: "Welche Operation kommt an welchem Tag in welchen Saal, damit danach ein Bett frei ist?" }
                     ],
                     aibuild_nav: "APS und KI",
                     aibuild_eyebrow: "APS und KI",
@@ -9440,6 +9464,7 @@
                     'warehouse_loc': { name: 'Lagerstandortplanung', desc: 'Bestimmung optimaler Lagerstandorte zum Ausgleich von Kosten und Service.' },
                     'hub_loc': { name: 'Hub-Standortplanung', desc: 'Platzierung von Hubs zur Bündelung von Flüssen und Minimierung der Netzwerkkosten.' },
                     'workforce': { name: 'Personaleinsatzplanung', desc: 'Dienstpläne für Stationen und Teams: Qualifikationen, gesetzliche Ruhezeiten, Wünsche und eine faire Verteilung von Nächten und Wochenenden.' },
+                    'surgery': { name: 'OP-Planung', desc: 'Ein Tag und ein OP-Saal für jeden Fall auf der Warteliste: Dringlichkeit, Zieltermine, Operateure, OP-Teams und Betten.' },
                     'container': { name: 'Container-Optimierung', desc: 'Belädt Container und Lkw in 3D: Entladereihenfolge nach Stopp, Gewichts- und Achslastgrenzen, Trennung nach Temperatur und Gefahrgut.' },
                     'shortest_path': { name: 'Kürzester-Weg-Problem', desc: 'Optimierung von Routen für den schnellsten oder kürzesten Weg zwischen Punkten.' },
                 },
@@ -9508,6 +9533,13 @@
                                 fullDesc: 'Dienstpläne, die jede Station und Schicht mit der passenden Qualifikation besetzen, gesetzliche Ruhezeiten einhalten und Nächte und Wochenenden fair verteilen.',
                                 icon: <RosterIcon />,
                                 subModules: ['workforce']
+                            },
+                            {
+                                name: 'OP-Planung',
+                                desc: 'Planung der OP-Säle',
+                                fullDesc: 'Plant, welche Operation an welchem Tag in welchem Saal stattfindet, innerhalb der Stunden der Operateure, der OP-Teams im Dienst und der danach freien Betten.',
+                                icon: <SurgeryIcon />,
+                                subModules: ['surgery']
                             }
                         ]
                     },
@@ -9544,6 +9576,7 @@
             'vrp': { id: 'vrp', icon: <VrpIcon />, status: 'live', href: './vrp/', version: 'v1.0_LIVE' },
             'container': { id: 'container', icon: <ContainerIcon />, status: 'live', href: './container/', version: 'v1.0_LIVE' },
             'workforce': { id: 'workforce', icon: <RosterIcon />, status: 'live', href: './workforce/', version: 'v1.0_LIVE' },
+            'surgery': { id: 'surgery', icon: <SurgeryIcon />, status: 'live', href: './surgery/', version: 'v1.0_LIVE' },
             'clsp': { id: 'clsp', icon: <SettingsIcon />, status: 'planned', href: '#', version: 'CONCEPT' },
             'median_prob': { id: 'median_prob', icon: <MedianIcon />, status: 'planned', href: '#', version: 'CONCEPT' },
             'cover_prob': { id: 'cover_prob', icon: <CoverIcon />, status: 'planned', href: '#', version: 'CONCEPT' },
@@ -9562,7 +9595,7 @@
         const MATRIX_STRUCTURE = [
             { id: 'strategic', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['median_prob', 'cover_prob', 'facility_loc', 'center_prob', 'warehouse_loc', 'hub_loc']] },
             { id: 'tactical', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['forecaster', 'advanced_forecaster'], ['aggregated_planning'], ['abc', 'inventory']] },
-            { id: 'operational', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['clsp', 'cap_main_planning', 'scheduling_prob'], ['logistics', 'vrp', 'container', 'shortest_path'], ['workforce']] },
+            { id: 'operational', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['clsp', 'cap_main_planning', 'scheduling_prob'], ['logistics', 'vrp', 'container', 'shortest_path'], ['workforce'], ['surgery']] },
             { id: 'cross', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['queuing_sim'], ['atp']] }
         ];
 
@@ -11886,9 +11919,18 @@
         );
 
         // Decisions — the planning questions each live module answers
-        const DECISION_PHOTOS = { forecaster: 'demand', vrp: 'routing', abc: 'assortment', inventory: 'inventory', container: 'container', workforce: 'workforce' };
+        const DECISION_PHOTOS = { forecaster: 'demand', vrp: 'routing', abc: 'assortment', inventory: 'inventory', container: 'container', workforce: 'workforce', surgery: 'surgery' };
         // Decision cards that open a post instead of the tool itself
-        const DECISION_POSTS = { forecaster: './blog-ml-forecaster', vrp: './blog-vehicle-routing', inventory: './blog-inventory-optimizer', abc: './blog-abc-xyz-analysis', workforce: './blog-workforce-scheduling', container: './blog-container-optimization' };
+        const DECISION_POSTS = { forecaster: './blog-ml-forecaster', vrp: './blog-vehicle-routing', inventory: './blog-inventory-optimizer', abc: './blog-abc-xyz-analysis', workforce: './blog-workforce-scheduling', container: './blog-container-optimization', surgery: './blog-surgery-scheduling' };
+        // Where a card sits in the grid: 5 cards as 3 + 2, 6 as 3 + 3, 7 as 4 + 3 (3 + 2 + 2 on narrower desktops).
+        // On tablets (two per row) the last card of an odd number takes the whole row.
+        const decisionSpan = (count, i) => {
+            const last = count % 2 && i === count - 1 ? ' sm:col-span-2' : '';
+            if (count === 5) return `${last}${i < 3 ? ' lg:col-span-2' : ' lg:col-span-3'}`;
+            if (count === 6) return ' lg:col-span-2';
+            if (count === 7) return `${last}${i < 3 ? ' lg:col-span-4 xl:col-span-3' : i === 3 ? ' lg:col-span-6 xl:col-span-3' : ' lg:col-span-6 xl:col-span-4'}`;
+            return last && `${last} lg:col-span-3`;
+        };
         const DecisionsSection = ({ content }) => {
             const ui = content.ui;
             const items = (ui.decisions_items || []).filter(item => MODULE_STATIC_DATA[item.module]);
@@ -11896,7 +11938,7 @@
             return (
                 <div>
                     <SectionHeading eyebrow={ui.decisions_eyebrow} title={ui.decisions_title} muted={ui.decisions_title_muted} />
-                    <div className={`grid sm:grid-cols-2 ${items.length >= 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-4'} gap-4`}>
+                    <div className={`grid sm:grid-cols-2 ${items.length === 7 ? 'lg:grid-cols-12' : items.length >= 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-4'} gap-4`}>
                         {items.map((item, i) => {
                             const module = MODULE_STATIC_DATA[item.module];
                             const text = (content.registry && content.registry[item.module]) || { name: item.module };
@@ -11905,7 +11947,7 @@
                             const cardHref = DECISION_POSTS[item.module] || (isLive ? module.href : null);
                             const Tag = cardHref ? 'a' : 'div';
                             return (
-                                <Reveal key={item.module} delay={i * 80} className={`h-full${items.length === 6 ? ' lg:col-span-2' : items.length === 5 ? (i < 3 ? ' lg:col-span-2' : ' lg:col-span-3') : ''}${items.length % 2 && i === items.length - 1 ? ' sm:col-span-2 lg:col-span-3' : ''}`}>
+                                <Reveal key={item.module} delay={i * 80} className={`h-full${decisionSpan(items.length, i)}`}>
                                     <Tag
                                         {...(cardHref ? { href: cardHref } : {})}
                                         className="lp3-decision-card lp3-decision-card--photo group flex h-full min-h-[15rem] sm:min-h-[19rem] lg:min-h-[23rem] flex-col rounded-2xl p-5 md:p-6"
@@ -15212,10 +15254,15 @@
                                                     </dd>
                                                 </div>
                                             </dl>
+                                            {/* The hospital example has two live modules: its rosters and its operating theatres */}
                                             {item.module && (
-                                                <a href={item.module} tabIndex={i === active ? 0 : -1} className="lp3-int-link mt-6 inline-flex items-center gap-2 text-sm md:text-base font-semibold text-slate-900 dark:text-white [&>svg]:h-4 [&>svg]:w-4">
-                                                    {ui.cus_module_link} <ArrowRightIcon />
-                                                </a>
+                                                <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
+                                                    {[[item.module, ui.cus_module_link], ['./surgery/', ui.cus_surgery_link]].map(([href, label]) => (
+                                                        <a key={href} href={href} tabIndex={i === active ? 0 : -1} className="lp3-int-link inline-flex items-center gap-2 text-sm md:text-base font-semibold text-slate-900 dark:text-white [&>svg]:h-4 [&>svg]:w-4">
+                                                            {label} <ArrowRightIcon />
+                                                        </a>
+                                                    ))}
+                                                </div>
                                             )}
                                         </div>
                                         );
