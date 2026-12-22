@@ -8438,18 +8438,11 @@
                                 subModules: ['logistics', 'vrp', 'container', 'shortest_path']
                             },
                             {
-                                name: 'Workforce Scheduling',
-                                desc: 'Shift Rostering',
-                                fullDesc: 'Rosters that cover every ward and shift with the right qualifications, keep legal rest times and share nights and weekends fairly.',
+                                name: 'Staff & Resource Scheduling',
+                                desc: 'People, Shifts & Operating Theatres',
+                                fullDesc: 'Rosters that cover every shift with the right qualifications and legal rest times, and a plan of which operation takes place on which day and in which theatre. Surgery plans can take the theatre teams from the roster.',
                                 icon: <RosterIcon />,
-                                subModules: ['workforce']
-                            },
-                            {
-                                name: 'Surgery Scheduling',
-                                desc: 'Operating Theatre Planning',
-                                fullDesc: 'Plans which operation takes place on which day and in which theatre, within the hours of the surgeons, the theatre teams on duty and the beds free afterwards.',
-                                icon: <SurgeryIcon />,
-                                subModules: ['surgery']
+                                subModules: ['workforce', 'surgery']
                             }
                         ]
                     },
@@ -8977,18 +8970,11 @@
                                 subModules: ['logistics', 'vrp', 'container', 'shortest_path']
                             },
                             {
-                                name: 'Điều Phối Nhân Sự',
-                                desc: 'Xếp Lịch Trực',
-                                fullDesc: 'Lịch trực đủ người cho mọi khoa và mọi ca, đúng chuyên môn, đủ thời gian nghỉ theo luật và chia đều ca đêm, cuối tuần.',
+                                name: 'Lập Lịch Nhân Sự & Nguồn Lực',
+                                desc: 'Nhân Viên, Ca Trực & Phòng Mổ',
+                                fullDesc: 'Lịch trực đủ người cho mọi ca, đúng chuyên môn, đủ thời gian nghỉ theo luật, và kế hoạch ca nào mổ ngày nào, ở phòng mổ nào. Lịch mổ có thể lấy số kíp mổ từ lịch trực.',
                                 icon: <RosterIcon />,
-                                subModules: ['workforce']
-                            },
-                            {
-                                name: 'Lập Lịch Phẫu Thuật',
-                                desc: 'Hoạch Định Phòng Mổ',
-                                fullDesc: 'Xếp ca nào mổ ngày nào và ở phòng mổ nào, trong giờ làm của phẫu thuật viên, số kíp mổ trực và số giường còn trống sau mổ.',
-                                icon: <SurgeryIcon />,
-                                subModules: ['surgery']
+                                subModules: ['workforce', 'surgery']
                             }
                         ]
                     },
@@ -9516,18 +9502,11 @@
                                 subModules: ['logistics', 'vrp', 'container', 'shortest_path']
                             },
                             {
-                                name: 'Personaleinsatzplanung',
-                                desc: 'Dienstplanung',
-                                fullDesc: 'Dienstpläne, die jede Station und Schicht mit der passenden Qualifikation besetzen, gesetzliche Ruhezeiten einhalten und Nächte und Wochenenden fair verteilen.',
+                                name: 'Personal- & Ressourcenplanung',
+                                desc: 'Personal, Schichten & OP-Säle',
+                                fullDesc: 'Dienstpläne, die jede Schicht mit der passenden Qualifikation besetzen und gesetzliche Ruhezeiten einhalten, und ein Plan, welche Operation an welchem Tag in welchem Saal stattfindet. Die OP-Planung kann die OP-Teams aus dem Dienstplan übernehmen.',
                                 icon: <RosterIcon />,
-                                subModules: ['workforce']
-                            },
-                            {
-                                name: 'OP-Planung',
-                                desc: 'Planung der OP-Säle',
-                                fullDesc: 'Plant, welche Operation an welchem Tag in welchem Saal stattfindet, innerhalb der Stunden der Operateure, der OP-Teams im Dienst und der danach freien Betten.',
-                                icon: <SurgeryIcon />,
-                                subModules: ['surgery']
+                                subModules: ['workforce', 'surgery']
                             }
                         ]
                     },
@@ -9583,7 +9562,7 @@
         const MATRIX_STRUCTURE = [
             { id: 'strategic', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['median_prob', 'cover_prob', 'facility_loc', 'center_prob', 'warehouse_loc', 'hub_loc']] },
             { id: 'tactical', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['forecaster', 'advanced_forecaster'], ['aggregated_planning'], ['abc', 'inventory']] },
-            { id: 'operational', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['clsp', 'cap_main_planning', 'scheduling_prob'], ['logistics', 'vrp', 'container', 'shortest_path'], ['workforce'], ['surgery']] },
+            { id: 'operational', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['clsp', 'cap_main_planning', 'scheduling_prob'], ['logistics', 'vrp', 'container', 'shortest_path'], ['workforce', 'surgery']] },
             { id: 'cross', color: 'bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fde68a] text-transparent bg-clip-text', subModules: [['queuing_sim'], ['atp']] }
         ];
 
