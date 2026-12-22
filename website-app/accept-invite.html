@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- The page behind the link in an invitation. English is written here; a new text needs a data-t key and its translations in src/account/text.ts.
+     The look comes from operartis-access-shell.css in the frontend root, which the sign-in screens of the tools use too. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Your invitation</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#131517">
+
+<!-- include base.html -->
+
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/account/account.css">
+<script type="module" src="./src/account/invite.ts"></script>
+</head>
+<body>
+<main class="operartis-access-shell has-inline-form" data-tool="invitation">
+  <div class="access-aside">
+    <a class="access-logo" href="./"><img src="./icononly_transparent_nobuffer.png" alt="">OPERARTIS</a>
+    <div class="access-art"></div>
+    <p class="access-name" data-t="side.h">A place for you.</p>
+    <p class="access-text" data-t="foot.p">One platform that turns your data into plans you can use, from demand and stock to routes, staff and operating theatres.</p>
+  </div>
+  <div class="access-card">
+    <!-- include settings.html -->
+    <div class="access-main op-auth-overlay" data-inline="true" data-open="true">
+      <div class="op-auth-card">
+        <h1 class="op-auth-title" id="title" data-t="in.h">Welcome to Operartis</h1>
+        <p class="op-auth-sub" id="lead" data-t="in.p">Choose a password to activate your account.</p>
+        <p class="op-auth-error" id="message" role="status"></p>
+        <form id="form" hidden>
+          <label class="op-auth-field"><span class="op-auth-label" data-t="f.email">Email</span><input class="op-auth-input" id="email" type="email" autocomplete="email" required readonly></label>
+          <label class="op-auth-field"><span class="op-auth-label" data-t="f.name">Full name</span><input class="op-auth-input" id="full-name" type="text" autocomplete="name"></label>
+          <div class="op-auth-field"><span class="op-auth-password-head"><label class="op-auth-label" for="password" data-t="f.password">Password</label><small data-t="f.length">at least 8 characters</small></span><span class="op-auth-password-wrap"><input class="op-auth-input" id="password" type="password" autocomplete="new-password" minlength="8" required><button class="op-auth-password-toggle" type="button" aria-controls="password"></button></span></div>
+          <button class="op-auth-button" id="submit" type="submit">Activate account</button>
+        </form>
+        <div class="instead" id="instead" hidden><a class="op-auth-button" href="./dashboard" data-t="to.signin">Sign in</a></div>
+      </div>
+    </div>
+    <p class="access-help"><span data-t="help.p">Something not working?</span> <a href="mailto:info@operartis.io" data-t="help.a">Write to us</a></p>
+  </div>
+</main>
+</body>
+</html>

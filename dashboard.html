@@ -22,8 +22,8 @@
         window.OPERARTIS_AUTH_FLOATING_ACCOUNT = false;
         window.OPERARTIS_AUTH_DISMISSIBLE = true;
     </script>
-    <script src="./operartis-auth-ui.js?v=20261130-inline"></script>
-    <link rel="stylesheet" href="./operartis-access-shell.css?v=20261130-inline">
+    <script src="./operartis-auth-ui.js?v=20261222-new-look"></script>
+    <link rel="stylesheet" href="./operartis-access-shell.css?v=20261222-new-look">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
@@ -3150,24 +3150,18 @@
 <body>
     <div id="access-panel" class="operartis-access-shell hidden">
         <div class="access-aside">
-            <div class="access-aside-brand"><img src="./icononly_transparent_nobuffer.png" alt=""><strong>OPERARTIS</strong></div>
-            <div class="access-aside-copy">
-                <p class="access-aside-title">Optimizing today, <span>growing tomorrow.</span></p>
-                <p class="access-aside-text" data-i18n="access.aside_text">One platform that turns your data into plans you can use, from demand and stock to routes, staff and operating theatres.</p>
-            </div>
+            <a class="access-logo" href="./"><img src="./icononly_transparent_nobuffer.png" alt="">OPERARTIS</a>
+            <div class="access-art"></div>
+            <p class="access-name" data-i18n="access.slogan">Optimizing today, growing tomorrow.</p>
+            <p class="access-text" data-i18n="access.aside_text">One platform that turns your data into plans you can use, from demand and stock to routes, staff and operating theatres.</p>
         </div>
         <div class="access-card">
-            <div class="access-brand">
-                <span class="access-mark"><img src="./icononly_transparent_nobuffer.png" alt=""></span>
-                <strong>OPERARTIS</strong>
-                <span class="access-context"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-i18n="access.subtitle">Dashboard</span></span>
-            </div>
-            <h1 data-i18n="access.title">Sign In to Continue</h1>
-            <p class="sub" data-i18n="access.body">Sign in with your invited account to manage your profile, open modules, view retained reports, and change your password.</p>
-            <div class="access-form-host" data-op-auth-host></div>
-            <div class="access-actions">
-                <button id="access-login" class="access-sign-in" type="button"><span data-i18n="access.sign_in">Sign In</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
-                <a class="button-ghost" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span data-i18n="access.back_to_site">Back To Site</span></a>
+            <a class="access-back" href="./" data-i18n="access.back_to_site">Back to the website</a>
+            <div class="access-main">
+                <h1 data-i18n="access.title">Sign in</h1>
+                <p class="sub" data-i18n="access.body">Use the account from your invitation.</p>
+                <div class="access-form-host" data-op-auth-host></div>
+                <button id="access-login" class="access-sign-in" type="button" data-i18n="access.sign_in">Sign in</button>
             </div>
             <p class="access-help"><span data-i18n="access.help_prompt">Don't have an account yet?</span> <a href="mailto:info@operartis.io" data-i18n="access.help_link">Contact Operartis</a></p>
         </div>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!-- The home page. "include" lines are filled from partials/. English is written here; a new text needs a data-t key
+     (data-l for a label) and its translations in src/home/text.ts. Build with "pnpm build:website". -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Operations Planning and Optimization Platform</title>
+<meta name="description" content="Forecast demand, manage stock, plan routes and loads, and schedule staff and operating theatres. One platform that turns your data into plans you can use.">
+<link rel="canonical" href="https://operartis.io/">
+<meta name="theme-color" content="#131517">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Operartis">
+<meta property="og:url" content="https://operartis.io/">
+<meta property="og:title" content="Operartis | Operations Planning and Optimization Platform">
+<meta property="og:description" content="Forecast demand, manage stock, plan routes and loads, and schedule staff and operating theatres. One platform that turns your data into plans you can use.">
+<meta property="og:image" content="https://operartis.io/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Operartis | Operations Planning and Optimization Platform">
+<meta name="twitter:description" content="Forecast demand, manage stock, plan routes and loads, and schedule staff and operating theatres. One platform that turns your data into plans you can use.">
+<meta name="twitter:image" content="https://operartis.io/assets/og-image.jpg">
+
+<!-- include head.html -->
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Operartis",
+    "url": "https://operartis.io/",
+    "logo": "https://operartis.io/android-chrome-512x512.png",
+    "slogan": "Optimizing today, Growing tomorrow.",
+    "description": "An operations planning and optimization platform: it forecasts demand, manages stock, plans routes and loads, and schedules staff and operating theatres.",
+    "email": "info@operartis.io"
+}
+</script>
+
+<script>
+/* Links to sections that moved keep working: some have their own page now, the others a new name on this one. */
+(function () {
+  var other = { about: './about', blog: './blog', 'about-why': './about#about-why' };
+  var why = ['data-phases', 'proof-foundation', 'aps-vs-ai', 'industry-40', 'analytics'];
+  var here = { 'supply-chain': 'solutions', 'custom-projects': 'yours', 'or-process': 'check', integrations: 'check', 'platform-overview': 'capabilities' };
+  function go() {
+    var id = location.hash.slice(1), to = other[id];
+    if (!to && why.indexOf(id) >= 0) to = './why-aps#' + id;
+    if (!to && (id === 'platform' || id === 'matrix-fit' || id.indexOf('horizon-') === 0)) to = './platform#' + id;
+    if (!to && here[id]) to = '#' + here[id];
+    if (to) location.replace(to);
+  }
+  go(); addEventListener('hashchange', go);
+})();
+</script>
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/home/home.css">
+<script type="module" src="./src/home/main.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<section class="hero" id="hero">
+  <canvas id="stage" role="img" data-l="l.stage" aria-label="A live search that turns a disordered plan into a good one: stock, routes, loading, roster and operating theatres in turn."></canvas>
+  <div class="read" aria-hidden="true"><b id="val">100</b><span id="unit"></span></div>
+  <div class="say">
+    <h1 class="big" data-t="hero.h">Every operation has a better plan.</h1>
+    <p data-t="hero.p">Operartis finds it. One platform for stock, routes, loads, staff and operating theatres. The search you see is real and runs in your browser. Red is waste.</p>
+    <div class="acts"><a class="btn solid" href="./contact" data-t="demo">Book a demo</a><a class="btn line" href="#try" data-t="hero.try">Try it yourself</a></div>
+  </div>
+  <div class="tabs" id="tabs" role="group" aria-label="Choose a problem" data-l="l.tabs"></div>
+</section>
+
+<section class="try pad" id="try">
+  <header><h2 class="big" data-t="try.h">Then something changes.</h2><p data-t="try.p">It is the evening before, and tomorrow is planned. Press a button. What breaks turns red, what is planned again turns gold.</p></header>
+  <div class="keys" id="keys" role="group" aria-label="Change tomorrow" data-l="l.keys"><button type="button" data-k="van" data-t="key.van">Van 2 is in the workshop</button><button type="button" data-k="ill" data-t="key.ill">Ben is ill</button><button type="button" data-k="urgent" data-t="key.urgent">An urgent operation</button><button type="button" data-k="more" data-t="key.more">Four more orders</button><button type="button" class="undo" data-k="reset" data-t="key.reset">Start again</button></div>
+  <div class="board">
+    <p class="msg" aria-live="polite"><span id="msg"></span></p>
+    <div class="scr" tabindex="0" role="region" aria-label="Plan for tomorrow" data-l="l.plan"><div class="grid"><ul class="names" id="names"></ul><div class="lanes" id="lanes"></div></div></div>
+  </div>
+  <p class="note" data-t="try.note">A small invented example, planned in your browser.</p>
+</section>
+
+<section class="state pad">
+  <p data-t="state">Operartis is an operations planning and optimization platform. It turns your data into plans you can use, wherever there are more choices than people can check by hand.</p>
+</section>
+
+<section class="part pad" id="partners"><span data-t="part">In cooperation with</span><b>DHL Group</b><b>Deutsche Bahn</b><b>UPS</b><b>Hermes</b><b>L’Oréal</b><b>Schwarzkopf</b><b>University of Cologne</b><b>RWTH Aachen University</b></section>
+
+<section class="number pad" aria-labelledby="num">
+  <h2 id="num" data-t="num.h">30 deliveries can be driven in this many different orders:</h2>
+  <div class="digits" role="img" aria-label="265,252,859,812,191,058,636,308,480,000,000"><span>265</span><span>252</span><span>859</span><span>812</span><span>191</span><span>058</span><span>636</span><span>308</span><span>480</span><span>000</span><span>000</span></div>
+  <div class="row">
+    <p data-t="num.a">Nobody can compare them, so most plans are the first one that seemed good enough.</p>
+    <p data-t="num.b">Operartis returns a checked plan for a 30-customer delivery day in about 10 seconds, measured on our own server.</p>
+  </div>
+</section>
+
+<section class="caps pad" id="capabilities">
+  <header><h2 class="big" data-t="caps.h">Three things every operation has to plan.</h2></header>
+  <div id="capl"><!-- render capabilities --></div>
+  <div class="view"><figure><div class="fr"><img id="shot" src="./assets/blog-routing-plan.webp" alt=""></div><figcaption id="cap"></figcaption></figure></div>
+</section>
+
+<section class="check" id="check">
+  <div class="pad">
+    <h2 class="big" data-t="chk.h">No plan leaves the engine unchecked.</h2>
+    <ol class="flow" style="list-style:none;padding:0;margin-bottom:0">
+      <li><svg viewBox="0 0 58 58" fill="none" stroke="#fff" stroke-width="3"><path d="M4 8h42v42H4zM4 22h42M4 36h42M18 8v42"/></svg><h3 data-t="chk.1">Your data</h3><p data-t="chk.1p">Start from an Excel file. Forecasts can also be requested through an API. Missing or wrong entries are named before planning starts.</p></li>
+      <li><svg viewBox="0 0 58 58" fill="none" stroke="#fff" stroke-width="3"><path d="M4 14h42M4 29h42M4 44h42"/><g fill="#131517"><circle cx="16" cy="14" r="6"/><circle cx="34" cy="29" r="6"/><circle cx="22" cy="44" r="6"/></g></svg><h3 data-t="chk.2">Your rules</h3><p data-t="chk.2p">Set working hours, capacities, costs and goals. The engine keeps to them.</p></li>
+      <li><svg viewBox="0 0 58 58" fill="none" stroke="#fff" stroke-width="3"><path d="M5 45 16 18l12 20L45 9" stroke="#ff4a30"/><path d="M5 45 45 9"/><g fill="#fff" stroke="none"><circle cx="5" cy="45" r="5"/><circle cx="45" cy="9" r="5"/></g></svg><h3 data-t="chk.3">The search</h3><p data-t="chk.3p">An engine built for the problem compares far more plans than people could, and keeps the best one it finds.</p></li>
+      <li><svg viewBox="0 0 58 58" fill="none" stroke="#fff" stroke-width="3"><circle cx="25" cy="29" r="21"/><path d="m15 30 7 7 14-16"/></svg><h3 data-t="chk.4">The check</h3><p data-t="chk.4p">A separate checker tests the finished plan against every rule. Then you review it and export it.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="solutions">
+  <div class="sol">
+    <a href="./platform"><img src="./assets/lp-container.jpg" alt="" loading="lazy"><h3 class="big" data-t="sol.a">Supply chain</h3><p data-t="sol.ap">Demand, stock, container loads and delivery routes on one platform.</p><u data-t="sol.al">Operartis for supply chain</u></a>
+    <a href="./blog-surgery-scheduling"><img src="./assets/lp-surgery.jpg" alt="" loading="lazy" style="object-position:50% 30%"><h3 class="big" data-t="sol.b">Hospitals</h3><p data-t="sol.bp">Rosters that keep to working-time rules, and theatre plans that fit the day.</p><u data-t="sol.bl">Operartis for hospitals</u></a>
+  </div>
+  <div class="yours pad" id="yours">
+    <h3 class="big" data-t="own.h">Your operation is not here yet?</h3>
+    <div><p data-t="own.p">Describe the decision, the limits and the goal. We build the planning tool for it on the same platform.</p><div class="acts"><a class="btn dark" href="./contact#build" data-t="own.b">Describe your problem</a></div></div>
+  </div>
+</section>
+
+<!-- include closing.html -->
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<!-- The About page. "include" lines are filled from partials/ by the build (pages.ts). English is written here; a new
+     text needs a data-t key (data-l for a label) and its translations in src/about/text.ts. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | About Us</title>
+<meta name="description" content="Operartis builds planning software and helps companies put it to use. Developed in Germany, available in Vietnam. Who we are, how we work and what you can expect from us.">
+<link rel="canonical" href="https://operartis.io/about">
+<meta name="theme-color" content="#131517">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Operartis">
+<meta property="og:url" content="https://operartis.io/about">
+<meta property="og:title" content="Operartis | About Us">
+<meta property="og:description" content="Operartis builds planning software and helps companies put it to use. Developed in Germany, available in Vietnam. Who we are, how we work and what you can expect from us.">
+<meta property="og:image" content="https://operartis.io/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Operartis | About Us">
+<meta name="twitter:description" content="Operartis builds planning software and helps companies put it to use. Developed in Germany, available in Vietnam. Who we are, how we work and what you can expect from us.">
+<meta name="twitter:image" content="https://operartis.io/assets/og-image.jpg">
+
+<!-- include head.html -->
+
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/about/about.css">
+<script type="module" src="./src/about/main.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<section class="hero" id="hero">
+  <div class="intro pad">
+    <h1 class="big" data-t="open.h">Optimizing today, growing tomorrow.</h1>
+    <p data-t="open.p">Operartis builds planning software and helps companies put it to use. Developed in Germany, now also available in Vietnam.</p>
+  </div>
+  <div class="map"><svg id="atlas" role="img" aria-label="A map of Europe and Asia with a network of cities. The shortest way from Germany to the chosen city is marked." data-l="l.atlas"></svg></div>
+  <div class="foot pad">
+    <p class="far"><b id="km">0 km</b><span id="between">from Germany to Vietnam</span></p>
+    <div class="pick">
+      <p data-t="open.pick">Your browser is looking for the shortest way. Choose another city, here or on the map.</p>
+      <div id="goals" role="group" aria-label="Destination" data-l="l.goals"><button type="button" data-city="vn" aria-pressed="true">Vietnam</button><button type="button" data-city="sha" aria-pressed="false">Shanghai</button><button type="button" data-city="bom" aria-pressed="false">Mumbai</button><button type="button" data-city="cai" aria-pressed="false">Cairo</button><button type="button" data-city="mad" aria-pressed="false">Madrid</button></div>
+      <p class="note"><span id="searched">0 of 44 places searched.</span> <span data-t="open.note">Simplified network, straight-line distances.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="part pad" id="about-who">
+  <header class="head"><h2 class="big" data-t="who.h">We know operations, and the mathematics behind them.</h2><p data-t="who.p">Operartis is a software and consulting company that does one thing: planning. Collecting data is only the first step. What counts is the plan you make from it.</p></header>
+  <div class="know">
+    <div><h3 data-t="who.a">Operations</h3><ul><li data-t="who.a1">Supply chains</li><li data-t="who.a2">Warehouses</li><li data-t="who.a3">Transport</li><li data-t="who.a4">Production</li><li data-t="who.a5">Staff rosters</li><li data-t="who.a6">Operating theatres</li></ul></div>
+    <div><h3 data-t="who.b">Mathematics</h3><ul><li data-t="who.b1">Optimization</li><li data-t="who.b2">Simulation</li><li data-t="who.b3">Forecasting</li></ul></div>
+  </div>
+  <p class="big saying"><span data-t="who.say1">Managers talk about digitalization.</span> <b data-t="who.say2">Decision-makers think about optimization.</b></p>
+</section>
+
+<section class="part pad what" id="about-what">
+  <header class="head"><h2 class="big" data-t="what.h">From the first question to daily use.</h2><p data-t="what.p">Some problems need a tool of their own. This is how we build it with you, and who does what.</p></header>
+  <ol class="steps">
+    <li><h3 data-t="what.1">Understand</h3><div class="you"><b data-t="what.you">You</b><p data-t="what.1a">Show us how you plan today and which data you have.</p></div><div class="we"><b>Operartis</b><p data-t="what.1b">Finds the bottlenecks and agrees on a goal with you that can be measured.</p></div></li>
+    <li><h3 data-t="what.2">Design</h3><div class="you"><b data-t="what.you">You</b><p data-t="what.2a">Tell us every rule, also the unwritten ones.</p></div><div class="we"><b>Operartis</b><p data-t="what.2b">Turns the rules into a model, and the model into a prototype with your data.</p></div></li>
+    <li><h3 data-t="what.3">Introduce</h3><div class="you"><b data-t="what.you">You</b><p data-t="what.3a">Plan with it and say where it is wrong.</p></div><div class="we"><b>Operartis</b><p data-t="what.3b">Checks the results with you, connects your data and trains your team.</p></div></li>
+    <li><h3 data-t="what.4">Improve</h3><div class="you"><b data-t="what.you">You</b><p data-t="what.4a">Use it every day.</p></div><div class="we"><b>Operartis</b><p data-t="what.4b">Runs and maintains it, and adapts it when your operation changes.</p></div></li>
+  </ol>
+  <p class="ready"><span data-t="what.ready">With a ready tool it is quicker: load your Excel file and see the first plan in the same session.</span> <a href="./platform#tools" data-t="what.see">See the ready tools</a></p>
+</section>
+
+<section class="part pad vision" id="about-vision">
+  <h2 class="big" data-t="vision.h">Good planning is not only for large companies.</h2>
+  <div class="boards" id="boards">
+    <figure><svg data-rows="2" aria-hidden="true"></svg><figcaption data-t="vision.s">Two vans</figcaption></figure>
+    <figure><svg data-rows="5" aria-hidden="true"></svg><figcaption data-t="vision.m">Five theatres</figcaption></figure>
+    <figure><svg data-rows="12" aria-hidden="true"></svg><figcaption data-t="vision.l">Twelve wards</figcaption></figure>
+  </div>
+  <div class="say"><p data-t="vision.p">Every company, small, medium or large, should have strong planning tools and expert help at a fair price.</p><p data-t="vision.p2">And not only in supply chains. Wherever people decide who does what, where and when, there is a better plan to be found.</p></div>
+</section>
+
+<section class="part pad why" id="about-why">
+  <h2 class="big" data-t="why.h">What you can expect from us.</h2>
+  <ul id="promises">
+    <li><h3 aria-label="Specialists, not generalists" data-l="l.1"><s data-t="why.1n">Generalists</s> <b data-t="why.1">Specialists</b></h3><p><span data-t="why.1p">We do one thing: planning operations, with the mathematics made for it.</span> <a href="./platform#tools" data-t="why.1l">See the seven tools</a></p></li>
+    <li><h3 aria-label="Calculation, not guesswork" data-l="l.2"><s data-t="why.2n">Guesswork</s> <b data-t="why.2">Calculation</b></h3><p><span data-t="why.2p">Models, simulation and your data decide. That is why an improvement can be measured and repeated.</span> <a href="./why-aps#proof-foundation" data-t="why.2l">See how we prove a plan</a></p></li>
+    <li><h3 aria-label="Made to fit, not off the shelf" data-l="l.3"><s data-t="why.3n">Off the shelf</s> <b data-t="why.3">Made to fit</b></h3><p><span data-t="why.3p">What we build for you fits the way you work, not the other way round.</span> <a href="./contact#build" data-t="why.3l">Describe your problem</a></p></li>
+    <li><h3 aria-label="Fair prices, not big budgets" data-l="l.4"><s data-t="why.4n">Big budgets</s> <b data-t="why.4">Fair prices</b></h3><p><span data-t="why.4p">The price depends on the tools you use and the size of the project. You get an offer for exactly that.</span></p></li>
+    <li><h3 aria-label="There for the result, not delivered and gone" data-l="l.5"><s data-t="why.5n">Delivered and gone</s> <b data-t="why.5">There for the result</b></h3><p><span data-t="why.5p">Handing over a system is not the goal. Better plans in daily use are.</span></p></li>
+    <li><h3 aria-label="Your data stays yours, not shared" data-l="l.6"><s data-t="why.6n">Shared data</s> <b data-t="why.6">Your data stays yours</b></h3><p><span data-t="why.6p">Servers in Germany, encrypted connections, and access by role, separated by organization. You can delete your planning data at any time.</span> <a href="./privacy" data-t="why.6l">Read the privacy policy</a></p></li>
+  </ul>
+</section>
+
+<section class="part pad" id="about-where">
+  <h2 class="big" data-t="where.h">At home in Germany, and there for you in Vietnam.</h2>
+  <div class="places">
+    <div><h3 data-t="where.de">Germany</h3><p data-t="where.dep">The software is developed here, and its servers are here. Operartis Analytics GmbH has its seat in Ludwigshafen am Rhein.</p><a href="./imprint" data-t="where.del">See the imprint</a></div>
+    <div><h3 data-t="where.vn">Vietnam</h3><p data-t="where.vnp">Consulting, introduction and the software itself, fully in Vietnamese.</p><a href="./contact#advice" data-t="where.vnl">Book an appointment</a></div>
+  </div>
+  <div class="with">
+    <h3 data-t="with.h">In cooperation with</h3>
+    <ul>
+      <li><b>DHL Group</b><span>Freight, Express, Data Analytics, Transportation</span></li>
+      <li><b>Deutsche Bahn</b><span data-t="with.rail">Rail and logistics</span></li>
+      <li><b>UPS</b><span data-t="with.parcel">Parcel and logistics</span></li>
+      <li><b>Hermes</b><span data-t="with.parcel">Parcel and logistics</span></li>
+      <li><b>L’Oréal</b><span data-t="with.beauty">Beauty</span></li>
+      <li><b>Schwarzkopf</b><span data-t="with.hair">Hair care</span></li>
+      <li><b data-t="with.koeln">University of Cologne</b><span data-t="with.uni">Research university</span></li>
+      <li><b>RWTH Aachen</b><span data-t="with.uni">Research university</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- include closing.html -->
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>

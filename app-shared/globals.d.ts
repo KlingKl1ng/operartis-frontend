@@ -21,6 +21,7 @@ interface Window {
     broadcastDashboardDataChanged: (source?: string) => void;
     getDefaultApiBase: () => string;
     me: () => Promise<{ email: string; display_name?: string; role?: string }>;
+    setCsrf?: (token?: string) => void;
   };
   OperartisSecurity?: {
     maxUploadBytes: number;

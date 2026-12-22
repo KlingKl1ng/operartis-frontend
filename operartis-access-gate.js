@@ -13,70 +13,71 @@
 
     var COPY = {
         en: {
-            title: 'Sign In to Continue',
-            signIn: 'Sign In',
-            back: 'Back To Site',
+            title: 'Sign in',
+            signIn: 'Sign in',
+            back: 'Back to the website',
             helpPrompt: "Don't have an account yet?",
             helpLink: 'Contact Operartis',
             asideText: 'One platform that turns your data into plans you can use, from demand and stock to routes, staff and operating theatres.',
             dashboard: {
                 subtitle: 'Dashboard',
-                body: 'Sign in with your invited account to manage your profile, open modules, view retained reports, and change your password.',
+                body: 'Use the account from your invitation.',
                 aria: 'Sign in required to continue',
             },
             module: {
                 subtitle: 'Module access',
-                body: 'Sign in with your invited account to open this optimization module and continue your work.',
+                body: 'Use the account from your invitation.',
                 aria: 'Module access requires sign in',
             },
         },
         vi: {
-            title: 'Đăng nhập để tiếp tục',
+            title: 'Đăng nhập',
             signIn: 'Đăng nhập',
-            back: 'Về trang chủ',
-            helpPrompt: 'Bạn vẫn chưa có tài khoản riêng?',
+            back: 'Về trang web',
+            helpPrompt: 'Bạn chưa có tài khoản?',
             helpLink: 'Liên hệ Operartis',
             asideText: 'Một nền tảng biến dữ liệu của bạn thành kế hoạch thực thi được, từ nhu cầu và tồn kho đến tuyến giao hàng, nhân sự và phòng mổ.',
             dashboard: {
                 subtitle: 'Bảng điều khiển',
-                body: 'Đăng nhập bằng tài khoản được mời để quản lý hồ sơ, mở mô-đun, xem báo cáo được lưu và đổi mật khẩu.',
+                body: 'Dùng tài khoản trong lời mời của bạn.',
                 aria: 'Cần đăng nhập để tiếp tục',
             },
             module: {
                 subtitle: 'Truy cập mô-đun',
-                body: 'Đăng nhập bằng tài khoản được mời để mở mô-đun tối ưu hóa này và tiếp tục công việc.',
+                body: 'Dùng tài khoản trong lời mời của bạn.',
                 aria: 'Cần đăng nhập để truy cập mô-đun',
             },
         },
         de: {
-            title: 'Anmelden zum Fortfahren',
+            title: 'Anmelden',
             signIn: 'Anmelden',
-            back: 'Zur Startseite',
-            helpPrompt: 'Sie haben noch kein eigenes Konto?',
+            back: 'Zur Website',
+            helpPrompt: 'Sie haben noch kein Konto?',
             helpLink: 'Operartis kontaktieren',
             asideText: 'Eine Plattform, die Ihre Daten in umsetzbare Pläne verwandelt, von Bedarf und Bestand bis zu Touren, Personal und OP-Sälen.',
             dashboard: {
                 subtitle: 'Dashboard',
-                body: 'Melden Sie sich mit Ihrem eingeladenen Konto an, um Ihr Profil zu verwalten, Module zu offnen, gespeicherte Berichte anzusehen und Ihr Passwort zu andern.',
+                body: 'Mit dem Konto aus Ihrer Einladung.',
                 aria: 'Anmeldung erforderlich',
             },
             module: {
                 subtitle: 'Modulzugriff',
-                body: 'Melden Sie sich mit Ihrem eingeladenen Konto an, um dieses Optimierungsmodul zu offnen und weiterzuarbeiten.',
+                body: 'Mit dem Konto aus Ihrer Einladung.',
                 aria: 'Modulzugriff erfordert Anmeldung',
             },
         },
     };
 
+    // The large name beside the form; \u00ad marks where a long word may break.
     var MODULE_SUBTITLES = {
         forecaster: {
             en: 'Machine-Learning Forecaster',
-            vi: 'Dự Báo Học Máy',
+            vi: 'Dự báo học máy',
             de: 'Machine-Learning Prognose',
         },
         mlforecaster: {
             en: 'Advanced-ML Forecaster',
-            vi: 'Dự Báo Học Máy Nâng Cao',
+            vi: 'Dự báo học máy nâng cao',
             de: 'Erweiterte ML-Prognose',
         },
         abcxyz: {
@@ -86,27 +87,27 @@
         },
         inventory: {
             en: 'Inventory Optimizer',
-            vi: 'Tối Ưu Hoá Tồn Kho',
-            de: 'Bestandsoptimierung',
+            vi: 'Tối ưu hóa tồn kho',
+            de: 'Bestands\u00adoptimierung',
         },
         vrp: {
             en: 'Vehicle Routing',
-            vi: 'Định Tuyến Phương Tiện',
-            de: 'Fahrzeugroutenplanung',
+            vi: 'Định tuyến phương tiện',
+            de: 'Fahrzeug\u00adrouten\u00adplanung',
         },
         container: {
             en: 'Container Optimization',
-            vi: 'Tối Ưu Hóa Container',
+            vi: 'Tối ưu hóa container',
             de: 'Container-Optimierung',
         },
         workforce: {
             en: 'Workforce Scheduling',
-            vi: 'Điều Phối Nhân Sự',
-            de: 'Personaleinsatzplanung',
+            vi: 'Điều phối nhân sự',
+            de: 'Personal\u00adeinsatz\u00adplanung',
         },
         surgery: {
             en: 'Surgery Scheduling',
-            vi: 'Lập Lịch Phẫu Thuật',
+            vi: 'Lập lịch phẫu thuật',
             de: 'OP-Planung',
         },
     };
@@ -168,7 +169,7 @@
         var link = document.createElement('link');
         link.id = styleId;
         link.rel = 'stylesheet';
-        link.href = './operartis-access-shell.css?v=20261130-inline';
+        link.href = './operartis-access-shell.css?v=20261222-new-look';
         document.head.appendChild(link);
     }
 
@@ -179,28 +180,23 @@
         gate = document.createElement('div');
         gate.id = gateId;
         gate.className = 'operartis-access-shell';
+        gate.setAttribute('data-tool', resolveModuleKey()); // picks the drawing
         gate.setAttribute('role', 'region');
         gate.hidden = true;
         gate.innerHTML = [
             '<div class="access-aside">',
-            '  <div class="access-aside-brand"><img src="./icononly_transparent_nobuffer.png" alt=""><strong>OPERARTIS</strong></div>',
-            '  <div class="access-aside-copy">',
-            '    <p class="access-aside-title">Optimizing today, <span>growing tomorrow.</span></p>',
-            '    <p class="access-aside-text" data-op-access="asideText"></p>',
-            '  </div>',
+            '  <a class="access-logo" data-op-access-home><img src="./icononly_transparent_nobuffer.png" alt="">OPERARTIS</a>',
+            '  <div class="access-art"></div>',
+            '  <p class="access-name" data-op-access="subtitle"></p>',
+            '  <p class="access-text" data-op-access="asideText"></p>',
             '</div>',
             '<div class="access-card">',
-            '  <div class="access-brand">',
-            '    <span class="access-mark"><img src="./icononly_transparent_nobuffer.png" alt=""></span>',
-            '    <strong>OPERARTIS</strong>',
-            '    <span class="access-context"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-op-access="subtitle"></span></span>',
-            '  </div>',
-            '  <h1 data-op-access="title"></h1>',
-            '  <p class="sub" data-op-access="body"></p>',
-            '  <div class="access-form-host" data-op-auth-host></div>',
-            '  <div class="access-actions">',
-            '    <button type="button" class="access-sign-in" data-op-access-login><span data-op-access="signIn"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>',
-            '    <a class="button-ghost" data-op-access-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span data-op-access="back"></span></a>',
+            '  <a class="access-back" data-op-access-home data-op-access="back"></a>',
+            '  <div class="access-main">',
+            '    <h1 data-op-access="title"></h1>',
+            '    <p class="sub" data-op-access="body"></p>',
+            '    <div class="access-form-host" data-op-auth-host></div>',
+            '    <button type="button" class="access-sign-in" data-op-access-login data-op-access="signIn"></button>',
             '  </div>',
             '  <p class="access-help"><span data-op-access="helpPrompt"></span> <a href="mailto:info@operartis.io" data-op-access="helpLink"></a></p>',
             '</div>',
@@ -230,28 +226,15 @@
     function syncText() {
         if (!gate) return;
         gate.setAttribute('aria-label', t('aria'));
-        var subtitle = gate.querySelector('[data-op-access="subtitle"]');
-        var title = gate.querySelector('[data-op-access="title"]');
-        var body = gate.querySelector('[data-op-access="body"]');
-        var login = gate.querySelector('[data-op-access="signIn"]');
-        var back = gate.querySelector('[data-op-access-back]');
-        var backLabel = gate.querySelector('[data-op-access="back"]');
-        var helpPrompt = gate.querySelector('[data-op-access="helpPrompt"]');
-        var helpLink = gate.querySelector('[data-op-access="helpLink"]');
-        var asideText = gate.querySelector('[data-op-access="asideText"]');
-        if (subtitle) {
-            if (config.subtitle) subtitle.textContent = config.subtitle;
-            else if (resolveGateScope() === 'module' && moduleSubtitle()) subtitle.textContent = moduleSubtitle();
-            else subtitle.textContent = t('subtitle');
-        }
-        if (title) title.textContent = t('title');
-        if (body) body.textContent = config.body || t('body');
-        if (login) login.textContent = t('signIn');
-        if (back) back.href = backHref;
-        if (backLabel) backLabel.textContent = t('back');
-        if (helpPrompt) helpPrompt.textContent = t('helpPrompt');
-        if (helpLink) helpLink.textContent = t('helpLink');
-        if (asideText) asideText.textContent = t('asideText');
+        var texts = {
+            subtitle: config.subtitle || (resolveGateScope() === 'module' && moduleSubtitle()) || t('subtitle'),
+            body: config.body || t('body'),
+        };
+        gate.querySelectorAll('[data-op-access]').forEach(function (element) {
+            var key = element.getAttribute('data-op-access');
+            element.textContent = texts[key] || t(key);
+        });
+        gate.querySelectorAll('[data-op-access-home]').forEach(function (link) { link.href = backHref; });
     }
 
     // Show the sign-in form inside the card. Without the shared sign-in script the card keeps its button.

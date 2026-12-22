@@ -3,9 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { createHash } = require('node:crypto');
 
 const root = path.join(__dirname, '..');
 const LANGS = ['en', 'vi', 'de'];
+/** As the build of the website writes it behind ?v= */
+const versionOf = (file) => createHash('sha256').update(fs.readFileSync(path.join(root, file), 'utf8')).digest('hex').slice(0, 8);
 
 function loadChangelog() {
     const sandbox = { window: {} };
@@ -67,31 +70,28 @@ test('code in an API text is closed: every backtick has its pair', () => {
     }
 });
 
-test('the changelog page reads the data file and every view label exists in all three languages', () => {
+test('the built changelog page has every release of the data file, and loads its present version', () => {
     const html = fs.readFileSync(path.join(root, 'changelog.html'), 'utf8');
-    assert.match(html, /<script src="\.\/changelog-data\.js\?v=[^"]+"><\/script>/);
+    const { PRODUCT, API } = loadChangelog();
+    const listed = [...html.matchAll(/<article id="([^"]+)"/g)].map((match) => match[1]);
+    // A release is missing here? Run "pnpm build:website".
+    assert.deepEqual([...listed].sort(), [...PRODUCT, ...API].map(({ id }) => id).sort());
+    assert.ok(html.includes(`<script defer src="./changelog-data.js?v=${versionOf('changelog-data.js')}"></script>`));
     assert.match(html, /<link rel="canonical" href="https:\/\/operartis\.io\/changelog">/);
     assert.doesNotMatch(html, /name="robots" content="noindex"/);
-    const copy = html.slice(html.indexOf('const CHANGELOG_COPY = {'), html.indexOf('const CHANGELOG = window.OPERARTIS_CHANGELOG'));
-    const keys = ['tab_product', 'tab_api', 'filter_all', 'kind_new', 'kind_improved', 'kind_fixed',
-        'type_added', 'type_changed', 'type_deprecated', 'type_removed', 'api_intro', 'empty'];
-    for (const key of keys) assert.equal(copy.split(`${key}: `).length - 1, 3, `${key} is not in all three languages`);
+    // Links from the dashboard, the API guide and the older pages: #api, and #<id> for one release
+    assert.ok(!html.includes('id="api"'), 'an element with the id "api" would take over the link to the API view');
 });
 
-test('every site page has the Resources footer column with the changelog links, and Blog left Company', () => {
-    const pages = ['index.html', 'why-aps.html', 'platform.html', 'about.html', 'blog.html', 'contact.html', 'privacy.html',
-        'terms.html', 'imprint.html', 'changelog.html', 'api-docs.html', 'blog-abc-xyz-analysis.html', 'blog-inventory-optimizer.html',
-        'blog-ml-forecaster.html', 'blog-vehicle-routing.html', 'blog-workforce-scheduling.html', 'blog-surgery-scheduling.html', 'blog-container-optimization.html'];
-    for (const page of pages) {
+test('the footer of every page leads to the changelog, the API documentation and the blog', () => {
+    for (const page of ['index.html', 'platform.html', 'why-aps.html', 'about.html', 'contact.html', 'blog.html', 'blog-abc-xyz-analysis.html',
+        'blog-inventory-optimizer.html', 'blog-ml-forecaster.html', 'blog-vehicle-routing.html', 'blog-workforce-scheduling.html',
+        'blog-surgery-scheduling.html', 'blog-container-optimization.html', 'changelog.html', 'api-docs.html',
+        'privacy.html', 'imprint.html', 'terms.html']) {
         const html = fs.readFileSync(path.join(root, page), 'utf8');
-        const footer = html.slice(html.indexOf('const SiteFooter = '));
-        assert.match(footer, /const resourceLinks = \[\n\s+\{ href: '\.\/changelog', label: ui\.footer_changelog \},\n\s+\{ href: '\.\/changelog#api', label: ui\.footer_api_changelog \},\n\s+\{ href: '\.\/api-docs', label: ui\.footer_api_docs \},\n\s+\{ href: '\.\/blog', label: ui\.nav_blog \},/, page);
-        const company = footer.slice(footer.indexOf('const companyLinks = ['), footer.indexOf('const resourceLinks = ['));
-        assert.doesNotMatch(company, /nav_blog/, `${page}: Blog is still under Company`);
-        assert.equal(footer.split('{resourceLinks.map(').length - 1, 2, `${page}: the column is missing on phones or wide screens`);
-        assert.match(footer, /lg:grid-cols-\[minmax\(0,1\.6fr\)_repeat\(5,minmax\(0,1fr\)\)\]/, page);
-        for (const key of ['footer_resources', 'footer_changelog', 'footer_api_changelog', 'footer_api_docs']) {
-            assert.equal(html.split(`${key}: `).length - 1, 3, `${page}: ${key} is not in all three languages`);
+        const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+        for (const href of ['./changelog', './api-docs', './blog', './platform', './why-aps', './about', './contact', './privacy', './imprint', './terms']) {
+            assert.ok(footer.includes(`href="${href}"`), `${page}: ${href} is missing`);
         }
     }
 });

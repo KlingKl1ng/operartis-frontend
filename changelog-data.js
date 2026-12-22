@@ -1,6 +1,8 @@
-// The changelog: one list of releases, read by changelog.html (product updates and the API changelog).
+// The changelog: one list of releases, read by the changelog, the API overview and the dashboard.
 //
-// Add a release at the TOP of PRODUCT or API, newest first. Every text has en, vi and de.
+// Add a release at the TOP of PRODUCT or API, newest first. Every text has en, vi and de. Then run "pnpm build:website",
+// which writes the list into changelog.html and api-docs.html, and raise the version behind changelog-data.js in dashboard.html.
+// The board on the changelog page has room for one release per module and day.
 //   PRODUCT entry: { id, date: 'YYYY-MM-DD', module, kind, title, points }
 //     module: a key of MODULES; kind: 'new' | 'improved' | 'fixed'
 //   API entry:     { id, date, area, title, changes: [{ type, text }] }

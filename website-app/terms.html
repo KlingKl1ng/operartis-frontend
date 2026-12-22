@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!--
+    The terms of service. Their text is in src/legal/texts/terms.ts in all three languages, the questions at the top in
+    src/legal/questions.ts. An answer is a quotation from the text; the build stops if it is not in there.
+
+    BEFORE GOING LIVE: have the text reviewed by legal counsel (liability cap, automatic deletion and governing-law
+    clauses are business commitments), then remove the "noindex" robots meta below.
+    The text promises that data is deleted within 90 days after access ends: that must work by then.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Terms of Service</title>
+<meta name="description" content="The terms that govern use of operartis.io and the Operartis platform.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://operartis.io/terms">
+<meta name="theme-color" content="#131517">
+
+<!-- include head.html -->
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/legal/legal.css">
+<script type="module" src="./src/legal/pages/terms.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<section class="hero pad" id="hero"><!-- render legaltop --></section>
+<div class="part pad document" id="text"><!-- render legaltext --></div>
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>

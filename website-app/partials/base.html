@@ -1,0 +1,18 @@
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./site.webmanifest">
+<script src="./operartis-theme.js?v=20260623-theme-sync"></script>
+<script src="./operartis-lang.js"></script>
+<script>
+if (document.documentElement.lang !== 'en') { /* no flash of English before the translation, and never a blank page if it does not arrive */
+  document.documentElement.classList.add('wait');
+  setTimeout(function () { document.documentElement.classList.remove('wait'); }, 3000);
+}
+</script>
+<script defer src="./operartis-security.js"></script>
+<script defer src="./operartis-api.js?v=20260910-stable-csrf"></script>
+<link rel="stylesheet" href="./operartis-access-shell.css?v=20261222-new-look" vite-ignore>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">

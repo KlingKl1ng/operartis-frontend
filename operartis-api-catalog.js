@@ -4,6 +4,8 @@
 // To add a module API: add an entry here (id = the backend's key in API_GUIDES in backend/api_docs.py,
 // area = its key in changelog-data.js MODULES, so its API changelog entries are found), then add its guide
 // to API_GUIDES. Every text has en, vi and de. The full guides themselves are only served to signed-in users.
+// After a change run "pnpm build:website", which writes the list into api-docs.html, and raise the version behind
+// operartis-api-catalog.js in dashboard.html.
 (function () {
     const APIS = [
         {

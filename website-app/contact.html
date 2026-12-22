@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- The Contact page. "include" lines are filled from partials/ by the build (pages.ts). English is written here; a new
+     text needs a data-t key (data-l for a label) and its translations in src/contact/text.ts. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Contact</title>
+<meta name="description" content="Tell Operartis what is hard to plan. Book a demo, ask for advice or describe the tool you need, in English, Vietnamese or German.">
+<link rel="canonical" href="https://operartis.io/contact">
+<meta name="theme-color" content="#131517">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Operartis">
+<meta property="og:url" content="https://operartis.io/contact">
+<meta property="og:title" content="Operartis | Contact">
+<meta property="og:description" content="Tell Operartis what is hard to plan. Book a demo, ask for advice or describe the tool you need, in English, Vietnamese or German.">
+<meta property="og:image" content="https://operartis.io/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Operartis | Contact">
+<meta name="twitter:description" content="Tell Operartis what is hard to plan. Book a demo, ask for advice or describe the tool you need, in English, Vietnamese or German.">
+<meta name="twitter:image" content="https://operartis.io/assets/og-image.jpg">
+
+<!-- include head.html -->
+
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/contact/contact.css">
+<script type="module" src="./src/contact/main.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<section class="hero pad" id="hero">
+  <div class="side">
+    <h1 class="big" data-t="ask.h">Tell us what is hard to plan.</h1>
+    <p data-t="ask.p">Write in English, Vietnamese or German. We answer by email.</p>
+    <div class="sign" aria-hidden="true"><svg id="knot" viewBox="-104 -104 208 208"></svg><p id="state">Still a tangle.</p></div>
+    <p class="mail"><span data-t="ask.or">Or write directly to</span> <a href="mailto:info@operartis.io">info@operartis.io</a></p>
+  </div>
+  <div class="write">
+    <form id="form" novalidate>
+      <fieldset><legend data-t="f.wish">I would like to</legend><div class="chips"><label><input type="radio" name="wish" value="demo" checked><span data-t="wish.demo">See a demo</span></label><label><input type="radio" name="wish" value="advice"><span data-t="wish.advice">Get advice</span></label><label><input type="radio" name="wish" value="build"><span data-t="wish.build">Have a tool built</span></label><label><input type="radio" name="wish" value="partner"><span data-t="wish.partner">Work together</span></label><label><input type="radio" name="wish" value="other"><span data-t="wish.other">Ask something else</span></label></div></fieldset>
+      <fieldset><legend data-t="f.topic">It is about</legend><div class="chips"><label><input type="checkbox" name="topic" value="demand"><span data-t="topic.demand">Demand</span></label><label><input type="checkbox" name="topic" value="stock"><span data-t="topic.stock">Stock</span></label><label><input type="checkbox" name="topic" value="loads"><span data-t="topic.loads">Container loads</span></label><label><input type="checkbox" name="topic" value="routes"><span data-t="topic.routes">Routes</span></label><label><input type="checkbox" name="topic" value="rosters"><span data-t="topic.rosters">Staff rosters</span></label><label><input type="checkbox" name="topic" value="theatres"><span data-t="topic.theatres">Operating theatres</span></label><label><input type="checkbox" name="topic" value="else"><span data-t="topic.else">Something else</span></label></div></fieldset>
+      <div class="field wide"><label for="message"><span data-t="f.message">What do you have to decide, and what makes it hard?</span> <small id="message-optional" data-t="f.optional">optional</small></label><textarea id="message" name="message" rows="3" maxlength="7500" aria-describedby="message-note"></textarea><p class="note" id="message-note" hidden></p></div>
+      <div class="field"><label for="name" data-t="f.name">Name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="200" required aria-describedby="name-note"><p class="note" id="name-note" hidden></p></div>
+      <div class="field"><label for="email" data-t="f.email">Work email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-note"><p class="note" id="email-note" hidden></p></div>
+      <div class="field"><label for="company"><span data-t="f.company">Company</span> <small data-t="f.optional">optional</small></label><input id="company" name="company" type="text" autocomplete="organization" maxlength="200"></div>
+      <div class="go"><button class="btn solid" type="submit" id="send">Send message</button><p><span data-t="f.privacy">We use your details to answer you, as described in the</span> <a href="./privacy" data-t="f.policy">privacy policy</a></p></div>
+      <p id="status" role="status"></p>
+    </form>
+    <div id="sent" tabindex="-1" hidden><h2 class="big" id="thanks">Thank you.</h2><p id="answer"></p><button type="button" class="btn line" id="again" data-t="f.again">Write another message</button></div>
+  </div>
+</section>
+
+<section class="part pad" id="next">
+  <h2 class="big" data-t="next.h">What happens next.</h2>
+  <ol class="then">
+    <li><h3 data-t="next.1">We read it and answer</h3><p data-t="next.1p">By email, in English, Vietnamese or German.</p></li>
+    <li><h3 data-t="next.2">We talk about your problem</h3><p data-t="next.2p">In a demo or a consulting appointment: how you plan today, what makes it hard and what you want to reach.</p></li>
+    <li><h3 data-t="next.3">You try it with your data</h3><p data-t="next.3p">A ready tool takes your Excel file. For a tool of your own, we first build a prototype that your team can test.</p></li>
+  </ol>
+</section>
+
+<section class="part pad help" id="help">
+  <header class="head"><h2 class="big" data-t="help.h">What helps us give a good answer.</h2><p data-t="help.p">One sentence is enough to start. If you want to write more, these four things tell us the most.</p></header>
+  <dl>
+    <div><dt data-t="help.1">The decision</dt><dd data-t="help.1p">What do you decide, and how often?</dd></div>
+    <div><dt data-t="help.2">The size</dt><dd data-t="help.2p">How many orders, items, vehicles, people or rooms?</dd></div>
+    <div><dt data-t="help.3">The limits</dt><dd data-t="help.3p">Which rules must always hold?</dd></div>
+    <div><dt data-t="help.4">The goal</dt><dd data-t="help.4p">What would be better: fewer kilometres, less stock, fairer shifts?</dd></div>
+  </dl>
+</section>
+
+<section class="part pad find" id="find">
+  <div><h2 data-t="find.mail">Email</h2><p><a href="mailto:info@operartis.io">info@operartis.io</a></p></div>
+  <div><h2 data-t="find.post">Address</h2><address>Operartis Analytics GmbH<br>Yorckstraße 30<br>67061 Ludwigshafen am Rhein<br><span data-t="find.de">Germany</span></address></div>
+  <div><h2 data-t="find.data">Your details</h2><p data-t="find.datap">We do not sell personal data, and we do not use it for advertising.</p><p><a href="./privacy" data-t="find.policy">Read the privacy policy</a></p></div>
+</section>
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>

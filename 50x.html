@@ -1,64 +1,68 @@
 <!DOCTYPE html>
+<!-- Shown when our server fails. Everything it needs is in this file, because other files may not arrive; only the
+     font comes from elsewhere, and the page works without it. Not built: edit it here. -->
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex">
-    <title>Operartis | Something went wrong</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1.5rem;
-            font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-            color: #e2e8f0;
-            background:
-                radial-gradient(60% 50% at 50% 0%, rgba(245, 158, 11, 0.12), transparent 65%),
-                #020617;
-            text-align: center;
-        }
-        main { max-width: 34rem; }
-        img { width: 56px; height: 56px; }
-        .code {
-            margin: 1.5rem 0 0.5rem;
-            font-family: 'Roboto Mono', ui-monospace, monospace;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.24em;
-            text-transform: uppercase;
-            color: #f59e0b;
-        }
-        h1 { margin: 0 0 1rem; font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.15; letter-spacing: -0.02em; color: #fff; }
-        p { margin: 0 0 2rem; line-height: 1.6; color: #94a3b8; }
-        a.btn {
-            display: inline-block;
-            padding: 0.85rem 1.75rem;
-            border-radius: 0.75rem;
-            background: #f59e0b;
-            color: #fff;
-            font-weight: 700;
-            font-size: 0.9rem;
-            text-decoration: none;
-            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.25);
-        }
-        a.btn:hover { background: #d97706; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Something went wrong</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#131517">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding:26px max(4vw,18px) 40px;background:#131517;color:#fff;font:400 17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+header{font-weight:700;font-size:18px;letter-spacing:.01em}
+main{margin-block:auto;padding-block:32px}
+h1{max-width:13em;font-size:clamp(40px,min(6vw,11vh),104px);font-stretch:112%;font-weight:560;letter-spacing:-.028em;line-height:1.02;text-wrap:balance}
+:lang(vi) h1{line-height:1.13}
+p{max-width:32em;margin-top:clamp(14px,2.4vh,24px);font-size:clamp(17px,1.3vw,20px);color:#d6d9db}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:30px}
+button{min-height:52px;padding:0 26px;border:0;border-radius:2px;background:#fff;color:#131517;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s}
+button:hover{background:#ff4a30}
+a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
+:focus-visible{outline:3px solid #ff4a30;outline-offset:3px}
+/* a route with one broken leg, which is tried again and again */
+svg{display:block;width:calc(100% + 2*max(4vw,18px));margin-inline:calc(-1*max(4vw,18px));height:clamp(110px,24vh,230px);overflow:visible}
+path{fill:none;stroke:#fff;stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.gap{stroke:#ff4a30;stroke-dasharray:3 10;stroke-linecap:round}
+.try{stroke:#f7ae1d;stroke-width:6;opacity:0}
+.checks .try{opacity:1}
+#part rect{transform-origin:400px 0;animation:try 10s linear infinite}
+@keyframes try{from{transform:scaleX(0)}to{transform:scaleX(.9)}}
+@media(prefers-reduced-motion:reduce){.checks .try{opacity:0}}
+</style>
 </head>
-
 <body>
-    <main>
-        <img src="/icononly_transparent_nobuffer.png" alt="Operartis">
-        <p class="code">Error 500</p>
-        <h1>Something went wrong</h1>
-        <p>Our servers hit a problem. Please try again in a moment.</p>
-        <a class="btn" href="/">Back to Operartis</a>
-    </main>
-</body>
+<header>OPERARTIS</header>
+<main>
+  <h1 data-t="h">Something broke on our side.</h1>
+  <p data-t="p">It is not your fault. Please try again in a moment.</p>
+  <div class="acts"><button type="button" id="again" data-t="again">Try again now</button><a href="mailto:info@operartis.io">info@operartis.io</a></div>
+</main>
+<svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150L90 60L190 130L300 40L400 120"/><path class="gap" d="M400 120L510 70L620 140"/><clipPath id="part"><rect x="400" width="220" height="200"/></clipPath><path class="try" clip-path="url(#part)" d="M400 120L510 70L620 140"/><path d="M620 140L720 50L830 110L920 30L1000 90"/></svg>
+<script>
+(function () {
+  var TEXTS = {
+    en: { title: 'Operartis | Something went wrong', h: 'Something broke on our side.', p: 'It is not your fault. We check every ten seconds and bring you back as soon as it works.', again: 'Try again now' },
+    vi: { title: 'Operartis | Đã xảy ra lỗi', h: 'Hệ thống của chúng tôi đang gặp lỗi.', p: 'Đây không phải lỗi của bạn. Cứ mười giây chúng tôi kiểm tra một lần và đưa bạn trở lại ngay khi hoạt động bình thường.', again: 'Thử lại ngay' },
+    de: { title: 'Operartis | Ein Fehler ist aufgetreten', h: 'Bei uns ist etwas ausgefallen.', p: 'Es liegt nicht an Ihnen. Wir prüfen alle zehn Sekunden und bringen Sie zurück, sobald es wieder geht.', again: 'Jetzt noch einmal versuchen' }
+  };
+  var wishes = [];
+  try { wishes.push(localStorage.getItem('lang')); } catch (error) { }
+  wishes = wishes.concat(navigator.languages || navigator.language || []).map(function (code) { return String(code || '').toLowerCase().split('-')[0]; });
+  var lang = wishes.filter(function (code) { return TEXTS[code]; })[0] || 'en';
+  document.documentElement.lang = lang;
+  document.title = TEXTS[lang].title;
+  document.querySelectorAll('[data-t]').forEach(function (element) { element.textContent = TEXTS[lang][element.getAttribute('data-t')]; });
 
+  function reload() { location.reload(); }
+  document.getElementById('again').addEventListener('click', reload);
+  document.body.classList.add('checks');
+  setInterval(function () {
+    fetch(location.href, { method: 'HEAD', cache: 'no-store' }).then(function (answer) { if (answer.status < 500) reload(); }, function () { /* still no answer */ });
+  }, 10000);
+})();
+</script>
+</body>
 </html>

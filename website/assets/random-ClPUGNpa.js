@@ -1,0 +1,1 @@
+function a(f){let t=f;const o=()=>(t=t*1664525+1013904223>>>0,t/4294967296),r=e=>Math.floor(o()*e);return{next:o,below:r,shuffle:e=>{for(let n=e.length-1;n>0;n--){const c=r(n+1);[e[n],e[c]]=[e[c],e[n]]}return e}}}export{a as c};

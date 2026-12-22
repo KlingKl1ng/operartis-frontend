@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+    The blog page. English texts are written here; Vietnamese and German are in src/blog/text.ts under the same key.
+    The articles, newest first, are listed in src/blog/articles.ts; the newest one opens the page with its problem.
+    A new article needs: an entry there and in site/modules.ts, its text in texts/, its problem in puzzles/ (both also in
+    all.ts), a file in pages/ and a page file like blog-surgery-scheduling.html. Then "pnpm build:website".
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Blog</title>
+<meta name="description" content="Short articles about planning demand, stock, loads, routes, staff and operating theatres. Each one starts with a small problem to solve by hand.">
+<link rel="canonical" href="https://operartis.io/blog">
+<meta name="theme-color" content="#131517">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Operartis">
+<meta property="og:title" content="Operartis Blog">
+<meta property="og:description" content="Short articles about planning demand, stock, loads, routes, staff and operating theatres. Each one starts with a small problem to solve by hand.">
+<meta property="og:url" content="https://operartis.io/blog">
+<meta property="og:image" content="https://operartis.io/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- include head.html -->
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/blog/puzzles/puzzle.css">
+<link rel="stylesheet" href="./src/blog/blog.css">
+<script type="module" src="./src/blog/main.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<section class="hero pad" id="hero">
+  <div>
+    <h1 class="big" data-t="blog.h">Planning looks easy until you try.</h1>
+    <p class="lead" data-t="blog.p">Short articles about plans that are hard to make by hand. Each one starts with a small problem for you to solve.</p>
+    <p class="newest" data-t="blog.new">The newest article</p>
+    <div id="newest"><!-- render newest --></div>
+  </div>
+  <div class="puzzle" id="puzzle"><!-- render puzzle --></div>
+</section>
+
+<section class="part pad" id="more">
+  <h2 class="big" data-t="blog.more">More plans to try.</h2>
+  <ul id="articles"><!-- render articles --></ul>
+</section>
+
+<!-- include closing.html -->
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>

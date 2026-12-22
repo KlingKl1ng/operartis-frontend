@@ -16,13 +16,13 @@
     var inlineHost = null;
     var authCopy = {
         en: {
-            title: 'Operartis Login',
-            subtitle: 'Sign in with your invited account to use the optimization modules.',
+            title: 'Sign in',
+            subtitle: 'Use the account from your invitation.',
             email: 'Email',
             password: 'Password',
-            signIn: 'Sign In',
-            signingIn: 'Signing in...',
-            closeLogin: 'Close login',
+            signIn: 'Sign in',
+            signingIn: 'Signing in…',
+            closeLogin: 'Close',
             logout: 'Logout',
             dashboard: 'Dashboard',
             setting: 'Setting',
@@ -33,10 +33,10 @@
             hidePassword: 'Hide password',
             forgotPassword: 'Forgot password?',
             backToLogin: 'Back to sign in',
-            resetTitle: 'Reset Password',
-            resetSubtitle: 'Enter your account email and we will send a secure reset link.',
-            resetSubmit: 'Send Reset Link',
-            resetting: 'Sending...',
+            resetTitle: 'Forgot your password?',
+            resetSubtitle: 'Enter the email address of your account. We will send you a link to choose a new one.',
+            resetSubmit: 'Send the link',
+            resetting: 'Sending…',
             resetSent: 'If this account exists, a password reset link has been sent.',
             resetFailed: 'Password reset email could not be sent. Please contact Operartis.',
             accountPrompt: "Don't have an account yet?",
@@ -44,13 +44,13 @@
             contactTitle: 'Email Operartis'
         },
         vi: {
-            title: 'Đăng nhập Operartis',
-            subtitle: 'Đăng nhập bằng tài khoản được mời để sử dụng các mô-đun tối ưu hóa.',
+            title: 'Đăng nhập',
+            subtitle: 'Dùng tài khoản trong lời mời của bạn.',
             email: 'Email',
             password: 'Mật khẩu',
             signIn: 'Đăng nhập',
-            signingIn: 'Đang đăng nhập...',
-            closeLogin: 'Đóng cửa sổ đăng nhập',
+            signingIn: 'Đang đăng nhập…',
+            closeLogin: 'Đóng',
             logout: 'Đăng Xuất',
             dashboard: 'Bảng Điều Khiển',
             setting: 'Cài Đặt',
@@ -61,24 +61,24 @@
             hidePassword: 'Ẩn mật khẩu',
             forgotPassword: 'Quên mật khẩu?',
             backToLogin: 'Quay lại đăng nhập',
-            resetTitle: 'Đặt lại mật khẩu',
-            resetSubtitle: 'Nhập email tài khoản của bạn, chúng tôi sẽ gửi liên kết đặt lại an toàn.',
-            resetSubmit: 'Gửi liên kết đặt lại',
-            resetting: 'Đang gửi...',
+            resetTitle: 'Quên mật khẩu?',
+            resetSubtitle: 'Nhập địa chỉ email của tài khoản. Chúng tôi sẽ gửi cho bạn một liên kết để chọn mật khẩu mới.',
+            resetSubmit: 'Gửi liên kết',
+            resetting: 'Đang gửi…',
             resetSent: 'Nếu tài khoản này tồn tại, liên kết đặt lại mật khẩu đã được gửi.',
             resetFailed: 'Không thể gửi email đặt lại mật khẩu. Vui lòng liên hệ Operartis.',
-            accountPrompt: 'Bạn vẫn chưa có tài khoản riêng?',
+            accountPrompt: 'Bạn chưa có tài khoản?',
             contactOperartis: 'Liên hệ Operartis',
             contactTitle: 'Gửi email cho Operartis'
         },
         de: {
-            title: 'Operartis Anmeldung',
-            subtitle: 'Melden Sie sich mit Ihrem eingeladenen Konto an, um die Optimierungsmodule zu nutzen.',
+            title: 'Anmelden',
+            subtitle: 'Mit dem Konto aus Ihrer Einladung.',
             email: 'E-Mail',
             password: 'Passwort',
             signIn: 'Anmelden',
-            signingIn: 'Anmeldung...',
-            closeLogin: 'Anmeldung schließen',
+            signingIn: 'Anmeldung läuft…',
+            closeLogin: 'Schließen',
             logout: 'Abmelden',
             dashboard: 'Dashboard',
             setting: 'Einstellungen',
@@ -89,13 +89,13 @@
             hidePassword: 'Passwort ausblenden',
             forgotPassword: 'Passwort vergessen?',
             backToLogin: 'Zurück zur Anmeldung',
-            resetTitle: 'Passwort zurücksetzen',
-            resetSubtitle: 'Geben Sie Ihre Konto-E-Mail ein. Wir senden einen sicheren Link zum Zurücksetzen.',
-            resetSubmit: 'Reset-Link senden',
-            resetting: 'Wird gesendet...',
+            resetTitle: 'Passwort vergessen?',
+            resetSubtitle: 'Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden Ihnen einen Link, mit dem Sie ein neues wählen.',
+            resetSubmit: 'Link senden',
+            resetting: 'Wird gesendet…',
             resetSent: 'Wenn dieses Konto existiert, wurde ein Link zum Zurücksetzen gesendet.',
             resetFailed: 'Die E-Mail zum Zurücksetzen konnte nicht gesendet werden. Bitte kontaktieren Sie Operartis.',
-            accountPrompt: 'Sie haben noch kein eigenes Konto?',
+            accountPrompt: 'Sie haben noch kein Konto?',
             contactOperartis: 'Operartis kontaktieren',
             contactTitle: 'Operartis per E-Mail kontaktieren'
         }
@@ -241,60 +241,21 @@
         window.dispatchEvent(new CustomEvent('operartis:open-settings'));
     }
 
+    // The look of the form is in operartis-access-shell.css, next to this script; here are only the styles of the account button.
+    var sheetHref = new URL('operartis-access-shell.css?v=20261222-new-look', (document.currentScript || {}).src || window.location.origin + '/').href;
+
     function addStyles() {
         if (document.getElementById('operartis-auth-style')) return;
+        if (!document.querySelector('link[href*="operartis-access-shell.css"]')) {
+            var sheet = document.createElement('link');
+            sheet.rel = 'stylesheet';
+            sheet.href = sheetHref;
+            document.head.appendChild(sheet);
+        }
         var style = document.createElement('style');
         style.id = 'operartis-auth-style';
         style.textContent = [
-            '.op-auth-overlay{--op-auth-overlay-bg:rgba(2,6,23,.72);--op-auth-card-bg:linear-gradient(180deg,rgba(15,23,42,.94),rgba(15,23,42,.82));--op-auth-card-text:#f8fafc;--op-auth-muted:#94a3b8;--op-auth-label:#cbd5e1;--op-auth-border:rgba(148,163,184,.16);--op-auth-line:rgba(148,163,184,.18);--op-auth-highlight:rgba(255,255,255,.06);--op-auth-accent:#fbbf24;--op-auth-input-bg:rgba(2,6,23,.72);--op-auth-input-text:#f8fafc;--op-auth-input-border:rgba(148,163,184,.22);--op-auth-close-bg:rgba(148,163,184,.16);--op-auth-close-text:#cbd5e1;--op-auth-close-hover-bg:rgba(148,163,184,.28);--op-auth-close-hover-text:#f8fafc;--op-auth-error-text:#fecaca;--op-auth-error-bg:rgba(239,68,68,.14);--op-auth-error-border:rgba(248,113,113,.35);--op-auth-gold:#f59e0b;--op-auth-gold-2:#fbbf24;--op-auth-radius:12px;--op-auth-radius-lg:20px;--op-auth-shadow:0 24px 80px rgba(0,0,0,.32);position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:var(--op-auth-overlay-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;padding:24px}',
-            '.op-auth-overlay[data-auth-theme="light"]{--op-auth-overlay-bg:rgba(241,245,249,.78);--op-auth-card-bg:linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,250,252,.95));--op-auth-card-text:#0f172a;--op-auth-muted:#64748b;--op-auth-label:#334155;--op-auth-border:rgba(148,163,184,.32);--op-auth-line:rgba(148,163,184,.28);--op-auth-highlight:rgba(255,255,255,.9);--op-auth-accent:#b45309;--op-auth-input-bg:rgba(255,255,255,.98);--op-auth-input-text:#0f172a;--op-auth-input-border:rgba(148,163,184,.35);--op-auth-close-bg:rgba(15,23,42,.08);--op-auth-close-text:#475569;--op-auth-close-hover-bg:rgba(15,23,42,.14);--op-auth-close-hover-text:#0f172a;--op-auth-error-text:#991b1b;--op-auth-error-bg:rgba(254,226,226,.92);--op-auth-error-border:rgba(248,113,113,.48)}',
-            '.op-auth-overlay[data-open="true"]{display:flex}',
-            '.op-auth-overlay[data-inline="true"]{position:static;inset:auto;z-index:auto;padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}',
-            '.op-auth-overlay[data-inline="true"][data-open="true"]{display:block}',
-            '.op-auth-overlay[data-inline="true"] .op-auth-card{width:100%;padding:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible;animation:none;text-align:left}',
-            '.op-auth-overlay[data-inline="true"] .op-auth-card::before,.op-auth-overlay[data-inline="true"] .op-auth-close,.op-auth-overlay[data-inline="true"] .op-auth-contact{display:none}',
-            '.op-auth-overlay[data-inline="true"] .op-auth-title{margin:0 0 8px;padding:0;text-align:center}',
-            '.op-auth-overlay[data-inline="true"] .op-auth-sub{max-width:38ch;margin:0 auto 22px;text-align:center}',
-            '.op-auth-card,.op-auth-card *{box-sizing:border-box}',
-            '.op-auth-card{position:relative;width:min(420px,100%);background:var(--op-auth-card-bg);color:var(--op-auth-card-text);border:1px solid var(--op-auth-border);border-radius:var(--op-auth-radius-lg);padding:32px 30px 24px;box-shadow:var(--op-auth-shadow),inset 0 1px 0 var(--op-auth-highlight);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);overflow:hidden;margin:0;animation:op-auth-card-in .4s cubic-bezier(.16,1,.3,1) both}',
-            '@keyframes op-auth-card-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}',
-            '.op-auth-card::before{content:"";position:absolute;top:0;left:18%;right:18%;height:1px;background:linear-gradient(90deg,transparent,var(--op-auth-gold-2),transparent);opacity:.8;pointer-events:none}',
-            '.op-auth-close{position:absolute;right:14px;top:14px;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--op-auth-muted);cursor:pointer;z-index:1;transition:background-color .2s cubic-bezier(.4,0,.2,1),color .2s cubic-bezier(.4,0,.2,1)}',
-            '.op-auth-close svg{display:block;width:16px;height:16px}',
-            '.op-auth-close:focus-visible{outline:2px solid rgba(245,158,11,.6);outline-offset:2px}',
-            '.op-auth-close:hover{background:var(--op-auth-close-bg);color:var(--op-auth-close-hover-text)}',
-            '.op-auth-title{font-size:24px;font-weight:800;margin:0 0 8px;padding-right:36px;letter-spacing:-.025em;line-height:1.15}',
-            '.op-auth-sub{font-size:14.5px;color:var(--op-auth-muted);margin:0 0 24px;line-height:1.6}',
-            '.op-auth-field{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}',
-            '.op-auth-label{font-size:11px;font-weight:800;color:var(--op-auth-label);text-transform:uppercase;letter-spacing:.06em}',
-            '.op-auth-password-head{display:flex;align-items:center;justify-content:space-between;gap:12px}',
-            '.op-auth-input{height:44px;width:100%;border-radius:var(--op-auth-radius);border:1px solid var(--op-auth-input-border);background:var(--op-auth-input-bg);color:var(--op-auth-input-text);padding:0 14px;font-family:inherit;font-size:14.5px;font-weight:400;line-height:normal;outline:none;transition:border-color .2s cubic-bezier(.4,0,.2,1),box-shadow .2s cubic-bezier(.4,0,.2,1)}',
-            '.op-auth-input:focus{border-color:rgba(245,158,11,.7);box-shadow:0 0 0 3px rgba(245,158,11,.12)}',
-            '.op-auth-password-wrap{position:relative;display:flex;align-items:center;width:100%}',
-            '.op-auth-password-wrap .op-auth-input{padding-right:46px}',
-            '.op-auth-password-toggle{position:absolute;right:7px;top:0;bottom:0;height:32px;margin:auto 0;display:inline-flex;align-items:center;justify-content:center;width:32px;border:0;border-radius:8px;background:transparent;color:var(--op-auth-muted);cursor:pointer;padding:0;transform:none}',
-            '.op-auth-password-toggle:hover{background:var(--op-auth-close-bg);color:var(--op-auth-card-text)}',
-            '.op-auth-password-toggle:active{transform:none}',
-            '.op-auth-password-toggle:focus-visible{outline:2px solid rgba(245,158,11,.6);outline-offset:2px}',
-            '.op-auth-password-toggle svg{display:block;flex-shrink:0;width:18px;height:18px;stroke:currentColor}',
-            '.op-auth-button{height:46px;width:100%;margin-top:6px;border:0;border-radius:var(--op-auth-radius);background:var(--op-auth-gold) linear-gradient(180deg,#fbbf24,#f59e0b);color:#0f172a;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:0 8px 22px rgba(245,158,11,.24),inset 0 1px 0 rgba(255,255,255,.28);transition:background-color .2s cubic-bezier(.4,0,.2,1),box-shadow .2s cubic-bezier(.4,0,.2,1),transform .15s cubic-bezier(.4,0,.2,1)}',
-            '.op-auth-button:hover:not(:disabled){filter:brightness(1.05);box-shadow:0 10px 28px rgba(245,158,11,.38),inset 0 1px 0 rgba(255,255,255,.22)}',
-            '.op-auth-button:disabled{opacity:.6;cursor:not-allowed;box-shadow:none}',
-            '.op-auth-button:active:not(:disabled){transform:translateY(1px)}',
-            '.op-auth-button:focus-visible{outline:2px solid rgba(245,158,11,.55);outline-offset:2px}',
-            '.op-auth-link{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--op-auth-accent);font-weight:700;font-size:12.5px;line-height:1.4;text-decoration:none;cursor:pointer;padding:0;margin:0 0 14px}',
-            '.op-auth-forgot-inline{margin:0;font-size:12.5px;white-space:nowrap;text-transform:none;letter-spacing:0}',
-            '.op-auth-link:hover{text-decoration:underline}',
-            '.op-auth-link:focus-visible{outline:2px solid rgba(245,158,11,.55);outline-offset:3px;border-radius:4px}',
-            '.op-auth-contact{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--op-auth-line);color:var(--op-auth-muted);font-size:12.5px;line-height:1.5;text-align:center}',
-            '.op-auth-contact a{color:var(--op-auth-accent);font-weight:700;text-decoration:none;white-space:nowrap}',
-            '.op-auth-contact a:hover{text-decoration:underline}',
-            '.op-auth-contact a:focus-visible{outline:2px solid rgba(245,158,11,.55);outline-offset:3px;border-radius:4px}',
-            '.op-auth-error{display:none;color:var(--op-auth-error-text);background:var(--op-auth-error-bg);border:1px solid var(--op-auth-error-border);border-radius:var(--op-auth-radius);padding:10px 12px;font-size:13px;font-weight:600;line-height:1.45;margin-bottom:16px}',
-            '@media (max-width:520px){.op-auth-overlay{padding:16px}.op-auth-card{padding:28px 22px 20px;border-radius:18px}}',
-            '@media (prefers-reduced-motion:reduce){.op-auth-card{animation:none}.op-auth-button,.op-auth-close,.op-auth-input{transition:none}}',
-            '.op-auth-error[data-kind="success"]{color:#166534;background:rgba(220,252,231,.95);border-color:rgba(34,197,94,.35)}',
-            '.op-auth-overlay[data-auth-theme="dark"] .op-auth-error[data-kind="success"]{color:#bbf7d0;background:rgba(34,197,94,.14);border-color:rgba(74,222,128,.35)}',
+            '.op-auth-overlay{display:none}',
             '.op-auth-account{position:fixed;right:18px;bottom:18px;z-index:99990;display:none;gap:8px;align-items:center;background:rgba(15,23,42,.92);color:#e2e8f0;border:1px solid rgba(148,163,184,.28);border-radius:999px;padding:8px 10px;font:700 12px Inter,system-ui,sans-serif;box-shadow:0 12px 36px rgba(0,0,0,.22)}',
             '.op-auth-account[data-auth-theme="light"]{background:rgba(255,255,255,.92);color:#0f172a;border-color:rgba(15,23,42,.14)}',
             '.op-auth-account[data-open="true"]{display:flex}',
@@ -600,7 +561,7 @@
         if (subtitle) subtitle.textContent = isReset ? t('resetSubtitle') : t('subtitle');
         if (emailLabel) emailLabel.textContent = t('email');
         if (passwordLabel) passwordLabel.textContent = t('password');
-        if (passwordField) passwordField.style.display = isReset ? 'none' : 'flex';
+        if (passwordField) passwordField.style.display = isReset ? 'none' : '';
         if (passwordInput) {
             passwordInput.required = !isReset;
             passwordInput.disabled = isReset;
@@ -902,7 +863,7 @@
             dialog.id = 'operartis-reauthenticate';
             dialog.className = 'op-auth-overlay';
             dialog.dataset.authTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-            dialog.style.cssText = 'display:flex;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;overflow:auto';
+            dialog.style.cssText = 'display:flex;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;overflow:hidden';
             dialog.setAttribute('aria-labelledby', 'operartis-reauth-title');
             dialog.innerHTML = '<form class="op-auth-card"><h2 id="operartis-reauth-title" class="op-auth-title"></h2><p class="op-auth-sub"></p><label class="op-auth-field"><span class="op-auth-label"></span><input class="op-auth-input" type="password" name="password" autocomplete="current-password" required maxlength="1024"></label><div class="op-auth-error" role="alert"></div><button type="submit" class="op-auth-button"></button><button type="button" class="op-auth-link"></button></form>';
             var input = dialog.querySelector('input');

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- The Why APS page. "include" lines are filled from partials/ by the build (pages.ts). English is written here; a new
+     text needs a data-t key (data-l for a label) and its translations in src/why/text.ts. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Why APS</title>
+<meta name="description" content="One van and ten orders already allow 3,628,800 sequences. What an APS decides that an ERP, MES or hospital system only records, and how to prove that a plan is good.">
+<link rel="canonical" href="https://operartis.io/why-aps">
+<meta name="theme-color" content="#131517">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Operartis">
+<meta property="og:url" content="https://operartis.io/why-aps">
+<meta property="og:title" content="Operartis | Why APS">
+<meta property="og:description" content="One van and ten orders already allow 3,628,800 sequences. What an APS decides that an ERP, MES or hospital system only records, and how to prove that a plan is good.">
+<meta property="og:image" content="https://operartis.io/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Operartis | Why APS">
+<meta name="twitter:description" content="One van and ten orders already allow 3,628,800 sequences. What an APS decides that an ERP, MES or hospital system only records, and how to prove that a plan is good.">
+<meta name="twitter:image" content="https://operartis.io/assets/og-image.jpg">
+
+<!-- include head.html -->
+
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/why/why.css">
+<script type="module" src="./src/why/main.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<section class="hero pad" id="hero"><span id="why-aps-top"></span>
+  <div class="intro">
+    <h1 class="big" data-t="try.h">Nobody can try every plan.</h1>
+    <p data-t="try.p">One van and ten orders already allow 3,628,800 delivery sequences, and every further order multiplies them. This is why planning needs its own kind of software: Advanced Planning and Scheduling, APS for short.</p>
+    <div class="slide"><label for="orders" data-t="try.label">Orders for one van</label><b id="ordersnow" aria-hidden="true">3</b><input type="range" id="orders" min="3" max="60" value="3"></div>
+  </div>
+  <svg id="route" viewBox="0 0 600 440" role="img" aria-label="A delivery route through all orders" data-l="l.route"></svg>
+  <div class="count">
+    <p id="ways">6</p>
+    <p data-t="try.count">possible sequences</p>
+  </div>
+  <dl class="times">
+    <div><dt data-t="try.all">Trying them all, a billion per second</dt><dd class="long" id="tryall">Under a second</dd></div>
+    <div><dt data-t="try.found">Finding this route, just now in your browser</dt><dd id="found">0.001 seconds</dd></div>
+  </dl>
+  <p class="foot" data-t="try.note">Counted for one van. With a fleet there are even more.</p>
+</section>
+
+<section class="part pad" id="data-phases">
+  <header class="head"><h2 class="big" data-t="step.h">Data should end in a decision.</h2><p data-t="step.p">Working with data goes through three phases. An APS is the third: it builds on what the first two provide.</p></header>
+  <ol class="stairs">
+    <li><h3 data-t="step.1">Collect</h3><p data-t="step.1p">Paper, Excel, scanners, sensors</p><b data-t="step.1r">The data exists.</b></li>
+    <li><h3 data-t="step.2">Manage</h3><p data-t="step.2p">ERP, MES, hospital information system</p><b data-t="step.2r">Everyone sees the same data.</b><em data-t="step.stop">Many stop here</em></li>
+    <li><h3 data-t="step.3">Decide</h3><p data-t="step.3p">APS</p><b data-t="step.3r">The data becomes a plan.</b></li>
+  </ol>
+</section>
+
+<section class="part pad gap" id="industry-40">
+  <header class="head"><h2 class="big" data-t="gap.h">Your systems know what is. An APS says what to do.</h2><p data-t="gap.p">An ERP, an MES or a hospital system records and carries out. None of them compares thousands of plans with each other. Some examples:</p></header>
+  <div class="cols" aria-hidden="true"><span data-t="gap.knows">The system knows</span><i></i><span data-t="gap.says">The APS answers</span></div>
+  <ul class="pairs">
+    <li><p data-t="gap.1">240 pieces are in stock.</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg><p class="says" data-t="gap.1a">Order 310 more on Thursday.</p></li>
+    <li><p data-t="gap.2">84 deliveries are due tomorrow.</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg><p class="says" data-t="gap.2a">Seven vans, each in this order.</p></li>
+    <li><p data-t="gap.3">Two nurses are sick on Friday.</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg><p class="says" data-t="gap.3a">Three shifts change, and everyone still gets their rest.</p></li>
+    <li><p data-t="gap.4">120 patients are waiting for an operation.</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg><p class="says" data-t="gap.4a">63 get a day and a theatre. For the others you see why they still wait.</p></li>
+  </ul>
+  <p class="stay" data-t="gap.stay">Your systems stay. Operartis reads their data from an Excel file and hands the finished plan back as one.</p>
+</section>
+
+<section class="part pad" id="analytics">
+  <header class="head"><h2 class="big" data-t="level.h">One item, four questions.</h2><p data-t="level.p">The four levels of analytics, shown on the stock of one item. A report answers the first two questions. The last two need a model.</p></header>
+  <div class="levels">
+    <div id="levels"><p data-t="level.report">A report is enough</p><button type="button" aria-pressed="true"><small data-t="level.1">Descriptive</small><span data-t="level.1q">What happened?</span></button><button type="button" aria-pressed="false"><small data-t="level.2">Diagnostic</small><span data-t="level.2q">Why did it happen?</span></button><p data-t="level.model">This needs a model</p><button type="button" aria-pressed="false"><small data-t="level.3">Predictive</small><span data-t="level.3q">What will happen?</span></button><button type="button" aria-pressed="false"><small data-t="level.4">Prescriptive</small><span data-t="level.4q">What should we do?</span></button></div>
+    <figure><p id="answer" aria-live="polite">The shelf was empty for two weeks.</p><svg id="chart" height="320" role="img" aria-label="Stock of one item over the weeks" data-l="l.chart"></svg><figcaption data-t="level.note">An example item. The four levels follow the model by Gartner.</figcaption></figure>
+  </div>
+</section>
+
+<section class="part pad proof" id="proof-foundation">
+  <header class="head"><h2 class="big" data-t="proof.h">No claims without proof.</h2><p data-t="proof.p">For many problems, mathematics can say how far a plan is from the best one, without knowing the best one. Here is a new example with 24 orders, calculated in your browser.</p></header>
+  <div class="case">
+    <svg id="example" viewBox="0 0 600 440" role="img" aria-label="Two routes through the same customers: in the order they came in, and planned" data-l="l.example"></svg>
+    <div>
+      <div class="km" id="km-came"><span data-t="proof.came">In the order they came in</span><b></b><i></i></div>
+      <div class="km" id="km-plan"><span data-t="proof.plan">Planned</span><b></b><i></i></div>
+      <div class="km" id="km-bound"><span data-t="proof.bound">No route can be shorter than</span><b></b><i></i></div>
+      <p id="gap" aria-live="polite"></p>
+      <button type="button" class="btn line" id="another" data-t="proof.next">Another example</button>
+    </div>
+  </div>
+  <div class="two">
+    <div><h3 data-t="proof.math">Every rule becomes a line of mathematics</h3>
+      <ul class="math">
+        <li><span aria-hidden="true">min <i>Σ</i> c<sub>ij</sub> x<sub>ijk</sub></span><p data-t="proof.math1">The total distance is as short as possible.</p></li>
+        <li><span aria-hidden="true"><i>Σ</i><sub>k</sub> y<sub>jk</sub> = 1</span><p data-t="proof.math2">Every customer is visited exactly once.</p></li>
+        <li><span aria-hidden="true"><i>Σ</i><sub>j</sub> d<sub>j</sub> y<sub>jk</sub> ≤ Q</span><p data-t="proof.math3">No van carries more than it can.</p></li>
+      </ul></div>
+    <div><h3 data-t="proof.here">In Operartis</h3>
+      <ul class="here"><li data-t="proof.here1">Container loading shows the fewest containers that could ever be enough, next to the number it needs.</li><li data-t="proof.here2">Routes, rosters and theatre plans are checked again after the calculation, rule by rule.</li><li data-t="proof.here3">Forecasts are tested on periods they were not shown.</li></ul></div>
+  </div>
+</section>
+
+<section class="part pad ai" id="aps-vs-ai">
+  <header class="head"><h2 class="big" data-t="ai.h">Why not build your own APS with AI?</h2><p data-t="ai.p">A fair question. AI writes a planning model in seconds, and we use it in development too. But writing the model is the easy part.</p></header>
+  <ul class="four">
+    <li><h3 data-t="ai.1">A bad plan looks like a good one</h3><p data-t="ai.1p">The routes and schedules look plausible. Whether they are feasible, and how far they are from the best plan, cannot be seen by looking.</p><dl><dt data-t="ai.self">Built with AI</dt><dd data-t="ai.1a">Looks right. Nobody has checked.</dd><dt data-t="ai.us">Operartis</dt><dd class="us" data-t="ai.1b">Tested and verified by operations research specialists.</dd></dl></li>
+    <li><h3 data-t="ai.2">AI builds the model you describe</h3><p data-t="ai.2p">It does not know which rule you forgot to mention: the driver’s break, the cleaning of the theatre, the customer who only accepts deliveries in the morning.</p><dl><dt data-t="ai.self">Built with AI</dt><dd data-t="ai.2a">Models what you wrote down.</dd><dt data-t="ai.us">Operartis</dt><dd class="us" data-t="ai.2b">Models how your operation really runs.</dd></dl></li>
+    <li><h3 data-t="ai.3">Small examples solve. Real ones may not.</h3><p data-t="ai.3p">A textbook model that solves ten customers in a second can run for days on real data. Only the right method leads around that.</p><dl><dt data-t="ai.self">Built with AI</dt><dd data-t="ai.3a">Works in the demo, slows down at real size.</dd><dt data-t="ai.us">Operartis</dt><dd class="us" data-t="ai.3b">Methods chosen and tuned for real sizes.</dd></dl></li>
+    <li><h3 data-t="ai.4">The calculation is the small part</h3><p data-t="ai.4p">There is also data entry, user access, security, operation and updates. And someone has to answer for it when tomorrow’s plan is missing.</p><dl><dt data-t="ai.self">Built with AI</dt><dd data-t="ai.4a">Your team builds, runs and repairs it.</dd><dt data-t="ai.us">Operartis</dt><dd class="us" data-t="ai.4b">Ready to use, maintained and supported.</dd></dl></li>
+  </ul>
+  <p class="big bridge" data-t="ai.end">Even when AI can draw a bridge in minutes, you still want an engineer to sign it.</p>
+</section>
+
+<!-- include closing.html -->
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>

@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -97,6 +97,10 @@ function backendProxyPath(url) {
   return /^\/api\/(vrp|inventory|container|workforce|surgery)(\/|\?|$)/.test(url) ? url.slice('/api'.length) : url;
 }
 
+/** Somebody opened an address in the browser, as opposed to a script that asks the API. */
+const wantsPage = (req) => req.method === 'GET' && String(req.headers.accept || '').startsWith('text/html');
+const sendErrorPage = (res, status, page) => send(res, status, readFileSync(join(root, page)), { 'Content-Type': 'text/html; charset=utf-8' });
+
 function proxyApi(req, res) {
   const headers = { ...req.headers, host: `${apiHost}:${apiPort}` };
   delete headers.connection;
@@ -109,6 +113,12 @@ function proxyApi(req, res) {
       headers,
     },
     (proxyRes) => {
+      // An address that neither a file nor the backend knows: the same page as nginx's error_page 404
+      if (proxyRes.statusCode === 404 && wantsPage(req)) {
+        proxyRes.resume();
+        sendErrorPage(res, 404, '404.html');
+        return;
+      }
       const responseHeaders = { ...proxyRes.headers };
       delete responseHeaders.connection;
       res.writeHead(proxyRes.statusCode || 502, responseHeaders);
@@ -116,7 +126,9 @@ function proxyApi(req, res) {
     },
   );
   proxyReq.on('error', () => {
-    if (!res.headersSent) {
+    if (!res.headersSent && wantsPage(req)) {
+      sendErrorPage(res, 502, '50x.html');
+    } else if (!res.headersSent) {
       send(res, 502, 'API unavailable', { 'Content-Type': 'text/plain; charset=utf-8' });
     } else {
       res.destroy();

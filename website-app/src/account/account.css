@@ -1,0 +1,8 @@
+/* The pages for an invitation and a new password; all but this comes from operartis-access-shell.css. */
+.access-card .set{align-self:flex-end;margin:0 -8px 0 0;gap:4px}
+.access-card .set button{min-width:44px;height:44px;font-size:15px}
+.access-card #theme svg{width:21px;height:21px}
+.op-auth-card small{color:var(--oa-mute);font-size:15px}
+.op-auth-card .instead{margin-top:28px}
+.op-auth-card [hidden]{display:none}
+.op-auth-card h1:has(+[hidden]){margin-bottom:24px}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+    The changelog. The releases are in changelog-data.js in the frontend root, which the dashboard reads too. Add a release
+    there, newest first, then run "pnpm build:website": the build writes the English list into this page, for search engines.
+    English texts of the page are written here; Vietnamese and German are in src/changelog/text.ts under the same key.
+    Addresses: #api shows the changes of the API, #<id of a release> leads to that release.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Changelog</title>
+<meta name="description" content="What is new in Operartis: new features, improvements and fixes in each module, and every change to the customer API.">
+<link rel="canonical" href="https://operartis.io/changelog">
+<meta name="theme-color" content="#131517">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Operartis">
+<meta property="og:title" content="Operartis Changelog">
+<meta property="og:description" content="What is new in Operartis: new features, improvements and fixes in each module, and every change to the customer API.">
+<meta property="og:url" content="https://operartis.io/changelog">
+<meta property="og:image" content="https://operartis.io/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- include head.html -->
+<script defer src="./changelog-data.js?v=content"></script>
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/changelog/changelog.css">
+<script type="module" src="./src/changelog/main.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<section class="hero pad" id="hero">
+  <header>
+    <h1 class="big" data-t="log.h">What is new since you last looked?</h1>
+    <p data-t="log.p">The Operartis changelog: every new feature, improvement and fix. Pull the line to your last visit, or choose a module.</p>
+  </header>
+  <div id="board" class="arriving"><!-- render board --></div>
+  <div class="sum">
+    <p id="result" role="status"><!-- render result --></p>
+    <div class="acts"><a class="btn solid" href="#list" data-t="log.read">Read these updates</a><button type="button" class="btn line" id="reset" data-t="log.reset" hidden>Show everything</button></div>
+  </div>
+</section>
+
+<section class="part pad" id="list"><!-- render releases --></section>
+
+<section class="end">
+  <svg id="endArt" viewBox="0 0 600 600" fill="none" aria-hidden="true"></svg>
+  <div class="pad"><h2 class="big" data-t="log.ask">Questions about an update?</h2><div class="acts"><a class="btn solid" href="./contact#other" data-t="log.write">Contact us</a></div></div>
+</section>
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>

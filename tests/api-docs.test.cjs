@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { createHash } = require('node:crypto');
 
 const root = path.join(__dirname, '..');
 const GUIDE = process.env.API_GUIDE || path.join(root, '../backend/forecasting/INSTRUCTION_API.md');
@@ -100,15 +101,22 @@ test('the public page is an overview of all APIs: no guide content and no sample
     assert.doesNotMatch(html, /api-docs-content\.js|assets\/api\//);
     assert.equal(fs.existsSync(path.join(root, 'api-docs-content.js')), false);
     assert.equal(fs.existsSync(path.join(root, 'assets/api')), false);
-    assert.match(html, /<script src="\.\/changelog-data\.js\?v=[^"]+"><\/script>/);
-    assert.match(html, /<script src="\.\/operartis-api-catalog\.js\?v=[^"]+"><\/script>/);
-    assert.ok(html.includes('API_CATALOG.apis.map('));
-    assert.match(html, /const GUIDE_URL = '\.\/dashboard#api';/);
-    assert.match(html, /<link rel="canonical" href="https:\/\/operartis\.io\/api-docs">/);
-    const copy = html.slice(html.indexOf('const API_DOCS_COPY = {'), html.indexOf('const API_CATALOG'));
-    for (const key of ['headline', 'lead', 'apis_title', 'open_guide', 'open_guides', 'sign_in_guide', 'guide_note', 'steps', 'guide_items', 'copy', 'copied', 'last_change_label']) {
-        assert.equal(copy.split(`${key}: `).length - 1, 3, `${key} is not in all three languages`);
+    for (const file of ['changelog-data.js', 'operartis-api-catalog.js']) {
+        const version = createHash('sha256').update(read(file)).digest('hex').slice(0, 8);
+        assert.ok(html.includes(`<script defer src="./${file}?v=${version}"></script>`), `${file} was changed: run "pnpm build:website"`);
     }
+    const sandbox = { window: {} };
+    vm.runInNewContext(read('operartis-api-catalog.js'), sandbox);
+    for (const { id, basePath, name } of sandbox.window.OPERARTIS_API_CATALOG.apis) {
+        for (const part of [name.en, basePath, `./dashboard#api?module=${id}`]) assert.ok(html.includes(part), `${id}: ${part}`);
+    }
+    assert.match(html, /<link rel="canonical" href="https:\/\/operartis\.io\/api-docs">/);
+    assert.match(html, /href="\.\/changelog#api"/);
+    // The guide is for signed-in customers: none of its fields or addresses beyond the first request
+    assert.doesNotMatch(html, /selected_models|train_horizon|forecast_steps|\/results|\/export|value_domain/);
+    const scripts = [...html.matchAll(/src="\/(website\/assets\/[^"]+\.js)"/g)].map((match) => read(match[1]));
+    assert.ok(scripts.length);
+    for (const script of scripts) assert.doesNotMatch(script, /selected_models|train_horizon|forecast_steps|value_domain/);
 });
 
 test('the dashboard has one API section that loads each guide from the backend', () => {
@@ -140,7 +148,7 @@ test('the dashboard has one API section that loads each guide from the backend',
     }
 });
 
-test('the changelog API tab links to the documentation, and the sitemap lists it', () => {
+test('the API view of the changelog links to the documentation, and the sitemap lists it', () => {
     assert.match(read('changelog.html'), /<a href="\.\/api-docs"/);
     assert.match(read('sitemap.xml'), /<loc>https:\/\/operartis\.io\/api-docs<\/loc>/);
 });

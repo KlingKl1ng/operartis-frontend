@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!--
+    The public overview of the APIs. The full guides are in the dashboard, for signed-in customers only: put no field names,
+    limits or sample files here. The APIs themselves are in operartis-api-catalog.js in the frontend root, which the
+    dashboard reads too. After a change there or in changelog-data.js run "pnpm build:website".
+    English texts of the page are written here; Vietnamese and German are in src/api/text.ts under the same key.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | API documentation</title>
+<meta name="description" content="The Operartis APIs: connect your own systems to Operartis modules, starting with the ML Forecaster. Full guides, sample files and changes are in the customer dashboard.">
+<link rel="canonical" href="https://operartis.io/api-docs">
+<meta name="theme-color" content="#131517">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Operartis">
+<meta property="og:title" content="Operartis API documentation">
+<meta property="og:description" content="Connect your own systems to Operartis modules, starting with the ML Forecaster.">
+<meta property="og:url" content="https://operartis.io/api-docs">
+<meta property="og:image" content="https://operartis.io/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- include head.html -->
+<script defer src="./changelog-data.js?v=content"></script>
+<script defer src="./operartis-api-catalog.js?v=content"></script>
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/api/api.css">
+<script type="module" src="./src/api/main.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<section class="hero pad" id="hero">
+  <header>
+    <h1 class="big" data-t="api.h">Send your sales. Get a forecast.</h1>
+    <div><p data-t="api.p">The Operartis API connects your own systems to Operartis modules. Your figures go in and the results come back, without anyone copying them by hand.</p>
+    <div class="acts"><a class="btn solid" href="#request" data-t="api.first">See the first request</a></div></div>
+  </header>
+  <div id="run" data-stage="read">
+    <div id="items" role="group" aria-label="Item" data-l="l.item"><!-- render items --></div>
+    <div id="chart"><!-- render chart --></div>
+    <ol id="stages" aria-label="Steps of a job" data-l="l.stage"><!-- render stages --></ol>
+    <div id="outcome"><!-- render outcome --></div>
+  </div>
+  <p class="note" data-t="api.note">The sales are made up. The test and the forecast are what our forecasting engine really returned for them on 22 December 2026.</p>
+</section>
+
+<section class="part pad" id="request">
+  <div class="head"><h2 class="big" data-t="start.h">Your first request</h2><p data-t="start.p">You need an Operartis account and an API key. The rest is one command.</p></div>
+  <ol class="steps">
+    <li><h3 data-t="start.1">Create an API key</h3><p data-t="start.1p">In your dashboard under Security → API keys. The key is shown once: keep it in a secret manager, never in a browser app.</p></li>
+    <li><h3 data-t="start.2">Send your data</h3><p data-t="start.2p">Post JSON or upload a CSV or Excel file to the API of the module. The job is queued and its id comes back at once.</p></li>
+    <li><h3 data-t="start.3">Read the results</h3><p data-t="start.3p">Poll the job until it is completed, then read the results as JSON or download them as a file.</p></li>
+  </ol>
+  <div class="code"><div id="code"><!-- render request --></div><button type="button" id="copy">Copy</button></div>
+  <p class="under" data-t="start.note">Sends the sample JSON job from the full guide. Keep the key in an environment variable.</p>
+</section>
+
+<section class="part pad next" id="available">
+  <div class="head"><h2 class="big" data-t="list.h">Available APIs</h2><p data-t="list.p">Every address starts with the API version. Within a version an API only grows, and every change is listed in the API changelog.</p></div>
+  <div id="apis"><!-- render apis --></div>
+</section>
+
+<section class="part pad" id="guide">
+  <div class="rest">
+    <div><h2 class="big" data-t="guide.h">The rest is in the guide</h2><p data-t="guide.p">The full guides, the sample files and your API keys are in your Operartis dashboard.</p><div class="acts"><a class="btn dark" href="./dashboard#api" id="guides">Sign in to read the guides</a></div></div>
+    <ul><li data-t="guide.1">Every field, value and limit</li><li data-t="guide.2">How to read the results</li><li data-t="guide.3">Errors and what to do about them</li><li data-t="guide.4">Examples in curl and Python</li><li data-t="guide.5">Sample files to start from</li></ul>
+  </div>
+</section>
+
+<section class="end">
+  <svg id="endArt" viewBox="0 0 600 600" fill="none" aria-hidden="true"></svg>
+  <div class="pad"><h2 class="big" data-t="ask.h">Questions about the API?</h2><div class="acts"><a class="btn solid" href="./contact#other" data-t="ask.write">Contact us</a></div></div>
+</section>
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>

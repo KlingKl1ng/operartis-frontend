@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Shown for every address that does not exist, at any depth, such as /blog/2024/old. Therefore <base>: all links and files
+     here start from the root of the site. English is written here; a new text needs a data-t key and its translations
+     in src/lost/text.ts. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Page not found</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#131517">
+
+<!-- include head.html -->
+
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/lost/lost.css">
+<script type="module" src="./src/lost/main.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<section class="lost pad" id="lost">
+  <div class="say">
+    <h1 class="big" data-t="lost.h">This stop is not on our route.</h1>
+    <p data-t="lost.p">There is no page at this address. It may have moved, or the link has a typo. From here you can go on to:</p>
+  </div>
+  <nav class="map" id="map" aria-label="Pages" data-l="l.pages">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true" id="lines"></svg>
+    <p class="here" id="here" style="--x:52%;--y:47%"><b data-t="lost.here">You are here</b> <span id="address"></span></p>
+      <a href="./" class="left" style="--x:22%;--y:25%" data-t="lost.home">Home page</a>
+      <a href="./platform" class="above" style="--x:40%;--y:10%" data-t="nav.platform">Platform</a>
+      <a href="./why-aps" class="above" style="--x:66%;--y:13%" data-t="foot.why">Why APS</a>
+      <a href="./blog" class="right" style="--x:84%;--y:35%">Blog</a>
+      <a href="./about" class="right" style="--x:80%;--y:68%" data-t="nav.about">About us</a>
+      <a href="./contact" style="--x:58%;--y:87%" data-t="foot.contact">Contact</a>
+      <a href="./changelog" style="--x:34%;--y:83%" data-t="foot.log">Changelog</a>
+      <a href="./api-docs" class="left" style="--x:21%;--y:60%" data-t="foot.api">API documentation</a>
+  </nav>
+</section>
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>

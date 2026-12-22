@@ -10,6 +10,8 @@
 
 Operartis is a multi-page application made of self-contained HTML files. Each page is a standalone React app rendered via Babel-in-the-browser. There is no build step — every file ships its own CDN imports, Tailwind config, and component tree.
 
+> The home page (`index.html`), the Platform page (`platform.html`), the Why APS page (`why-aps.html`), the About page (`about.html`), the Contact page (`contact.html`), the blog with its articles (`blog.html`, `blog-*.html`), the changelog (`changelog.html`), the API overview (`api-docs.html`) and the legal pages (`privacy.html`, `imprint.html`, `terms.html`) have their own design since December 2026 (Archivo, graphite, white and red; red = waste or broken, gold = planned again); their colours and shared parts are in `website-app/src/site/site.css`. The sign-in screens of the website, the dashboard and all tools, the pages for an invitation and a new password (`operartis-access-shell.css`) and the error pages (`404.html`, `50x.html`) look the same way; the dashboard and the tools behind them keep the design described here. What this document says about "the Terminal (`index.html`)" describes the home page before that; it stays in git (`git show 0dda040:index.html`).
+
 There are **two archetypes** of page. Every screen you build is one of these:
 
 ### 1.1 The Terminal (`index.html`)

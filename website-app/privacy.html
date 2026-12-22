@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!--
+    The privacy policy. Its text is in src/legal/texts/privacy.ts in all three languages, the questions at the top in
+    src/legal/questions.ts. An answer is a quotation from the text; the build stops if it is not in there.
+
+    BEFORE GOING LIVE: have the text reviewed by legal counsel, then remove the "noindex" robots meta below.
+    The text promises that data is deleted within 90 days after an account ends: that must work by then.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Privacy Policy</title>
+<meta name="description" content="How Operartis processes personal data on operartis.io and in the Operartis platform.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://operartis.io/privacy">
+<meta name="theme-color" content="#131517">
+
+<!-- include head.html -->
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/legal/legal.css">
+<script type="module" src="./src/legal/pages/privacy.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<section class="hero pad" id="hero"><!-- render legaltop --></section>
+<div class="part pad document" id="text"><!-- render legaltext --></div>
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>

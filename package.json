@@ -21,6 +21,10 @@
     "build:surgery": "vite build --config surgery-app/vite.config.ts",
     "typecheck:surgery": "tsc -p surgery-app/tsconfig.json",
     "test:surgery": "vitest run --config surgery-app/vite.config.ts",
+    "dev:website": "vite --config website-app/vite.config.ts",
+    "build:website": "vite build --config website-app/vite.config.ts",
+    "typecheck:website": "tsc -p website-app/tsconfig.json",
+    "test:website": "vitest run --config website-app/vite.config.ts",
     "typecheck:inventory": "tsc -p inventory-app/tsconfig.json",
     "test:inventory": "vitest run --config inventory-app/vite.config.ts"
   },

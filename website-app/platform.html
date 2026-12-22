@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!-- The Platform page. "include" lines are filled from partials/, "render" lines by the build (pages.ts). English is
+     written here; a new text needs a data-t key (data-l for a label) and its translations in src/platform/text.ts. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operartis | Platform</title>
+<meta name="description" content="Seven planning tools on one platform: demand forecasts, stock, container loads, vehicle routes, staff rosters and theatre plans. What each one needs, returns and checks.">
+<link rel="canonical" href="https://operartis.io/platform">
+<meta name="theme-color" content="#131517">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Operartis">
+<meta property="og:url" content="https://operartis.io/platform">
+<meta property="og:title" content="Operartis | Platform">
+<meta property="og:description" content="Seven planning tools on one platform: demand forecasts, stock, container loads, vehicle routes, staff rosters and theatre plans. What each one needs, returns and checks.">
+<meta property="og:image" content="https://operartis.io/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Operartis | Platform">
+<meta name="twitter:description" content="Seven planning tools on one platform: demand forecasts, stock, container loads, vehicle routes, staff rosters and theatre plans. What each one needs, returns and checks.">
+<meta name="twitter:image" content="https://operartis.io/assets/og-image.jpg">
+
+<!-- include head.html -->
+
+<link rel="stylesheet" href="./src/site/site.css">
+<link rel="stylesheet" href="./src/platform/platform.css">
+<script type="module" src="./src/platform/main.ts"></script>
+</head>
+<body>
+<!-- include header.html -->
+
+<main>
+<!-- Links from before the redesign use these names: the matrix that was here before the redesign, and its planning levels. -->
+<section class="hero pad" id="hero"><span id="platform"></span><span id="matrix-fit"></span><span id="horizon-strategic"></span><span id="horizon-tactical"></span><span id="horizon-operational"></span>
+  <div class="intro">
+    <h1 class="big" data-t="ahead.h">One platform, from next year to tomorrow morning.</h1>
+    <p data-t="ahead.p">Some plans are made years ahead, others the evening before. On Operartis they share one platform: seven tools are ready today, the dashed ones come next. Move the line to see which question comes when.</p>
+  </div>
+  <div class="answer" id="answer">
+    <div class="far"><b id="far">1 day</b><span data-t="ahead.word">ahead</span></div>
+    <p class="ask" id="ask">Which vehicle visits which customer, and in what order?</p>
+    <p class="by"><span id="who">Vehicle routing</span><a id="see" href="#routing">See what it does</a></p>
+  </div>
+  <div class="when">
+    <ul id="lanes" aria-hidden="true"></ul>
+    <div class="scr" id="timescroll" role="region" aria-label="How far ahead" data-l="l.line"><div class="time" id="time"></div></div>
+  </div>
+  <div class="foot"><p data-t="ahead.note">Typical distances. Yours may differ.</p><div class="go"><button type="button" id="back" aria-label="Further ahead" data-l="l.back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><button type="button" id="on" aria-label="Closer to today" data-l="l.on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></div></div>
+</section>
+
+<section class="tools pad" id="tools">
+  <header class="head"><h2 class="big" data-t="tools.h">Seven tools, ready today.</h2><p data-t="tools.p">Each tool answers one question. This is what you give it, what you get back and what it makes sure of.</p></header>
+  <div id="toollist"><!-- render tools --></div>
+</section>
+
+<section class="links pad" id="links">
+  <h2 class="big" data-t="links.h">What one tool knows, the next one uses.</h2>
+  <div class="pair">
+    <article>
+      <h3 data-t="links.a">The forecast sets the safety stock</h3>
+      <p data-t="links.ap">Inventory reads the forecast report, including how wrong the forecast has been. The less certain the forecast, the more it keeps in reserve.</p>
+      <div class="two">
+        <figure><svg id="forecastArt" viewBox="0 0 240 150" aria-hidden="true"></svg><figcaption data-t="links.forecast">Forecast</figcaption></figure>
+        <figure><svg id="stockArt" viewBox="0 0 240 150" aria-hidden="true"></svg><figcaption data-t="links.stock">Stock</figcaption></figure>
+      </div>
+      <label for="error" data-t="links.error">How wrong has the forecast been?</label>
+      <input type="range" id="error" min="4" max="42" value="16">
+      <div class="ends"><span data-t="links.little">A little</span><output id="reserve" for="error"></output><span data-t="links.lot">A lot</span></div>
+    </article>
+    <article>
+      <h3 data-t="links.b">The roster decides how many theatres can run</h3>
+      <p data-t="links.bp">Surgery reads from the saved staff roster who is on duty. Press a square to take a team off.</p>
+      <div class="teams" id="teams" role="group" aria-label="Theatre teams on duty" data-l="l.teams"></div>
+    </article>
+  </div>
+  <p class="note" data-t="links.note">Simplified pictures, calculated in your browser.</p>
+</section>
+
+<section class="every" id="every">
+  <div class="pad">
+    <h2 class="big" data-t="every.h">The same in every tool.</h2>
+    <ul>
+      <li><h3 data-t="every.1">Excel in, Excel out</h3><p data-t="every.1p">Start from an Excel file, and take the result with you as one.</p></li>
+      <li><h3 data-t="every.2">Your data stays saved</h3><p data-t="every.2p">Save your inputs in your account and go back to an earlier version.</p></li>
+      <li><h3 data-t="every.3">Checked results</h3><p data-t="every.3p">Plans are checked against every rule, forecasts against real sales, reorder policies in a simulation.</p></li>
+      <li><h3 data-t="every.4">Three languages</h3><p data-t="every.4p">English, Vietnamese and German, in light or dark mode.</p></li>
+    </ul>
+    <p class="api"><b data-t="every.5">For forecasts there is also an API</b> <span data-t="every.5p">Your systems can send the sales history and collect the forecast.</span> <a href="./api-docs" data-t="every.5l">Read the API documentation</a></p>
+  </div>
+</section>
+
+<section class="next pad" id="next">
+  <header class="head"><h2 class="big" data-t="next.h">What comes next.</h2><p data-t="next.p">These tools are planned and not available yet.</p></header>
+  <ul>
+    <li><small data-t="next.years">Years ahead</small><h3 data-t="next.1">Network design</h3><p data-t="next.1p">Where should warehouses and hubs stand?</p></li>
+    <li><small data-t="next.months">Months ahead</small><h3 data-t="next.2">Production planning</h3><p data-t="next.2p">How much do you make in which month?</p></li>
+    <li><small data-t="next.days">Days ahead</small><h3 data-t="next.3">Production scheduling</h3><p data-t="next.3p">Which order runs on which machine, and when?</p></li>
+    <li><small data-t="next.days">Days ahead</small><h3 data-t="next.4">Logistics control</h3><p data-t="next.4p">Which carrier takes what, and when does it arrive?</p></li>
+    <li id="horizon-cross"><small data-t="next.any">Any time</small><h3 data-t="next.5">Scenario simulation</h3><p data-t="next.5p">How long is the wait if something changes?</p></li>
+    <li><small data-t="next.any">Any time</small><h3 data-t="next.6">Order promising</h3><p data-t="next.6p">When can you promise a new order?</p></li>
+  </ul>
+  <div class="acts"><a class="btn dark" href="./contact#build" data-t="next.b">Tell us what you need</a></div>
+</section>
+
+<!-- include closing.html -->
+</main>
+
+<!-- include footer.html -->
+</body>
+</html>
