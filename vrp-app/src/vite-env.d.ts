@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 interface Window {
+  OperartisSecurity?: { downloadBlob: (blob: Blob, filename: string) => void };
   OperartisApi?: {
     apiFetch: (path: string, init?: RequestInit) => Promise<Response>;
     broadcastDashboardDataChanged: (source?: string) => void;

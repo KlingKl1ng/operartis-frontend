@@ -1,4 +1,4 @@
-import { ApiError, createApi, sleep } from '../../app-shared/api';
+import { ApiError, askAgain, createApi, sleep } from '../../app-shared/api';
 import type { LangCode } from '../../app-shared/hooks';
 import type { Assignment, CellAnswer, Checked, Imported, JobStatus, OpenedVersion, Result, RotationOutcome, RuleSet, SaveAnswer, SavedInput, SavedRoster, Scenario, TemplateInfo, Validation } from './types';
 
@@ -39,11 +39,12 @@ async function follow(started: Promise<JobStatus>, onProgress: (job: JobStatus) 
   let job = await started;
   onProgress(job);
   for (;;) {
-    if (job.status === 'completed') return { jobId: job.job_id, result: await api.get<Result>(`/workforce/jobs/${job.job_id}/result`) };
+    const path = `/workforce/jobs/${job.job_id}`;
+    if (job.status === 'completed') return { jobId: job.job_id, result: await askAgain(() => api.get<Result>(`${path}/result`)) };
     if (job.status === 'canceled' || job.status === 'cancelled') return { jobId: job.job_id, result: null };
     if (job.status === 'failed') throw new Error(job.error || 'failed');
     await sleep(1000);
-    job = await api.get<JobStatus>(`/workforce/jobs/${job.job_id}`);
+    job = await askAgain(() => api.get<JobStatus>(path));
     onProgress(job);
   }
 }

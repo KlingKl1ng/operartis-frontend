@@ -1,4 +1,4 @@
-import { createApi, sleep } from '../../app-shared/api';
+import { askAgain, createApi, sleep } from '../../app-shared/api';
 import type { LangCode } from '../../app-shared/hooks';
 import type { BoxPlace, Container, Item, LayoutCheck, LoadPlan, OpenedVersion, Result, SaveAnswer, SavedPlan, SavedResult } from './types';
 
@@ -38,7 +38,7 @@ export async function solve(plan: LoadPlan, onProgress: (job: Job) => void): Pro
   onProgress({ job_id, status: 'queued', progress: 0, error: null, result: null });
   for (;;) {
     await sleep(500);
-    const job = await api.get<Job>(`/container/jobs/${job_id}`);
+    const job = await askAgain(() => api.get<Job>(`/container/jobs/${job_id}`));
     if (job.status === 'completed') return { jobId: job_id, result: job.result };
     if (job.status === 'cancelled') return { jobId: job_id, result: null };
     if (job.status === 'failed') throw new Error(job.error || 'failed');

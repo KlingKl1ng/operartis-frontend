@@ -1,4 +1,4 @@
-import { ApiError, createApi, sleep } from '../../app-shared/api';
+import { ApiError, askAgain, createApi, sleep } from '../../app-shared/api';
 import type { LangCode } from '../../app-shared/hooks';
 import { withDemand } from './model';
 import type {
@@ -89,11 +89,12 @@ export async function solve(scenario: Scenario, onProgress: (job: JobStatus) => 
   let job = await api.post<JobStatus>('/surgery/solve', scenario);
   onProgress(job);
   for (;;) {
-    if (job.status === 'completed') return api.get<Result>(`/surgery/jobs/${job.job_id}/result`);
+    const path = `/surgery/jobs/${job.job_id}`;
+    if (job.status === 'completed') return askAgain(() => api.get<Result>(`${path}/result`));
     if (job.status === 'canceled' || job.status === 'cancelled') return null;
     if (job.status === 'failed') throw new Error(job.error || 'failed');
     await sleep(700);
-    job = await api.get<JobStatus>(`/surgery/jobs/${job.job_id}`);
+    job = await askAgain(() => api.get<JobStatus>(path));
     onProgress(job);
   }
 }

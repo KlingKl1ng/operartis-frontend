@@ -1,3 +1,4 @@
+import { ApiError, askAgain } from '../../app-shared/api';
 import type { AttachPlanResult, OpenedScenarioVersion, SavedScenario, SavedScenarioList, SaveScenarioResult, ScenarioTemplate, SolveAccepted, ValidationResponse, VrpJobStatus, VrpScenario, VrpSolution } from './types';
 
 const unsafeMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -52,7 +53,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     : await fallbackFetch(resolvedPath, init);
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
-    throw new Error(apiErrorMessage(payload, `${response.status} ${response.statusText || 'Request failed'}`));
+    throw new ApiError(apiErrorMessage(payload, `${response.status} ${response.statusText || 'Request failed'}`), response.status);
   }
   return response.json() as Promise<T>;
 }
@@ -139,9 +140,9 @@ export async function waitForJob(
   signal?: AbortSignal,
 ): Promise<VrpSolution> {
   while (!signal?.aborted) {
-    const job = await getJobStatus(jobId);
+    const job = await askAgain(() => getJobStatus(jobId));
     onProgress(job);
-    if (job.status === 'completed') return getJobResult(jobId);
+    if (job.status === 'completed') return askAgain(() => getJobResult(jobId));
     if (job.status === 'failed') throw new Error(job.error || 'Optimization failed');
     if (job.status === 'cancelled') throw new DOMException('Optimization cancelled', 'AbortError');
     await new Promise<void>((resolve, reject) => {
