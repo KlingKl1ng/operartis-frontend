@@ -124,3 +124,20 @@ export function saveBlob(blob: Blob, filename: string): void {
 }
 
 export const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+/**
+ * Asks how a calculation is doing. It goes on on the server whether or not we hear from it, so half a minute of
+ * silence is ridden out: a new version going live, a lost connection, or too many requests from this network (429),
+ * which is why the waits get longer. Any other refusal (4xx) counts at once.
+ */
+export async function askAgain<T>(ask: () => Promise<T>, wait: (ms: number) => Promise<void> = sleep): Promise<T> {
+  for (let pause = 1000; ; pause *= 2) {
+    try {
+      return await ask();
+    } catch (error) {
+      const refused = error instanceof ApiError && error.status < 500 && error.status !== 429;
+      if (refused || pause > 16_000) throw error;
+      await wait(pause);
+    }
+  }
+}

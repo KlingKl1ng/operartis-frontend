@@ -1,5 +1,5 @@
 // Calls to the inventory engine and the shapes it answers with.
-import { createApi, ApiError, sleep } from '../../../app-shared/api';
+import { askAgain, createApi, sleep } from '../../../app-shared/api';
 import type { ForecastRun, ForecastRunSummary } from '../domain/forecastRun';
 import type { LibraryInput, CheckReport, OpenedVersion, SaveAnswer, SavedInputInfo, StoredResultInfo, VersionInfo } from '../domain/library';
 import { policyOf, serviceMeasureOf } from '../domain/params';
@@ -213,8 +213,8 @@ export const cancelBatch = (jobId: string) => api.post<{ status: string }>(`/inv
 
 /**
  * Follow a queued batch until it ends. Returns its results, or null if it was
- * cancelled. The batch keeps running on the server, so up to five failed
- * status checks in a row are ridden out; a refusal (4xx) ends the wait at once.
+ * cancelled. The batch keeps running on the server, so askAgain rides out
+ * failed status checks for a while.
  */
 export async function waitForBatch(
   accepted: BatchStatus,
@@ -224,7 +224,6 @@ export async function waitForBatch(
   const jobId = encodeURIComponent(accepted.job_id);
   let status = accepted;
   let polls = 0;
-  let failedPolls = 0;
   for (;;) {
     onProgress({
       status: status.status,
@@ -239,19 +238,12 @@ export async function waitForBatch(
     // Small batches finish in seconds: check quickly at first, then once a second.
     await wait(polls < 6 ? 400 : 1000);
     polls += 1;
-    try {
-      status = await api.get<BatchStatus>(`/inventory/batch-status/${jobId}`);
-      failedPolls = 0;
-    } catch (error) {
-      const refused = error instanceof ApiError && error.status < 500;
-      failedPolls += 1;
-      if (refused || failedPolls > 5) throw error;
-    }
+    status = await askAgain(() => api.get<BatchStatus>(`/inventory/batch-status/${jobId}`), wait);
   }
 
-  const result = await api.get<{ job_id: string; total_skus: number; successful: number; workers_used?: number | null; results: Record<string, ApiBatchItem> }>(
+  const result = await askAgain(() => api.get<{ job_id: string; total_skus: number; successful: number; workers_used?: number | null; results: Record<string, ApiBatchItem> }>(
     `/inventory/batch-result/${jobId}`,
-  );
+  ), wait);
   const results: Record<string, OptimizationResult> = {};
   const failures: Record<string, string> = {};
   for (const [sku, item] of Object.entries(result.results)) {

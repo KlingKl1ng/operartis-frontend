@@ -1,5 +1,5 @@
 // The loading backend (backend/container/router.py and library.py).
-import { createApi, sleep } from '../../../app-shared/api';
+import { askAgain, createApi, sleep } from '../../../app-shared/api';
 import type { LangCode } from '../../../app-shared/hooks';
 import type { BoxPlace, Container, Item, LayoutCheck, LoadPlan, OpenedVersion, Result, SaveAnswer, SavedList, SavedPlan, SavedResult } from '../domain/types';
 
@@ -41,14 +41,14 @@ export const cancelJob = (jobId: string) => api.post(`/container/jobs/${id(jobId
 
 /** Thrown when a run was cancelled, here or on the server. */
 export class Cancelled extends Error {}
-const POLL_MS = 500;
+const POLL_MS = 1000;
 
 /** Asks how a run stands until it is over. */
 export async function waitForResult(jobId: string, onProgress: (job: Job) => void, signal: AbortSignal): Promise<Result> {
   while (!signal.aborted) {
     await sleep(POLL_MS);
     if (signal.aborted) break;
-    const job = await api.get<Job>(`/container/jobs/${id(jobId)}`);
+    const job = await askAgain(() => api.get<Job>(`/container/jobs/${id(jobId)}`));
     if (signal.aborted || job.status === 'cancelled') break;
     if (job.status === 'completed' && job.result) return job.result;
     if (job.status === 'failed') throw new Error(job.error || 'Optimization failed');

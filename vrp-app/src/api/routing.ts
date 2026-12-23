@@ -1,5 +1,5 @@
 // The routing backend (backend/vrp/router.py).
-import { createApi, sleep } from '../../../app-shared/api';
+import { askAgain, createApi, sleep } from '../../../app-shared/api';
 import type {
   AttachPlanResult, JobStatus, OpenedScenarioVersion, SavedScenario, SavedScenarioList, SaveScenarioResult, Scenario, ScenarioCheck, ScenarioTemplate, Solution, SolveAccepted,
 } from '../domain/types';
@@ -22,15 +22,15 @@ export const downloadPlan = (jobId: string, format: ExportFormat) => api.getForD
 /** Thrown when a run was cancelled, here or on the server. */
 export class Cancelled extends Error {}
 
-const POLL_MS = 700;
+const POLL_MS = 1000;
 
 /** Asks how a run stands until it is over, and fetches its plan. */
 export async function waitForPlan(jobId: string, onProgress: (job: JobStatus) => void, signal: AbortSignal): Promise<Solution> {
   while (!signal.aborted) {
-    const job = await api.get<JobStatus>(`/vrp/jobs/${id(jobId)}`);
+    const job = await askAgain(() => api.get<JobStatus>(`/vrp/jobs/${id(jobId)}`));
     if (signal.aborted) break;
     onProgress(job);
-    if (job.status === 'completed') return api.get<Solution>(`/vrp/jobs/${id(jobId)}/result`);
+    if (job.status === 'completed') return askAgain(() => api.get<Solution>(`/vrp/jobs/${id(jobId)}/result`));
     if (job.status === 'failed') throw new Error(job.error || 'Optimization failed');
     if (job.status === 'cancelled') break;
     await sleep(POLL_MS);
