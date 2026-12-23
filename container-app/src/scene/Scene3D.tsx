@@ -4,7 +4,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Maximize, Minus, Plus } from 'lucide-react';
 import type { Container, Placement } from '../domain/types';
+import { FLOOR } from '../domain/vehicle';
 import type { Translator } from '../i18n';
+import { buildTruck } from './truck';
 
 export type CameraView = '3d' | 'side' | 'top';
 
@@ -30,8 +32,8 @@ const GAP = 0.004; // keeps neighbouring boxes apart to the eye
 
 /** The vehicle is graphite and grey: color belongs to the goods. */
 const LOOK = {
-  light: { wall: '#c3c9cc', wallShows: 0.5, floor: '#d3d7d9', edge: '#5d6266', door: '#b4bbbf', cab: '#2a2e31', glass: '#8a9094', frame: '#4a4f53', sky: '#ffffff', earth: '#d5dadc', shine: 2.3, sun: 2, shade: 0.15, faded: '#dfe2e4' },
-  dark: { wall: '#59616a', wallShows: 0.42, floor: '#3a4046', edge: '#a7aeb2', door: '#4a5157', cab: '#8a9298', glass: '#25292d', frame: '#5d646a', sky: '#ffffff', earth: '#2b3035', shine: 1.9, sun: 1.7, shade: 0.4, faded: '#383e43' },
+  light: { wall: '#c3c9cc', wallShows: 0.5, floor: '#d3d7d9', edge: '#5d6266', door: '#b4bbbf', sky: '#ffffff', earth: '#d5dadc', shine: 2.3, sun: 2, shade: 0.15, faded: '#dfe2e4' },
+  dark: { wall: '#59616a', wallShows: 0.42, floor: '#3a4046', edge: '#a7aeb2', door: '#4a5157', sky: '#ffffff', earth: '#2b3035', shine: 1.9, sun: 1.7, shade: 0.4, faded: '#383e43' },
 };
 const GOLD = '#f7ae1d';
 
@@ -56,23 +58,6 @@ function block(group: THREE.Group, size: [number, number, number], at: [number, 
   mesh.receiveShadow = true;
   group.add(mesh);
   return mesh;
-}
-
-function wheels(group: THREE.Group, x: number, width: number, ground: number, count = 1) {
-  const tyre = material('#1c1f22', { roughness: 0.9 });
-  const hub = material('#a7aeb2', { metalness: 0.4, roughness: 0.5 });
-  for (let n = 0; n < count; n += 1) {
-    const at = x + (n - (count - 1) / 2) * 1.2;
-    for (const z of [0.16, width - 0.16]) {
-      for (const [radius, depth, mat] of [[0.5, 0.3, tyre], [0.24, 0.32, hub]] as const) {
-        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, depth, 28), mat);
-        wheel.rotation.x = Math.PI / 2;
-        wheel.position.set(at, ground + 0.5, z);
-        wheel.castShadow = true;
-        group.add(wheel);
-      }
-    }
-  }
 }
 
 /** The container or truck around the goods. Its walls show from the inside only, so the viewer always looks in. */
@@ -111,34 +96,7 @@ function buildVehicle(container: Container, dark: boolean): THREE.Group {
     return group;
   }
 
-  const ground = -1.15;
-  const frame = material(look.frame);
-  const paint = material(look.cab, { roughness: 0.55 });
-  const glass = material(look.glass, { roughness: 0.25, metalness: 0.3 });
-  for (const z of [w * 0.3, w * 0.7]) block(group, [l, 0.18, 0.1], [l / 2, -0.17, z], frame);
-  const cab = (front: number, high: number, deep: number) => {
-    block(group, [deep, high, w * 0.96], [front + deep / 2, ground + 0.45 + high / 2, w / 2], paint);
-    block(group, [0.03, high * 0.36, w * 0.84], [front - 0.01, ground + 0.45 + high * 0.68, w / 2], glass);
-    for (const z of [w * 0.02 - 0.01, w * 0.98 + 0.01]) block(group, [deep * 0.45, high * 0.3, 0.02], [front + deep * 0.38, ground + 0.45 + high * 0.7, z], glass);
-    block(group, [0.08, 0.3, w * 0.94], [front - 0.02, ground + 0.5, w / 2], frame);
-    for (const z of [w * 0.14, w * 0.86]) block(group, [0.04, 0.14, 0.3], [front - 0.05, ground + 0.75, z], material('#f1f3f4', { emissive: '#f1f3f4', emissiveIntensity: 0.35 }));
-  };
-  const axles = container.axles?.groups || [];
-  const place = (key: string, fallback: number) => (axles.find((axle) => axle.key === key)?.position_cm ?? fallback) / 100;
-  if (container.kind === 'truck') {
-    cab(-2.15, 2.5, 1.95);
-    block(group, [2.2, 0.18, w * 0.5], [-1.0, -0.3, w / 2], frame);
-    wheels(group, place('front', -110), w, ground);
-    wheels(group, place('rear', l * 60), w, ground);
-  } else {
-    const steer = place('steer', -120);
-    const drive = place('drive', 220);
-    cab(steer - 1.35, 2.9, 2.2);
-    block(group, [drive - steer + 1.4, 0.22, w * 0.42], [(drive + steer) / 2 + 0.2, -0.48, w / 2], frame);
-    wheels(group, steer, w, ground);
-    wheels(group, drive, w, ground);
-    wheels(group, place('trailer', l * 70), w, ground, 3);
-  }
+  group.add(buildTruck(container, dark));
   return group;
 }
 
@@ -279,7 +237,7 @@ export default function Scene3D({ t, container, boxes, shown, colorOf, selected,
     const [l, w] = [container.length_cm / 100, container.width_cm / 100];
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: look.shade }));
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = container.kind === 'container' ? -0.07 : -1.15;
+    ground.position.y = container.kind === 'container' ? -0.07 : -FLOOR / 100;
     ground.receiveShadow = true;
     ground.name = 'ground';
     now.vehicle.add(ground, new THREE.HemisphereLight(look.sky, look.earth, look.shine));

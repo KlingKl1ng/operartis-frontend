@@ -38,20 +38,37 @@
 .loads small{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .loads strong i{display:inline-block;margin-left:8px;color:var(--redt);vertical-align:-2px}
 .loads .art{width:100%;max-height:58px}
+.loads :is(.art-line,.art-wall,.art-road){stroke-width:5}
 .loads [aria-pressed=true]{background:var(--soft)}
 .loads [aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--gold)}
 .loads button:focus-visible{outline-offset:-3px}
 @media(hover:hover){.loads button:hover:not([aria-pressed=true]){background:var(--next)}}
 
-/* A container or truck from the side. */
-.art{display:block;height:auto}
-.art-body{fill:var(--soft)}
-.art-rib{fill:none;stroke:var(--line);stroke-width:3}
-.art-line{fill:none;stroke:var(--edge);stroke-width:5}
-.art-dark{fill:var(--mute)}
-.art-glass{fill:var(--soft)}
-.art-wheel{fill:var(--text)}
-.art-hub{fill:var(--soft)}
+/* A container or truck from the side, drawn like a maker's data sheet. Greys only: gold is the chosen one, red what is wrong. */
+.art{--wall:#f3f4f5;--fold:#e4e7e8;--cab:#d9dcde;--seam:#8a9094;--pane:#4a5055;--lamp:#fff;--tyre:#1d2023;--rim:#c9cdd0;--steel:#5d6266;--part:#8a9094;--post:#9ba1a5;--cast:#5d6266;display:block;height:auto}
+.dark .art{--wall:#25292d;--fold:#2d3236;--cab:#a7aeb2;--seam:#5d646a;--pane:#15181a;--lamp:#e4e8ea;--tyre:#0f1113;--rim:#a7aeb2;--steel:#5d646a;--part:#7b8387;--post:#5d646a;--cast:#8a9298}
+.art-body{fill:var(--wall)}
+.art-wave{fill:var(--fold)}
+.art-rib{fill:none;stroke:var(--line);stroke-width:2}
+.art-line{fill:none;stroke:var(--edge);stroke-width:2.5}
+.art-wall{fill:var(--paper);stroke:var(--edge);stroke-width:3}
+.art-cab{fill:var(--cab);stroke:var(--seam);stroke-width:2;stroke-linejoin:round}
+.art-lamp{fill:var(--lamp);stroke:var(--seam);stroke-width:1.6}
+.art-pane{fill:var(--pane)}
+.art-steel{fill:var(--steel)}
+.art-part{fill:var(--part)}
+.art-post{fill:var(--post)}
+.art-cast{fill:var(--cast)}
+.art-seam{fill:none;stroke:var(--seam);stroke-width:1.7}
+:is(.art-handle,.art-strap,.art-arch,.art-leg,.art-guard,.art-buckle,.art-bolts,.art-road){fill:none;stroke:var(--steel)}
+.art-handle{stroke-width:3.5;stroke-linecap:round}
+.art-strap,.art-arch{stroke-width:5}
+.art-leg,.art-guard{stroke:var(--part);stroke-width:9}
+.art-buckle{stroke:var(--part);stroke-width:3.5}
+.art-bolts{stroke-width:3.4;stroke-linecap:round;stroke-dasharray:0 10.996}
+.art-road{stroke:var(--line);stroke-width:2.5}
+.art-tyre{fill:var(--tyre);stroke:var(--edge);stroke-width:2}
+.art-rim{fill:var(--rim)}
 .art-load path{stroke:var(--paper);stroke-width:14;stroke-opacity:.55}
 
 /* The 3D picture. */
@@ -109,7 +126,6 @@
 /* --- The bays --- */
 .bays{display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:100%;padding:18px 18px 18px max(2.4vw,18px)}
 .bays .art{width:100%;max-height:none}
-.bays .art-line{stroke-width:3}
 .bays .is-back{opacity:.3}
 .bay-edge{stroke:var(--edge);stroke-width:3;stroke-dasharray:14 9}
 .bays ul{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));width:var(--wide);margin-left:var(--left)}
@@ -251,7 +267,8 @@
 .fleet-list .art{width:100%}
 .fleet-list .is-open button{background:var(--soft);box-shadow:inset 4px 0 0 var(--gold)}
 .fleet-list .is-open .art-body{fill:var(--gold)}
-.fleet-list .is-open .art-rib{stroke:var(--goldl)}
+.fleet-list .is-open .art-wave{fill:var(--ink);fill-opacity:.11}
+.fleet-list .is-open .art-rib{stroke:var(--ink);stroke-opacity:.24}
 .fleet-list button:focus-visible{outline-offset:-3px}
 @media(hover:hover){.fleet-list li:not(.is-open) button:hover{background:var(--next)}}
 .fleet-own{padding:22px max(2.4vw,18px) 30px 28px;border-left:1px solid var(--line)}

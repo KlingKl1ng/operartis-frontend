@@ -22,7 +22,7 @@ export function sidePaths(boxes: Placement[], colorOf: (itemId: string) => strin
 /** One load in a small drawing, to scale. */
 export const Miniature = memo(function Miniature({ container, boxes, palette }: { container: Container; boxes: Placement[]; palette: Palette }) {
   const paths = useMemo(() => sidePaths(boxes, palette.of, container.height_cm * 10), [boxes, palette, container]);
-  return <VehicleArt container={container}><g className="art-load" transform="scale(.1)">{paths.map((one, index) => <path key={index} d={one.path} fill={one.color} />)}</g></VehicleArt>;
+  return <VehicleArt container={container} plain><g className="art-load" transform="scale(.1)">{paths.map((one, index) => <path key={index} d={one.path} fill={one.color} />)}</g></VehicleArt>;
 });
 
 interface Name { step: number; x: number; y: number; sku: string; left: number; top: number; width: number; height: number }

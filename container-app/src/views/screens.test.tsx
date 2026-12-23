@@ -4,11 +4,11 @@ import { describe, expect, test, vi } from 'vitest';
 import { ImportError } from '../api/loading';
 import type { Loading } from '../data/useLoading';
 import { translator } from '../i18n';
-import { item, items, loading, moving, plan, result, t, truck, truckLoad } from '../testing/example';
+import { item, items, loading, moving, own, plan, result, t, truck, truckLoad } from '../testing/example';
 import type { Result } from '../domain/types';
 import { DataWindow, troubleIn } from './data/DataWindow';
 import { Desk, describeItem, legendText } from './Desk';
-import { frameOf } from './VehicleArt';
+import { frameOf, VehicleArt } from './VehicleArt';
 import { Goods, itemState, type GoodsTab } from './Goods';
 import { GoodsTable } from './GoodsTable';
 import { LoadPanel, weightTrouble, Weight } from './LoadPanel';
@@ -195,5 +195,40 @@ describe('the windows', () => {
   test('a notice can be closed, and a wrong one is red', () => {
     expect(draw(<Told t={t} notice={{ title: 'Saved', text: '', wrong: false } as never} onClose={nothing} />)).not.toContain('is-wrong');
     expect(draw(<Told t={t} notice={{ title: 'No', text: 'Why', wrong: true } as never} onClose={nothing} />)).toMatch(/is-wrong.*Why.*aria-label="Close"/s);
+  });
+});
+
+describe('a vehicle from the side', () => {
+  const trailer = { ...truck, id: 'trailer136', kind: 'trailer' as const, length_cm: 1362, height_cm: 270, axles: { kind: 'semi' as const, kingpin_cm: 160, steer_share: 0.16, groups: [['steer', -120], ['drive', 220], ['trailer', 930]].map(([key, position_cm]) => ({ key, position_cm, tare_kg: 5000, limit_kg: 9000 })) } } as typeof truck;
+  const roofOf = (html: string) => { const [, x, road] = /<g transform="translate\((-?[\d.]+) ([\d.]+)\)"><path class="art-pane"/.exec(html)!; const highest = Math.min(...[...html.matchAll(/<path class="art-cab" d="([^"]+)"/g)].flatMap(([, d]) => [...d.matchAll(/[ V](-\d+(?:\.\d+)?)/g)].map((one) => Number(one[1])))); return { front: Number(x), top: Number(road) + highest }; };
+
+  test('the load space is drawn to scale and the goods stand in it, with the wall cut away', () => {
+    for (const vehicle of [own, truck, trailer]) {
+      const empty = draw(<VehicleArt container={vehicle} />);
+      const loaded = draw(<VehicleArt container={vehicle}><rect id="goods" /></VehicleArt>);
+      const space = `<rect class="art-body" width="${vehicle.length_cm}" height="${vehicle.height_cm}"`;
+      expect(empty).toContain(space);
+      expect(loaded.indexOf('id="goods"')).toBeGreaterThan(loaded.indexOf(space));
+      expect(empty).toMatch(/art-(rib|wave)/);
+      expect(loaded).not.toMatch(/art-(rib|wave|buckle)/);
+    }
+  });
+  test('the wheels stand where the axles are, three of them under a trailer', () => {
+    const wheels = (container: typeof truck) => { const html = draw(<VehicleArt container={container} />); const [front, ...rest] = [...html.matchAll(/translate\((-?[\d.]+) -50\)/g)].map((one) => Number(one[1])).reverse(); return [front + roofOf(html).front, ...rest.reverse()]; };
+    expect(wheels(truck)).toEqual([-110, 450]);
+    expect(wheels(trailer)).toEqual([-120, 220, 799, 930, 1061]);
+  });
+  test('whatever size is typed in, nothing is cut off and no number is missing', () => {
+    for (const vehicle of [own, truck, trailer]) for (const length_cm of [120, 400, 730.5, 2000]) for (const height_cm of [60, 180, 270, 600]) for (const reefer of [false, true]) {
+      const container = { ...vehicle, length_cm, height_cm, reefer };
+      const html = draw(<VehicleArt container={container} plain={reefer} />);
+      expect(html).not.toMatch(/NaN|undefined|Infinity|="-\d+" height|width="-|height="-/);
+      if (vehicle.kind === 'container') continue;
+      const frame = frameOf(container);
+      expect(roofOf(html).front).toBeGreaterThan(frame.left);
+      expect(roofOf(html).top).toBeGreaterThan(frame.top);
+      const lastWheel = Math.max(...[...html.matchAll(/translate\((-?[\d.]+) -50\)/g)].map((one) => Number(one[1])));
+      expect(lastWheel + 50).toBeLessThan(frame.left + frame.width);
+    }
   });
 });
