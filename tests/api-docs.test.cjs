@@ -119,33 +119,14 @@ test('the public page is an overview of all APIs: no guide content and no sample
     for (const script of scripts) assert.doesNotMatch(script, /selected_models|train_horizon|forecast_steps|value_domain/);
 });
 
-test('the dashboard has one API section that loads each guide from the backend', () => {
-    const html = read('dashboard.html');
-    assert.match(html, /<script src="\.\/operartis-markdown\.js\?v=[^"]+"><\/script>/);
-    assert.match(html, /<script src="\.\/changelog-data\.js\?v=[^"]+"><\/script>/);
-    assert.match(html, /data-section="api"/);
-    assert.match(html, /<section id="section-api" class="section">/);
-    assert.match(html, /<script src="\.\/operartis-api-catalog\.js\?v=[^"]+"><\/script>/);
-    assert.ok(html.includes('<div id="api-picker"'));
-    assert.ok(html.includes('const apiGuideUrl = id => `/auth/api-docs/${encodeURIComponent(id)}/guide`;'));
-    assert.ok(html.includes('`/auth/api-docs/${encodeURIComponent(id)}/files/${encodeURIComponent(name)}`'));
-    assert.ok(html.includes('guide.data = await api(apiGuideUrl(entry.id));'));
-    assert.doesNotMatch(html, /<span>Forecast API<\/span>/);
-    // In-guide links must not change the dashboard's address, which picks the section
-    assert.ok(html.includes("const anchor = event.target.closest('a[data-doc-anchor]');"));
-
-    let language = 'en';
-    const context = { window: { getOperartisLang: () => language } };
-    vm.runInNewContext(read('operartis-dashboard-i18n.js'), context);
-    const i18n = context.window.OperartisDashboardI18n;
-    const used = [...html.matchAll(/sections\.api\.([a-z_]+)/g)].map((m) => m[1]).filter((key) => !key.endsWith('_'));
-    assert.ok(used.length > 20);
-    for (language of ['en', 'vi', 'de']) {
-        assert.notEqual(i18n.t('nav.api'), 'nav.api');
-        for (const key of new Set([...used, 'title', 'subtitle', 'eyebrow', 'h1', 'sub', 'type_added', 'type_changed', 'type_deprecated', 'type_removed'])) {
-            assert.notEqual(i18n.t(`sections.api.${key}`), `sections.api.${key}`, `${language}: sections.api.${key}`);
-        }
-    }
+test('the dashboard loads each guide from the backend, never from a file of the site', () => {
+    const html = read('dashboard/index.html');
+    for (const file of ['operartis-markdown.js', 'changelog-data.js', 'operartis-api-catalog.js']) assert.match(html, new RegExp(`<script src="/${file.replace('.', '\\.')}\\?v=[^"]+"></script>`), file);
+    // What of it is shown, and how, is tested in dashboard-app/.
+    const scripts = [...html.matchAll(/src="\/(dashboard\/assets\/[^"]+\.js)"/g)].map((match) => read(match[1]));
+    assert.ok(scripts.length);
+    assert.ok(scripts.some((script) => script.includes('/auth/api-docs/')));
+    for (const script of scripts) assert.doesNotMatch(script, /selected_models|train_horizon|forecast_steps|value_domain/);
 });
 
 test('the API view of the changelog links to the documentation, and the sitemap lists it', () => {

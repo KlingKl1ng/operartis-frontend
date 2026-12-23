@@ -61,7 +61,7 @@ export function renderBody(article: Article, { why, where, who, tool }: ArticleT
 <section class="part pad who" id="who"><div><h2 class="big">${who.title}</h2><p>${introduction}</p></div><div>${paragraphs(cases)}<ul>${who.list!.map((point) => `<li>${point}</li>`).join('')}</ul></div></section>
 <section class="part pad tool" id="tool"><header class="head"><h2 class="big">${tool.title}</h2>${paragraphs(tool.before)}</header>
 <ul>${tool.list!.map((point) => { const [heading, rest] = splitPoint(point); return `<li><h3>${heading}</h3><p>${rest}</p></li>`; }).join('')}</ul>
-${tool.pictures!.map(({ src, width, height, alt, caption }) => `<figure${width > 1000 ? '' : ' class="small"'}><a href="${src}" title="${words[lang].full}"><img src="${src}" alt="${alt}" width="${width}" height="${height}" loading="lazy"></a><figcaption>${caption}</figcaption></figure>`).join('\n')}
+${tool.pictures!.map(({ src, width, height, alt, caption }) => `<figure><a href="${src}" title="${words[lang].full}"><img src="${src}" alt="${alt}" width="${width}" height="${height}" loading="lazy"></a><figcaption>${caption}</figcaption></figure>`).join('\n')}
 <div class="result">${paragraphs(tool.after)}</div></section>
 <section class="part pad more"><h2 class="big">${words[lang].more}</h2>${othersThan(article).map((other) => `<a href="${addressOf(other)}">${other.words[lang].title}</a>`).join('')}</section>`;
 }

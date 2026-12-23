@@ -28,17 +28,6 @@ test('calendar dates retain the original day and time in every language', () => 
     assert.equal(format('en').date(null), '');
 });
 
-test('shared formatting agrees with forecaster display rules', () => {
-    const source = fs.readFileSync(path.join(__dirname, '../forecaster.html'), 'utf8');
-    const helpers = source.slice(source.indexOf('const numberLocaleForLanguage ='), source.indexOf('const rowContestMetric ='));
-    const reference = vm.runInNewContext(helpers + '; ({ fmtNumber, formatForecastDate, numberLocaleForLanguage })');
-    for (const language of ['en', 'vi', 'de']) {
-        const locale = reference.numberLocaleForLanguage(language);
-        assert.equal(format(language).number(1999.999), reference.fmtNumber(1999.999, 0, 3, locale));
-        assert.equal(format(language).date('2026-01-01T14:30:00Z'), reference.formatForecastDate('2026-01-01T14:30:00Z', locale));
-    }
-});
-
 test('account timestamps use localized clocks, without raw fractions or Z suffixes', () => {
     const timestamp = '2026-09-10T11:42:07.148858Z';
     const options = { timeZone: 'Europe/Berlin' };

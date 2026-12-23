@@ -51,7 +51,7 @@ export const inventoryText: Record<Lang, ArticleText> = {
         'It tests the policy before you use it. A day-by-day simulation shows stock on hand, orders in transit, arrivals and any shortage, with the service level the policy achieves.',
       ],
       pictures: [
-        { src: './assets/blog-inventory-simulation.png', width: 800, height: 626, alt: 'The Operartis Inventory Optimizer showing a day-by-day simulation chart for one item with stock on hand, reorder level, order-up-to level, order arrivals and shortage days', caption: 'One item in the simulation: stock on hand, the reorder and order-up-to levels, order arrivals and the days with a shortage. Sample data.' },
+        { src: './assets/blog-inventory-page-en.webp', width: 2016, height: 1442, alt: 'The Operartis Inventory Optimizer showing a day-by-day simulation chart for one item with stock on hand, reorder level, order-up-to level, order arrivals and shortage days', caption: 'One item in the simulation: stock on hand, the reorder and order-up-to levels, order arrivals and, in red, the days with a shortage. Sample data.' },
       ],
       after: [
         'The result is a stock policy you can explain: what to reorder, when, and what service level to expect from it.',
@@ -107,7 +107,7 @@ export const inventoryText: Record<Lang, ArticleText> = {
         'Thử chính sách trước khi bạn dùng. Mô phỏng theo từng ngày cho thấy tồn kho hiện có, hàng đang về, các lần hàng về và mọi lần thiếu hàng, cùng mức phục vụ mà chính sách đạt được.',
       ],
       pictures: [
-        { src: './assets/blog-inventory-simulation.png', width: 800, height: 626, alt: 'Mô-đun Tối Ưu Hóa Tồn Kho của Operartis hiển thị biểu đồ mô phỏng theo ngày của một mã hàng với tồn kho hiện có, điểm đặt hàng lại, mức đặt hàng tối đa, các lần hàng về và những ngày thiếu hàng', caption: 'Một mã hàng trong mô phỏng: tồn kho hiện có, điểm đặt hàng lại và mức đặt hàng tối đa, các lần hàng về và những ngày thiếu hàng. Dữ liệu minh họa.' },
+        { src: './assets/blog-inventory-page-vi.webp', width: 2016, height: 1442, alt: 'Mô-đun Tối Ưu Hóa Tồn Kho của Operartis hiển thị biểu đồ mô phỏng theo ngày của một mã hàng với tồn kho hiện có, điểm đặt hàng lại, mức đặt hàng tối đa, các lần hàng về và những ngày thiếu hàng', caption: 'Một mã hàng trong mô phỏng: tồn kho hiện có, điểm đặt hàng lại và mức đặt hàng tối đa, các lần hàng về và những ngày thiếu hàng được tô đỏ. Dữ liệu minh họa.' },
       ],
       after: [
         'Kết quả là một chính sách tồn kho tối ưu và riêng biệt cho từng mã hàng giúp bạn có thể trả lời: đặt lại mặt hàng nào, khi nào, và có thể kỳ vọng mức phục vụ bao nhiêu.',
@@ -163,7 +163,7 @@ export const inventoryText: Record<Lang, ArticleText> = {
         'Er testet die Politik, bevor Sie sie einsetzen. Eine Simulation Tag für Tag zeigt Lagerbestand, offene Bestellungen, Wareneingänge und jeden Fehlbestand sowie den Servicegrad, den die Politik erreicht.',
       ],
       pictures: [
-        { src: './assets/blog-inventory-simulation.png', width: 800, height: 626, alt: 'Der Inventory Optimizer von Operartis mit einem tagesgenauen Simulationsdiagramm eines Artikels: Lagerbestand, Bestellpunkt, Bestellniveau, Wareneingänge und Tage mit Fehlbestand', caption: 'Ein Artikel in der Simulation: Lagerbestand, Bestellpunkt und Bestellniveau, Wareneingänge und die Tage mit Fehlbestand. Beispieldaten.' },
+        { src: './assets/blog-inventory-page-de.webp', width: 2016, height: 1442, alt: 'Der Inventory Optimizer von Operartis mit einem tagesgenauen Simulationsdiagramm eines Artikels: Lagerbestand, Bestellpunkt, Bestellniveau, Wareneingänge und Tage mit Fehlbestand', caption: 'Ein Artikel in der Simulation: Lagerbestand, Bestellpunkt und Bestellniveau, Wareneingänge und, in Rot, die Tage mit Fehlbestand. Beispieldaten.' },
       ],
       after: [
         'Das Ergebnis ist eine Bestandspolitik, die Sie erklären können: was nachbestellt wird, wann und welcher Servicegrad davon zu erwarten ist.',

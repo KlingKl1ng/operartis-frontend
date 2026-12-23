@@ -25,9 +25,10 @@ interface Window {
   };
   OperartisSecurity?: {
     maxUploadBytes: number;
-    validateUploadFile: (file: File, options?: { allowedExtensions?: string[] }) => void;
+    validateUploadFile: (file: File, options?: { allowedExtensions?: string[]; maxBytes?: number }) => void;
     validateWorkbook: (workbook: unknown) => void;
     safeFilename: (name: string) => string;
+    escapeSpreadsheetFormula: (value: unknown) => unknown;
     downloadBlob: (blob: Blob, filename: string) => void;
   };
   OperartisFormat?: { forLanguage: (lang: string) => OperartisFormatter };

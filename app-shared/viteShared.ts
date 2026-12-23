@@ -21,8 +21,8 @@ const contentTypes: Record<string, string> = {
 
 /** On the dev and preview servers, serve the root's shared scripts, styles and icons. */
 export function sharedRootAssets(base: string): Plugin {
-  // The root's shared scripts and icons, plus the images its stylesheets point to (assets/…), as on the live site.
-  const allowed = /^\/(operartis-[\w.-]+\.(?:js|css|svg)|changelog-data\.js|[\w.-]+\.(?:png|ico)|assets\/[\w.-]+\.(?:jpe?g|png|webp|svg))$/;
+  // The root's shared scripts and icons, plus the images its stylesheets point to (assets/…), the file templates and the Excel library, as on the live site.
+  const allowed = /^\/(operartis-[\w.-]+\.(?:js|css|svg)|changelog-data\.js|[\w.-]+\.(?:png|ico)|assets\/(?:templates\/)?[\w.-]+\.(?:jpe?g|png|webp|svg|xlsx)|vendor\/exceljs-[\w.-]+\.js)$/;
   type Middlewares = { use: (handler: (request: { url?: string }, response: { statusCode: number; setHeader: (name: string, value: string) => void; end: (body?: Uint8Array) => void }, next: () => void) => void) => void };
   const install = (middlewares: Middlewares) => {
     middlewares.use(async (request, response, next) => {

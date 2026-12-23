@@ -12,6 +12,9 @@ inventory-app/
 container-app/
 workforce-app/
 surgery-app/
+forecaster-app/
+abcxyz-app/
+dashboard-app/
 website-app/
 app-shared/
 package.json

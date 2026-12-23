@@ -50,7 +50,7 @@ export const forecastingText: Record<Lang, ArticleText> = {
         'It shows its work. You see the forecast, the test and the size of the error for each item, and can export everything to Excel.',
       ],
       pictures: [
-        { src: './assets/blog-forecaster-charts.png', width: 800, height: 626, alt: 'Two charts for one item in the Operartis forecaster: the forecast tested against actual sales, and the forecast for the coming months', caption: 'One item in the forecaster. Top: the forecast tested against actual sales. Bottom: the forecast for the next six months. Sample data.' },
+        { src: './assets/blog-forecaster-page-en.webp', width: 2016, height: 1442, alt: 'One item in the Operartis forecaster: a chart with its sales history, the forecast tested against actual sales and the forecast for the next six months, the error figures above it and all items in a list beside it', caption: 'One item in the forecaster. The black line is what was sold. In the tested months, the red hatching shows how far the forecast was off. The gold line is the forecast for the next six months, with its likely range. Sample data.' },
       ],
       after: [
         'The result is a forecast with a known error, which is what planning needs: a number, and a measure of how far to trust it.',
@@ -107,7 +107,7 @@ export const forecastingText: Record<Lang, ArticleText> = {
         'Lưu trữ. Dữ liệu và kết quả dự báo được lưu trữ bảo mật trong nền tảng Operartis Cloud, và có thể truy xuất bất cứ lúc nào.',
       ],
       pictures: [
-        { src: './assets/blog-forecaster-charts.png', width: 800, height: 626, alt: 'Hai biểu đồ của một mã hàng trong công cụ dự báo Operartis: dự báo được kiểm tra so với doanh số thực, và dự báo cho các tháng tới', caption: 'Một mã hàng trong công cụ dự báo. Trên: dự báo được kiểm tra so với doanh số thực. Dưới: dự báo cho sáu tháng tới. Dữ liệu minh họa.' },
+        { src: './assets/blog-forecaster-page-vi.webp', width: 2016, height: 1442, alt: 'Một mã hàng trong công cụ dự báo Operartis: biểu đồ gồm lịch sử bán hàng, dự báo được kiểm tra so với doanh số thực và dự báo cho sáu tháng tới, các chỉ số sai số ở phía trên và danh sách mọi mã hàng ở bên cạnh', caption: 'Một mã hàng trong công cụ dự báo. Đường đen là số đã bán. Ở các tháng kiểm tra, phần gạch chéo đỏ cho thấy dự báo lệch bao nhiêu. Đường vàng là dự báo cho sáu tháng tới, kèm khoảng giá trị có thể xảy ra. Dữ liệu minh họa.' },
       ],
       after: [
         'Kết quả dự báo chắc chắn sẽ luôn có sai số, đây là thông tin mà việc lập kế hoạch cần: những con số cụ thể, và thước đo cho biết mực độ tin cậy của kết quả dự báo.',
@@ -162,7 +162,7 @@ export const forecastingText: Record<Lang, ArticleText> = {
         'Er legt seine Arbeit offen. Sie sehen Prognose, Test und Fehlergröße je Artikel und können alles nach Excel exportieren.',
       ],
       pictures: [
-        { src: './assets/blog-forecaster-charts.png', width: 800, height: 626, alt: 'Zwei Diagramme eines Artikels im Forecaster von Operartis: die Prognose im Test gegen tatsächliche Verkäufe und die Prognose für die kommenden Monate', caption: 'Ein Artikel im Forecaster. Oben: die Prognose im Test gegen tatsächliche Verkäufe. Unten: die Prognose für die nächsten sechs Monate. Beispieldaten.' },
+        { src: './assets/blog-forecaster-page-de.webp', width: 2016, height: 1442, alt: 'Ein Artikel im Forecaster von Operartis: ein Diagramm mit der Verkaufshistorie, der Prognose im Test gegen tatsächliche Verkäufe und der Prognose für die nächsten sechs Monate, darüber die Fehlerwerte, daneben die Liste aller Artikel', caption: 'Ein Artikel im Forecaster. Die schwarze Linie zeigt die tatsächlichen Verkäufe. In den Testmonaten zeigt die rote Schraffur, wie weit die Prognose danebenlag. Die goldene Linie ist die Prognose für die nächsten sechs Monate mit ihrer wahrscheinlichen Spanne. Beispieldaten.' },
       ],
       after: [
         'Das Ergebnis ist eine Prognose mit bekanntem Fehler, also genau das, was Planung braucht: eine Zahl und ein Maß dafür, wie weit man ihr trauen kann.',

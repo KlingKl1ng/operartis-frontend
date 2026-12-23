@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applySheet, applyToTicked, ownParams, setOwn, sheetRequest, sidebarValues, type OwnState, type SheetRead } from './parameterSheet';
+import { applySheet, applyToTicked, ownParams, setOwn, sheetRequest, settingValues, type OwnState, type SheetRead } from './parameterSheet';
 import { DEFAULT_LEAD_TIME, DEFAULT_PARAMS, resolveSkuParams } from './params';
 import type { FileSkuParams } from './types';
 
@@ -156,14 +156,14 @@ describe('applyToTicked', () => {
   });
 });
 
-describe('sidebarValues', () => {
+describe('settingValues', () => {
   it('shows the first ticked product and says which settings differ', () => {
     const a = { ...DEFAULT_PARAMS, serviceLevel: 0.9 };
     const b = { ...DEFAULT_PARAMS, serviceLevel: 0.95 };
-    const { params, mixed } = sidebarValues([a, b], DEFAULT_PARAMS);
+    const { params, mixed } = settingValues([a, b], DEFAULT_PARAMS);
     expect(params).toBe(a);
     expect(mixed.serviceLevel).toBe(true);
     expect(mixed.reviewPeriod).toBe(false);
-    expect(sidebarValues([], DEFAULT_PARAMS).params).toBe(DEFAULT_PARAMS);
+    expect(settingValues([], DEFAULT_PARAMS).params).toBe(DEFAULT_PARAMS);
   });
 });

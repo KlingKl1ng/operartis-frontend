@@ -1,0 +1,163 @@
+/* What only the ABC-XYZ analysis needs. The parts shared by all tools in this look are in app-shared/look/look.css. */
+@import '../../app-shared/look/look.css';
+
+/* One colour per degree of steadiness, wherever a class is shown: gold is steady, graphite swings, red is erratic. */
+.is-X{--tone:var(--goldl)}
+.is-Y{--tone:var(--mute)}
+.is-Z{--tone:var(--redl)}
+.mark{flex:none;display:inline-block;width:11px;height:11px;margin-right:9px;border-radius:50%;background:var(--tone)}
+.part-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px}
+.part-head h3{font-size:22px;letter-spacing:-.014em}
+.part-head>p{color:var(--mute);font-size:15px}
+
+/* --- Before there is data --- */
+.start-picture>div.start-field{flex:0 1 auto;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:12px 0;max-width:760px;width:100%;margin-inline:auto}
+.start-field b{font-size:22px;font-weight:600;line-height:1.2}
+.start-field>b{padding-left:16px}
+.start-field small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.start-field>div{display:grid;grid-template-rows:repeat(3,1fr);align-items:center;padding-right:20px}
+.start-field img{grid-column:2/-1;display:block;width:100%}
+
+/* --- The limits --- */
+.setup{grid-template-columns:1fr 1fr}
+.setup-part{gap:12px}
+.limit-bar{position:relative;height:46px;margin-top:6px}
+.limit-bar i{position:absolute;inset-block:0;background:var(--next)}
+.limit-bar .is-A,.limit-bar .is-X{background:var(--wash2)}
+.limit-bar .is-B{background:var(--wash)}
+.limit-bar .is-Y{background:var(--soft)}
+.limit-bar .is-Z{background:var(--redwash)}
+.limit-bar svg{position:absolute;inset:0;width:100%;height:100%}
+.limit-bar path{stroke:var(--text);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.5}
+/* The inputs reach half a handle beyond the bar, so a handle stands exactly on its value. */
+.limit-bar input{appearance:none;position:absolute;inset:-7px;width:calc(100% + 14px);height:60px;margin:0;background:none;pointer-events:none}
+.limit-bar input:focus-visible{outline:0}
+.limit-bar input::-webkit-slider-runnable-track{height:60px;background:none}
+.limit-bar input::-moz-range-track{height:60px;background:none}
+.limit-bar input::-webkit-slider-thumb{appearance:none;pointer-events:auto;width:14px;height:60px;border:solid var(--paper);border-width:0 3px;background:var(--text);cursor:ew-resize}
+.limit-bar input::-moz-range-thumb{box-sizing:border-box;pointer-events:auto;width:14px;height:60px;border:solid var(--paper);border-width:0 3px;border-radius:0;background:var(--text);cursor:ew-resize}
+.limit-bar input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--red);outline-offset:1px}
+.limit-bar input:focus-visible::-moz-range-thumb{outline:3px solid var(--red);outline-offset:1px}
+.limit-zones{display:flex;margin-top:9px;font-size:15px}
+.limit-zones b{font-weight:650;text-align:center;white-space:nowrap}
+.limit-zones span{display:inline-block;min-width:16px}
+.limit .choice{margin-top:4px}
+.setup-done{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+
+/* --- The nine classes and the curve --- */
+.picture{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:44px clamp(30px,4vw,76px);margin-top:clamp(34px,3.6vw,56px)}
+.nine{display:grid;grid-template-columns:minmax(118px,auto) minmax(0,1fr);margin-top:16px}
+.nine p{line-height:1.3}
+.nine p b{font-size:20px;font-weight:650}
+.nine p span{font-weight:550}
+.nine p small{display:block;font-size:14px;color:var(--mute)}
+.nine-top{grid-column:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.nine-top p{padding:0 10px 10px 16px}
+.nine-side{display:grid;grid-template-rows:repeat(3,var(--high));max-width:150px}
+.nine-side p{padding:14px 16px 0 0;border-top:1.5px solid transparent}
+.nine-side p span{display:block}
+.nine-side .nine-sum{margin-top:7px;color:var(--text)}
+.nine-fields{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--high)}
+.nine-fields button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:0 10px;padding:12px 14px 11px 16px;border-top:1.5px solid var(--text);transition:background .15s}
+.nine-fields button:not(:nth-of-type(3n+1)){border-left:1px solid var(--line)}
+.nine-fields button:nth-of-type(n+7){border-bottom:1.5px solid var(--text)}
+.nine-fields b{font-size:17px;font-weight:650;line-height:1.5}
+.nine-value{text-align:right;line-height:1.1}
+.nine-value strong{font-size:clamp(20px,1.8vw,30px);font-weight:560;letter-spacing:-.022em;font-variant-numeric:tabular-nums}
+.nine-value small{display:block;font-size:13.5px;color:var(--mute)}
+.nine-count{grid-column:1/-1;align-self:end;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nine-fields .is-empty{color:var(--mute)}
+.nine-fields button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 5px 0 var(--gold)}
+@media(hover:hover){.nine-fields button:hover:not(:disabled,[aria-pressed=true]){background:var(--next)}}
+.nine-fields button:focus-visible{z-index:1;outline-offset:-3px}
+.nine-fields svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.nine-fields circle{fill:var(--tone)}
+.nine-fields .is-B{opacity:.72}.nine-fields .is-C{opacity:.46}
+.nine-fields .is-moving circle{transition:transform .55s cubic-bezier(.5,0,.1,1),fill .3s,opacity .3s;animation:settle .95s var(--w) cubic-bezier(.4,0,.1,1) backwards}
+@keyframes settle{from{translate:var(--x) var(--y);fill:var(--red);opacity:.5}}
+.field-part>.note{margin-top:12px}
+.curve-lead{margin-top:6px;font-size:17px}
+.curve{margin-top:14px;cursor:pointer}
+.curve .axis-name{font-size:14px;fill:var(--mute)}
+.curve-area{fill:var(--wash)}
+.curve-limit path{fill:none;stroke:var(--goldl);stroke-width:1.5;stroke-dasharray:5 4}
+.curve-limit text{font-size:14px;font-weight:550;fill:var(--text);stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+.curve-letter{font-size:15px;font-weight:650;fill:var(--text)}
+.curve .line{stroke-width:3.25}
+.curve .is-B{stroke:var(--mute)}
+.curve .is-C{stroke:var(--edge)}
+.curve .plot-tip{max-width:230px}
+.curve .plot-tip p+p{margin-top:5px;color:var(--mute)}
+.curve .plot-tip .curve-click{font-size:13.5px}
+
+/* --- The list --- */
+.board{scroll-margin-top:84px}
+.board .callout{max-width:86ch;margin-block:12px 18px}
+.board .board-bar{margin-top:12px}
+.board thead th{padding-block:0}
+.board thead svg{flex:none}
+.key.is-average,.line.is-average{border-color:var(--mute)}
+.key.is-average{border-top-width:1.5px;border-top-style:dashed}
+.strip .line.is-average{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 4}
+.item>*{height:60px}
+.item .is-class{font-weight:650;white-space:nowrap}
+.board thead .is-class{width:92px}
+.board thead .is-sku{width:clamp(150px,19vw,340px)}
+.board thead .is-totalValue{width:140px}.board thead .is-cumPct{width:150px}.board thead .is-cv{width:112px}.board thead .is-avgDemand{width:124px}
+.item .is-totalValue{font-weight:600}
+.is-bare thead th{padding-bottom:9px!important}
+.more-rows{margin-top:20px}
+
+/* --- What the classes mean --- */
+.meaning-intro{padding-bottom:18px;font-size:17px}
+.terms{gap:16px;margin-top:14px}
+
+/* --- The data window --- */
+.data-file small{display:block;font-size:14.5px;color:var(--mute)}
+.sample{padding-bottom:20px}
+.sample h3{font-size:20px}
+.sample p{margin-block:5px 6px;color:var(--mute)}
+.period-list{display:flex;flex-wrap:wrap;gap:6px;max-height:300px;overflow-y:auto;padding:3px}
+.period-list button{min-height:38px;padding:5px 12px;border:1px solid var(--edge);font-size:15px;color:var(--mute);overflow-wrap:anywhere}
+.period-list button[aria-pressed=true]{background:var(--job);border-color:var(--job);color:var(--jobt)}
+.period-list button:disabled:not([aria-pressed=true]){border-color:var(--line)}
+@media(hover:hover){.period-list button:hover:not(:disabled,[aria-pressed=true]){border-color:var(--text);color:var(--text)}}
+.is-data thead small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.is-data thead :is([data-role=sku],[data-role=cost],[data-role=period]){color:var(--text)}
+.is-data thead :is([data-role=sku],[data-role=cost],[data-role=period]) small{color:var(--goldt);font-weight:600}
+.is-data [data-role=sku]{font-weight:600}
+.is-data [data-role=none]{color:var(--mute)}
+
+/* --- Narrower screens --- */
+@media(max-width:1240px){.board thead .is-cumPct{width:128px}}
+@media(max-width:1080px){.picture{grid-template-columns:1fr}.curve{max-width:640px}}
+@media(max-width:860px){
+  .setup{grid-template-columns:1fr}
+  .board .is-cumPct{display:none}
+}
+@media(max-width:700px){
+  .nine{display:block}
+  .nine-side{display:none}
+  .nine-top p{padding:0 6px 8px 9px}
+  .nine-top p span{display:block;font-size:14.5px}
+  .nine-fields button{padding:8px 7px 7px 9px;gap:0 4px}
+  .nine-fields b{font-size:15.5px}
+  .nine-value strong{font-size:18px}
+  .nine-value small,.nine-count{font-size:12.5px}
+  .board table,.board tbody{display:block}
+  .board thead{display:none}
+  .item{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 12px;padding-block:12px}
+  .item>*{height:auto;padding:0;width:auto}
+  .item .is-pattern{grid-column:1/-1;margin-block:6px}
+  .item>.num{align-self:end;text-align:left}
+  .item .is-cumPct{display:block}
+  .board:not(.is-bare) .item{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .board:not(.is-bare) .item .is-sku{grid-column:2/-1}
+}
+@media(max-width:380px){
+  .start-field small{font-size:12px}
+  .start-field>b{padding-left:7px}
+  .start-field>div{padding-right:10px}
+  .say{font-size:25px;hyphens:auto;overflow-wrap:break-word}
+}
+@media(forced-colors:active){.mark,.limit-bar i,.nine-fields circle{forced-color-adjust:none}}

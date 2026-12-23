@@ -1,12 +1,25 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Lang } from '../site/language';
-import { MODULES, type Module } from '../site/modules';
+import { MODULES, pictureOf, type Module } from '../site/modules';
 import { othersThan, renderBody, splitPoint } from './article';
 import { ARTICLES, renderDate } from './articles';
 import { PUZZLES } from './puzzles/all';
 import { TEXTS } from './texts/all';
 
 const LANGS: Lang[] = ['en', 'vi', 'de'];
+
+/** Width and height as the WebP file itself gives them: a drawing is saved without loss (VP8L), a screenshot is not. */
+function sizeOf(src: string): [width: number, height: number] {
+  const file = readFileSync(new URL(`../../../${src}`, import.meta.url));
+  const kind = file.toString('latin1', 8, 16);
+  if (kind === 'WEBPVP8L') {
+    const bits = file.readUInt32LE(21);
+    return [(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1];
+  }
+  expect(kind, src).toBe('WEBPVP8 ');
+  return [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff];
+}
 
 describe('articles', () => {
   it('there is one for every module, newest first, each with its text and its problem', () => {
@@ -32,6 +45,19 @@ describe('articles', () => {
     for (const { src } of text.tool.pictures!) expect(html).toContain(src);
     expect(othersThan(article)).not.toContain(article);
     expect(othersThan(article)).toHaveLength(2);
+  });
+
+  it.each(Object.keys(MODULES) as Module[])('%s shows its page in every language, in the shape of the picture frame', (module) => {
+    for (const lang of LANGS) {
+      const { pictures } = TEXTS[module][lang].tool;
+      const page = pictures!.at(-1)!;
+      expect(page.src).toBe(pictureOf(module, lang));
+      for (const { src, width, height } of pictures!) {
+        expect(src).toContain(`-${lang}.`);
+        expect(sizeOf(src), src).toEqual([width, height]);
+      }
+      expect(page.width / page.height).toBeCloseTo(1440 / 1030, 5);
+    }
   });
 
   it('writes dates in the language of the page', () => {

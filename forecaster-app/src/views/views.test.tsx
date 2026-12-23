@@ -1,0 +1,165 @@
+import { readFileSync } from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, test } from 'vitest';
+import type { Forecaster } from '../data/useForecaster';
+import { buildTimeline } from '../data/timeline';
+import type { DriverCandidate, ForecastResult, ForecastSource, OverviewRow } from '../domain/types';
+import { translator, type TextKey } from '../i18n';
+import { Board, FIRST_SORT, sortRows, type BoardRow, type Sort } from './Board';
+import { Item, type ItemTab } from './Item';
+import { ItemAccuracy } from './ItemAccuracy';
+import { SetupPanel } from './Setup';
+import { DriverColumns } from './data/DriverColumns';
+
+const t = translator('en');
+const LANGUAGES = ['en', 'vi', 'de'] as const;
+const nothing = () => undefined;
+const code = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
+
+const dates = Array.from({ length: 12 }, (_, index) => `2024-${String(index + 1).padStart(2, '0')}-01`);
+const result = (sku: string, more: Record<string, unknown> = {}): ForecastResult => ({
+  sku, best_ts_model: 'tes', validation_method: 'simple_split', evaluation_metric: 'rmse',
+  rmse_validation: 23.8, mae_validation: 18.6, mape_validation: 2.1, wape_validation: 2.1,
+  validation_summary: { training_window: 8, validation_period: 2, forecast_horizon: 2, evaluations: 1, scored_pairs: 2 },
+  validation_data: [{ date: dates[8], actual: 18, val_forecast: 17 }, { date: dates[9], actual: 19, val_forecast: 20 }],
+  forecast_data: dates.map((date, index) => (index < 10 ? { date, actual_history: 10 + index } : { date, future_forecast: 20 + index })),
+  ...more,
+} as unknown as ForecastResult);
+
+describe('the board', () => {
+  const row = (sku: string, more: Partial<BoardRow> & { rmse?: number; model?: string } = {}): BoardRow => ({
+    row: { sku, status: more.rmse == null ? 'not_run' : 'success', rmse_validation: more.rmse ?? null, best_ts_model: more.model ?? null } as OverviewRow,
+    total: more.total ?? null, change: more.change ?? null,
+  });
+  const rows = [row('SKU-10', { rmse: 5, total: 100, change: 0.1, model: 'tes' }), row('SKU-9'), row('SKU-2', { rmse: 40, total: 300, change: -0.4, model: 'arima' }), row('SKU-1', { rmse: 12, total: 200, change: 0.3, model: 'tes' })];
+  const names = (sort: Partial<Sort>) => sortRows(rows, { ...FIRST_SORT, ...sort }).map((entry) => entry.row.sku);
+
+  test('it starts in the order of the file and can be turned round', () => {
+    expect(names({})).toEqual(['SKU-10', 'SKU-9', 'SKU-2', 'SKU-1']);
+    expect(names({ down: true })).toEqual(['SKU-1', 'SKU-2', 'SKU-9', 'SKU-10']);
+  });
+
+  test('IDs sort by their number, and an item without a figure stays last either way', () => {
+    expect(names({ key: 'sku' })).toEqual(['SKU-1', 'SKU-2', 'SKU-9', 'SKU-10']);
+    expect(names({ key: 'rmse' })).toEqual(['SKU-10', 'SKU-1', 'SKU-2', 'SKU-9']);
+    expect(names({ key: 'rmse', down: true })).toEqual(['SKU-2', 'SKU-1', 'SKU-10', 'SKU-9']);
+    expect(names({ key: 'total', down: true })).toEqual(['SKU-2', 'SKU-1', 'SKU-10', 'SKU-9']);
+    expect(names({ key: 'change' })).toEqual(['SKU-2', 'SKU-10', 'SKU-1', 'SKU-9']);
+    expect(names({ key: 'model', down: true })).toEqual(['SKU-1', 'SKU-10', 'SKU-2', 'SKU-9']);
+  });
+
+  test('sorting leaves the list it was given as it is', () => {
+    names({ key: 'rmse' });
+    expect(rows[0].row.sku).toBe('SKU-10');
+  });
+
+  const board = (metric: 'rmse' | 'mae', compact: boolean) => {
+    const older = { ...result('A'), status: 'success' } as unknown as OverviewRow;
+    const f = { selected: ['A'], board: [older], results: [older], histories: new Map(), busy: false, metric, horizon: 2, frequency: 'monthly', toggleItem: nothing, toggleShown: nothing } as unknown as Forecaster;
+    return renderToStaticMarkup(<Board t={t} f={f} rows={[{ row: older, total: 61, change: 0.6 }]} line={buildTimeline(new Map(), [result('A')])} openSku={null} onOpen={nothing} sort={FIRST_SORT} setSort={nothing} compact={compact} query="" setQuery={nothing} />);
+  };
+
+  test('after the measure is changed, an older result still shows each error under its own heading', () => {
+    const wide = board('mae', false);
+    expect(wide).toMatch(/is-judge\s+m-mae" data-label="MAE">18\.6</);
+    expect(wide).toMatch(/is-own m-rmse" data-label="RMSE">23\.8</);
+    expect(wide).not.toMatch(/is-judge[^"]*m-rmse/);
+    const narrow = board('mae', true);
+    expect(narrow).toContain('data-label="MAE">18.6<');
+    expect(narrow).not.toContain('data-label="RMSE"');
+    expect(board('rmse', true)).toContain('data-label="RMSE">23.8<');
+  });
+});
+
+describe('the page of an item', () => {
+  const page = (data: ForecastResult, tab: ItemTab) => renderToStaticMarkup(<Item t={t} data={data} method="simple_split" tab={tab} onTab={nothing} onBack={nothing} previous={null} next={null} onOpen={nothing} place="1 / 1" />);
+  const drivers = { used: false, scale: 'units', columns: [{ name: 'Price', type: 'level', status: 'constant' }] };
+
+  test('the Drivers view is offered only for a result with drivers', () => {
+    expect(page(result('A'), 'forecast')).not.toContain('item-tab-drivers');
+    expect(page(result('A', { drivers: { ...drivers, columns: [] } }), 'forecast')).not.toContain('item-tab-drivers');
+    expect(page(result('A', { drivers }), 'forecast')).toContain('item-tab-drivers');
+  });
+
+  test('an item without drivers shows its forecast when the Drivers view was open before', () => {
+    expect(page(result('A'), 'drivers')).toContain('id="item-panel-forecast"');
+  });
+
+  test('every view opens in every language, also for a result with little in it', () => {
+    for (const lang of LANGUAGES) for (const tab of ['forecast', 'accuracy', 'drivers', 'details'] as const) for (const data of [result('A', { drivers }), { sku: 'B' } as ForecastResult]) {
+      const html = renderToStaticMarkup(<Item t={translator(lang)} data={data} method={null} tab={tab} onTab={nothing} onBack={nothing} previous="X" next="Y" onOpen={nothing} place="1 / 3" />);
+      expect(html).toContain(data.sku);
+      expect(html).not.toMatch(/undefined|NaN|\[object/);
+    }
+  });
+
+  test('every view of the validation has its information button, the errors for planning included', () => {
+    const backtest = { pairs: 12, spread: 4, bias: 1, origins: 6, complete_origins: 5, planned_origins: 6, skipped_origins: 0, time_limited: false, horizon: 2, first_origin: dates[3], last_origin: dates[8], by_lead: [] };
+    const modes = (data: ForecastResult) => (renderToStaticMarkup(<ItemAccuracy t={t} data={data} />).match(/class="hint"/g) || []).length;
+    expect(modes(result('A'))).toBe(2);
+    expect(modes(result('A', { error_backtest: backtest }))).toBe(3);
+  });
+
+  test('every view of the validation is explained in all three languages', () => {
+    const perView = ['validation_by', 'info_meaning', 'info_purpose', 'info_reading'].flatMap((key) => ['evaluation', 'distance', 'planning'].map((mode) => `${key}_${mode}`));
+    const planning = ['past_forecasts', 'spread', 'bias', 'shift'].flatMap((key) => [`planning_${key}`, `info_planning_${key}`]);
+    for (const key of [...perView, ...planning]) {
+      const texts = LANGUAGES.map((lang) => translator(lang)(`sidebar.${key}` as TextKey));
+      expect(new Set(texts).size, key).toBeGreaterThan(1);
+      for (const text of texts) expect(text, key).not.toMatch(/^$|sidebar\./);
+    }
+  });
+});
+
+describe('the setup', () => {
+  const setup = (more: Record<string, unknown>) => renderToStaticMarkup(<SetupPanel t={t} part="far" onClose={nothing} onSettings={nothing} f={{
+    source: null, horizon: '6', limits: { horizon: 180, train: 500, test: 184 }, problems: {}, offered: [], selectedModels: [], listedModels: [], method: 'simple_split', metric: 'rmse', valueDomain: 'nonnegative',
+    total: 36, train: '30', test: '6', evaluations: 1, frequency: 'monthly', ...more,
+  } as unknown as Forecaster} />);
+
+  test('a horizon past the plan of the drivers is said under the horizon', () => {
+    const source = { analysis: { plannedPeriods: { most: 6, fewest: 6 } } };
+    expect(setup({ source })).not.toContain('is-gold');
+    const html = setup({ source, horizon: '8' });
+    expect(html).toContain('For periods 7–8');
+    expect(html.indexOf('For periods 7–8')).toBeLessThan(html.indexOf('data-part="check"'));
+  });
+
+  test('a horizon past the limit is marked and explained', () => {
+    const html = setup({ horizon: '200' });
+    expect(html).toContain('aria-invalid="true"');
+    expect(html).toContain('180');
+  });
+});
+
+describe('the data window', () => {
+  const column = (header: string, more: Partial<DriverCandidate>): DriverCandidate => ({ header, index: 3, binary: false, amount: false, ...more } as DriverCandidate);
+  const editor = (candidates: DriverCandidate[]) => renderToStaticMarkup(<DriverColumns t={t} read={null} change={nothing} candidates={candidates} source={{ drivers: { scale: 'units', columns: candidates.map(({ header }) => ({ header, type: 'level' })) } } as unknown as ForecastSource} />);
+
+  test('Amount stands next to Event and Level, and is greyed out for a column that is never 0', () => {
+    expect(editor([column('Price', {})])).toMatch(/<option value="event" disabled="">.*<option value="amount" disabled="">.*<option value="level" selected="">/);
+    expect(editor([column('Spend', { amount: true })])).toMatch(/<option value="amount">/);
+    expect(editor([column('Promotion', { binary: true, amount: true })])).toMatch(/<option value="event">/);
+  });
+
+  test('drivers are asked for vertical files only, before the missing data they decide about', () => {
+    const source = code('./data/DataWindow.tsx');
+    expect(source).toContain("source.format === 'vertical' && s.candidates.length > 0");
+    expect(source.indexOf("title={say('Drivers')}")).toBeLessThan(source.indexOf("title={say('Missing data')}"));
+  });
+
+  test('a horizontal file is shown as it is laid out, with its periods in columns', () => {
+    expect(code('./data/Preview.tsx')).toContain("source?.format === 'horizontal' ? horizontalForecastPreview(");
+  });
+
+  test('a failed check stays on screen until one succeeds, and a check that was overtaken says nothing', () => {
+    const source = code('../data/useSources.ts');
+    const check = source.slice(source.indexOf("datasetRequest(baseUrl, '/data/preview'"), source.indexOf('return () => controller.abort();'));
+    expect(check.indexOf("setReviewError('')")).toBeGreaterThan(check.indexOf('if (controller.signal.aborted) return;'));
+    expect(check).toContain('if (!controller.signal.aborted) setReviewError(');
+  });
+
+  test('every template can be downloaded beside its choice', () => {
+    expect(code('./data/DataWindow.tsx')).toMatch(/FORECAST_TEMPLATE_CHOICES\.map[\s\S]*?download=\{FORECAST_TEMPLATE_FILES\[choice\.value\]\}/);
+  });
+});

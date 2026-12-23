@@ -23,7 +23,7 @@ function load(path: string): ArrayBuffer {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 }
 
-/** Everything the page derives from a file before the first run, with default sidebar values. */
+/** Everything the page derives from a file before the first run, with default settings. */
 export function readEndToEnd(path: string, adjust: (mapping: Mapping) => Mapping = (mapping) => mapping) {
   const data = load(path);
   const { headers, metadata } = inspectFile(data);

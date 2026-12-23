@@ -27,9 +27,10 @@ export function apiErrorMessage(payload: unknown, fallback: string): string {
     }).filter(Boolean).join(' ') || fallback;
   }
   if (detail && typeof detail === 'object') {
-    const value = detail as { message?: unknown; msg?: unknown };
+    const value = detail as { message?: unknown; msg?: unknown; errors?: Array<{ message?: string }> };
     if (typeof value.message === 'string') return value.message;
     if (typeof value.msg === 'string') return value.msg;
+    if (Array.isArray(value.errors)) return value.errors.map((item) => item.message).filter(Boolean).join(' ') || fallback;
   }
   return fallback;
 }
@@ -55,10 +56,10 @@ async function fallbackFetch(path: string, init: RequestInit): Promise<Response>
  * An API client for one module. `prefix` is the module's first path segment
  * (for example "/inventory"). On a local dev server those paths are sent as
  * "/api/inventory/…" so they do not collide with the page's own address; the
- * dev server strips "/api" again.
+ * dev server strips "/api" again. Without a prefix every path is sent as it is.
  */
-export function createApi(prefix: string) {
-  const endpoint = (path: string) => (isLocalDevelopment() && path.startsWith(prefix) ? `/api${path}` : path);
+export function createApi(prefix?: string) {
+  const endpoint = (path: string) => (prefix && isLocalDevelopment() && path.startsWith(prefix) ? `/api${path}` : path);
 
   async function send(path: string, init: RequestInit = {}): Promise<Response> {
     const resolved = endpoint(path);

@@ -1,89 +1,53 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
+import { Drawer } from '../../../app-shared/look/ui';
+import { completeOrders, openOrdersTotal, toDraft, typedNumber, type OrderDraft } from '../domain/openOrders';
 import type { OpenOrder } from '../domain/types';
 import type { Translator } from '../i18n';
 
-interface Draft {
-  quantity: string;
-  date: string;
+/** The orders on their way. A row counts once it has a quantity and a date. */
+export function OpenOrdersEditor({ t, orders, decisionDate, onChange }: { t: Translator; orders: OpenOrder[]; /** The day the stock is from; an order due by then arrives the next morning. */ decisionDate: string | null; onChange: (orders: OpenOrder[]) => void }) {
+  const [drafts, setDrafts] = useState<OrderDraft[]>(() => orders.map(toDraft));
+  const change = (next: OrderDraft[]) => { setDrafts(next); onChange(completeOrders(next)); };
+  const setRow = (index: number, patch: Partial<OrderDraft>) => change(drafts.map((row, at) => (at === index ? { ...row, ...patch } : row)));
+  const wrong = (row: OrderDraft) => { const quantity = typedNumber(row.quantity); return row.quantity.trim() !== '' && (quantity === null || quantity <= 0); };
+  const overdue = decisionDate !== null && drafts.some((row) => row.date !== '' && row.date <= decisionDate);
+  return (
+    <div className="open-orders">
+      {drafts.length === 0 ? <p className="none">{t('orders.none')}</p> : (
+        <table className="figures is-entry">
+          <thead><tr><th scope="col">{t('orders.quantity')}</th><th scope="col">{t('orders.date')}</th><td /></tr></thead>
+          <tbody>
+            {drafts.map((row, index) => (
+              <tr key={index}>
+                <td><input type="text" inputMode="decimal" autoComplete="off" aria-label={`${t('orders.quantity')} ${index + 1}`} aria-invalid={wrong(row) || undefined} value={row.quantity} onChange={(event) => setRow(index, { quantity: event.target.value })} /></td>
+                <td><input type="date" aria-label={`${t('orders.date')} ${index + 1}`} value={row.date} onChange={(event) => setRow(index, { date: event.target.value })} /></td>
+                <td><button type="button" className="square" aria-label={`${t('leadtime.remove')} ${index + 1}`} title={t('leadtime.remove')} onClick={() => change(drafts.filter((_, at) => at !== index))}><X size={17} /></button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <div className="setup-line">
+        <button type="button" className="plain" onClick={() => setDrafts([...drafts, { quantity: '', date: '' }])}><Plus size={16} />{t('orders.add')}</button>
+        {drafts.length > 0 && <p className="note">{t('orders.sum', { count: t.number(openOrdersTotal(completeOrders(drafts)), 0, 2) })}</p>}
+      </div>
+      {overdue && <p className="note">{t('orders.overdue', { date: t.date(decisionDate) })}</p>}
+    </div>
+  );
 }
 
-const toDraft = (order: OpenOrder): Draft => ({ quantity: String(order.quantity), date: order.arrivalDate });
-
-/** The rows that are complete: a quantity above zero and an arrival date. */
-const complete = (drafts: Draft[]): OpenOrder[] => drafts.flatMap((draft) => {
-  const quantity = Number(draft.quantity.trim().replace(',', '.'));
-  return draft.quantity.trim() !== '' && Number.isFinite(quantity) && quantity > 0 && draft.date
-    ? [{ quantity, arrivalDate: draft.date }]
-    : [];
-});
-
-/** Units on their way, over all open orders. */
-export const openOrdersTotal = (orders: OpenOrder[] | undefined) => (orders || []).reduce((sum, order) => sum + order.quantity, 0);
-
-/**
- * The orders of one product that are placed and not yet received: a quantity
- * and the day it arrives for each. A row counts once it has both; a half-filled
- * row stays on screen and is not taken.
- */
-export function OpenOrdersEditor({ orders, onChange, decisionDate, t }: {
-  orders: OpenOrder[];
-  onChange: (orders: OpenOrder[]) => void;
-  /** The day the stock figure is from (the day before the forecast starts), if the forecast has dates. */
-  decisionDate: string | null;
-  t: Translator;
+/** The open orders of one product, or (product null) the default for all of them. */
+export function OpenOrdersWindow({ t, product, orders, own, hasDefault, decisionDate, onChange, onReset, onClose }: {
+  t: Translator; product: string | null; orders: OpenOrder[]; own: boolean; hasDefault: boolean; decisionDate: string | null; onChange: (orders: OpenOrder[]) => void; onReset: () => void; onClose: () => void;
 }) {
-  const [drafts, setDrafts] = useState<Draft[]>(() => orders.map(toDraft));
-  const take = (next: Draft[]) => {
-    setDrafts(next);
-    onChange(complete(next));
-  };
-  const change = (index: number, patch: Partial<Draft>) => take(drafts.map((draft, position) => (position === index ? { ...draft, ...patch } : draft)));
-  const overdue = decisionDate !== null && drafts.some((draft) => draft.date !== '' && draft.date <= decisionDate);
-
+  // The rows are typed text: going back to the default starts them over.
+  const [round, setRound] = useState(0);
   return (
-    <div className="inv-value-list inv-open-orders">
-      {drafts.length > 0 && (
-        <div className="inv-value-list-head">
-          <span>{t('quantity')}</span>
-          <span>{t('arrivalDate')}</span>
-          <span />
-        </div>
-      )}
-      {drafts.map((draft, index) => (
-        <div className="inv-value-row" key={index}>
-          <input
-            className="ops-input"
-            type="number"
-            inputMode="decimal"
-            min={0}
-            value={draft.quantity}
-            aria-label={t('quantity')}
-            aria-invalid={(draft.quantity.trim() !== '' && !(Number(draft.quantity) > 0)) || undefined}
-            onChange={(event) => change(index, { quantity: event.target.value })}
-          />
-          <input
-            className="ops-input"
-            type="date"
-            value={draft.date}
-            aria-label={t('arrivalDate')}
-            onChange={(event) => change(index, { date: event.target.value })}
-          />
-          <button className="ops-icon-button inv-small-icon" type="button" aria-label={t('remove')} title={t('remove')} onClick={() => take(drafts.filter((_, position) => position !== index))}>
-            <Trash2 size={13} />
-          </button>
-        </div>
-      ))}
-      {drafts.length === 0 && <p className="inv-hint">{t('openOrdersNone')}</p>}
-      <div className="inv-value-list-foot">
-        <button className="inv-dialog-button is-small" type="button" onClick={() => setDrafts([...drafts, { quantity: '', date: '' }])}>
-          <Plus size={13} /> {t('openOrderAdd')}
-        </button>
-        {drafts.length > 0 && (
-          <span className="inv-sum">{t('inTransit')}: {t.format.number(openOrdersTotal(complete(drafts)), 0, 2)}</span>
-        )}
-      </div>
-      {overdue && <p className="inv-hint">{t('openOrderOverdue', t.format.date(decisionDate))}</p>}
-    </div>
+    <Drawer title={product === null ? t('orders.default') : t('orders.of', { product })} closeLabel={t('page.close')} onClose={onClose}>
+      <p className="note">{t(product === null ? 'orders.default_hint' : own ? 'orders.own_hint' : 'orders.inherited_hint')} {product !== null && own && hasDefault && <button type="button" className="plain" onClick={() => { onReset(); setRound(round + 1); }}>{t('params.use_default')}</button>}</p>
+      <OpenOrdersEditor key={round} t={t} orders={orders} decisionDate={decisionDate} onChange={onChange} />
+      <button type="button" className="btn dark drawer-done" onClick={onClose}>{t('page.done')}</button>
+    </Drawer>
   );
 }

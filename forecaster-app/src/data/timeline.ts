@@ -1,0 +1,67 @@
+// The time line all items of the board share, and the line of each item on it.
+import type { StripData } from '../components/Strip';
+import type { ForecastResult } from '../domain/types';
+import type { Histories } from './useForecaster';
+
+/** The same period can be written with and without its time of day. */
+export const dayKey = (date: string) => date.replace(/T00:00:00(?:\.0+)?Z?$/, '').replace(/ 00:00:00$/, '');
+
+export interface Timeline {
+  dates: string[];
+  positions: Map<string, number>;
+  /** Position of the first forecast period, or the length when nothing is forecast yet. */
+  forecastFrom: number;
+  /** Positions of the tested periods, over all items. */
+  testedFrom: number | null;
+  testedTo: number | null;
+}
+
+export function buildTimeline(histories: Histories, results: ForecastResult[] | null): Timeline {
+  const past = new Set<string>();
+  const future = new Set<string>();
+  const tested = new Set<string>();
+  for (const list of histories.values()) for (const point of list) past.add(dayKey(point.date));
+  for (const result of results || []) {
+    for (const point of result.forecast_data || []) (point.future_forecast != null ? future : past).add(dayKey(point.date));
+    for (const point of result.validation_data || []) if (point.val_forecast != null) tested.add(dayKey(point.date));
+  }
+  const dates = [...new Set([...past, ...future])].sort();
+  const positions = new Map(dates.map((date, index) => [date, index]));
+  const at = [...tested].map((date) => positions.get(date) ?? -1).filter((index) => index >= 0);
+  const next = [...future].map((date) => positions.get(date)!);
+  return {
+    dates, positions,
+    forecastFrom: next.length ? next.reduce((least, index) => Math.min(least, index), dates.length) : dates.length,
+    testedFrom: at.length ? at.reduce((least, index) => Math.min(least, index), dates.length) : null,
+    testedTo: at.length ? at.reduce((most, index) => Math.max(most, index), 0) : null,
+  };
+}
+
+export function stripOf(line: Timeline, history: Array<{ date: string; value: number | null }> | undefined, result: ForecastResult | null): StripData {
+  const empty = () => new Array<number | null>(line.dates.length).fill(null);
+  const data: StripData = { length: line.dates.length, actual: empty(), tested: empty(), forecast: empty(), band: new Array(line.dates.length).fill(null) };
+  const put = (list: Array<number | null | undefined>, date: string, value: number | null | undefined) => {
+    const at = line.positions.get(dayKey(date));
+    if (at != null && value != null) list[at] = value;
+  };
+  for (const point of history || []) put(data.actual, point.date, point.value);
+  for (const point of result?.forecast_data || []) {
+    put(data.actual, point.date, point.actual_history ?? point.prepared_actual);
+    put(data.forecast, point.date, point.future_forecast);
+    const at = line.positions.get(dayKey(point.date));
+    if (at != null && point.quantiles?.length === 5) data.band[at] = [point.quantiles[0], point.quantiles[4]];
+  }
+  for (const point of result?.validation_data || []) put(data.tested, point.date, point.val_forecast);
+  return data;
+}
+
+/** The forecast in total, and how it compares with the same number of periods before it. */
+export function outlook(result: ForecastResult): { total: number; change: number | null } {
+  const future = (result.forecast_data || []).filter((point) => point.future_forecast != null);
+  const past = (result.forecast_data || []).filter((point) => point.future_forecast == null);
+  const total = future.reduce((sum, point) => sum + (point.future_forecast || 0), 0);
+  const before = past.slice(-future.length).map((point) => point.actual_history ?? point.prepared_actual);
+  if (!future.length || before.length < future.length || before.some((value) => value == null)) return { total, change: null };
+  const sum = before.reduce<number>((all, value) => all + (value as number), 0);
+  return { total, change: sum > 0 ? total / sum - 1 : null };
+}

@@ -239,7 +239,7 @@ export function exportRequest(input: {
       order_interval_reviews: Math.max(1, Math.round(params.orderInterval) || 1),
       error_persistence: errorPersistence(params),
       service_measure: optimum?.serviceMeasure ?? params.serviceMeasure,
-      // The policy of the result, not of the sidebar: an (r, s, q) report shows q and leaves S out.
+      // The policy of the result, not of the settings: an (r, s, q) report shows q and leaves S out.
       policy: sim?.policy ?? optimum?.policy ?? params.policy,
       order_quantity: optimum?.orderQuantity ?? null,
       // The optimizer's 500-run result takes precedence over the single run on screen.

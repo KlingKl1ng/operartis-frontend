@@ -1,7 +1,5 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import '../../app-shared/tokens.css';
-import '../../app-shared/shell.css';
 import './styles.css';
 import App from './App';
 

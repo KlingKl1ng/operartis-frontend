@@ -20,8 +20,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .btn.line{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);color:#fff}.btn.line:hover{box-shadow:inset 0 0 0 1.5px #fff}
 .btn.dark{background:var(--job);color:var(--jobt)}.btn.dark:hover{background:var(--red);color:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-/* a screenshot of a module, always in the same frame */
-.fr{aspect-ratio:2000/1150;overflow:hidden;background:#fff;border-radius:2px}
+/* a screenshot of a module: all are taken in this shape, so the frame cuts nothing off */
+.fr{aspect-ratio:1440/1030;overflow:hidden;background:#fff;border-radius:2px}
 .fr img{width:100%;height:100%;object-fit:cover;object-position:0 0}
 
 /* top bar */

@@ -56,20 +56,20 @@ export function setOwn<K extends OwnKey>(state: OwnState, sku: string, key: K, v
   return { overrides, file: { ...state.file, [sku]: { ...row, [field]: null } } };
 }
 
-// ---------- The sidebar: settings for the products ticked in the overview ----------
+// ---------- The settings for the products ticked on the board ----------
 
-/** The settings in the sidebar, the policy first. On the overview they apply to the ticked products. */
-export const SIDEBAR_KEYS = ['policy', 'reviewPeriod', 'orderInterval', 'errorPersistence', 'serviceLevel', 'serviceMeasure'] as const;
-export type SidebarKey = typeof SIDEBAR_KEYS[number];
+/** The settings behind the sentence, the policy first. On the board they apply to the ticked products. */
+export const SETTING_KEYS = ['policy', 'reviewPeriod', 'orderInterval', 'errorPersistence', 'serviceLevel', 'serviceMeasure'] as const;
+export type SettingKey = typeof SETTING_KEYS[number];
 
 /**
- * A sidebar change for the ticked products. With every product ticked it becomes the value for all
+ * A change of a setting for the ticked products. With every product ticked it becomes the value for all
  * products, and their own values of it go; otherwise each ticked product gets it as its own, and the
  * products not ticked keep what they have.
  */
 export function applyToTicked(state: OwnState, defaults: Params, skus: string[], ticked: string[], patch: Partial<Params>): { state: OwnState; defaults: Params } {
-  const keys = SIDEBAR_KEYS.filter((key) => patch[key] !== undefined);
-  const put = <K extends SidebarKey>(current: OwnState, sku: string, key: K, value: Params[K] | null) => setOwn(current, sku, key, value);
+  const keys = SETTING_KEYS.filter((key) => patch[key] !== undefined);
+  const put = <K extends SettingKey>(current: OwnState, sku: string, key: K, value: Params[K] | null) => setOwn(current, sku, key, value);
   let next = state;
   if (skus.length > 0 && skus.every((sku) => ticked.includes(sku))) {
     skus.forEach((sku) => keys.forEach((key) => {
@@ -81,10 +81,10 @@ export function applyToTicked(state: OwnState, defaults: Params, skus: string[],
   return { state: next, defaults };
 }
 
-/** What the sidebar shows for the ticked products: the first one's values, and which settings differ between them. */
-export function sidebarValues(ticked: Params[], fallback: Params): { params: Params; mixed: Record<SidebarKey, boolean> } {
+/** What the settings show for the ticked products: the first one's values, and which settings differ between them. */
+export function settingValues(ticked: Params[], fallback: Params): { params: Params; mixed: Record<SettingKey, boolean> } {
   const params = ticked[0] ?? fallback;
-  const mixed = Object.fromEntries(SIDEBAR_KEYS.map((key) => [key, ticked.some((other) => other[key] !== params[key])])) as Record<SidebarKey, boolean>;
+  const mixed = Object.fromEntries(SETTING_KEYS.map((key) => [key, ticked.some((other) => other[key] !== params[key])])) as Record<SettingKey, boolean>;
   return { params, mixed };
 }
 

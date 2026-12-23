@@ -11,15 +11,15 @@ export const GROUPS: Record<Capability, Module[]> = {
 };
 export const CAPABILITIES = Object.keys(GROUPS) as Capability[];
 
-/** Each module's article and picture. A picture with * has one version per language. */
+/** Each module's article and picture, a screenshot of its page. * stands for the language: there is one per language. */
 export const MODULES: Record<Module, { article: string; picture: string }> = {
-  forecasting: { article: './blog-ml-forecaster', picture: 'blog-forecaster-charts.png' },
-  inventory: { article: './blog-inventory-optimizer', picture: 'blog-inventory-simulation.png' },
-  abcxyz: { article: './blog-abc-xyz-analysis', picture: 'blog-abcxyz-matrix.png' },
-  routing: { article: './blog-vehicle-routing', picture: 'blog-routing-plan.webp' },
-  container: { article: './blog-container-optimization', picture: 'blog-container-3d-*.jpg' },
-  workforce: { article: './blog-workforce-scheduling', picture: 'blog-workforce-app-*.jpg' },
-  surgery: { article: './blog-surgery-scheduling', picture: 'blog-surgery-app-*.jpg' },
+  forecasting: { article: './blog-ml-forecaster', picture: 'blog-forecaster-page-*.webp' },
+  inventory: { article: './blog-inventory-optimizer', picture: 'blog-inventory-page-*.webp' },
+  abcxyz: { article: './blog-abc-xyz-analysis', picture: 'blog-abcxyz-page-*.webp' },
+  routing: { article: './blog-vehicle-routing', picture: 'blog-routing-page-*.webp' },
+  container: { article: './blog-container-optimization', picture: 'blog-container-page-*.webp' },
+  workforce: { article: './blog-workforce-scheduling', picture: 'blog-workforce-page-*.webp' },
+  surgery: { article: './blog-surgery-scheduling', picture: 'blog-surgery-page-*.webp' },
 };
 export const pictureOf = (module: Module, lang: Lang) => `./assets/${MODULES[module].picture.replace('*', lang)}`;
 
@@ -59,7 +59,7 @@ export const moduleText: Record<Lang, ModuleText> = {
       abcxyz: { name: 'ABC-XYZ', question: 'Mặt hàng nào cần chú ý', caption: 'Các mặt hàng xếp theo giá trị và độ ổn định của nhu cầu.' },
       routing: { name: 'Định tuyến xe', question: 'Xe nào, điểm giao nào', caption: 'Một ngày giao hàng ở Thành phố Hồ Chí Minh: 30 khách, không bỏ sót ai.' },
       container: { name: 'Xếp container', question: 'Xếp gì, ở đâu', caption: 'Một container 40 feet xếp theo thứ tự dỡ hàng, kèm trọng tâm.' },
-      workforce: { name: 'Điều phối nhân sự', question: 'Ai làm ca nào', caption: 'Bốn tuần cho 67 người ở bệnh viện mẫu tại Berlin.' },
+      workforce: { name: 'Điều phối nhân sự', question: 'Ai làm ca nào', caption: 'Bốn tuần cho 47 người ở bệnh viện mẫu tại TP. Hồ Chí Minh.' },
       surgery: { name: 'Lập lịch phẫu thuật', question: 'Ca mổ nào, phòng và ngày nào', caption: 'Hai tuần trong các phòng mổ của bệnh viện mẫu tại Berlin.' },
     },
     screenshot: (module) => `${module} trong Operartis`,

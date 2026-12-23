@@ -48,7 +48,7 @@ export const abcxyzText: Record<Lang, ArticleText> = {
         'It shows nine groups. The result is a matrix with the item count and value share of each group, a detailed list per item, and a report you can export.',
       ],
       pictures: [
-        { src: './assets/blog-abcxyz-matrix.png', width: 800, height: 474, alt: 'The Operartis ABC-XYZ Analysis showing a nine-field matrix from AX to CZ with item counts and value shares, next to a Pareto curve', caption: 'The matrix for a sample list of 50 items: how many items fall into each of the nine groups and what share of the value they hold. Sample data.' },
+        { src: './assets/blog-abcxyz-page-en.webp', width: 2016, height: 1442, alt: 'The Operartis ABC-XYZ Analysis showing a nine-field matrix from AX to CZ with item counts and value shares, next to a Pareto curve', caption: 'A sample list of 36 items. Every dot is one item, and each of the nine groups shows its share of the value. The curve beside it shows that 7 of the 36 items carry 76.8% of the value.' },
       ],
       after: [
         'The result is a short list of items that deserve close control, and a clear rule for the rest.',
@@ -101,7 +101,7 @@ export const abcxyzText: Record<Lang, ArticleText> = {
         'Cho thấy chín nhóm. Kết quả là ma trận chín ô với số mã hàng và tỷ trọng giá trị của từng nhóm, danh sách chi tiết theo từng mã, và báo cáo có thể xuất ra.',
       ],
       pictures: [
-        { src: './assets/blog-abcxyz-matrix.png', width: 800, height: 474, alt: 'Mô-đun Phân Tích ABC-XYZ của Operartis hiển thị ma trận chín ô từ AX đến CZ với số mã hàng và tỷ trọng giá trị, bên cạnh đường cong Pareto', caption: 'Ma trận cho một danh mục mẫu gồm 50 mã hàng: mỗi nhóm trong chín nhóm có bao nhiêu mã và chiếm bao nhiêu phần giá trị. Dữ liệu minh họa.' },
+        { src: './assets/blog-abcxyz-page-vi.webp', width: 2016, height: 1442, alt: 'Mô-đun Phân Tích ABC-XYZ của Operartis hiển thị ma trận chín ô từ AX đến CZ với số mã hàng và tỷ trọng giá trị, bên cạnh đường cong Pareto', caption: 'Một danh mục mẫu gồm 36 mã hàng. Mỗi chấm là một mã hàng, và mỗi nhóm trong chín nhóm cho thấy tỷ trọng giá trị của nhóm đó. Đường cong bên cạnh cho thấy 7 trong 36 mã hàng chiếm 76,8% giá trị.' },
       ],
       after: [
         'Kết quả là một danh sách ngắn các mã hàng cần kiểm soát chặt, và một quy tắc rõ ràng cho phần còn lại.',
@@ -154,7 +154,7 @@ export const abcxyzText: Record<Lang, ArticleText> = {
         'Sie zeigt neun Gruppen. Das Ergebnis ist eine Matrix mit Artikelzahl und Wertanteil jeder Gruppe, dazu eine Detailliste je Artikel und ein Bericht zum Export.',
       ],
       pictures: [
-        { src: './assets/blog-abcxyz-matrix.png', width: 800, height: 474, alt: 'Die ABC-XYZ-Analyse von Operartis mit einer Neun-Felder-Matrix von AX bis CZ samt Artikelzahlen und Wertanteilen, daneben eine Pareto-Kurve', caption: 'Die Matrix für eine Beispielliste mit 50 Artikeln: wie viele Artikel in jede der neun Gruppen fallen und welchen Wertanteil sie halten. Beispieldaten.' },
+        { src: './assets/blog-abcxyz-page-de.webp', width: 2016, height: 1442, alt: 'Die ABC-XYZ-Analyse von Operartis mit einer Neun-Felder-Matrix von AX bis CZ samt Artikelzahlen und Wertanteilen, daneben eine Pareto-Kurve', caption: 'Eine Beispielliste mit 36 Artikeln. Jeder Punkt ist ein Artikel, und jede der neun Gruppen zeigt ihren Anteil am Wert. Die Kurve daneben zeigt, dass 7 der 36 Artikel 76,8 % des Werts tragen.' },
       ],
       after: [
         'Das Ergebnis ist eine kurze Liste von Artikeln, die enge Kontrolle verdienen, und eine klare Regel für den Rest.',

@@ -1,0 +1,252 @@
+// The data window's work: reading a file, having the server check it, and saving or opening datasets.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { read } from 'xlsx';
+import type { Translator } from '../i18n';
+import { formatCalendarMessage } from '../domain/format';
+import { missingHandlingStatus, preparedPreviewCsv } from '../domain/preview';
+import { changedPreparation, deriveReview, frequencyChangeDisablesCalendar, reviewSignatures, sourceAnalysis, type ReviewState } from '../domain/review';
+import {
+  datasetRequest, FORECAST_TEMPLATE_FILES, forecastDriverCandidates, forecastDriverConfig, forecastTemplateDrivers, forecastTemplateFormat, forecastUnreadPlanRows, preparationMapping, readForecastUpload,
+} from '../domain/source';
+import type { ColumnMapping, DataFormat, ForecastSource, Preparation, PreparationMapping, PreparationRecord, SourceDrivers, TemplateId } from '../domain/types';
+
+export type SourceMode = 'custom' | 'template';
+type Draft = ForecastSource;
+
+/** A saved dataset, one of its versions, and what the server answers about them. */
+export interface Dataset { id: string; name: string; filename: string }
+export interface DatasetVersion {
+  id: string;
+  created_at: string;
+  item_count: number;
+  missing_count: number;
+  settings: PreparationMapping & { preparation: Preparation };
+  forecasts: Array<{ id: string; status: string }>;
+}
+export interface DatasetDetail extends Dataset { versions: DatasetVersion[] }
+
+const words = (error: unknown) => (error instanceof Error ? error.message : String(error || ''));
+
+export function useSources({ t, baseUrl, initial, startMode, startFile, ask }: { t: Translator; baseUrl: string; initial: ForecastSource | null; startMode: SourceMode; startFile: File | null; ask: (text: string) => Promise<boolean> }) {
+  const [mode, setMode] = useState<SourceMode>(startMode);
+  const [template, setTemplate] = useState<TemplateId>((initial?.mode === 'template' && initial.template) || (initial?.mode === 'template' ? initial.format : 'vertical'));
+  const keyOf = (at: SourceMode, which: TemplateId) => (at === 'template' ? `template-${which}` : 'custom');
+  const [sources, setSources] = useState<Record<string, Draft | null>>(() => (initial ? { [keyOf(initial.mode || 'custom', initial.template || initial.format)]: initial } : {}));
+  const key = keyOf(mode, template);
+  const source = sources[key] ?? null;
+  const [reading, setReading] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string | null>>({});
+  const [reviewState, setReviewState] = useState<ReviewState | null>(null);
+  const [reviewError, setReviewError] = useState('');
+  const [calendarDirty, setCalendarDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
+  const [datasetName, setDatasetName] = useState('');
+  // Raised when another file is chosen: a slower earlier one must not replace it.
+  const generation = useRef(0);
+  useEffect(() => () => { generation.current += 1; }, []);
+
+  const { mappingSignature, signature } = useMemo(() => reviewSignatures(source), [source]);
+  const derived = deriveReview(source, reviewState, reviewError);
+  const { review, reviewCurrent, info, detectedFrequency } = derived;
+  const loading = reading === key;
+
+  const calendarFrequency = source?.preparation?.frequency ?? detectedFrequency;
+  const calendarOn = !!source?.preparation?.operating_calendar?.enabled;
+  const calendarVisible = mode === 'custom' && (calendarFrequency ? ['daily', 'business_daily'].includes(calendarFrequency) : calendarOn);
+
+  useEffect(() => { setCalendarDirty(false); }, [source?.file]);
+  useEffect(() => { if (!calendarVisible) setCalendarDirty(false); }, [calendarVisible]);
+  useEffect(() => { setReviewError(''); }, [source?.file, mappingSignature]);
+
+  useEffect(() => {
+    if (!source) return;
+    const controller = new AbortController();
+    // An existing error stays in place until a successful check replaces it, so the window does not jump on every click.
+    const form = new FormData();
+    form.append('file', source.file);
+    form.append('mapping', JSON.stringify(preparationMapping(source)));
+    form.append('preparation', JSON.stringify(source.preparation || {}));
+    datasetRequest(baseUrl, '/data/preview', { method: 'POST', body: form, signal: controller.signal })
+      .then((response) => response.json())
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setReviewState({ file: source.file, mappingSignature, signature, frequencySelection: source.preparation?.frequency ?? null, data });
+        setReviewError('');
+      })
+      .catch((error) => { if (!controller.signal.aborted) setReviewError(words(error)); });
+    return () => controller.abort();
+  }, [source?.file, signature, baseUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const change = (patch: Partial<Draft>) => setSources((all) => (all[key] ? { ...all, [key]: { ...all[key]!, versionId: null, ...patch } } : all));
+
+  const prepare = async (patch: Partial<Preparation>) => {
+    const stopsCalendar = frequencyChangeDisablesCalendar(patch);
+    if (stopsCalendar && calendarOn && !(await ask(t.dialog('Changing the frequency turns the operating calendar off and discards its conflict decisions. Continue?')))) return;
+    if (stopsCalendar) setCalendarDirty(false);
+    setSources((all) => {
+      const current = all[key];
+      return current ? { ...all, [key]: { ...current, versionId: null, preparation: changedPreparation(current.preparation, review?.policy, patch) } } : all;
+    });
+  };
+  // A decision about an unusual value changes nothing about the gaps, so a confirmed handling stays confirmed.
+  const prepareUnusual = (patch: Partial<Preparation>) => prepare({ ...patch, frequency_confirmed: !!(source?.preparation?.frequency_confirmed ?? review?.policy?.frequency_confirmed) });
+  useEffect(() => {
+    const policy = source?.preparation;
+    // An opened version can carry a calendar and a frequency that do not go together.
+    if (policy?.operating_calendar?.enabled && policy.frequency && !['daily', 'business_daily'].includes(policy.frequency)) void prepare({ operating_calendar: { ...policy.operating_calendar, enabled: false } });
+  }, [source?.file, source?.preparation?.frequency, calendarOn]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Another column: the review starts over, and a driver that becomes the item, date or quantity column stops being one. */
+  const map = (column: keyof ColumnMapping, header: string) => {
+    if (!source) return;
+    change({ preparation: undefined, mapping: { ...source.mapping, [column]: header }, drivers: source.drivers && { ...source.drivers, columns: source.drivers.columns.filter((item) => item.header !== header) } });
+  };
+  const setDrivers = (drivers: SourceDrivers) => change({ drivers });
+
+  const readFile = async (file: File, format?: DataFormat): Promise<Draft> => {
+    window.OperartisSecurity?.validateUploadFile(file, { allowedExtensions: ['.xlsx', '.csv'] });
+    const workbook = read(await file.arrayBuffer(), { type: 'array', cellDates: false, cellNF: true, raw: true });
+    window.OperartisSecurity?.validateWorkbook(workbook);
+    const data = readForecastUpload(workbook, format);
+    if (!data.headers.length || !data.rows.length) throw new Error(t('mapping.empty_file'));
+    return { file, ...data };
+  };
+
+  useEffect(() => {
+    if (mode !== 'template' || sources[key]) return;
+    const controller = new AbortController();
+    setReading(key);
+    setErrors((all) => ({ ...all, [key]: null }));
+    (async () => {
+      try {
+        const name = FORECAST_TEMPLATE_FILES[template];
+        const response = await fetch(`/assets/templates/${name}`, { signal: controller.signal });
+        if (!response.ok) throw new Error(t('mapping.template_error'));
+        const file = new File([await response.blob()], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const draft = await readFile(file, forecastTemplateFormat(template));
+        draft.template = template;
+        if (template === 'drivers') draft.drivers = forecastTemplateDrivers(draft);
+        if (!controller.signal.aborted) setSources((all) => ({ ...all, [key]: draft }));
+      } catch (error) {
+        if (!controller.signal.aborted) setErrors((all) => ({ ...all, [key]: words(error) || t('mapping.template_error') }));
+      } finally {
+        if (!controller.signal.aborted) setReading((at) => (at === key ? null : at));
+      }
+    })();
+    return () => controller.abort();
+  }, [mode, template]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const upload = async (file: File) => {
+    const mine = ++generation.current;
+    setMode('custom');
+    setReading('custom');
+    setErrors((all) => ({ ...all, custom: null }));
+    setDatasetName('');
+    setSaveMessage('');
+    setSources((all) => ({ ...all, custom: null }));
+    try {
+      const draft = await readFile(file);
+      if (mine === generation.current) setSources((all) => ({ ...all, custom: draft }));
+    } catch (error) {
+      if (mine === generation.current) setErrors((all) => ({ ...all, custom: words(error) || t('mapping.read_error') }));
+    } finally {
+      if (mine === generation.current) setReading((at) => (at === 'custom' ? null : at));
+    }
+  };
+  const started = useRef(false);
+  useEffect(() => {
+    if (!startFile || started.current) return;
+    started.current = true;
+    void upload(startFile);
+  }, [startFile]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const removeFile = () => {
+    generation.current += 1;
+    setSources((all) => ({ ...all, custom: null }));
+    setErrors((all) => ({ ...all, custom: null }));
+    setReading(null);
+    setReviewState(null);
+    setReviewError('');
+    setDatasetName('');
+    setSaveMessage('');
+  };
+
+  // --- Saved datasets ---
+  const readyPreparation = (): Preparation => ({ ...(review?.policy || source?.preparation), frequency: source?.preparation?.frequency ?? null });
+  const save = async () => {
+    if (!source) return;
+    setSaving(true);
+    setSaveMessage('');
+    try {
+      let response: Response;
+      if (source.datasetId) {
+        response = await datasetRequest(baseUrl, `/datasets/${source.datasetId}/versions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mapping: preparationMapping(source), preparation: readyPreparation() }) });
+      } else {
+        const form = new FormData();
+        form.append('file', source.file);
+        form.append('name', datasetName.trim() || source.file.name);
+        form.append('mapping', JSON.stringify(preparationMapping(source)));
+        form.append('preparation', JSON.stringify(readyPreparation()));
+        response = await datasetRequest(baseUrl, '/datasets', { method: 'POST', body: form });
+      }
+      const saved = await response.json();
+      // What changed while saving is not in the saved version, so it is not marked as that version.
+      setSources((all) => {
+        const current = all[key];
+        if (!current || current.file !== source.file || reviewSignatures(current).signature !== signature) return all;
+        return { ...all, [key]: { ...current, datasetId: saved.id, versionId: saved.version.id, preparation: { ...saved.version.settings.preparation, frequency: source.preparation?.frequency ?? null } } };
+      });
+      setSaveMessage('Saved to your private library.');
+    } catch (error) { setSaveMessage(words(error)); } finally { setSaving(false); }
+  };
+  const openVersion = async (dataset: Dataset, version: DatasetVersion) => {
+    const response = await datasetRequest(baseUrl, `/datasets/${dataset.id}/versions/${version.id}/original`);
+    const config = version.settings;
+    const draft = await readFile(new File([await response.blob()], dataset.filename), config.data_format);
+    const header = (index: number | undefined) => draft.headers[index as number];
+    draft.mapping = draft.format === 'vertical'
+      ? { sku: header(config.sku_col_idx), date: header(config.date_col_idx), value: header(config.quantity_col_idx) }
+      : { sku: header(config.sku_col_idx), start: header(config.start_col_idx), end: header(config.end_col_idx) };
+    if (config.drivers) draft.drivers = { scale: config.drivers.scale, columns: config.drivers.columns.map((item) => ({ header: header(item.column), type: item.type, ...(item.direction ? { direction: item.direction } : {}) })) };
+    generation.current += 1;
+    setReading(null);
+    setErrors((all) => ({ ...all, custom: null }));
+    setSources((all) => ({ ...all, custom: { ...draft, preparation: config.preparation, datasetId: dataset.id, versionId: version.id } }));
+    setDatasetName(dataset.name);
+    setSaveMessage('');
+    setMode('custom');
+  };
+  const downloadPrepared = () => {
+    if (!review || !source) return;
+    window.OperartisSecurity?.downloadBlob(new Blob(['\uFEFF', preparedPreviewCsv(review)], { type: 'text/csv' }), `${source.file.name.replace(/\.[^.]+$/, '')}-prepared.csv`);
+  };
+
+  // --- Drivers ---
+  const candidates = useMemo(() => forecastDriverCandidates(source), [source?.rows, source?.format, mappingSignature]); // eslint-disable-line react-hooks/exhaustive-deps
+  const driverConfig = forecastDriverConfig(source);
+  const planRows = useMemo(() => (driverConfig ? 0 : forecastUnreadPlanRows(source, candidates)), [!driverConfig, candidates]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handling = missingHandlingStatus(review, reviewCurrent, reviewError);
+  const error = errors[key] || '';
+  /** What keeps the data from being used, in the words of its step. */
+  const unmapped = !!source && (source.format === 'vertical' ? ['sku', 'date', 'value'] as const : ['sku', 'start', 'end'] as const).some((column) => !source.mapping[column]);
+  const blocker = !source || loading ? ''
+    : unmapped ? `${t('page.step_columns')}: ${t('mapping.select_column')}`
+    : reviewError ? t.dialog(formatCalendarMessage(reviewError, t.numberLocale))
+    : calendarDirty ? `${t.dialog('Operating calendar')}: ${t.dialog('Unapplied changes')}`
+    : review?.conflict_count ? `${t.dialog('Operating calendar')}: ${t.dialog('Resolve calendar conflicts first')}`
+    : review && !info.valid ? `${t.dialog('Missing data')}: ${t.dialog(handling.summary)}` : '';
+  const canUse = !!source && !loading && info.valid && !calendarDirty && !saving && !error;
+  const ready = (): { source: ForecastSource; records: PreparationRecord[] } => ({
+    source: { ...source!, preparation: readyPreparation(), analysis: sourceAnalysis(source!, derived), mode },
+    records: review?.records || [],
+  });
+
+  return {
+    mode, setMode, template, setTemplate, source, loading, error, upload, removeFile, map, setDrivers, prepare, prepareUnusual,
+    ...derived, reviewError, handling, calendarVisible, calendarDirty, setCalendarDirty, candidates, driverConfig, planRows,
+    save, saving, saveMessage, datasetName, setDatasetName, openVersion, downloadPrepared, unmapped, blocker, canUse, ready,
+  };
+}
+export type Sources = ReturnType<typeof useSources>;

@@ -50,7 +50,7 @@ export const routingText: Record<Lang, ArticleText> = {
         'It shows the result three ways. You see the routes on a map, a timeline of every vehicle’s trips, and the totals for distance, vehicles used and cost.',
       ],
       pictures: [
-        { src: './assets/blog-routing-plan.webp', width: 2000, height: 974, alt: 'The Operartis Vehicle Routing module showing colour-coded routes on a city map, a timeline of vehicle trips and the plan totals', caption: 'An example plan in Ho Chi Minh City: 30 customers served from two depots with three of six vehicles, in 193 km.' },
+        { src: './assets/blog-routing-page-en.webp', width: 2016, height: 1442, alt: 'The Operartis Vehicle Routing module showing colour-coded routes on a city map, a timeline of vehicle trips and the plan totals', caption: 'An example plan in Ho Chi Minh City: 30 customers served from two depots with three of six vehicles, in 165 km.' },
       ],
       after: [
         'The result is a plan a dispatcher can check and act on: who drives where, when, and at what cost.',
@@ -106,7 +106,7 @@ export const routingText: Record<Lang, ArticleText> = {
         'Tiết kiệm thời gian, công sức và chi phí tính toán. Sai sót được giảm thiểu, trong khi kế hoạch giao hàng vẫn đảm bảo tối ưu hóa chi phí vận chuyển, thời gian giao hàng và sự hài lòng của khách hàng.',
       ],
       pictures: [
-        { src: './assets/blog-routing-plan.webp', width: 2000, height: 974, alt: 'Mô-đun Định Tuyến Xe của Operartis hiển thị các tuyến theo màu trên bản đồ thành phố, dòng thời gian các chuyến xe và các con số tổng của kế hoạch', caption: 'Một kế hoạch ví dụ tại TP. Hồ Chí Minh: 30 khách hàng được phục vụ từ hai kho bằng ba trong sáu xe, với 193 km.' },
+        { src: './assets/blog-routing-page-vi.webp', width: 2016, height: 1442, alt: 'Mô-đun Định Tuyến Xe của Operartis hiển thị các tuyến theo màu trên bản đồ thành phố, dòng thời gian các chuyến xe và các con số tổng của kế hoạch', caption: 'Một kế hoạch ví dụ tại TP. Hồ Chí Minh: 30 khách hàng được phục vụ từ hai kho bằng ba trong sáu xe, với 165 km.' },
       ],
       after: [
         'Kết quả là một kế hoạch mà điều phối viên có thể kiểm tra và thực hiện: ai chạy đi đâu, lúc nào, và với chi phí bao nhiêu.',
@@ -161,7 +161,7 @@ export const routingText: Record<Lang, ArticleText> = {
         'Es zeigt das Ergebnis auf drei Arten. Sie sehen die Touren auf einer Karte, eine Zeitleiste der Fahrten jedes Fahrzeugs und die Summen für Strecke, eingesetzte Fahrzeuge und Kosten.',
       ],
       pictures: [
-        { src: './assets/blog-routing-plan.webp', width: 2000, height: 974, alt: 'Das Modul Vehicle Routing von Operartis mit farbig markierten Touren auf einer Stadtkarte, einer Zeitleiste der Fahrten und den Summen des Plans', caption: 'Ein Beispielplan in Ho-Chi-Minh-Stadt: 30 Kunden, beliefert aus zwei Depots mit drei von sechs Fahrzeugen, auf 193 km.' },
+        { src: './assets/blog-routing-page-de.webp', width: 2016, height: 1442, alt: 'Das Modul Vehicle Routing von Operartis mit farbig markierten Touren auf einer Stadtkarte, einer Zeitleiste der Fahrten und den Summen des Plans', caption: 'Ein Beispielplan in Ho-Chi-Minh-Stadt: 30 Kunden, beliefert aus zwei Depots mit drei von sechs Fahrzeugen, auf 165 km.' },
       ],
       after: [
         'Das Ergebnis ist ein Plan, den ein Disponent prüfen und umsetzen kann: wer wohin fährt, wann und zu welchen Kosten.',

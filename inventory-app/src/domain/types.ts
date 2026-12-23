@@ -38,7 +38,7 @@ export interface OpenOrder {
  */
 export type Policy = 'rsS' | 'rsq';
 
-/** The parameters shown in the sidebar. */
+/** The parameters that can be set. */
 export interface Params {
   /** One policy for the whole input: only the value for all products counts. */
   policy: Policy;

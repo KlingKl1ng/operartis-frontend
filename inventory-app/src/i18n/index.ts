@@ -1,42 +1,39 @@
-// Texts in the three languages of the site, plus number and date formatting
-// from operartis-format.js so every module formats alike.
+// Texts in the three languages of the site. Keys are written as 'group.name'.
 import { useMemo } from 'react';
 import type { LangCode } from '../../../app-shared/hooks';
+import { makeTranslator, type BaseTranslator, type KeyOf } from '../../../app-shared/look/texts';
 import { de } from './de';
-import { en, type TextKey } from './en';
+import { en, type Texts } from './en';
+import { messageIn } from './messages';
 import { vi } from './vi';
 
-const TEXTS: Record<LangCode, Record<TextKey, string>> = { en, vi, de };
+const TEXTS: Record<LangCode, Texts> = { en, vi, de };
+export type TextKey = KeyOf<Texts>;
 
-const plainFormatter = (): OperartisFormatter => {
-  const number = (value: unknown, min = 0, max = 3) => (value == null || value === '' ? '—' : Number(value).toLocaleString('en-US', { minimumFractionDigits: min, maximumFractionDigits: max }));
-  return {
-    locale: 'en-US',
-    number,
-    date: (value) => (value == null ? '' : String(value)),
-    dateTime: (value) => (value == null ? '' : String(value)),
-    fixed: (value, digits = 0) => number(value, digits, digits),
-    currency: (value) => String(value),
-  };
-};
-
-export interface Translator {
-  /** The text for a key; {0}, {1}… are replaced by the extra arguments. */
-  (key: TextKey, ...values: Array<string | number>): string;
-  format: OperartisFormatter;
-  lang: LangCode;
+export interface Translator extends BaseTranslator<TextKey> {
+  number: (value: number | null | undefined, least?: number, most?: number) => string;
+  /** 0.95 is written 95%, in German 95 %. */
+  percent: (share: number | null | undefined, least?: number, most?: number) => string;
+  date: (value: string | null | undefined) => string;
+  dateTime: (value: string) => string;
+  /** "1 product", "36 products" */
+  products: (count: number) => string;
+  days: (count: number) => string;
+  /** A message from the server or from the check of a file, given in English. */
+  message: (english: string) => string;
 }
 
 export function translator(lang: LangCode): Translator {
-  const texts = TEXTS[lang] || en;
-  const t = ((key: TextKey, ...values: Array<string | number>) => {
-    const text = texts[key] ?? en[key] ?? key;
-    return values.length ? text.replace(/\{(\d+)\}/g, (match, index) => String(values[Number(index)] ?? match)) : text;
-  }) as Translator;
-  t.format = (typeof window !== 'undefined' && window.OperartisFormat?.forLanguage(lang)) || plainFormatter();
-  t.lang = lang;
+  const t = makeTranslator(TEXTS, lang) as Translator;
+  const digits = (least: number, most: number) => ({ minimumFractionDigits: least, maximumFractionDigits: Math.max(least, most) });
+  const format = typeof window === 'undefined' ? undefined : window.OperartisFormat?.forLanguage(lang);
+  t.number = (value, least = 0, most = 0) => (value != null && Number.isFinite(value) ? new Intl.NumberFormat(t.numberLocale, digits(least, most)).format(value === 0 ? 0 : value) : '–');
+  t.percent = (share, least = 0, most = 0) => (share != null && Number.isFinite(share) ? new Intl.NumberFormat(t.numberLocale, { style: 'percent', ...digits(least, most) }).format(share) : '–');
+  t.date = (value) => (value == null ? '' : format?.date(value) ?? String(value));
+  t.dateTime = (value) => format?.dateTime(value) ?? value;
+  t.products = (count) => (count === 1 ? t('page.products_one') : t('page.products_many', { count: t.number(count) }));
+  t.days = (count) => (count === 1 ? t('page.days_one') : t('page.days_many', { count: t.number(count) }));
+  t.message = (english) => messageIn(lang, english);
   return t;
 }
-
 export const useTranslator = (lang: LangCode) => useMemo(() => translator(lang), [lang]);
-export type { TextKey };

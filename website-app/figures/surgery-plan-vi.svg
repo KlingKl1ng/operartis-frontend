@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 711" width="1200" height="711" font-family="Archivo,'Helvetica Neue',Arial,sans-serif">
+<defs><pattern id="shut" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M.75 0V7" stroke="#d9dbdc" stroke-width="1.5"/></pattern></defs>
+<rect x="0" y="0" width="1200" height="711" fill="#fff"/>
+<text x="40" y="58" font-size="26" font-weight="560" fill="#131517" font-stretch="108%" letter-spacing="-.2">Năm phòng mổ · 1–5 tháng 3, 2027</text>
+<text x="299" y="98" font-size="14" font-weight="400" fill="#5d6266" text-anchor="middle">T2</text>
+<text x="299" y="120" font-size="16" font-weight="600" fill="#131517" text-anchor="middle">1</text>
+<text x="492" y="98" font-size="14" font-weight="400" fill="#5d6266" text-anchor="middle">T3</text>
+<text x="492" y="120" font-size="16" font-weight="600" fill="#131517" text-anchor="middle">2</text>
+<text x="685" y="98" font-size="14" font-weight="400" fill="#5d6266" text-anchor="middle">T4</text>
+<text x="685" y="120" font-size="16" font-weight="600" fill="#131517" text-anchor="middle">3</text>
+<text x="878" y="98" font-size="14" font-weight="400" fill="#5d6266" text-anchor="middle">T5</text>
+<text x="878" y="120" font-size="16" font-weight="600" fill="#131517" text-anchor="middle">4</text>
+<text x="1071" y="98" font-size="14" font-weight="400" fill="#5d6266" text-anchor="middle">T6</text>
+<text x="1071" y="120" font-size="16" font-weight="600" fill="#131517" text-anchor="middle">5</text>
+<path d="M40 132L1160 132" stroke="#131517" stroke-width="1.5"/>
+<text x="40" y="168" font-size="16" font-weight="600" fill="#131517">Phòng mổ 1</text>
+<rect x="210" y="144" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="210" y="144" width="28" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="248.4" y="144" width="34.9" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="293.8" y="144" width="45.3" height="38" fill="#1f5fe0" rx="2"/>
+<text x="316.5" y="167.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0092</text>
+<rect x="349.6" y="144" width="22.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="403" y="144" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="403" y="144" width="12.2" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="425.7" y="144" width="22.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="458.8" y="144" width="31.4" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="500.7" y="144" width="17.5" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="528.6" y="144" width="10.5" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="549.6" y="144" width="15.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="596" y="144" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="596" y="144" width="29.6" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="636.1" y="144" width="43.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="690.2" y="144" width="38.4" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="739.1" y="144" width="17.5" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="789" y="144" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="789" y="144" width="31.4" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="830.9" y="144" width="41.9" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="883.2" y="144" width="34.9" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="928.6" y="144" width="24.4" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="982" y="144" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="982" y="144" width="17.5" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="1010" y="144" width="31.4" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="1051.8" y="144" width="57.6" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="1119.9" y="144" width="19.2" height="38" fill="#9aa1a6" rx="2"/>
+<path d="M40 194L1160 194" stroke="#d9dbdc" stroke-width="1"/>
+<text x="40" y="230" font-size="16" font-weight="600" fill="#131517">Phòng mổ 2</text>
+<rect x="210" y="206" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="210" y="206" width="26.2" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="246.6" y="206" width="26.2" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="283.3" y="206" width="48.9" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="342.7" y="206" width="15.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="368.8" y="206" width="10.5" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="403" y="206" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="403" y="206" width="40.1" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="453.6" y="206" width="19.2" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="483.3" y="206" width="71.5" height="38" fill="#1f5fe0" rx="2"/>
+<text x="519" y="229.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0119</text>
+<rect x="596" y="206" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="596" y="206" width="96" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="702.5" y="206" width="17.5" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="730.3" y="206" width="22.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="789" y="206" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="789" y="206" width="87.2" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="886.7" y="206" width="59.4" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="982" y="206" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="982" y="206" width="43.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="1036.1" y="206" width="15.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="1062.3" y="206" width="45.3" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="1118.1" y="206" width="24.4" height="38" fill="#9aa1a6" rx="2"/>
+<path d="M40 256L1160 256" stroke="#d9dbdc" stroke-width="1"/>
+<text x="40" y="284" font-size="16" font-weight="600" fill="#131517">Phòng mổ 3</text>
+<text x="40" y="302" font-size="14" font-weight="400" fill="#5d6266">tim</text>
+<rect x="210" y="268" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="210" y="268" width="89" height="38" fill="#1f5fe0" rx="2"/>
+<text x="254.5" y="291.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0023</text>
+<rect x="403" y="268" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="403" y="268" width="57.6" height="38" fill="#1f5fe0" rx="2"/>
+<text x="431.8" y="291.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0018</text>
+<rect x="596" y="268" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="596" y="268" width="99.5" height="38" fill="#1f5fe0" rx="2"/>
+<text x="645.8" y="291.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0127</text>
+<rect x="789" y="268" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="789" y="268" width="94.2" height="38" fill="#1f5fe0" rx="2"/>
+<text x="836.1" y="291.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0081</text>
+<rect x="893.7" y="268" width="52.4" height="38" fill="#1f5fe0" rx="2"/>
+<text x="919.9" y="291.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0096</text>
+<rect x="982" y="268" width="167.5" height="38" fill="#e9ebec"/>
+<rect x="982" y="268" width="69.8" height="38" fill="#1f5fe0" rx="2"/>
+<text x="1016.9" y="291.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0055</text>
+<path d="M40 318L1160 318" stroke="#d9dbdc" stroke-width="1"/>
+<text x="40" y="354" font-size="16" font-weight="600" fill="#131517">Phòng mổ 4</text>
+<rect x="210" y="330" width="83.8" height="38" fill="#e9ebec"/>
+<rect x="210" y="330" width="22.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="243.2" y="330" width="28" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="314.7" y="330" width="62.8" height="38" fill="#e9ebec"/>
+<rect x="314.7" y="330" width="34.9" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="360" y="330" width="12.2" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="403.8" y="330.75" width="176.5" height="36.5" fill="none" stroke="#8a9094" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="492" y="354" font-size="15" font-weight="400" fill="#5d6266" text-anchor="middle">không còn kíp mổ</text>
+<rect x="596" y="330" width="83.8" height="38" fill="#e9ebec"/>
+<rect x="596" y="330" width="33.2" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="639.7" y="330" width="34.9" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="700.7" y="330" width="62.8" height="38" fill="#e9ebec"/>
+<rect x="700.7" y="330" width="33.2" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="744.4" y="330" width="15.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="789" y="330" width="83.8" height="38" fill="#e9ebec"/>
+<rect x="789" y="330" width="31.4" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="830.9" y="330" width="34.9" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="893.7" y="330" width="62.8" height="38" fill="#e9ebec"/>
+<rect x="893.7" y="330" width="57.6" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="982" y="330" width="83.8" height="38" fill="#e9ebec"/>
+<rect x="982" y="330" width="40.1" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="1032.6" y="330" width="26.2" height="38" fill="#9aa1a6" rx="2"/>
+<path d="M40 380L1160 380" stroke="#d9dbdc" stroke-width="1"/>
+<text x="40" y="408" font-size="16" font-weight="600" fill="#131517">Phòng mổ 5</text>
+<text x="40" y="426" font-size="14" font-weight="400" fill="#5d6266">mổ trong ngày</text>
+<rect x="210" y="392" width="178" height="38" fill="url(#shut)"/>
+<text stroke="#fff" stroke-width="5" paint-order="stroke" x="299" y="416" font-size="15" font-weight="400" fill="#5d6266" text-anchor="middle">không mở</text>
+<rect x="403" y="392" width="146.6" height="38" fill="#e9ebec"/>
+<rect x="403" y="392" width="43.7" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="457.1" y="392" width="19.2" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="486.8" y="392" width="31.4" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="528.6" y="392" width="13.9" height="38" fill="#9aa1a6" rx="2"/>
+<rect x="596" y="392" width="178" height="38" fill="url(#shut)"/>
+<text stroke="#fff" stroke-width="5" paint-order="stroke" x="685" y="416" font-size="15" font-weight="400" fill="#5d6266" text-anchor="middle">không mở</text>
+<rect x="789.8" y="392.75" width="176.5" height="36.5" fill="none" stroke="#8a9094" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="878" y="416" font-size="15" font-weight="400" fill="#5d6266" text-anchor="middle">không còn kíp mổ</text>
+<rect x="982" y="392" width="178" height="38" fill="url(#shut)"/>
+<text stroke="#fff" stroke-width="5" paint-order="stroke" x="1071" y="416" font-size="15" font-weight="400" fill="#5d6266" text-anchor="middle">không mở</text>
+<path d="M40 442L1160 442" stroke="#131517" stroke-width="1.5"/>
+<text x="40" y="476" font-size="18" font-weight="600" fill="#131517">Các điều kiện kế hoạch phải giữ</text>
+<text x="40" y="513" font-size="15" font-weight="400" fill="#131517">Hồi sức, giường 1</text>
+<text x="40" y="543" font-size="15" font-weight="400" fill="#131517">Hồi sức, giường 2</text>
+<text x="40" y="579" font-size="15" font-weight="400" fill="#131517">Giường khoa</text>
+<text x="40" y="611" font-size="15" font-weight="400" fill="#131517">Kíp mổ</text>
+<rect x="210" y="496" width="178" height="24" fill="#1f5fe0" rx="2"/>
+<text x="299" y="512.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0023</text>
+<rect x="210" y="526" width="178" height="24" fill="#1f5fe0" rx="2"/>
+<text x="299" y="542.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0092</text>
+<rect x="403" y="496" width="178" height="24" fill="#1f5fe0" rx="2"/>
+<text x="492" y="512.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0018</text>
+<rect x="403" y="526" width="371" height="24" fill="#1f5fe0" rx="2"/>
+<text x="588.5" y="542.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0119</text>
+<rect x="596" y="496" width="178" height="24" fill="#1f5fe0" rx="2"/>
+<text x="685" y="512.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0127</text>
+<rect x="789" y="496" width="371" height="24" fill="#1f5fe0" rx="2"/>
+<text x="974.5" y="512.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0081</text>
+<rect x="789" y="526" width="178" height="24" fill="#1f5fe0" rx="2"/>
+<text x="878" y="542.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0096</text>
+<path d="M982 526H1160l11 12-11 12H982Z" fill="#1f5fe0"/>
+<text x="1071" y="542.5" font-size="13" font-weight="650" fill="#fff" text-anchor="middle">C0055</text>
+<rect x="210" y="569" width="104" height="9" fill="#e9ebec"/>
+<rect x="210" y="569" width="32" height="9" fill="#5d6266"/>
+<text x="388" y="579" font-size="15" font-weight="400" fill="#131517" text-anchor="end">8 / 26</text>
+<rect x="210" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="237" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="264" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="291" y="601" width="23" height="9" fill="#5d6266"/>
+<text x="388" y="611" font-size="15" font-weight="400" fill="#131517" text-anchor="end">4 / 4</text>
+<rect x="403" y="569" width="104" height="9" fill="#e9ebec"/>
+<rect x="403" y="569" width="56" height="9" fill="#5d6266"/>
+<text x="581" y="579" font-size="15" font-weight="400" fill="#131517" text-anchor="end">14 / 26</text>
+<rect x="403" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="430" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="457" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="484" y="601" width="23" height="9" fill="#5d6266"/>
+<text x="581" y="611" font-size="15" font-weight="400" fill="#131517" text-anchor="end">4 / 4</text>
+<rect x="596" y="569" width="104" height="9" fill="#e9ebec"/>
+<rect x="596" y="569" width="84" height="9" fill="#5d6266"/>
+<text x="774" y="579" font-size="15" font-weight="400" fill="#131517" text-anchor="end">21 / 26</text>
+<rect x="596" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="623" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="650" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="677" y="601" width="23" height="9" fill="#5d6266"/>
+<text x="774" y="611" font-size="15" font-weight="400" fill="#131517" text-anchor="end">4 / 4</text>
+<rect x="789" y="569" width="104" height="9" fill="#e9ebec"/>
+<rect x="789" y="569" width="87.9" height="9" fill="#5d6266"/>
+<text x="967" y="579" font-size="15" font-weight="400" fill="#131517" text-anchor="end">22 / 26</text>
+<rect x="789" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="816" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="843" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="870" y="601" width="23" height="9" fill="#5d6266"/>
+<text x="967" y="611" font-size="15" font-weight="400" fill="#131517" text-anchor="end">4 / 4</text>
+<rect x="982" y="569" width="104" height="9" fill="#e9ebec"/>
+<rect x="982" y="569" width="87.9" height="9" fill="#5d6266"/>
+<text x="1160" y="579" font-size="15" font-weight="400" fill="#131517" text-anchor="end">22 / 26</text>
+<rect x="982" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="1009" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="1036" y="601" width="23" height="9" fill="#5d6266"/>
+<rect x="1063" y="601" width="23" height="9" fill="#5d6266"/>
+<text x="1160" y="611" font-size="15" font-weight="400" fill="#131517" text-anchor="end">4 / 4</text>
+<path d="M40 632L1160 632" stroke="#d9dbdc" stroke-width="1"/>
+<g transform="translate(40 656)"><rect width="20" height="15" rx="2" fill="#9aa1a6"/><text x="29" y="12.5" font-size="15" fill="#131517">ca mổ</text></g>
+<g transform="translate(140 656)"><rect width="20" height="15" rx="2" fill="#1f5fe0"/><text x="29" y="12.5" font-size="15" fill="#131517">ca mổ, sau đó cần giường hồi sức</text></g>
+<text x="1160" y="668.5" font-size="15" font-weight="400" fill="#5d6266" text-anchor="end">Độ rộng = thời gian mổ</text>
+</svg>

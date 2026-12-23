@@ -8,7 +8,7 @@ const forecast = [{ date: '2026-01-01', p50: 10, p90: 13 }];
 const optimizationRequest = (params: Params) => batchRequest([{ sku: 'A', forecast, params }], null).sku_params[0];
 
 describe('which parameters a product runs with', () => {
-  it('lays file values over the sidebar and keeps the sidebar where the file is silent', () => {
+  it('lays file values over the settings and keeps the settings where the file is silent', () => {
     expect(withFileParams(DEFAULT_PARAMS, fromFile)).toMatchObject({ initialStock: 120, reviewPeriod: 14, serviceLevel: 0.9, moqValue: 25 });
     expect(withFileParams(DEFAULT_PARAMS, fromFile).leadTimeConfig).toMatchObject({ type: 'deterministic', deterministicValue: 21 });
     const silent: FileSkuParams = { initialStock: null, leadTime: null, leadTimeStd: 0, reviewPeriod: null, moqValue: null, serviceLevel: null };
@@ -137,7 +137,7 @@ describe('requests to the engine', () => {
     const day = { day: 0, date: '2026-01-01', p50: 10, p90: 13, s_t: 30, S_t: 50, actualDemand: 9, invAfterDemand: 41, inTransit: 0, inventoryPosition: 41, orderPlaced: null, arrivedQty: 0, stockoutEvent: false, backlog: 0 } as TimelineDay;
     const body = exportRequest({
       skus: ['A'],
-      // The sidebar has gone back to (r, s, S) since the run.
+      // The settings have gone back to (r, s, S) since the run.
       paramsFor: () => DEFAULT_PARAMS,
       forecasts: { A: forecast },
       simResults: { A: { timeline: [day], metrics: null, policy: 'rsq' } },

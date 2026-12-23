@@ -51,7 +51,7 @@ export const MONTE_CARLO_RUNS = 500;
 export const FEW_CYCLES = 3;
 export const OPTIMIZER = { tolerance: 0.01, max_iterations: 15, num_simulation_runs: MONTE_CARLO_RUNS } as const;
 
-/** Sidebar values with a product's file values laid over them. */
+/** The settings with a product's file values laid over them. */
 export function withFileParams(base: Params, file: FileSkuParams | undefined): Params {
   if (!file) return base;
   return {

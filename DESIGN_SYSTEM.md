@@ -10,7 +10,7 @@
 
 Operartis is a multi-page application made of self-contained HTML files. Each page is a standalone React app rendered via Babel-in-the-browser. There is no build step — every file ships its own CDN imports, Tailwind config, and component tree.
 
-> The home page (`index.html`), the Platform page (`platform.html`), the Why APS page (`why-aps.html`), the About page (`about.html`), the Contact page (`contact.html`), the blog with its articles (`blog.html`, `blog-*.html`), the changelog (`changelog.html`), the API overview (`api-docs.html`) and the legal pages (`privacy.html`, `imprint.html`, `terms.html`) have their own design since December 2026 (Archivo, graphite, white and red; red = waste or broken, gold = planned again); their colours and shared parts are in `website-app/src/site/site.css`. The sign-in screens of the website, the dashboard and all tools, the pages for an invitation and a new password (`operartis-access-shell.css`) and the error pages (`404.html`, `50x.html`) look the same way; the dashboard and the tools behind them keep the design described here. What this document says about "the Terminal (`index.html`)" describes the home page before that; it stays in git (`git show 0dda040:index.html`).
+> The home page (`index.html`), the Platform page (`platform.html`), the Why APS page (`why-aps.html`), the About page (`about.html`), the Contact page (`contact.html`), the blog with its articles (`blog.html`, `blog-*.html`), the changelog (`changelog.html`), the API overview (`api-docs.html`) and the legal pages (`privacy.html`, `imprint.html`, `terms.html`) have their own design since December 2026 (Archivo, graphite, white and red; red = waste or broken, gold = planned again); their colours and shared parts are in `website-app/src/site/site.css`. The pictures of the tools on the home page, the Platform page and in the articles are one set, `assets/blog-<tool>-page-<language>.webp`: the tool's own page after a run on its sample, light, 1440 × 1030 px at 2×, saved 2016 px wide; that shape is also the picture frame's (`.fr`), so a new picture keeps it and takes a new file name. Three articles also have a drawn figure (`website-app/figures/`, saved as `assets/blog-*.webp` at 2×): Archivo, with the colours and signs of the tool it explains. The sign-in screens of the website, the dashboard and all tools, the pages for an invitation and a new password (`operartis-access-shell.css`) and the error pages (`404.html`, `50x.html`) look the same way. The ML Forecaster (`forecaster/`, source in `forecaster-app/`) was the first tool in this design, see §1.3; the other tools and the dashboard followed. Only the Advanced ML Forecaster (`mlforecaster.html`) keeps the design described here. What this document says about "the Terminal (`index.html`)" describes the home page before that; it stays in git (`git show 0dda040:index.html`).
 
 There are **two archetypes** of page. Every screen you build is one of these:
 
@@ -21,12 +21,23 @@ The **hub / launcher** shown after login. It is the home base of the APS system.
 - Contains the company "About" narrative.
 - Visual tone: **immersive, dark-first, "command center"** — glassmorphism, grid backgrounds, blob animations, reveal-on-scroll.
 
-### 1.2 Detailed Modules (`forecaster.html`, `mlforecaster.html`, `abcxyz.html`, the inventory and routing apps in `inventory/` and `vrp/`, …)
+### 1.2 Detailed Modules (`mlforecaster.html`)
 The **working tools**. Each is a focused, app-like workspace for one optimization problem.
 - Layout: **left Sidebar (data + config) + top Header + main content area** (dashboards, charts, tables).
 - Visual tone: **productive, data-dense, focused** — same brand language, but calmer; glass accents on chrome (sidebar/header), solid surfaces for content.
 
 > **Rule of thumb:** The Terminal *sells and routes*. Modules *do the work*. Both speak the same visual language (gold + slate + glass), tuned to their job.
+
+### 1.3 The new look for a tool (reference: `forecaster-app/`, `abcxyz-app/`, `inventory-app/`, `vrp-app/`, `container-app/`, `workforce-app/`, `surgery-app/` and `dashboard-app/`, December 2026)
+The ML Forecaster, the ABC-XYZ Analysis, the Inventory Optimizer, Vehicle Routing, Container Optimization, Workforce Scheduling, Surgery Scheduling and the dashboard were rebuilt in the design of the website, with TypeScript, React and Vite. Use them as the example when another tool moves over. What they share is in `app-shared/look/`: the colours and all common parts (`look.css`), windows and controls (`ui.tsx`), the bar at the top, the sentence, the settings and the texts; a tool's own `src/styles.css` starts with that file and holds only what no other tool needs. Nothing in §2 to §11 applies to it.
+- **Type and colour:** Archivo; graphite and white, also in dark. Colours carry meaning: **red** is what missed or still has to be put right, **gold** is what is planned or settled, **graphite** is what happened. All colours are variables at the top of `app-shared/look/look.css`. No gradients, no glass, no shadows, corners of 2 px.
+- **The run is a sentence.** What will be calculated stands as one large sentence; every underlined part opens the setting it names. There is no sidebar.
+- **The result is a picture of the items.** In the forecaster all items share one time line; what the test missed is hatched red, the forecast is gold; a row opens the item, with the list still beside it. In the ABC-XYZ analysis every item is a dot in one of nine fields (gold is steady, graphite swings, red is erratic); a field or a place on the curve narrows the list below. In the inventory optimizer every product shows its stock over one simulated run, what to order today (gold) and the service it reaches; a product opens with that run as a chart that can be played day by day. In Vehicle Routing the map, the list of routes and the day of every vehicle stand together on one screen; what is picked in one is shown in all three, and customers on no route are red. In Container Optimization every container or truck is drawn to scale with its load, one of them stands open in 3D beside its figures, and boxes can be moved by hand in the same picture. In Workforce Scheduling the roster itself is the picture: people and days, with the staffing of each ward in the same columns above its people (gold is staffed, red is a shift nobody works); a day opens beside it with every choice and the rules it would break. In Surgery Scheduling the plan of the theatres is the picture: rooms and days, each case as high as it is long, its urgency in greys (the stronger, the more urgent); a case opens beside it, and while it is moved every session says whether it is open for it or which rule closes it. The colours of routes, stops, items and shifts are the one exception to the meaning of colours: they only tell things apart (`app-shared/look/series.ts`, checked for colour blindness).
+- **Many values for many items** are edited in a table over the whole page (the input data of the inventory optimizer, the goods of the container optimization): nothing changes until it is saved or applied. Where values have defaults, the first row holds them and a grey value is a default.
+- **Data comes in through one window** over the whole page: steps on the left, the file on the right, and one line at the bottom that says what is still missing.
+- **Charts** are our own SVG (`components/` of each tool, `app-shared/look/scale.ts`). They never catch the mouse wheel; the part shown is changed with the strip under the chart, the buttons or the arrow keys.
+- **Lists** in the dashboard are one component (`dashboard-app/src/views/Table.tsx`): a head to sort by, a row that leads somewhere, and on a phone every row a small list of its own.
+- **Texts** are in `src/i18n/`, complete in English, Vietnamese and German.
 
 ---
 
@@ -585,7 +596,7 @@ Both are `h-16` glass bars with a left brand cluster and right utility cluster.
 
 ### 5.2 Sidebar (Modules)
 
-Glass aside for data import, configuration, and primary actions. **Reference implementation:** `forecaster.html` (ML Forecaster).
+Glass aside for data import, configuration, and primary actions. **Reference implementation:** the ML Forecaster as it was before December 2026 (`git show 0dda040:forecaster.html`). Below, "forecaster" means that page.
 
 #### 5.2.1 Layout & responsive behavior
 
@@ -761,7 +772,7 @@ View-mode labels live under `TRANSLATIONS.*.dashboard`: `batch_overview`, `detai
 
 Compact stat with mono value + uppercase label. Used in the module KPI bar and overviews. Keep them quiet — value in primary text, label in `text-xxs uppercase tracking-wider text-slate-500`.
 
-**Forecaster KPI bar** (`forecaster.html`): four glass metric tiles only — no view tabs (those moved to sidebar §5.2.7). Layout uses a balanced 3-column grid so metrics sit centered while SKU search stays right-aligned:
+**Forecaster KPI bar** (former `forecaster.html`): four glass metric tiles only — no view tabs (those moved to sidebar §5.2.7). Layout uses a balanced 3-column grid so metrics sit centered while SKU search stays right-aligned:
 
 ```html
 <div class="grid grid-cols-[1fr_auto_1fr] h-full w-full min-h-16 items-center">
@@ -988,11 +999,11 @@ useEffect(() => {
 
 ## 10. Adding a New Module (Production, Logistics, …) — Checklist
 
-When you build the next module, follow this so it stays consistent:
+A new module is built like the ones in `*-app/` (TypeScript, React, Vite); for the new look follow §1.3. The list below is for a page in the older design:
 
 **Build the module page**
 1. Duplicate the boilerplate (`<head>` stack, Tailwind config, `<style>` scrollbars/backdrops, React/Babel mount) from Section 2–3.
-2. Use the **Detailed Module skeleton** (9.1): glass sidebar (§5.2, copy `forecaster.html` for collapse rail) + glass `h-16` header + content area.
+2. Use the **Detailed Module skeleton** (9.1): glass sidebar (§5.2, for the collapse rail see `git show 0dda040:forecaster.html`) + glass `h-16` header + content area.
 3. Title in header: `font-black uppercase tracking-widest` gold gradient (e.g. `PRODUCTION SCHEDULER`).
 4. Reuse shared components: status pill, clock, theme toggle (3-state), language toggle, settings modal, upload dropzone, KPI tiles, glass cards, buttons, modals, custom scrollbars.
 5. Add full `TRANSLATIONS` (`en` + `vi`). No hardcoded strings.

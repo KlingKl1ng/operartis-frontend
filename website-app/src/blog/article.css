@@ -36,12 +36,9 @@
 .tool figure{margin:0 0 clamp(32px,4vw,64px)}
 .tool figure a{display:block;background:#fff;border-radius:2px;overflow:hidden}
 .tool figure img{width:100%;height:auto}
-.tool figure img[src$=".svg"]{padding:clamp(10px,2vw,36px)}
 .tool figcaption{max-width:52em;margin-top:14px;font-size:16px;line-height:1.5;color:#c3c8cb}
-.tool .small{display:grid;grid-template-columns:minmax(0,800px) minmax(0,1fr);gap:14px 4vw;align-items:end}
 .tool .result p{max-width:32em;font-size:clamp(22px,2.05vw,33px);font-weight:460;letter-spacing:-.012em;line-height:1.35}
 .more a{display:block;padding:clamp(16px,1.8vw,28px) 0;border-top:1px solid var(--mute);font-size:clamp(24px,2.9vw,46px);font-weight:540;letter-spacing:-.024em;line-height:1.12;text-wrap:balance}
 .more a:first-of-type{margin-top:clamp(28px,3.8vw,56px)}.more a:hover{text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:.06em}
 #body~.end h2{font-size:clamp(36px,4.6vw,74px)}#body~.end p{max-width:32em;margin-top:22px;font-size:clamp(17px,1.3vw,20px);line-height:1.5;color:#d6d9db}
-@media(max-width:1200px){.tool .small{grid-template-columns:minmax(0,800px)}}
 @media(max-width:860px){.why,.who,.where ul,.where dl div{grid-template-columns:minmax(0,1fr)}}
