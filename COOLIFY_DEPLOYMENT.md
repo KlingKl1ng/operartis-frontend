@@ -117,6 +117,14 @@ location = /terminal.html {
 }
 ```
 
+## After every deployment
+
+```bash
+node tests/staging/check-site.mjs https://staging.operartis.io
+```
+
+compares the running website with this folder: every public file, every link, the old addresses, blocked files, security headers, map tiles and the backend. It only reads. Use `https://operartis.io` for production, and run it from the commit that was deployed. What has to be tried by hand for the new design is in `tests/staging/CHECKLIST.md`.
+
 ## Cutover Checklist
 
 - Confirm `https://api.operartis.io/` returns the backend health response.
