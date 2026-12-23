@@ -54,3 +54,24 @@ test('personal and admin API key descriptions are translated', () => {
         }
     }
 });
+
+test('ending an account is offered, asked about first and shows when the data goes', () => {
+    assert.ok(source.includes("el('option', { value: 'ended', text: statusLabel('ended') })"));
+    const save = source.slice(source.indexOf("actionButton.dataset.action === 'save-user'"), source.indexOf("actionButton.dataset.action === 'revoke-invite'"));
+    assert.ok(save.indexOf("window.confirm(dt('sections.admin-users.confirm_end'") > 0);
+    assert.ok(save.indexOf('window.confirm(') < save.indexOf('await api('));
+    let language = 'en';
+    const context = { window: { getOperartisLang: () => language } };
+    vm.runInNewContext(i18nSource, context);
+    const t = context.window.OperartisDashboardI18n.t;
+    for (language of ['en', 'vi', 'de']) {
+        for (const key of ['admin_status.ended', 'audit_events.account_deleted', 'sections.admin-users.account_ended', 'sections.admin-users.data_deletion', 'sections.admin-users.deleted_account']) {
+            assert.notEqual(t(key), key);
+        }
+        assert.match(t('sections.admin-users.data_deleted_on', { date: '2027-03-17' }), /2027-03-17/);
+        const question = t('sections.admin-users.confirm_end', { email: 'person@example.com' });
+        assert.match(question, /person@example\.com/);
+        // The privacy policy and the terms name the same number of days.
+        assert.match(question, /90/);
+    }
+});
