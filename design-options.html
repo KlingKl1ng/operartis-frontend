@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- Overview: the chosen combination (A with C's board, 2026-12-22) and the three proposals it came from. Local only: not linked, not committed. -->
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Operartis | Home page designs</title><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#16181b;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1500px;margin:auto;padding:28px max(3vw,16px) 60px}h1{font-size:28px;margin:0 0 4px}main>p{margin:0 0 26px;color:#5a6068}
+section{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:28px;padding:26px 0;border-top:1px solid #d9dce0;align-items:center}
+.f{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px #d9dce0,0 14px 34px -18px rgba(0,0,0,.45)}
+.f iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;pointer-events:none}
+h2{font-size:25px;line-height:1.2;margin:0 0 8px}section p{margin:0 0 10px}dl{margin:0 0 16px;display:grid;grid-template-columns:86px 1fr;gap:6px 12px}dt{color:#5a6068}dd{margin:0}
+.o{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;background:#16181b;color:#fff;text-decoration:none;font-weight:600}
+.pair{grid-template-columns:1fr 1fr}.pair>div{grid-column:1/-1;max-width:46em}h1.old{margin:44px 0 22px;font-size:22px}
+@media(max-width:860px){section,.pair{grid-template-columns:1fr}}
+</style></head><body><main><h1>The Engine with the board</h1><p>The combination you chose. Each preview is the live page. Open one to scroll and use it.</p>
+<section class="pair"><a class="f" href="./design-ac" aria-label="Open the combined page"><iframe src="./design-ac" title="A with C's board, first screen" tabindex="-1" scrolling="no"></iframe></a><a class="f" href="./design-ac#try" aria-label="Open the combined page at the board"><iframe data-at="try" src="./design-ac" title="A with C's board, second section" tabindex="-1" scrolling="no"></iframe></a><div><p>First the promise: a live search turns a tangle into a plan. Then the proof: tomorrow is planned, something changes, and the visitor sees it planned again.</p><a class="o" href="./design-ac">Open the combined page</a></div></section>
+<h1 class="old">The three proposals it came from</h1>
+<section><a class="f" href="./design-a" aria-label="Open design A"><iframe src="./design-a" title="Design A" tabindex="-1" scrolling="no"></iframe></a><div><h2>A. The Engine</h2><p>The page opens on a tangle that sorts itself out: a real search, running live, moves the same pieces from routes to rosters, loads, theatres and stock.</p><dl><dt>Close to</dt><dd>Palantir, Kinaxis</dd><dt>Suits</dt><dd>The widest vision: the engine matters more than the industry</dd><dt>Risk</dt><dd>The most abstract of the three for a first-time visitor</dd></dl><a class="o" href="./design-a">Open design A</a></div></section>
+<section><a class="f" href="./design-b" aria-label="Open design B"><iframe src="./design-b" title="Design B" tabindex="-1" scrolling="no"></iframe></a><div><h2>B. Your World</h2><p>Photos of real operations with the plan drawn onto them. The visitor picks a question, and the page takes the colour of their world.</p><dl><dt>Close to</dt><dd>ORTEC, INFORM, Proalpha, Blue Yonder</dd><dt>Suits</dt><dd>Buyers who look for their own industry first</dd><dt>Risk</dt><dd>Needs strong photos for every new industry</dd></dl><a class="o" href="./design-b">Open design B</a></div></section>
+<section><a class="f" href="./design-c" aria-label="Open design C"><iframe src="./design-c" title="Design C" tabindex="-1" scrolling="no"></iframe></a><div><h2>C. The Board</h2><p>A working day plan. The visitor breaks it, a van fails or a nurse calls in sick, and watches it being planned again.</p><dl><dt>Close to</dt><dd>Odoo, SAP, Oracle</dd><dt>Suits</dt><dd>Visitors who want to see the product at once</dd><dt>Risk</dt><dd>Less solemn, which large public buyers may notice</dd></dl><a class="o" href="./design-c">Open design C</a></div></section>
+</main>
+<script>{const fit=()=>document.querySelectorAll('.f').forEach(f=>f.firstChild.style.transform=`scale(${f.clientWidth/1440})`);addEventListener('resize',fit);fit();
+const b=document.querySelector('[data-at]'),go=()=>{const d=b.contentDocument,t=d&&d.getElementById(b.dataset.at);if(t){d.documentElement.style.scrollBehavior='auto';b.contentWindow.scrollTo(0,t.offsetTop-68)}};b.addEventListener('load',()=>{go();setTimeout(go,600)})}</script></body></html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<!-- DESIGN PROPOSAL B, "Your World". Local only: not linked, not committed, English only.
+     Photography of real operations with the plan drawn onto it. Every world has its own colour. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Operartis | Design B, Your World</title>
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#1a1d24;--mute:#5a606c;--line:#dfe1e6;--rust:#9a3a1b;--blue:#173f7c;--gold:#f5a913;--w:var(--rust);--on:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.6 "Be Vietnam Pro","Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
+h1,h2,h3,h4,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pad{padding-inline:max(4vw,18px)}
+h2{font-size:clamp(32px,4vw,58px);line-height:1.12;letter-spacing:-.03em;font-weight:600;text-wrap:balance}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:26px;font-weight:600;font-size:16px;background:var(--ink);color:#fff;transition:background .25s,color .25s}
+.btn:hover{background:var(--gold);color:var(--ink)}
+
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:34px;height:76px;background:#fff}
+.logo{margin-right:auto;display:flex;align-items:center;gap:11px;font-weight:700;font-size:19px;letter-spacing:-.01em}.logo img{height:33px;width:auto}
+header nav{display:flex;gap:30px;font-weight:500;font-size:16px}
+header nav a:hover{color:var(--rust)}
+header .btn{min-height:44px;padding:0 22px;font-size:15px}
+@media(max-width:900px){header nav{display:none}}
+
+/* hero */
+.hi{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 6vw;align-items:end;padding-block:clamp(18px,3vh,38px) clamp(24px,3.6vh,40px)}
+.hi h1{font-size:clamp(40px,5.3vw,84px);line-height:1.03;letter-spacing:-.045em;font-weight:600;text-wrap:balance}
+.hi p{font-size:clamp(17px,1.35vw,20px);line-height:1.55;color:#3c414c;max-width:32em}
+@media(max-width:860px){.hi{grid-template-columns:1fr}}
+.wall{display:flex;gap:5px;height:clamp(400px,58vh,660px)}
+.sl{position:relative;flex:1 1 0;overflow:hidden;background:#222;color:#fff;transition:flex-grow .7s cubic-bezier(.3,.8,.2,1)}
+.sl.on{flex-grow:7.2}
+.sl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .5s;filter:saturate(.85) brightness(.78)}
+.sl.on>img{filter:none}
+.sl::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,12,18,.82),rgba(10,12,18,0) 46%)}
+.sl.on::after{background:linear-gradient(to top,rgba(10,12,18,.88),rgba(10,12,18,.18) 52%,rgba(10,12,18,.12))}
+.sl svg.ov{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:0;transition:opacity .4s}
+.sl.on svg.ov{opacity:1;transition-delay:.4s}
+.ov .ln{fill:none;stroke:#fff;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.sl.on .ov .ln{animation:draw 1.8s .5s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.ov text{font:600 15px "Be Vietnam Pro",sans-serif;fill:#fff}
+.sl b{position:absolute;z-index:2;left:50%;bottom:22px;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-weight:600;font-size:18px;white-space:nowrap;transition:opacity .2s}
+.sl.on b{opacity:0}
+.sl span{position:absolute;z-index:2;left:clamp(18px,2vw,34px);bottom:clamp(18px,2vw,30px);width:min(560px,60vw);opacity:0;transition:opacity .3s}
+.sl.on span{opacity:1;transition-delay:.35s}
+.sl span strong{display:block;font-size:clamp(26px,2.9vw,44px);line-height:1.12;letter-spacing:-.03em;font-weight:600}
+.sl span em{display:block;margin-top:8px;font-style:normal;font-size:17px;color:#e6e8ee}
+.key{display:flex;gap:5px;padding-top:12px;font-weight:600;font-size:16px}
+.key li{transition:flex-grow .7s cubic-bezier(.3,.8,.2,1);border-top:4px solid var(--ink);padding-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:860px){
+  .wall{flex-direction:column;height:auto}.sl{flex:none!important;height:66px;transition:height .5s}.sl.on{height:330px}
+  .sl b{writing-mode:horizontal-tb;transform:none;left:18px;bottom:auto;top:18px}
+  .sl::after{background:rgba(10,12,18,.42)}.sl span{width:auto;right:18px}.key{display:none}
+}
+
+.part{display:flex;flex-wrap:wrap;align-items:center;gap:20px 46px;padding-block:clamp(34px,4.4vw,64px)}
+.part p{color:var(--mute);font-size:16px;flex:1 1 150px}
+.part svg{height:34px;width:auto;flex:none}
+
+/* worlds */
+.wh{padding-block:clamp(48px,6vw,96px) clamp(26px,3vw,44px)}
+.pickw{display:flex;gap:6px}
+.pickw button{flex:1 1 0;padding:20px clamp(14px,2vw,32px) 24px;font-size:clamp(19px,2.3vw,36px);font-weight:600;letter-spacing:-.025em;line-height:1.15;color:#fff;border-radius:18px 18px 0 0;transition:padding .3s,margin .3s;margin-top:14px}
+.pickw button[aria-selected=true]{margin-top:0;padding-bottom:38px}
+.pickw button:nth-child(1){background:var(--rust)}.pickw button:nth-child(2){background:var(--blue)}.pickw button:nth-child(3){background:var(--gold);color:var(--ink)}
+.world{background:var(--w);color:var(--on);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,72px);padding-block:clamp(36px,4.6vw,76px) clamp(48px,6vw,96px);transition:background .35s}
+.world>div>p{font-size:clamp(18px,1.5vw,22px);line-height:1.5;max-width:30em}
+.qs{margin-top:clamp(22px,2.6vw,40px)}
+.qs button{position:relative;display:block;width:100%;padding:15px 0 15px 46px;opacity:.74;transition:opacity .2s}
+.qs button:hover,.qs button.on{opacity:1}
+.qs button::before{content:"";position:absolute;left:8px;top:22px;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 2.5px currentColor;z-index:1;background:var(--w)}
+.qs button.on::before{background:currentColor}
+.qs button::after{content:"";position:absolute;left:14.5px;top:30px;height:100%;width:2px;background:currentColor;opacity:.55}
+.qs li:last-child button::after{display:none}
+.qs strong{display:block;font-weight:600;font-size:clamp(19px,1.6vw,24px);line-height:1.3;letter-spacing:-.015em}
+.qs small{font-size:16px}
+.see{margin:0}.see .fr{position:relative;aspect-ratio:2000/1160;overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 24px 60px -18px rgba(0,0,0,.5)}
+.see img{width:100%;height:100%;object-fit:cover;object-position:0 0}
+.see figcaption{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;padding-top:18px;font-size:16px}
+.see a{font-weight:600;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.desc{background:#fff;border-radius:14px;padding:clamp(22px,2.6vw,42px);display:grid;gap:0}
+.desc div{display:grid;grid-template-columns:130px 1fr;gap:8px 20px;padding:20px 0;border-bottom:1px solid var(--line)}
+.desc dt{color:var(--mute)}.desc dd{margin:0;font-size:clamp(19px,1.7vw,25px);font-weight:600;line-height:1.35;letter-spacing:-.015em}
+.desc p{color:var(--mute);font-size:15px;margin-bottom:6px}.desc .btn{margin-top:26px;justify-self:start}
+@media(max-width:900px){.world{grid-template-columns:1fr}.pickw button{font-size:17px;padding:14px 12px 16px}.desc div{grid-template-columns:1fr}}
+
+/* how */
+.how{padding-block:clamp(64px,8vw,130px)}
+.how ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,3vw,48px);margin-top:clamp(30px,4vw,60px)}
+.how .pic{height:300px;border-radius:14px;overflow:hidden;position:relative;background:#eceef2}
+.how h3{font-size:24px;font-weight:600;letter-spacing:-.02em;margin-top:24px}
+.how li>p{margin-top:6px;color:#3c414c;max-width:30em}
+.sheet{position:absolute;left:26px;top:26px;width:460px;border-collapse:collapse;background:#fff;font-size:14px;font-variant-numeric:tabular-nums}
+.sheet th,.sheet td{border:1px solid #d5d8df;padding:9px 12px;text-align:left;font-weight:400;white-space:nowrap}
+.sheet th{background:#1e7145;color:#fff;font-weight:600}
+.sheet .bad{background:#ffe3da;color:#8c2f12;font-weight:600}
+.rules{position:absolute;inset:26px;display:grid;gap:10px;align-content:center}
+.rules li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;padding:13px 16px;border-radius:9px;font-size:15px;font-weight:500}
+.rules i{flex:none;width:42px;height:24px;border-radius:12px;background:var(--blue);position:relative}
+.rules i::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.pic img{position:absolute;max-width:none;width:1050px;left:-300px;top:-70px}
+.ok{position:absolute;left:18px;bottom:18px;right:18px;background:#0f6b43;color:#fff;border-radius:9px;padding:13px 16px;font-weight:600;font-size:15px}
+@media(max-width:900px){.how ol{grid-template-columns:1fr}}
+
+/* facts and close */
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.facts div{padding:26px 24px clamp(48px,6vw,92px) 0}
+.facts b{display:block;font-size:clamp(46px,6vw,96px);font-weight:600;letter-spacing:-.055em;line-height:1}
+.facts p{margin-top:10px;color:#3c414c;max-width:15em}
+@media(max-width:760px){.facts{grid-template-columns:1fr 1fr}}
+.end{position:relative;min-height:620px;display:flex;align-items:flex-end;background:#2a1a10}
+.end img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.end div{position:relative;background:#fff;padding:clamp(28px,4vw,64px) clamp(24px,4vw,64px) clamp(34px,4vw,60px);width:min(680px,100%);margin-left:max(4vw,18px);border-radius:14px 14px 0 0}
+.end p{margin:16px 0 26px;font-size:18px;color:#3c414c}
+@media(max-width:700px){.end div{margin-inline:18px}}
+footer{padding-block:40px 84px;display:flex;flex-wrap:wrap;gap:20px 48px;font-size:16px;color:var(--mute)}
+footer p{flex:1 1 320px;max-width:36em}footer nav{display:flex;flex-wrap:wrap;gap:10px 26px}footer a:hover{color:var(--ink)}
+
+.pick{position:fixed;z-index:40;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;background:#fff;color:#131517;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.28);font:600 14px/1 system-ui,sans-serif}
+.pick span{padding:5px 0 3px;font-size:12px;font-weight:500;color:#5d6266}
+.pick a{display:grid;place-items:center;width:34px;height:34px;border-radius:7px}.pick a[aria-current]{background:#131517;color:#fff}
+@media(max-width:700px){.pick{top:auto;bottom:10px;right:50%;transform:translateX(50%);flex-direction:row}.pick span{padding:0 4px 0 6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="pad">
+  <a class="logo" href="#top"><img src="./icononly_transparent_nobuffer.png" alt="">OPERARTIS</a>
+  <nav aria-label="Main"><a href="#worlds">Solutions</a><a href="./platform">Platform</a><a href="./blog">Resources</a><a href="./about">About us</a><a href="./dashboard">Sign in</a></nav>
+  <a class="btn" href="./contact">Book a demo</a>
+</header>
+
+<main id="top">
+<section>
+  <div class="hi pad">
+    <h1>What has to be planned today?</h1>
+    <p>Operartis turns your data into plans you can use, for supply chains, hospitals and the operation you run. Choose a question.</p>
+  </div>
+  <div class="wall" id="wall"></div>
+  <ul class="key pad" id="key" style="padding-inline:0"></ul>
+</section>
+
+<section class="part pad" aria-label="Partners">
+  <p>In cooperation with</p>
+  <svg viewBox="0 0 120 40" role="img" aria-label="DHL"><rect width="120" height="40" rx="3" fill="#FFCC00"/><g stroke="#D40511" stroke-width="2.4" stroke-linecap="round"><path d="M10 15h20M7 20h21M10 25h16M90 15h20M92 20h21M94 25h16"/></g><text x="60" y="29" text-anchor="middle" font-size="26" font-weight="900" font-style="italic" letter-spacing="-.5" fill="#D40511">DHL</text></svg>
+  <svg viewBox="0 0 56 40" role="img" aria-label="Deutsche Bahn"><rect x="2" y="2" width="52" height="36" rx="5" fill="#fff" stroke="#EC0016" stroke-width="3.5"/><text x="28" y="29" text-anchor="middle" font-size="22" font-weight="800" letter-spacing="-.5" fill="#EC0016">DB</text></svg>
+  <svg viewBox="0 0 40 48" role="img" aria-label="UPS" style="height:42px"><path d="M20 2C12 2 5 3.5 2 5v22c0 10 9 15.5 18 19 9-3.5 18-9 18-19V5c-3-1.5-10-3-18-3z" fill="#351C15"/><path d="M4 13c9-5.5 23-6.5 32-2.5V7.5C27 3.5 13 4.5 4 9z" fill="#FFB500"/><text x="20" y="33" text-anchor="middle" font-size="15" font-weight="700" fill="#FFB500">ups</text></svg>
+  <svg viewBox="0 0 96 32" role="img" aria-label="Hermes"><text x="48" y="25" text-anchor="middle" font-size="27" font-weight="700" fill="#0091CD">Hermes</text></svg>
+  <svg viewBox="0 0 132 30" role="img" aria-label="L’Oréal" style="height:26px"><text x="66" y="24" text-anchor="middle" font-size="24" font-weight="600" letter-spacing="3">L’ORÉAL</text></svg>
+  <svg viewBox="0 0 150 32" role="img" aria-label="Schwarzkopf" style="height:28px"><text x="75" y="25" text-anchor="middle" font-size="25" font-weight="700">Schwarzkopf</text></svg>
+  <svg viewBox="0 0 150 40" role="img" aria-label="University of Cologne" style="height:38px"><image href="./assets/partners/uni-koeln-seal.svg" x="0" y="1" width="38" height="38"/><text x="44" y="18" font-size="13" font-weight="700" letter-spacing="1">UNIVERSITÄT</text><text x="44" y="33" font-size="13" font-weight="700" letter-spacing="1">ZU KÖLN</text></svg>
+  <svg viewBox="0 0 120 40" role="img" aria-label="RWTH Aachen University" style="height:38px"><g fill="#00549F" text-anchor="middle"><text x="60" y="24" font-size="28" font-weight="800">RWTH</text><text x="60" y="37" font-size="8.6" font-weight="600" letter-spacing="1.1">AACHEN UNIVERSITY</text></g></svg>
+</section>
+
+<section id="worlds">
+  <div class="wh pad"><h2>One platform, in the words of your operation.</h2></div>
+  <div class="pickw pad" role="tablist" aria-label="Choose your operation" id="pickw">
+    <button role="tab" type="button">Supply chain</button><button role="tab" type="button">Hospitals</button><button role="tab" type="button">Your operation</button>
+  </div>
+  <div class="world pad" id="world" role="tabpanel"></div>
+</section>
+
+<section class="how pad" id="how">
+  <h2>From your data to a plan you can use.</h2>
+  <ol>
+    <li><div class="pic"><table class="sheet"><tr><th>Customer</th><th>Demand</th><th>Open from</th><th>Open until</th></tr><tr><td>C-014</td><td>120</td><td>08:00</td><td>12:00</td></tr><tr><td>C-015</td><td>64</td><td>09:30</td><td>17:00</td></tr><tr><td>C-016</td><td>210</td><td class="bad">15:00</td><td class="bad">11:00</td></tr><tr><td>C-017</td><td>38</td><td>08:00</td><td>16:00</td></tr><tr><td>C-018</td><td>95</td><td>07:00</td><td>10:30</td></tr></table></div><h3>Bring your data</h3><p>Send an Excel file or connect your systems through the API. Operartis names what is missing or wrong.</p></li>
+    <li><div class="pic"><ul class="rules"><li>Night shift, then a day off<i></i></li><li>Deliver inside opening hours<i></i></li><li>Heavy boxes at the bottom<i></i></li><li>One surgeon, one room at a time<i></i></li></ul></div><h3>Set your rules</h3><p>Working time, capacities, costs and goals. The plan has to respect them.</p></li>
+    <li><div class="pic"><img src="./assets/blog-workforce-app-en.jpg" alt=""><p class="ok">Every plan is tested by a separate checker</p></div><h3>Use the plan</h3><p>Review the plan, then export it to Excel or send it on through the API.</p></li>
+  </ol>
+</section>
+
+<section class="pad"><div class="facts">
+  <div><b>7</b><p>modules live today, behind one sign-in</p></div>
+  <div><b>~10 s</b><p>for a delivery plan with 30 customers, measured on our server</p></div>
+  <div><b>3</b><p>languages: English, Vietnamese and German</p></div>
+  <div><b>2</b><p>ways in and out: Excel files and an API</p></div>
+</div></section>
+
+<section class="end"><img src="./assets/lp-factory.jpg" alt="">
+  <div><h2>Show us your operation.</h2><p>Bring one planning problem and a sample of your data. We show you the plan.</p><a class="btn" href="./contact">Book a demo</a></div>
+</section>
+</main>
+
+<footer class="pad">
+  <p>One platform that turns your data into plans you can use, from demand and stock to routes, staff and operating theatres.</p>
+  <nav aria-label="Footer"><a href="./platform">Platform</a><a href="./blog">Blog</a><a href="./changelog">Changelog</a><a href="./api-docs">API</a><a href="./contact">Contact</a><a href="./imprint">Imprint</a><a href="./privacy">Privacy</a></nav>
+</footer>
+
+<div class="pick"><span><a href="./design-options" style="all:unset;cursor:pointer;text-decoration:underline">All</a></span><a href="./design-a">A</a><a href="./design-b" aria-current="page">B</a><a href="./design-c">C</a></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const line = d => `<path class="ln" pathLength="1" d="${d}"/>`;
+const stop = (x, y, n) => `<circle cx="${x}" cy="${y}" r="15" fill="#fff"/><text x="${x}" y="${y + 5.5}" text-anchor="middle" style="fill:#1a1d24">${n}</text>`;
+const tag = (x, y, t, w, c = '#fff', f = '#1a1d24') => `<rect x="${x}" y="${y}" width="${w}" height="30" rx="4" fill="${c}"/><text x="${x + 10}" y="${y + 20.5}" style="fill:${f}">${t}</text>`;
+/* each question: capability, module, question, short answer, photo, focus, page, screenshot, caption, drawing on a 640 x 520 field */
+const Q = {
+  demand: ['Demand and stock', 'Forecasting', 'How much will we sell?', 'A forecast for every item, with its uncertainty.', 'lp-demand.jpg', '50% 50%', './blog-ml-forecaster', 'blog-forecaster-charts.png', 'Validation and final forecast for one item.',
+    '<path d="M392 176 480 128 600 82V208L480 206Z" fill="#fff" opacity=".3"/>' + line('M40 230 96 200 150 238 206 178 262 206 318 150 392 176 480 164 600 142') + '<path d="M392 84V260" stroke="#fff" stroke-width="2" stroke-dasharray="5 6"/>' + tag(300, 52, 'Today', 64) + tag(494, 226, 'Forecast', 86)],
+  stock: ['Demand and stock', 'Inventory', 'What do we reorder, and when?', 'A reorder policy, tested by simulation first.', 'lp-inventory.jpg', '50% 50%', './blog-inventory-optimizer', 'blog-inventory-simulation.png', 'A simulated reorder policy for one product.',
+    line('M40 110 150 236V104L268 240V108L392 238V100L508 236V106L600 200') + '<path d="M40 208H600" stroke="#f5a913" stroke-width="3" stroke-dasharray="8 7"/>' + tag(430, 262, 'Reorder point', 126, '#f5a913')],
+  mix: ['Demand and stock', 'ABC-XYZ', 'Which items matter most?', 'Items sorted by value and by how steady they sell.', 'lp-assortment.jpg', '50% 50%', './blog-abc-xyz-analysis', 'blog-abcxyz-matrix.png', 'Fifty items in nine groups.',
+    ['A', 'B', 'C'].map((a, i) => ['X', 'Y', 'Z'].map((b, j) => `<rect x="${150 + j * 116}" y="${44 + i * 82}" width="106" height="72" rx="4" fill="${i + j ? 'rgba(12,14,20,.5)' : '#f5a913'}" stroke="#fff" stroke-width="2.5"/><text x="${203 + j * 116}" y="${88 + i * 82}" text-anchor="middle" style="font-size:24px;fill:${i + j ? '#fff' : '#1a1d24'}">${a + b}</text>`).join('')).join('')],
+  load: ['Movement', 'Container loading', 'How does it all fit?', 'Every box gets a place, in unloading order.', 'lp-container.jpg', '50% 40%', './blog-container-optimization', 'blog-container-3d-en.jpg', 'A 40-foot container packed for three customers.',
+    line('M70 60H570V300H70Z') + [[70, 200, 120, 100, 3], [190, 200, 90, 100, 3], [70, 120, 150, 80, 3], [280, 180, 130, 120, 2], [220, 120, 60, 80, 3], [410, 220, 160, 80, 1], [280, 110, 130, 70, 2], [410, 140, 90, 80, 1], [500, 150, 70, 70, 1]].map(b => `<rect x="${b[0] + 3}" y="${b[1] + 3}" width="${b[2] - 6}" height="${b[3] - 6}" fill="${['#f5a913', 'rgba(255,255,255,.9)', 'rgba(255,255,255,.62)'][b[4] - 1]}"/><text x="${b[0] + b[2] / 2}" y="${b[1] + b[3] / 2 + 6}" text-anchor="middle" style="fill:#1a1d24;font-size:18px">${b[4]}</text>`).join('')],
+  route: ['Movement', 'Vehicle routing', 'Who drives where?', 'Which vehicle, which stops, in which order.', 'lp-routing.jpg', '50% 45%', './blog-vehicle-routing', 'blog-routing-plan.webp', 'A delivery day in Ho Chi Minh City, 30 customers.',
+    line('M36 262C150 262 210 250 268 196S352 70 402 24') + line('M36 304C180 300 300 306 392 336S520 384 610 404') + '<path class="ln" pathLength="1" d="M440 20C450 130 480 210 610 330" style="stroke:#f5a913"/>' + stop(110, 262, 1) + stop(222, 232, 2) + stop(322, 124, 3) + stop(150, 302, 4) + stop(300, 312, 5) + stop(478, 366, 6) + stop(448, 100, 7) + stop(500, 226, 8)],
+  roster: ['Schedules', 'Workforce', 'Who works which shift?', 'A fair roster that keeps to working-time rules.', 'lp-workforce.jpg', '46% 50%', './blog-workforce-scheduling', 'blog-workforce-app-en.jpg', 'Four weeks for 67 people in the Berlin demo hospital.',
+    ['EEE LL', 'NN  EE', ' LLNN ', 'L EE N'].map((r, i) => [...r].map((s, j) => `<rect x="${92 + j * 78}" y="${50 + i * 58}" width="70" height="50" rx="5" fill="${{ E: '#f5a913', L: '#fff', N: '#173f7c' }[s] || 'rgba(26,29,36,.42)'}"/>` + (s.trim() ? `<text x="${127 + j * 78}" y="${82 + i * 58}" text-anchor="middle" style="font-size:19px;fill:${s === 'N' ? '#fff' : '#1a1d24'}">${s}</text>` : '')).join('')).join('')],
+  theatre: ['Schedules', 'Surgery', 'Which operation, which room?', 'Cases, rooms, surgeons and beds in one plan.', 'lp-surgery.jpg', '50% 40%', './blog-surgery-scheduling', 'blog-surgery-app-en.jpg', 'Two weeks in the theatres of the Berlin demo hospital.',
+    [['Theatre 1', [[0, 110], [118, 80], [206, 130]]], ['Theatre 2', [[0, 190], [198, 96]]], ['Theatre 3', [[0, 76], [84, 120], [212, 60], [280, 84]]]].map((r, i) => `<text x="40" y="${74 + i * 62}">${r[0]}</text>` + r[1].map((b, j) => `<rect x="${140 + b[0] * 1.2}" y="${50 + i * 62}" width="${b[1] * 1.2}" height="40" rx="4" fill="${i === 1 && !j ? '#f5a913' : 'rgba(255,255,255,.92)'}"/>`).join('')).join('') + '<path d="M140 34V240M356 34V240M572 34V240" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 6"/><text x="140" y="262" text-anchor="middle">08:00</text><text x="356" y="262" text-anchor="middle">12:00</text><text x="572" y="262" text-anchor="middle">16:00</text>']
+};
+const keys = Object.keys(Q), wall = $('wall'), key = $('key');
+wall.innerHTML = keys.map(k => { const q = Q[k]; return `<button type="button" class="sl" aria-label="${q[2]} ${q[1]}"><img src="./assets/${q[4]}" alt="" style="object-position:${q[5]}"><svg class="ov" viewBox="0 0 640 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${q[9]}</svg><b>${q[1]}</b><span><strong>${q[2]}</strong><em>${q[1]}. ${q[3]}</em></span></button>`; }).join('');
+key.innerHTML = ['Demand and stock', 'Movement', 'Schedules'].map(c => `<li>${c}</li>`).join('');
+const sl = [...wall.children]; let act = 4, auto;
+const open = i => { act = i; sl.forEach((s, j) => s.classList.toggle('on', i === j)); [...key.children].forEach((l, c) => { const n = keys.filter(k => Q[k][0] === l.textContent), has = n.includes(keys[i]); l.style.flex = `${n.length + (has ? 6.2 : 0)} 1 ${(n.length - 1) * 5}px`; l.style.paddingLeft = c ? '0' : 'max(4vw,18px)'; }); };
+open(4);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && innerWidth > 860) auto = setInterval(() => scrollY < 300 && open([4, 5, 3, 6, 1, 0, 2][(([4, 5, 3, 6, 1, 0, 2].indexOf(act)) + 1) % 7]), 5200);
+sl.forEach((s, i) => { s.addEventListener('mouseenter', () => { clearInterval(auto); open(i); }); s.addEventListener('focus', () => { clearInterval(auto); open(i); });
+  s.addEventListener('click', () => { clearInterval(auto); if (innerWidth <= 860 && act !== i) return open(i); open(i); const w = i > 4 ? 1 : 0; world(w, WORLDS[w].list.indexOf(keys[i])); $('worlds').scrollIntoView(); }); });
+
+const WORLDS = [
+  { c: 'var(--rust)', on: '#fff', p: 'From the first forecast to the last delivery, each answer is the starting point of the next question.', list: ['demand', 'stock', 'mix', 'load', 'route'] },
+  { c: 'var(--blue)', on: '#fff', p: 'Operating theatres need the right people at the right time. The theatre plan can use the staff roster directly.', list: ['theatre', 'roster'] },
+  { c: 'var(--gold)', on: '#1a1d24', p: 'Every planning problem has the same three parts. Tell us yours, and we build the planning tool for it on the same platform.' }
+];
+const tabsW = [...$('pickw').children];
+const world = (w, sel = 0) => {
+  const d = WORLDS[w], el = $('world'); el.style.setProperty('--w', d.c); el.style.setProperty('--on', d.on);
+  tabsW.forEach((t, i) => t.setAttribute('aria-selected', i === w));
+  if (!d.list) { el.innerHTML = `<div><p>${d.p}</p></div><dl class="desc" style="margin:0;color:var(--ink)"><p>Example</p><div><dt>The decision</dt><dd>Which team visits which site, on which day</dd></div><div><dt>The limits</dt><dd>Skills, travel time, working hours, opening times</dd></div><div><dt>The goal</dt><dd>All visits done, with the least driving</dd></div><a class="btn" href="./contact">Describe yours</a></dl>`; return; }
+  el.innerHTML = `<div><p>${d.p}</p><ul class="qs">${d.list.map(k => `<li><button type="button"><strong>${Q[k][2]}</strong><small>${Q[k][1]}. ${Q[k][3]}</small></button></li>`).join('')}</ul></div><figure class="see"><div class="fr"><img alt=""></div><figcaption><span></span><a></a></figcaption></figure>`;
+  const b = [...el.querySelectorAll('.qs button')], show = i => { const q = Q[d.list[i]]; b.forEach((x, j) => x.classList.toggle('on', i === j)); const m = el.querySelector('.see img'); m.src = './assets/' + q[7]; m.alt = q[1] + ' in Operartis'; el.querySelector('.see span').textContent = q[8]; const a = el.querySelector('.see a'); a.href = q[6]; a.textContent = 'More about ' + (q[1] === 'ABC-XYZ' ? q[1] : q[1].toLowerCase()); };
+  b.forEach((x, i) => x.addEventListener('click', () => show(i))); show(Math.max(0, sel));
+};
+tabsW.forEach((t, i) => t.addEventListener('click', () => world(i))); world(0, 4);
+}
+</script>
+</body>
+</html>

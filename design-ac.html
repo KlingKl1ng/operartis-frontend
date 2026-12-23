@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<!-- CHOSEN DIRECTION (2026-12-22): design A, "The Engine", with the board of design C as its second section.
+     Local only: not linked, not committed, English only.
+     Hero: five small, real searches in the browser. Red always means waste or something broken; gold means planned again.
+     Board: set on the evening before, because that is what the modules can do (Workforce repairs a roster with few
+     changes, Surgery plans dates again, Vehicle Routing plans a delivery day afresh). None re-plans a day under way. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Operartis | The Engine with the board</title>
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+:root{--ink:#131517;--paper:#fff;--red:#ff4a30;--mute:#5d6266;--line:#d9dbdc;--gold:#f7ae1d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.pad{padding-inline:max(4vw,18px)}
+.big{font-stretch:112%;font-weight:560;letter-spacing:-.028em;line-height:1.02;text-wrap:balance}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;font-weight:600;font-size:16px;border-radius:2px;transition:background .2s,color .2s}
+.btn.solid{background:#fff;color:var(--ink)}.btn.solid:hover{background:var(--red);color:#fff}
+.btn.line{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);color:#fff}.btn.line:hover{box-shadow:inset 0 0 0 1.5px #fff}
+.btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{background:var(--red)}
+
+/* top bar */
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:32px;height:68px;color:#fff;transition:background .25s,color .25s}
+.top.mid{background:var(--ink)}
+.top.on{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px;letter-spacing:.01em;margin-right:auto}
+.logo img{height:30px;width:auto}
+.top nav{display:flex;gap:28px;font-size:15.5px;font-weight:500}
+.top nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.top .btn{min-height:42px;padding:0 18px;font-size:15px}
+.top.on .btn{background:var(--ink);color:#fff}
+.top .open{display:none;width:44px;height:44px;margin-right:-10px;place-items:center}
+.top .open i{display:block;width:24px;height:2.5px;background:currentColor;transition:transform .25s}
+.top .open i+i{margin-top:7px}
+@media(max-width:860px){
+  .top{gap:10px}
+  .top .open{display:grid;align-content:center}
+  .top nav{position:fixed;inset:68px 0 0;flex-direction:column;gap:0;padding:10px max(4vw,18px) 40px;background:#fff;color:var(--ink);font-size:30px;font-weight:560;letter-spacing:-.02em;visibility:hidden;opacity:0;overflow-y:auto}
+  .top nav a{padding:15px 0;border-bottom:1px solid var(--line)}
+  .top.menu{background:#fff;color:var(--ink)}.top.menu nav{visibility:visible;opacity:1;transition:opacity .2s}
+  .top.menu .btn{background:var(--ink);color:#fff}
+  .top.menu .open i:first-child{transform:translateY(4.75px) rotate(45deg)}.top.menu .open i+i{transform:translateY(-4.75px) rotate(-45deg)}
+}
+
+/* hero */
+.hero{position:relative;height:100svh;min-height:660px;background:var(--ink);color:#fff;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.say{position:absolute;left:max(4vw,18px);top:50%;transform:translateY(-56%);width:min(37vw,560px)}
+.say h1{font-size:clamp(40px,4.9vw,82px)}
+.say p{margin-top:24px;font-size:clamp(17px,1.3vw,20px);line-height:1.5;color:#d6d9db;max-width:30em}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.read{position:absolute;right:max(4vw,18px);top:92px;text-align:right;pointer-events:none}
+.read b{display:block;font-size:clamp(40px,5vw,78px);font-weight:500;font-stretch:100%;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.read span{display:block;margin-top:6px;font-size:15px;color:#c3c8cb}
+.tabs{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr) auto;border-top:1px solid rgba(255,255,255,.2);background:var(--ink)}
+.tabs button{position:relative;text-align:left;padding:17px 14px 18px max(1.4vw,14px);min-height:78px;font-size:16px;font-weight:600;line-height:1.3;color:#aeb4b8;border-right:1px solid rgba(255,255,255,.14);transition:color .2s}
+.tabs button:first-child{padding-left:max(4vw,18px)}
+.tabs small{display:block;font-weight:400;font-size:14px;color:#8d9498}
+.tabs button:hover,.tabs button[aria-pressed=true]{color:#fff}
+.tabs button[aria-pressed=true] small{color:#c3c8cb}
+.tabs i{position:absolute;left:0;top:-2px;height:3px;width:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.tabs .again{border:0;padding-inline:24px max(4vw,18px);color:#fff}
+@media(max-width:1000px){
+  .hero{height:auto;min-height:0;padding-top:68px;display:flex;flex-direction:column}
+  .hero canvas{position:relative;order:1;height:46svh;min-height:330px}
+  .say{position:static;transform:none;width:auto;order:3;padding:26px max(4vw,18px) 34px}
+  .read{top:78px}
+  .tabs{position:static;order:2;display:flex;overflow-x:auto}
+  .tabs button{flex:none;min-height:62px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.14)}
+  .tabs small{display:none}
+}
+
+/* board */
+.try{background:#e9ebec;padding-block:clamp(56px,7vw,112px) clamp(56px,7vw,112px)}
+.try header{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px 5vw;align-items:end}
+.try h2{font-size:clamp(34px,4.6vw,72px)}
+.try header p{font-size:clamp(17px,1.3vw,20px);max-width:32em}
+.keys{display:flex;flex-wrap:wrap;gap:8px;margin:clamp(24px,2.6vw,40px) 0 12px}
+.keys button{min-height:50px;padding:0 20px;background:var(--ink);color:#fff;font-weight:600;font-size:16px;border-radius:2px;transition:background .2s}
+.keys button:hover{background:var(--red)}
+.keys button:disabled{background:#cfd3d5;color:#5d6266;cursor:default}
+.keys .undo{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.keys .undo:hover{background:#fff}
+.keys .undo:disabled{background:none;box-shadow:inset 0 0 0 1.5px #b9bfc2}
+.board{background:#fff;border-radius:3px;overflow:hidden}
+.msg{display:flex;flex-wrap:wrap;gap:2px 28px;justify-content:space-between;align-items:baseline;min-height:62px;padding:17px 20px 15px;border-bottom:2px solid var(--ink);font-size:18px;line-height:1.45}
+.msg b{font-weight:650}.note{margin-top:12px;font-size:16px;color:#565c60}
+.msg i{display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-1px;background:var(--ink)}
+.msg i.bad{background:var(--red)}.msg i.new{background:var(--gold)}
+.scr{overflow-x:auto}
+.grid{min-width:940px;display:grid;grid-template-columns:132px minmax(0,1fr)}
+.names{position:sticky;left:0;z-index:5;background:#fff}
+.names li{display:flex;align-items:center;padding-left:20px;font-weight:600;font-size:16px;border-top:1px solid var(--line);white-space:nowrap}
+.names li.g{font-weight:400;font-size:15px;color:var(--mute);overflow:visible}
+.names li:first-child{border:0}.names li.out{color:var(--red);text-decoration:line-through}
+.lanes{position:relative;overflow:hidden}
+.lane{border-top:1px solid var(--line)}
+.hrs{position:relative;font-size:14.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.hrs span{position:absolute;top:9px;transform:translateX(-50%);white-space:nowrap}
+.tick{position:absolute;top:36px;bottom:0;width:1px;background:#eceeef}
+.next{position:absolute;top:0;bottom:0;right:0;background:#f3f4f5;border-left:1px solid var(--line)}
+.job{position:absolute;height:28px;padding:0 9px;display:flex;align-items:center;font-size:14.5px;font-weight:600;border-radius:2px;background:var(--ink);color:#fff;white-space:nowrap;overflow:hidden;transition:left .8s cubic-bezier(.3,.9,.3,1),top .8s cubic-bezier(.3,.9,.3,1),width .5s,background .3s,color .3s}
+.job.num{padding:0;justify-content:center}
+.job.soft{background:#d3d7d9;color:var(--ink);padding:0;justify-content:center;font-size:13.5px}
+.job.shift{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.job.new{background:var(--gold);color:var(--ink);box-shadow:none;z-index:2}
+.job.bad{background:var(--red);color:var(--ink);box-shadow:none;z-index:3}
+@media(max-width:1180px){.job{font-size:13px;padding:0 6px}.job.soft{font-size:12px}}
+@media(max-width:760px){.try header{grid-template-columns:1fr}.grid{grid-template-columns:96px minmax(0,1fr)}.names li{padding-left:14px;font-size:15px}.msg{padding:14px;min-height:82px;align-content:flex-start}.names{box-shadow:1px 0 0 var(--line),-3px 0 0 #fff}}
+@media(max-width:480px){.msg{min-height:136px}}
+
+/* statement */
+.state{padding-block:clamp(72px,11vw,168px)}
+.state p{font-size:clamp(28px,4.3vw,66px);line-height:1.12;letter-spacing:-.024em;font-weight:480;font-stretch:106%;max-width:21em;text-wrap:pretty}
+
+/* partners */
+.part{display:flex;flex-wrap:wrap;gap:14px 44px;align-items:baseline;padding-bottom:clamp(56px,7vw,110px);font-size:clamp(18px,1.7vw,26px);font-weight:600;letter-spacing:-.01em}
+.part span{flex:1 0 100%;font-size:16px;font-weight:400;letter-spacing:0;color:var(--mute)}
+.part b{font-weight:600}
+
+/* the number */
+.number{background:var(--red);color:#fff;padding-block:clamp(48px,6vw,96px);overflow:hidden}
+.number h2{font-size:clamp(22px,2.2vw,34px);font-weight:560;line-height:1.2;max-width:24em}
+.digits{margin:clamp(20px,3vw,44px) 0;font-weight:640;font-stretch:78%;letter-spacing:-.03em;line-height:.9;font-size:clamp(50px,12.2vw,208px);font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+.digits span{display:inline-block;margin-right:.13em}
+.number .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 6vw;font-size:clamp(17px,1.4vw,21px);line-height:1.45}
+@media(max-width:700px){.number .row{grid-template-columns:1fr}}
+
+/* capabilities */
+.caps{padding-block:clamp(64px,8vw,132px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,88px);align-items:start}
+.caps>header{grid-column:1/-1}
+.caps>header h2{font-size:clamp(34px,4.6vw,72px)}
+.cap{border-top:2px solid var(--ink);padding:20px 0 34px}
+.cap h3{font-size:clamp(28px,2.9vw,44px);font-weight:560;font-stretch:108%;letter-spacing:-.02em;line-height:1.1}
+.cap>p{color:var(--mute);margin:6px 0 14px}
+.cap a{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;border-top:1px solid var(--line);font-weight:600;font-size:18px;transition:padding .2s}
+.cap a span{font-weight:400;font-size:15.5px;color:var(--mute);text-align:right}
+.cap a:hover,.cap a.on{padding-left:14px}
+.cap a.on{background:linear-gradient(var(--red),var(--red)) left/5px 100% no-repeat}
+.view{position:sticky;top:92px}
+.view figure{margin:0;background:#eceeef;padding:clamp(10px,1.4vw,22px);border-radius:3px}
+.view .fr{aspect-ratio:2000/1150;overflow:hidden;background:#fff;border-radius:2px}
+.view img{width:100%;height:100%;object-fit:cover;object-position:0 0}
+.view figcaption{padding-top:14px;font-size:15.5px;color:var(--mute)}
+@media(max-width:900px){.caps{grid-template-columns:1fr}.view{position:static;order:-1}.caps>header{order:-2}.cap a span{display:none}}
+
+/* check */
+.check{background:var(--ink);color:#fff;padding-block:clamp(64px,8vw,132px)}
+.check h2{font-size:clamp(34px,4.6vw,72px);max-width:13em}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(36px,5vw,72px)}
+.flow li{position:relative;padding:112px 28px 0 0}
+.flow li::before{content:"";position:absolute;left:0;right:0;top:52px;height:2px;background:#fff}
+.flow li:last-child::before{right:auto;width:44px}
+.flow svg{position:absolute;left:0;top:20px;width:66px;height:66px;background:var(--ink);padding-right:8px}
+.flow h3{font-size:22px;font-weight:600}
+.flow p{margin-top:8px;color:#bfc5c8;font-size:16.5px}
+@media(max-width:860px){.flow{grid-template-columns:1fr}.flow li{padding:0 0 34px 90px;min-height:100px}.flow li::before{left:31px;right:auto;top:0;bottom:0;width:2px;height:auto}.flow li:last-child::before{display:none}.flow svg{top:0;padding:0 0 6px}}
+
+/* solutions */
+.sol{display:grid;grid-template-columns:1fr 1fr}
+.sol a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:min(74vh,720px);padding:clamp(22px,3vw,48px) max(4vw,18px);color:#fff;overflow:hidden;isolation:isolate;background:var(--ink)}
+.sol img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .9s cubic-bezier(.2,.7,.2,1);filter:grayscale(1) contrast(1.1)}
+.sol a::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(14,16,18,.9),rgba(14,16,18,.12) 62%)}
+.sol a:hover img{transform:scale(1.04);filter:none}
+.sol h3{font-size:clamp(34px,4.6vw,72px)}
+.sol p{margin-top:12px;font-size:18px;max-width:30em;color:#e4e7e8}
+.sol u{margin-top:18px;font-weight:600;text-underline-offset:6px;text-decoration-thickness:2px}
+@media(max-width:760px){.sol{grid-template-columns:1fr}.sol a{min-height:420px}}
+.yours{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 5vw;align-items:end;padding-block:clamp(48px,6vw,96px)}
+.yours h3{font-size:clamp(34px,4.6vw,72px)}
+@media(max-width:760px){.yours{grid-template-columns:1fr}}
+
+/* closing */
+.end{background:var(--ink);color:#fff;position:relative;overflow:hidden;padding-block:clamp(88px,12vw,190px)}
+.end svg{position:absolute;right:-4vw;top:50%;transform:translateY(-50%);height:130%;width:auto;opacity:.95}
+.end>div{position:relative;max-width:min(52vw,720px)}
+.end h2{font-size:clamp(42px,6vw,96px)}
+@media(max-width:760px){.end svg{opacity:.22}.end>div{max-width:none}}
+footer{background:var(--ink);color:#c3c8cb;border-top:1px solid #34383b;padding-block:36px 96px;display:flex;flex-wrap:wrap;gap:18px 40px;font-size:15.5px}
+footer p{flex:1 1 320px;max-width:34em}
+footer nav{display:flex;flex-wrap:wrap;gap:10px 24px}
+footer a:hover{color:#fff}
+
+/* proposal switch, not part of the design */
+.pick{position:fixed;z-index:40;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;background:#fff;color:#131517;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.28);font:600 14px/1 system-ui,sans-serif}
+.pick span{padding:5px 0 3px;font-size:12px;font-weight:500;color:#5d6266}
+.pick a[aria-current]{font-size:12px}.pick a{display:grid;place-items:center;width:34px;height:34px;border-radius:7px}
+.pick a[aria-current]{background:#131517;color:#fff}
+@media(max-width:700px){.pick{top:auto;bottom:10px;right:50%;transform:translateX(50%);flex-direction:row}.pick span{padding:0 4px 0 6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top pad" id="top">
+  <a class="logo" href="#hero"><img src="./icononly_transparent_nobuffer.png" alt="">OPERARTIS</a>
+  <nav aria-label="Main" id="nav">
+    <a href="#platform">Platform</a><a href="#solutions">Solutions</a><a href="./blog">Resources</a><a href="./about">About us</a><a href="./dashboard">Sign in</a>
+  </nav>
+  <a class="btn solid" href="./contact">Book a demo</a>
+  <button class="open" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+</header>
+
+<main>
+<section class="hero" id="hero">
+  <canvas id="stage" role="img" aria-label="A live search that turns a disordered plan into a good one: stock, routes, loading, roster and operating theatres in turn."></canvas>
+  <div class="read" aria-hidden="true"><b id="val">100</b><span id="unit"></span></div>
+  <div class="say">
+    <h1 class="big">Every operation has a better plan.</h1>
+    <p>Operartis finds it. One platform for stock, routes, loads, staff and operating theatres. The search you see is real and runs in your browser. Red is waste.</p>
+    <div class="acts"><a class="btn solid" href="./contact">Book a demo</a><a class="btn line" href="#try">Try it yourself</a></div>
+  </div>
+  <div class="tabs" id="tabs" role="group" aria-label="Choose a problem"></div>
+</section>
+
+<section class="try pad" id="try">
+  <header><h2 class="big">Then something changes.</h2><p>It is the evening before, and tomorrow is planned. Press a button. What breaks turns red, what is planned again turns gold.</p></header>
+  <div class="keys" id="keys" role="group" aria-label="Change tomorrow"><button type="button" data-k="van">Van 2 is in the workshop</button><button type="button" data-k="ill">Ben is ill</button><button type="button" data-k="urgent">An urgent operation</button><button type="button" data-k="more">Four more orders</button><button type="button" class="undo" data-k="reset">Start again</button></div>
+  <div class="board">
+    <p class="msg" aria-live="polite"><span id="msg"></span></p>
+    <div class="scr" tabindex="0" aria-label="Plan for tomorrow"><div class="grid"><ul class="names" id="names"></ul><div class="lanes" id="lanes"></div></div></div>
+  </div>
+  <p class="note">A small invented example, planned in your browser.</p>
+</section>
+
+<section class="state pad">
+  <p>Operartis is an operations planning and optimization platform. It turns your data into plans you can use, wherever there are more choices than people can check by hand.</p>
+</section>
+
+<section class="part pad" aria-label="Partners"><span>In cooperation with</span><b>DHL Group</b><b>Deutsche Bahn</b><b>UPS</b><b>Hermes</b><b>L’Oréal</b><b>Schwarzkopf</b><b>University of Cologne</b><b>RWTH Aachen University</b></section>
+
+<section class="number pad" aria-labelledby="num">
+  <h2 id="num">30 deliveries can be driven in this many different orders:</h2>
+  <div class="digits" aria-label="265,252,859,812,191,058,636,308,480,000,000"><span>265</span><span>252</span><span>859</span><span>812</span><span>191</span><span>058</span><span>636</span><span>308</span><span>480</span><span>000</span><span>000</span></div>
+  <div class="row">
+    <p>Nobody can compare them, so most plans are the first one that seemed good enough.</p>
+    <p>Operartis returns a checked plan for a 30-customer delivery day in about 10 seconds, measured on our own server.</p>
+  </div>
+</section>
+
+<section class="caps pad" id="platform">
+  <header><h2 class="big">Three things every operation has to plan.</h2></header>
+  <div id="capl"></div>
+  <div class="view"><figure><div class="fr"><img id="shot" src="./assets/blog-routing-plan.webp" alt=""></div><figcaption id="cap"></figcaption></figure></div>
+</section>
+
+<section class="check">
+  <div class="pad">
+    <h2 class="big">No plan leaves the engine unchecked.</h2>
+    <ol class="flow" style="list-style:none;padding:0;margin-bottom:0">
+      <li><svg viewBox="0 0 58 58" fill="none" stroke="#fff" stroke-width="3"><path d="M4 8h42v42H4zM4 22h42M4 36h42M18 8v42"/></svg><h3>Your data</h3><p>Send an Excel file or connect your systems through the API. Missing or wrong entries are named before planning starts.</p></li>
+      <li><svg viewBox="0 0 58 58" fill="none" stroke="#fff" stroke-width="3"><path d="M4 14h42M4 29h42M4 44h42"/><g fill="#131517"><circle cx="16" cy="14" r="6"/><circle cx="34" cy="29" r="6"/><circle cx="22" cy="44" r="6"/></g></svg><h3>Your rules</h3><p>Set working hours, capacities, costs and goals. The engine keeps to them.</p></li>
+      <li><svg viewBox="0 0 58 58" fill="none" stroke="#fff" stroke-width="3"><path d="M5 45 16 18l12 20L45 9" stroke="#ff4a30"/><path d="M5 45 45 9"/><g fill="#fff" stroke="none"><circle cx="5" cy="45" r="5"/><circle cx="45" cy="9" r="5"/></g></svg><h3>The search</h3><p>An engine built for the problem compares far more plans than people could, and keeps the best one it finds.</p></li>
+      <li><svg viewBox="0 0 58 58" fill="none" stroke="#fff" stroke-width="3"><circle cx="25" cy="29" r="21"/><path d="m15 30 7 7 14-16"/></svg><h3>The check</h3><p>A separate checker tests the finished plan against every rule. Then you review it and export it.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="solutions">
+  <div class="sol">
+    <a href="./platform"><img src="./assets/lp-container.jpg" alt=""><h3 class="big">Supply chain</h3><p>Demand, stock, container loads and delivery routes on one platform.</p><u>Operartis for supply chain</u></a>
+    <a href="./blog-surgery-scheduling"><img src="./assets/lp-surgery.jpg" alt="" style="object-position:50% 30%"><h3 class="big">Hospitals</h3><p>Rosters that keep to working-time rules, and theatre plans that fit the day.</p><u>Operartis for hospitals</u></a>
+  </div>
+  <div class="yours pad">
+    <h3 class="big">Your operation is not here yet?</h3>
+    <div><p>Describe the decision, the limits and the goal. We build the planning tool for it on the same platform.</p><div class="acts"><a class="btn dark" href="./contact">Describe your problem</a></div></div>
+  </div>
+</section>
+
+<section class="end">
+  <svg id="endArt" viewBox="0 0 600 600" fill="none" aria-hidden="true"></svg>
+  <div class="pad"><h2 class="big">See it on your own data.</h2><div class="acts"><a class="btn solid" href="./contact">Book a demo</a></div></div>
+</section>
+</main>
+
+<footer class="pad">
+  <p>One platform that turns your data into plans you can use, from demand and stock to routes, staff and operating theatres.</p>
+  <nav aria-label="Footer"><a href="./platform">Platform</a><a href="./blog">Blog</a><a href="./changelog">Changelog</a><a href="./api-docs">API</a><a href="./contact">Contact</a><a href="./imprint">Imprint</a><a href="./privacy">Privacy</a></nav>
+</footer>
+
+<div class="pick"><span><a href="./design-options" style="all:unset;cursor:pointer;text-decoration:underline">All</a></span><a href="./design-ac" aria-current="page">A+C</a></div>
+
+<script>
+{
+/* ---------- small seeded random ---------- */
+let seed = 11;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const pickN = n => Math.floor(rnd() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = pickN(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const N = 84, RED = [255, 74, 48], WHITE = [255, 255, 255];
+
+/* Every problem: reset() makes a poor plan, step(k) improves it k times, place(put) says where
+   each of the 84 pieces goes in a 1 x 1 stage, under(g) draws lines and grids, value() is the reading. */
+
+/* ---------- stock: tune reorder point and order-up-to level by simulation ---------- */
+const stock = (() => {
+  const dem = Array.from({ length: N }, (_, d) => Math.round(9 + 3.5 * Math.sin(d / 7 * 6.283) + rnd() * 9));
+  const sim = p => {
+    let on = p.S * .6, pipe = [], lv = [], miss = 0, hold = 0;
+    for (let d = 0; d < N; d++) {
+      pipe = pipe.filter(o => o.t === d ? (on += o.q, false) : true);
+      const open = pipe.reduce((s, o) => s + o.q, 0);
+      const short = Math.max(0, dem[d] - on); on = Math.max(0, on - dem[d]);
+      if (on + open <= p.s) pipe.push({ t: d + 6, q: p.S - on - open });
+      if (short > 0) miss++; hold += on; lv.push(short > 0 ? -short : on);
+    }
+    return { lv, miss, cost: miss * 60 + hold * .12 };
+  };
+  let p, r;
+  return {
+    name: 'Stock', sub: 'When to reorder, how much', unit: 'days without stock', rate: 7,
+    reset() { p = { s: 14, S: 96 }; r = sim(p); },
+    step() { const q = { s: Math.max(5, p.s + (rnd() - .4) * 9), S: Math.min(170, Math.max(40, p.S + (rnd() - .5) * 34)) }; if (q.S < q.s + 25) return; const t = sim(q); if (t.cost < r.cost) { p = q; r = t; } },
+    value: () => r.miss,
+    place(put) {
+      const w = 1 / N, k = .74 / 175;
+      r.lv.forEach((v, d) => v < 0 ? put(d, d * w, .8, w * .72, Math.min(.18, -v * k * 1.9), 1, 1) : put(d, d * w, .8 - Math.max(.004, v * k), w * .72, Math.max(.004, v * k), 0, 1));
+    },
+    under(g) { g.line(0, .8, 1, .8, .5); }
+  };
+})();
+
+/* ---------- routes: seven vans, 84 stops, moves between and inside routes ---------- */
+const routes = (() => {
+  const pts = []; let guard = 0;
+  while (pts.length < N && guard++ < 9000) { const x = .02 + rnd() * .96, y = .03 + rnd() * .94; if (pts.every(p => (p.x - x) ** 2 + (p.y - y) ** 2 > .0052) && (x - .5) ** 2 + (y - .5) ** 2 > .006) pts.push({ x, y }); }
+  while (pts.length < N) pts.push({ x: rnd(), y: rnd() });
+  const D = { x: .5, y: .5 }, V = 7, CAP = 14, at = i => i < 0 ? D : pts[i];
+  const d = (a, b) => Math.hypot(at(a).x - at(b).x, at(a).y - at(b).y);
+  let R, start, now;
+  const len = r => { let s = 0, p = -1; for (const i of r) { s += d(p, i); p = i; } return s + d(p, -1); };
+  const total = () => R.reduce((s, r) => s + len(r), 0);
+  return {
+    name: 'Routes', sub: 'Which van goes where', unit: 'distance, first plan = 100', rate: 900,
+    reset() { const o = shuffle([...Array(N).keys()]); R = Array.from({ length: V }, (_, v) => o.slice(v * 12, v * 12 + 12)); start = now = total(); },
+    step() {
+      const a = pickN(V), b = pickN(V), A = R[a], B = R[b], t = rnd();
+      if (a === b) { if (A.length < 3) return; let i = pickN(A.length), j = pickN(A.length); if (i > j) [i, j] = [j, i]; if (i === j) return;
+        const c = A.slice(0, i).concat(A.slice(i, j + 1).reverse(), A.slice(j + 1)); const g = len(A) - len(c); if (g > 1e-9) { R[a] = c; now -= g; } return; }
+      if (!A.length) return; const i = pickN(A.length), j = pickN(B.length + 1); let A2, B2;
+      if (t < .5) { if (B.length >= CAP) return; A2 = A.slice(); const [x] = A2.splice(i, 1); B2 = B.slice(); B2.splice(j, 0, x); }
+      else if (t < .75) { if (j >= B.length) return; A2 = A.slice(); B2 = B.slice(); [A2[i], B2[j]] = [B2[j], A2[i]]; }
+      else { A2 = A.slice(0, i).concat(B.slice(j)); B2 = B.slice(0, j).concat(A.slice(i)); if (A2.length > CAP || B2.length > CAP) return; }
+      const g = len(A) + len(B) - len(A2) - len(B2); if (g > 1e-9) { R[a] = A2; R[b] = B2; now -= g; }
+    },
+    value: () => Math.round(now / start * 100),
+    place(put) { pts.forEach((p, i) => put(i, p.x, p.y, 0, 0, 0, 1, 'dot')); },
+    under(g, live) {
+      for (const r of R) { let p = -1; for (const i of [...r, -1]) { const w = d(p, i), a = live(p, D), b = live(i, D); g.edge(a.x, a.y, b.x, b.y, Math.min(1, Math.max(0, (w - (p < 0 || i < 0 ? .42 : .17)) / .3))); p = i; } }
+      g.depot(D.x, D.y);
+    }
+  };
+})();
+
+/* ---------- loading: 84 boxes, side view, shorter load is better ---------- */
+const load = (() => {
+  const H = 20, box = Array.from({ length: N }, () => ({ w: 2 + pickN(5), h: 2 + pickN(6) }));
+  let ord, best, first;
+  const pack = (o, tight) => {
+    const sky = Array.from({ length: H }, () => 0), pos = Array(N); let L = 0, cur = 0;
+    for (const i of o) {
+      const { w, h } = box[i]; let by = 0, bx = 1e9;
+      if (tight) { for (let y = 0; y + h <= H; y++) { let m = 0; for (let k = y; k < y + h; k++) m = Math.max(m, sky[k]); if (m < bx) { bx = m; by = y; } } }
+      else { if (cur + h > H) cur = 0; by = cur; cur += h; bx = 0; for (let k = by; k < by + h; k++) bx = Math.max(bx, sky[k]); }
+      for (let k = by; k < by + h; k++) sky[k] = bx + w; pos[i] = { x: bx, y: by }; L = Math.max(L, bx + w);
+    }
+    return { pos, L, rough: sky.reduce((s, v) => s + (L - v), 0) };
+  };
+  const area = box.reduce((s, b) => s + b.w * b.h, 0);
+  const cost = p => p.L * 40 + p.rough;
+  return {
+    name: 'Loading', sub: 'What goes in, and where', unit: 'empty space, percent', rate: 5,
+    reset() { ord = shuffle([...Array(N).keys()]); best = pack(ord, false); first = best.L; this.t = false; },
+    step() { if (!this.t) { const q = pack(ord, true); if (cost(q) < cost(best)) best = q; this.t = true; return; } const o = ord.slice(), i = pickN(N), j = pickN(N); [o[i], o[j]] = [o[j], o[i]]; const q = pack(o, true); if (cost(q) <= cost(best)) { best = q; ord = o; } },
+    value: () => Math.round((1 - area / (best.L * H)) * 100),
+    place(put) { const u = 1 / first, v = .62 / H; best.pos.forEach((p, i) => put(i, p.x * u, .81 - (p.y + box[i].h) * v, box[i].w * u, box[i].h * v, 0, .74 + (i % 5) * .065, 'box')); },
+    under(g) { g.fill(0, .19, best.L / first, .62, 1); g.frame(0, .19, 1, .62, .5); }
+  };
+})();
+
+/* ---------- roster: 12 people, 14 days, early / late / night ---------- */
+const roster = (() => {
+  const P = 12, DAYS = 14, it = Array.from({ length: N }, (_, i) => ({ d: Math.floor(i / 6), s: Math.floor(i % 6 / 2) }));
+  let who, bad, cost;
+  const score = () => {
+    const g = Array.from({ length: P }, () => Array.from({ length: DAYS }, () => [])); it.forEach((x, i) => g[who[i]][x.d].push(i));
+    const b = new Set(); let c = 0;
+    for (const r of g) { let n = 0, run = 0;
+      r.forEach((l, d) => { n += l.length; if (l.length > 1) l.slice(1).forEach(i => { b.add(i); c += 3; }); if (l.length && d && r[d - 1].some(i => it[i].s === 2) && it[l[0]].s < 2) { b.add(l[0]); c += 3; } run = l.length ? run + 1 : 0; if (run > 5) { b.add(l[0]); c += 3; } });
+      c += Math.abs(n - 7) * 1.2; }
+    return { b, c };
+  };
+  return {
+    name: 'Roster', sub: 'Who works which shift', unit: 'broken rules', rate: 40,
+    reset() { who = it.map(() => pickN(P)); const q = score(); bad = q.b; cost = q.c; },
+    step() { if (!cost) return; const i = pickN(N), o = who.slice(); if (rnd() < .5) who[i] = pickN(P); else { const j = Math.floor(i / 6) * 6 + pickN(6); [who[i], who[j]] = [who[j], who[i]]; } const q = score(); if (q.c < cost || (q.c === cost && (bad.size || rnd() < .01))) { cost = q.c; bad = q.b; } else who = o; },
+    value: () => bad.size,
+    place(put) { const w = 1 / DAYS, h = .9 / P, seen = {}; it.forEach((x, i) => { const k = who[i] * 99 + x.d, n = seen[k] = (seen[k] || 0) + 1; put(i, x.d * w + w * .07 + (n - 1) * .008, .05 + who[i] * h + h * .1 - (n - 1) * .01, w * .86, h * .8, bad.has(i) ? 1 : 0, [1, .66, .36][x.s], 'cell', 'ELN'[x.s]); }); },
+    under(g) { for (let r = 0; r <= P; r++) g.line(0, .05 + r * .9 / P, 1, .05 + r * .9 / P, .16); for (let c = 0; c <= DAYS; c++) g.line(c / DAYS, .05, c / DAYS, .95, c % 7 ? .1 : .4); }
+  };
+})();
+
+/* ---------- theatres: 6 rooms, 5 days, cases must end inside opening hours ---------- */
+const theatre = (() => {
+  const R = 6, D = 5, C = R * D, OPEN = 8, dur = Array.from({ length: N }, () => 1 + pickN(7) * .5);
+  const f = OPEN * C * .93 / dur.reduce((a, b) => a + b, 0); dur.forEach((v, i) => dur[i] = v * f);
+  let cell, load, over;
+  const ov = v => Math.max(0, v - OPEN), sum = () => load.reduce((s, v) => s + ov(v), 0);
+  return {
+    name: 'Theatres', sub: 'Which operation, room and day', unit: 'hours of overtime', rate: 60,
+    reset() { cell = dur.map(() => pickN(C)); load = Array(C).fill(0); dur.forEach((v, i) => load[cell[i]] += v); over = sum(); },
+    step() { if (over < 1e-6) return; const i = pickN(N), a = cell[i]; let b, j = -1; if (rnd() < .5) b = pickN(C); else { j = pickN(N); b = cell[j]; } if (a === b) return;
+      const e = dur[i] - (j < 0 ? 0 : dur[j]), g = ov(load[a]) + ov(load[b]) - ov(load[a] - e) - ov(load[b] + e);
+      const q = load[a] ** 2 + load[b] ** 2 - (load[a] - e) ** 2 - (load[b] + e) ** 2;
+      if (g > 1e-9 || (g > -1e-9 && q > 0)) { load[a] -= e; load[b] += e; cell[i] = b; if (j >= 0) cell[j] = a; over -= g; } },
+    value: () => Math.round(over),
+    place(put) { const w = 1 / D, h = .9 / R, x = Array(C).fill(0), u = w * .92 / OPEN; dur.forEach((v, i) => { const c = cell[i], r = Math.floor(c / D), d = c % D, s = x[c]; x[c] += v; put(i, d * w + s * u, .05 + r * h + h * .2, v * u - .0035, h * .6, s + v > OPEN + .02 ? 1 : 0, .62 + (i % 4) * .125, 'box'); }); },
+    under(g) { const w = 1 / D, h = .9 / R; for (let r = 0; r < R; r++) for (let d = 0; d < D; d++) g.frame(d * w, .05 + r * h + h * .12, w * .92, h * .76, .28); }
+  };
+})();
+
+const PROBS = [routes, roster, load, theatre, stock];
+
+/* ---------- stage ---------- */
+const cv = document.getElementById('stage'), cx = cv.getContext('2d'), tabs = document.getElementById('tabs');
+const val = document.getElementById('val'), unit = document.getElementById('unit');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0, S = { x: 0, y: 0, w: 1, h: 1 }, cur = 0, clock = 0, last = 0, shown = 100;
+const HOLD = 1.1, RUN = 5.4, REST = 3.2, items = Array.from({ length: N }, () => ({ x: .5, y: .5, w: 0, h: 0, r: 0, a: 1, dot: 0, k: '', ch: '' }));
+const goal = items.map(o => ({ ...o }));
+const size = () => {
+  const b = cv.getBoundingClientRect(), q = Math.min(2, devicePixelRatio || 1); W = b.width; H = b.height; cv.width = W * q; cv.height = H * q; cx.setTransform(q, 0, 0, q, 0, 0);
+  const wide = innerWidth > 1000;
+  S = wide ? { x: W * .455, y: 190, w: W * .505, h: H - 190 - 116 } : { x: Math.max(W * .04, 18), y: 72, w: W - 2 * Math.max(W * .04, 18), h: H - 90 };
+};
+const mix = (r, a) => `rgba(${WHITE.map((v, i) => Math.round(v + (RED[i] - v) * r)).join(',')},${a})`;
+const X = x => S.x + x * S.w, Y = y => S.y + y * S.h;
+const g = {
+  line(a, b, c, d, o) { cx.strokeStyle = `rgba(255,255,255,${o})`; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(X(a), Y(b)); cx.lineTo(X(c), Y(d)); cx.stroke(); },
+  edge(a, b, c, d, r) { cx.strokeStyle = mix(r, .55 + .4 * (1 - r)); cx.lineWidth = 2.2; cx.beginPath(); cx.moveTo(X(a), Y(b)); cx.lineTo(X(c), Y(d)); cx.stroke(); },
+  frame(x, y, w, h, o) { cx.strokeStyle = `rgba(255,255,255,${o})`; cx.lineWidth = 1; cx.strokeRect(X(x), Y(y), w * S.w, h * S.h); },
+  fill(x, y, w, h) { cx.fillStyle = mix(1, 1); cx.fillRect(X(x), Y(y), w * S.w, h * S.h); },
+  depot(x, y) { cx.fillStyle = '#131517'; cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.rect(X(x) - 10, Y(y) - 10, 20, 20); cx.fill(); cx.stroke(); }
+};
+const put = (i, x, y, w, h, r, a, k = 'box', ch = '') => { const t = goal[i]; t.x = x; t.y = y; t.w = w; t.h = h; t.r = r; t.a = a; t.dot = k === 'dot' ? 1 : 0; t.k = k; t.ch = ch; };
+const live = i => i < 0 ? { x: .5, y: .5 } : items[i];
+const draw = fade => {
+  cx.clearRect(0, 0, W, H); const p = PROBS[cur];
+  cx.globalAlpha = fade; p.under(g, live); cx.globalAlpha = 1;
+  for (const o of items) {
+    const w = o.w * S.w, h = o.h * S.h, x = X(o.x), y = Y(o.y);
+    const lit = o.a + (1 - o.a) * o.r; cx.fillStyle = `rgb(${WHITE.map((v, q) => Math.round([19, 21, 23][q] + (v + (RED[q] - v) * o.r - [19, 21, 23][q]) * lit)).join(',')})`;
+    if (o.dot > .02) { const q = 5.2 * o.dot; cx.globalAlpha = Math.min(1, o.dot * 1.2); cx.beginPath(); cx.arc(x, y, q, 0, 7); cx.fill(); cx.globalAlpha = 1; }
+    if (w > .6 && h > .4) {
+      cx.fillRect(x, y, w, h);
+      if (o.k === 'box' && w > 5) { cx.strokeStyle = '#131517'; cx.lineWidth = 1.4; cx.strokeRect(x + .4, y + .4, w - .8, h - .8); }
+      if (o.ch && w > 17 && o.dot < .2) { cx.fillStyle = o.a < .5 && o.r < .5 ? '#fff' : '#131517'; cx.font = `600 ${Math.min(17, h * .55)}px Archivo,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.globalAlpha = Math.max(0, 1 - o.dot * 5); cx.fillText(o.ch, x + w / 2, y + h / 2 + 1); cx.globalAlpha = 1; }
+    }
+  }
+};
+const settle = k => items.forEach((o, i) => { const t = goal[i]; for (const f of ['x', 'y', 'w', 'h', 'r', 'a', 'dot']) o[f] += (t[f] - o[f]) * k; o.k = t.k; o.ch = t.ch; });
+const show = i => {
+  cur = i; clock = 0; const p = PROBS[i]; p.reset();
+  [...tabs.children].forEach((b, j) => b.setAttribute && j < 5 && b.setAttribute('aria-pressed', j === i));
+  unit.textContent = p.unit; shown = p.value(); val.textContent = shown; p.place(put);
+  if (calm) { for (let k = 0; k < p.rate * 330; k++) p.step(); p.place(put); settle(1); val.textContent = p.value(); draw(1); }
+};
+tabs.innerHTML = PROBS.map(p => `<button type="button" aria-pressed="false"><i></i>${p.name}<small>${p.sub}</small></button>`).join('') + '<button type="button" class="again">Mix it up again</button>';
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const i = [...tabs.children].indexOf(b); show(i < 5 ? i : cur); } });
+let debt = 0;
+const frame = t => {
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; clock += dt; const p = PROBS[cur];
+  if (scrollY < innerHeight) {
+    if (clock > HOLD && clock < HOLD + RUN) { const u = (clock - HOLD) / RUN; debt += p.rate * 60 * dt * (.12 + 1.9 * u * u); while (debt >= 1) { p.step(); debt--; } p.place(put); }
+    settle(1 - Math.pow(.0009, dt * (clock < HOLD ? 1.1 : 1.7))); draw(Math.min(1, Math.max(0, (clock - .35) * 2.2)));
+    shown += (p.value() - shown) * .25; val.textContent = Math.round(shown);
+    const bar = tabs.children[cur].firstChild; [...tabs.querySelectorAll('i')].forEach(q => q !== bar && (q.style.transform = 'scaleX(0)')); bar.style.transform = `scaleX(${Math.min(1, clock / (HOLD + RUN + REST))})`;
+    if (clock > HOLD + RUN + REST) show((cur + 1) % 5);
+  }
+  requestAnimationFrame(frame);
+};
+size(); addEventListener('resize', () => { size(); if (calm) draw(1); }); show(0);
+if (!calm) requestAnimationFrame(frame);
+{ const t = document.getElementById('top'), next = document.getElementById('try'); /* graphite while the hero passes under it, white from the board on */
+  const head = () => { const on = next.getBoundingClientRect().top < 69; t.classList.toggle('on', on); t.classList.toggle('mid', !on && scrollY > 4); };
+  addEventListener('scroll', head, { passive: true }); addEventListener('resize', head); head(); }
+
+/* ---------- phone menu ---------- */
+const bar = document.getElementById('top'), mb = document.getElementById('menu');
+const menu = o => { bar.classList.toggle('menu', o); mb.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; };
+mb.addEventListener('click', () => menu(!bar.classList.contains('menu')));
+document.getElementById('nav').addEventListener('click', e => e.target.closest('a') && menu(false));
+addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('menu')) { menu(false); mb.focus(); } });
+addEventListener('resize', () => innerWidth > 860 && menu(false));
+
+/* ---------- capabilities ---------- */
+const CAPS = [
+  ['Demand and stock', 'What you need, and when.', [
+    ['Forecasting', 'What will sell', './blog-ml-forecaster', 'blog-forecaster-charts.png', 'A demand forecast with its validation, from the sample data.'],
+    ['Inventory', 'When and how much to order', './blog-inventory-optimizer', 'blog-inventory-simulation.png', 'A reorder policy, tested by simulation before you use it.'],
+    ['ABC-XYZ', 'Which items deserve attention', './blog-abc-xyz-analysis', 'blog-abcxyz-matrix.png', 'Items sorted by value and by how steady their demand is.']]],
+  ['Movement', 'How it gets there.', [
+    ['Vehicle routing', 'Which vehicle, which stops', './blog-vehicle-routing', 'blog-routing-plan.webp', 'A delivery day in Ho Chi Minh City: 30 customers, every one served.'],
+    ['Container loading', 'What goes in, and where', './blog-container-optimization', 'blog-container-3d-en.jpg', 'A 40-foot container packed in unloading order, with its centre of gravity.']]],
+  ['Schedules', 'Who does what, where and when.', [
+    ['Workforce', 'Who works which shift', './blog-workforce-scheduling', 'blog-workforce-app-en.jpg', 'Four weeks for 67 people in the Berlin demo hospital.'],
+    ['Surgery', 'Which operation, room and day', './blog-surgery-scheduling', 'blog-surgery-app-en.jpg', 'Two weeks in the operating theatres of the Berlin demo hospital.']]]
+];
+const all = CAPS.flatMap(c => c[2]), cl = document.getElementById('capl'), shot = document.getElementById('shot'), cap = document.getElementById('cap');
+cl.innerHTML = CAPS.map(c => `<div class="cap"><h3>${c[0]}</h3><p>${c[1]}</p>${c[2].map(m => `<a href="${m[2]}">${m[0]}<span>${m[1]}</span></a>`).join('')}</div>`).join('');
+const links = [...cl.querySelectorAll('a')];
+const see = i => { links.forEach((a, j) => a.classList.toggle('on', i === j)); shot.src = './assets/' + all[i][3]; shot.alt = all[i][0] + ' in Operartis'; cap.textContent = all[i][4]; };
+links.forEach((a, i) => { a.addEventListener('mouseenter', () => see(i)); a.addEventListener('focus', () => see(i)); });
+see(3); all.forEach(m => { new Image().src = './assets/' + m[3]; });
+
+/* ---------- the board: tomorrow's plan, planned again after a change ---------- */
+{
+  const T0 = 6, DAY = 20, T1 = 22.6, NEXT = 20.25, W = h => (h - T0) / (T1 - T0) * 100, el = q => document.getElementById(q);
+  const clock = h => { const m = Math.round(h * 60); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  /* stops on a 10 x 10 map, depot in the middle: 11 minutes per unit of distance, 36 minutes per stop */
+  const P = [[2, 8], [1, 6], [3, 9], [4, 7], [2, 3], [8, 8], [9, 6], [7, 9], [9, 9], [8, 2], [9, 3], [6, 1], [4, 2], [3, 1], [5, 9], [1, 9], [7, 6], [5, 3], [8, 4]].map((p, i) => ({ id: 's' + (i + 1), n: i + 1, x: p[0], y: p[1] }));
+  const D = { x: 5, y: 5 }, gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * 11 / 60, SERVE = .6, LEAVE = 7.7;
+  const drive = r => { let t = LEAVE, p = D; const out = []; for (const s of r) { t += gap(p, s); out.push({ s, t }); t += SERVE; p = s; } return { out, end: r.length ? t + gap(p, D) : LEAVE }; };
+  const cost = v => v.reduce((s, r) => s + (drive(r).end - 6.5) ** 3, 0);
+  /* a delivery day is always planned from scratch: cheapest insertion, then moves, swaps and turns until nothing helps */
+  const routes = (stops, n) => {
+    let v = Array.from({ length: n }, () => []);
+    for (const s of stops) { let b = null; v.forEach((r, k) => { for (let i = 0; i <= r.length; i++) { const q = r.slice(); q.splice(i, 0, s); const c = (drive(q).end - 6.5) ** 3 - (drive(r).end - 6.5) ** 3; if (!b || c < b.c) b = { c, k, q }; } }); v[b.k] = b.q; }
+    for (let again = true; again;) { again = false; const now = cost(v); let best = null;
+      const look = w => { const c = cost(w); if (c < now - 1e-6 && (!best || c < best.c)) best = { c, w }; };
+      v.forEach((r, a) => r.forEach((s, i) => {
+        for (let j = i + 1; j < r.length; j++) look(v.map((q, k) => k === a ? r.slice(0, i).concat(r.slice(i, j + 1).reverse(), r.slice(j + 1)) : q));
+        const less = r.filter(x => x !== s);
+        v.forEach((q, b) => { const to = a === b ? less : q; for (let j = 0; j <= to.length; j++) look(v.map((z, k) => k === b ? to.slice(0, j).concat(s, to.slice(j)) : k === a ? less : z)); if (b > a) q.forEach((u, j) => look(v.map((z, k) => k === a ? r.map(x => x === s ? u : x) : k === b ? q.map(x => x === u ? s : x) : z))); });
+      }));
+      if (best) { v = best.w; again = true; } }
+    return v;
+  };
+  /* theatres: open 08:00 to 16:00, 18 minutes between cases */
+  const CASES = [['A', 0, 2.25], ['B', 0, 1.5], ['C', 0, 2.4], ['D', 1, 1.5], ['E', 1, 3], ['F', 1, 1.75], ['G', 2, 3], ['H', 2, 1.25], ['I', 2, 1.25]].map(c => ({ id: 'c' + c[0], n: 'Case ' + c[0], room: c[1], d: c[2] }));
+  const URGENT = { id: 'cU', n: 'Urgent case', d: 2.25 }, CLEAN = .3, OPEN = 8, CLOSE = 16;
+  const line = r => { let t = OPEN; return r.map(c => { const s = t; t += c.d + CLEAN; return { ...c, s }; }); }, ends = r => r.reduce((t, c) => t + c.d + CLEAN, OPEN) - CLEAN;
+  const theatres = urgent => {
+    const R = [0, 1, 2].map(k => CASES.filter(c => c.room === k)); let moved = [], room = -1;
+    if (urgent) { /* fewest patients lose their date, then the shortest case, then the earliest end */
+      let b = null; R.forEach((r, k) => { [null, ...r].forEach(out => { const q = [URGENT, ...r.filter(c => c !== out)], e = ends(q); if (e > CLOSE + 1e-6) return; const c = (out ? 100 + out.d : 0) + e / 100; if (!b || c < b.c) b = { c, k, out, r }; }); });
+      room = b.k; const at = b.out ? b.r.indexOf(b.out) : b.r.length, q = b.r.slice(); q.splice(at, b.out ? 1 : 0, URGENT); R[room] = q; if (b.out) moved = [b.out]; }
+    return { R: R.map(line), moved, room };
+  };
+  let on = {}, timer, before;
+  const plan = () => {
+    const jobs = [], add = (id, row, s, d, n, k = '') => jobs.push({ id, row, s, d, n, k });
+    const vans = on.van ? [0, 2] : [0, 1, 2], v = routes(on.more ? P : P.slice(0, 15), vans.length); let back = 0;
+    vans.forEach((i, k) => { add('l' + i, i, 7, .7, 'Load', 'soft'); const q = drive(v[k]); q.out.forEach(x => add(x.s.id, i, x.t, SERVE, x.s.n, 'num')); back = Math.max(back, q.end); });
+    const t = theatres(on.urgent); t.R.forEach((r, i) => r.forEach(c => add(c.id, 3 + i, c.s, c.d, c.n))); t.moved.forEach(c => add(c.id, 3 + CASES.find(x => x.id === c.id).room, NEXT, c.d, c.n));
+    add('w1', 6, 6, 8, 'Early shift', 'shift'); add('w2', on.ill ? 9 : 7, 12, 8, 'Late shift', 'shift'); add('w3', 8, 8, 8, 'Day shift', 'shift');
+    return { jobs, back, t, stops: on.more ? 19 : 15, vans: vans.length };
+  };
+  const ROWS = [['Movement'], ['Van 1', 0], ['Van 2', 1], ['Van 3', 2], ['Schedules'], ['Theatre 1', 3], ['Theatre 2', 4], ['Theatre 3', 5], ['Anna', 6], ['Ben', 7], ['Clara', 8], ['David', 9]];
+  const HH = 36, LH = 38, GH = 38, names = el('names'), lanes = el('lanes'), top = {}; let y = HH;
+  names.innerHTML = `<li style="height:${HH}px"></li>` + ROWS.map(r => `<li class="${r.length < 2 ? 'g' : ''}" data-r="${r[1] ?? r[0]}" style="height:${LH}px">${r[0]}</li>`).join('');
+  lanes.innerHTML = `<div class="next" style="left:${W(DAY)}%"></div>` + [8, 10, 12, 14, 16, 18].map(h => `<div class="tick" style="left:${W(h)}%"></div>`).join('') + `<div class="hrs" style="height:${HH}px">` + [8, 10, 12, 14, 16, 18].map(h => `<span style="left:${W(h)}%">${h}:00</span>`).join('') + `<span style="left:${(W(DAY) + 100) / 2}%">Next day</span></div>` + ROWS.map(r => { top[r[1] ?? r[0]] = y + 5.5; y += LH; return `<div class="lane" style="height:${LH}px"></div>`; }).join('');
+  const node = {}, first = plan(), was = Object.fromEntries(first.jobs.map(j => [j.id, j]));
+  const put = (jobs, mark, still) => {
+    const seen = new Set();
+    for (const j of jobs) { seen.add(j.id); let e = node[j.id]; if (!e) { e = node[j.id] = document.createElement('div'); e.style.left = W(j.s) + '%'; e.style.top = top[j.row] + 'px'; lanes.append(e); }
+      e.className = `job ${j.k} ${mark(j)}`; e.textContent = j.n; e.title = j.id[0] === 'c' ? j.n + (j.s >= DAY ? ', next day' : '') : `${j.k === 'num' ? 'Stop ' : ''}${j.n}, ${clock(j.s)} to ${clock(j.s + j.d)}`; e.style.left = W(j.s) + '%'; e.style.top = top[j.row] + 'px'; e.style.width = `calc(${j.d / (T1 - T0) * 100}% - 3px)`; }
+    if (!still) for (const id in node) if (!seen.has(id)) { node[id].remove(); delete node[id]; }
+  };
+  const say = (kind, a, b) => { el('msg').innerHTML = `<i class="${kind}"></i><b>${a}</b> ${b}`; };
+  const labels = () => { names.querySelector('[data-r="1"]').classList.toggle('out', !!on.van); names.querySelector('[data-r="7"]').classList.toggle('out', !!on.ill); const any = Object.keys(on).length; el('keys').querySelectorAll('button').forEach(b => b.disabled = b.dataset.k === 'reset' ? !any : !!on[b.dataset.k]); };
+  const solved = k => {
+    const p = plan(), diff = j => { const o = was[j.id]; return !o || o.row !== j.row || Math.abs(o.s - j.s) > .02; }; before = p; put(p.jobs, j => diff(j) ? 'new' : '');
+    if (!k) say('', 'Tomorrow is planned.', `${p.stops} deliveries, 9 operations, 3 shifts. The last van is back at ${clock(p.back)}.`);
+    if (k === 'van') say('new', 'Planned again.', `Two vans serve all ${p.stops} stops. The last one is back at ${clock(p.back)}.`);
+    if (k === 'more') say('new', 'Planned again.', `All ${p.stops} deliveries are on a route. The last van is back at ${clock(p.back)}.`);
+    if (k === 'ill') say('new', 'Planned again.', 'David takes the late shift. Nobody else changes.');
+    if (k === 'urgent') say('new', 'Planned again.', `The urgent case gets Theatre ${p.t.room + 1} tomorrow. ${p.t.moved.length ? p.t.moved[0].n + ' moves to the next day, all other patients keep their date.' : 'All other patients keep their date.'}`);
+  };
+  el('keys').addEventListener('click', e => {
+    const b = e.target.closest('button'), k = b && b.dataset.k; if (!k) return; clearTimeout(timer);
+    if (k === 'reset') { on = {}; labels(); return solved(); }
+    const old = before.jobs; on[k] = 1; labels(); let bad = () => false, jobs = old.slice();
+    if (k === 'van') { const n = old.filter(j => j.row === 1 && j.k === 'num').length; bad = j => j.row === 1; say('bad', 'Van 2 is in the workshop.', `${n} stops have no van.`); }
+    if (k === 'ill') { bad = j => j.id === 'w2'; say('bad', 'Ben is ill.', 'The late shift is open.'); }
+    if (k === 'urgent') { jobs.push({ ...URGENT, row: 'Schedules', s: 8, k: '' }); bad = j => j.id === 'cU'; say('bad', 'An urgent operation comes in.', 'It has no theatre yet.'); }
+    if (k === 'more') { P.slice(15).forEach((s, i) => jobs.push({ id: s.id, n: s.n, row: 'Movement', s: 8 + i * .7, d: SERVE, k: 'num' })); bad = j => j.row === 'Movement'; say('bad', 'Four orders come in late.', 'They are on no route yet.'); }
+    const prev = j => node[j.id] && node[j.id].classList.contains('new') ? 'new' : ''; put(jobs, j => bad(j) ? 'bad' : prev(j));
+    if (calm) solved(k); else timer = setTimeout(() => solved(k), 1500);
+  });
+  labels(); solved();
+}
+
+/* ---------- closing drawing: a solved route plan ---------- */
+seed = 5; const E = document.getElementById('endArt'), leaf = [];
+for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + .2, pts = []; for (let j = 0; j < 9; j++) { const u = j / 8, sp = (u - .5) * .74, rad = 70 + Math.sin(u * 3.1416) * 205 + rnd() * 22; pts.push([300 + Math.cos(a + sp) * rad, 300 + Math.sin(a + sp) * rad]); } leaf.push(pts); }
+E.innerHTML = leaf.map(p => `<path d="M300 300L${p.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L')}Z" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>` + p.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6.5" fill="#fff"/>`).join('')).join('') + '<rect x="288" y="288" width="24" height="24" fill="#131517" stroke="#fff" stroke-width="4"/>';
+}
+</script>
+</body>
+</html>

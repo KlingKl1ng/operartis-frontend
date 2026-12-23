@@ -22,3 +22,7 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 vrp-app/
 tests/
+
+# design drafts: kept in git, never on the website
+design-*.html
+home-draft.html
