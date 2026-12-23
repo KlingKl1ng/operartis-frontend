@@ -37,7 +37,7 @@ export async function solve(plan: LoadPlan, onProgress: (job: Job) => void): Pro
   const { job_id } = await api.post<{ job_id: string }>('/container/solve', plan);
   onProgress({ job_id, status: 'queued', progress: 0, error: null, result: null });
   for (;;) {
-    await sleep(500);
+    await sleep(1000);
     const job = await askAgain(() => api.get<Job>(`/container/jobs/${job_id}`));
     if (job.status === 'completed') return { jobId: job_id, result: job.result };
     if (job.status === 'cancelled') return { jobId: job_id, result: null };

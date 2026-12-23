@@ -146,7 +146,7 @@ export async function waitForJob(
     if (job.status === 'failed') throw new Error(job.error || 'Optimization failed');
     if (job.status === 'cancelled') throw new DOMException('Optimization cancelled', 'AbortError');
     await new Promise<void>((resolve, reject) => {
-      const timer = window.setTimeout(resolve, 700);
+      const timer = window.setTimeout(resolve, 1000);
       signal?.addEventListener('abort', () => {
         window.clearTimeout(timer);
         reject(new DOMException('Optimization cancelled', 'AbortError'));

@@ -93,7 +93,7 @@ export async function solve(scenario: Scenario, onProgress: (job: JobStatus) => 
     if (job.status === 'completed') return askAgain(() => api.get<Result>(`${path}/result`));
     if (job.status === 'canceled' || job.status === 'cancelled') return null;
     if (job.status === 'failed') throw new Error(job.error || 'failed');
-    await sleep(700);
+    await sleep(1000);
     job = await askAgain(() => api.get<JobStatus>(path));
     onProgress(job);
   }

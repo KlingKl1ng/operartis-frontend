@@ -14,13 +14,18 @@ function run(...answers: Array<() => Promise<Response>>) {
   const apiFetch = (path: string) => (path === '/container/solve' ? reply(200, { job_id: '1' })() : answers[Math.min(asked++, answers.length - 1)]());
   vi.stubGlobal('window', { OperartisApi: { apiFetch }, location: { hostname: 'operartis.io' }, setTimeout });
   const outcome = solve({} as LoadPlan, () => {}).then(({ result }) => result, (problem: Error) => problem.message);
-  return vi.advanceTimersByTimeAsync(20_000).then(async () => ({ outcome: await outcome, asked }));
+  return vi.advanceTimersByTimeAsync(60_000).then(async () => ({ outcome: await outcome, asked }));
 }
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 it('goes on asking while a new version goes live', async () => {
   expect(await run(job('optimizing'), gatewayError, noConnection, job('optimizing'), gatewayError, job('completed'))).toEqual({ outcome: { containers: [] }, asked: 6 });
+});
+
+it('waits when this network has asked too often', async () => {
+  const busy = reply(429, { detail: 'Too many requests. Please wait and try again.' });
+  expect(await run(busy, busy, busy, job('completed'))).toEqual({ outcome: { containers: [] }, asked: 4 });
 });
 
 it('gives up when the server stays away', async () => {
