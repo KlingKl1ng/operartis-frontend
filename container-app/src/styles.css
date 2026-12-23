@@ -155,9 +155,12 @@
 .state{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600}
 .state.is-near{color:var(--goldt)}
 .state.is-over{color:var(--redt)}
-.stages{margin-top:12px;font-size:14.5px}
+.stages{margin-top:12px;font-size:14.5px;border-collapse:separate;border-spacing:0}
 .stages :is(th,td){padding-block:6px}
 .stages th[scope=row]{font-weight:500}
+/* Narrow columns, so that three stops fit into the panel. With more, the table scrolls and the axle names stay. */
+.stages .num{padding-left:10px}
+.stages tr>:first-child{position:sticky;left:0;z-index:1;padding-right:10px;background:var(--paper)}
 .balance{padding-top:22px}
 .balance>div{position:relative;height:12px;background:var(--soft)}
 .balance i{position:absolute;inset-block:0;background:var(--gold)}
