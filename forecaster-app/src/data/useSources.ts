@@ -5,10 +5,11 @@ import type { Translator } from '../i18n';
 import { formatCalendarMessage } from '../domain/format';
 import { missingHandlingStatus, preparedPreviewCsv } from '../domain/preview';
 import { changedPreparation, deriveReview, frequencyChangeDisablesCalendar, reviewSignatures, sourceAnalysis, type ReviewState } from '../domain/review';
+import { DEFAULT_FORECAST_TYPE, normalizeForecastType, templateOf } from '../domain/forecastTypes';
 import {
-  datasetRequest, FORECAST_TEMPLATE_FILES, forecastDriverCandidates, forecastDriverConfig, forecastTemplateDrivers, forecastTemplateFormat, forecastUnreadPlanRows, preparationMapping, readForecastUpload,
+  datasetRequest, forecastDriverCandidates, forecastDriverConfig, forecastTemplateDrivers, forecastTemplateFormat, forecastUnreadPlanRows, preparationMapping, readForecastUpload,
 } from '../domain/source';
-import type { ColumnMapping, DataFormat, ForecastSource, Preparation, PreparationMapping, PreparationRecord, SourceDrivers, TemplateId } from '../domain/types';
+import type { ColumnMapping, DataFormat, ForecastSource, ForecastType, Preparation, PreparationMapping, PreparationRecord, SourceDrivers, TemplateId } from '../domain/types';
 
 export type SourceMode = 'custom' | 'template';
 type Draft = ForecastSource;
@@ -27,12 +28,16 @@ export interface DatasetDetail extends Dataset { versions: DatasetVersion[] }
 
 const words = (error: unknown) => (error instanceof Error ? error.message : String(error || ''));
 
-export function useSources({ t, baseUrl, initial, startMode, startFile, ask }: { t: Translator; baseUrl: string; initial: ForecastSource | null; startMode: SourceMode; startFile: File | null; ask: (text: string) => Promise<boolean> }) {
+export function useSources({ t, baseUrl, initial, type, setType, startMode, startFile, ask }: {
+  t: Translator; baseUrl: string; initial: ForecastSource | null; type: ForecastType; setType: (type: ForecastType) => void; startMode: SourceMode; startFile: File | null; ask: (text: string) => Promise<boolean>;
+}) {
   const [mode, setMode] = useState<SourceMode>(startMode);
-  const [template, setTemplate] = useState<TemplateId>((initial?.mode === 'template' && initial.template) || (initial?.mode === 'template' ? initial.format : 'vertical'));
-  const keyOf = (at: SourceMode, which: TemplateId) => (at === 'template' ? `template-${which}` : 'custom');
-  const [sources, setSources] = useState<Record<string, Draft | null>>(() => (initial ? { [keyOf(initial.mode || 'custom', initial.template || initial.format)]: initial } : {}));
-  const key = keyOf(mode, template);
+  const [layout, setTemplate] = useState<TemplateId | null>(initial?.mode === 'template' ? initial.template || initial.format : null);
+  // A layout this type has no sample for falls back to the first sample it has.
+  const template = templateOf(type, layout).id;
+  const keyOf = (at: SourceMode, of: ForecastType, which: TemplateId) => (at === 'template' ? `template-${of}-${which}` : 'custom');
+  const [sources, setSources] = useState<Record<string, Draft | null>>(() => (initial ? { [keyOf(initial.mode || 'custom', initial.forecastType || DEFAULT_FORECAST_TYPE, initial.template || initial.format)]: initial } : {}));
+  const key = keyOf(mode, type, template);
   const source = sources[key] ?? null;
   const [reading, setReading] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
@@ -120,7 +125,7 @@ export function useSources({ t, baseUrl, initial, startMode, startFile, ask }: {
     setErrors((all) => ({ ...all, [key]: null }));
     (async () => {
       try {
-        const name = FORECAST_TEMPLATE_FILES[template];
+        const name = templateOf(type, template).file;
         const response = await fetch(`/assets/templates/${name}`, { signal: controller.signal });
         if (!response.ok) throw new Error(t('mapping.template_error'));
         const file = new File([await response.blob()], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -135,7 +140,7 @@ export function useSources({ t, baseUrl, initial, startMode, startFile, ask }: {
       }
     })();
     return () => controller.abort();
-  }, [mode, template]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mode, type, template]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const upload = async (file: File) => {
     const mine = ++generation.current;
@@ -173,6 +178,8 @@ export function useSources({ t, baseUrl, initial, startMode, startFile, ask }: {
   };
 
   // --- Saved datasets ---
+  // The type is saved with the columns. It is no part of the check of the data: another type changes nothing about them.
+  const savedMapping = () => JSON.stringify({ ...preparationMapping(source!), forecast_type: type });
   const readyPreparation = (): Preparation => ({ ...(review?.policy || source?.preparation), frequency: source?.preparation?.frequency ?? null });
   const save = async () => {
     if (!source) return;
@@ -181,12 +188,12 @@ export function useSources({ t, baseUrl, initial, startMode, startFile, ask }: {
     try {
       let response: Response;
       if (source.datasetId) {
-        response = await datasetRequest(baseUrl, `/datasets/${source.datasetId}/versions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mapping: preparationMapping(source), preparation: readyPreparation() }) });
+        response = await datasetRequest(baseUrl, `/datasets/${source.datasetId}/versions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mapping: JSON.parse(savedMapping()), preparation: readyPreparation() }) });
       } else {
         const form = new FormData();
         form.append('file', source.file);
         form.append('name', datasetName.trim() || source.file.name);
-        form.append('mapping', JSON.stringify(preparationMapping(source)));
+        form.append('mapping', savedMapping());
         form.append('preparation', JSON.stringify(readyPreparation()));
         response = await datasetRequest(baseUrl, '/datasets', { method: 'POST', body: form });
       }
@@ -213,6 +220,7 @@ export function useSources({ t, baseUrl, initial, startMode, startFile, ask }: {
     setReading(null);
     setErrors((all) => ({ ...all, custom: null }));
     setSources((all) => ({ ...all, custom: { ...draft, preparation: config.preparation, datasetId: dataset.id, versionId: version.id } }));
+    setType(normalizeForecastType(config.forecast_type));
     setDatasetName(dataset.name);
     setSaveMessage('');
     setMode('custom');
@@ -239,7 +247,7 @@ export function useSources({ t, baseUrl, initial, startMode, startFile, ask }: {
     : review && !info.valid ? `${t.dialog('Missing data')}: ${t.dialog(handling.summary)}` : '';
   const canUse = !!source && !loading && info.valid && !calendarDirty && !saving && !error;
   const ready = (): { source: ForecastSource; records: PreparationRecord[] } => ({
-    source: { ...source!, preparation: readyPreparation(), analysis: sourceAnalysis(source!, derived), mode },
+    source: { ...source!, preparation: readyPreparation(), analysis: sourceAnalysis(source!, derived), mode, forecastType: type },
     records: review?.records || [],
   });
 

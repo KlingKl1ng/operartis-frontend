@@ -5,10 +5,11 @@ import { Tick } from '../../../app-shared/look/ui';
 import { count, periods } from '../components/words';
 import { outlook, stripOf, type Timeline } from '../data/timeline';
 import type { Forecaster } from '../data/useForecaster';
-import { fmtNumber, formatEvaluationValue, formatForecastDate, rowContestMetric } from '../domain/format';
+import { FORECAST_TYPE_SETTINGS, showsAverage } from '../domain/forecastTypes';
+import { fmtNumber, fmtValue, formatEvaluationValue, formatForecastDate, rowContestMetric } from '../domain/format';
 import { evaluationMetricValue, formatForecastModelLabel } from '../domain/models';
 import { compareOverviewMetric, formatValidationMethod } from '../domain/results';
-import type { OverviewRow } from '../domain/types';
+import type { ForecastType, OverviewRow } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 
 const METRICS = ['wape', 'mape', 'rmse', 'mae'] as const;
@@ -16,7 +17,13 @@ type SortKey = 'file' | 'sku' | 'total' | 'change' | 'model' | (typeof METRICS)[
 export interface Sort { key: SortKey; down: boolean }
 export const FIRST_SORT: Sort = { key: 'file', down: false };
 
-export interface BoardRow { row: OverviewRow; total: number | null; change: number | null }
+export interface BoardRow {
+  row: OverviewRow;
+  /** The coming periods together, or their average. */
+  total: number | null;
+  average?: boolean;
+  change: number | null;
+}
 
 /** The rows of the board in the chosen order. Rows without a figure stay at the end either way. */
 export function sortRows(rows: BoardRow[], sort: Sort): BoardRow[] {
@@ -36,11 +43,12 @@ export function sortRows(rows: BoardRow[], sort: Sort): BoardRow[] {
 }
 
 /** The rows as they stand on the board: searched and in order. Previous and next in an item follow them. */
-export function useBoardRows(board: OverviewRow[], query: string, sort: Sort): BoardRow[] {
+export function useBoardRows(board: OverviewRow[], type: ForecastType, query: string, sort: Sort): BoardRow[] {
   const entries = useMemo<BoardRow[]>(() => board.map((row) => {
-    const seen = row.status === 'success' ? outlook(row as never) : null;
-    return { row, total: seen?.total ?? null, change: seen?.change ?? null };
-  }), [board]);
+    const average = row.status === 'success' && showsAverage(type, row);
+    const seen = row.status === 'success' ? outlook(row as never, average) : null;
+    return { row, total: seen?.total ?? null, average, change: seen?.change ?? null };
+  }), [board, type]);
   const wanted = query.trim().toLowerCase();
   return useMemo(() => sortRows(wanted ? entries.filter((entry) => String(entry.row.sku).toLowerCase().includes(wanted)) : entries, sort), [entries, wanted, sort]);
 }
@@ -49,7 +57,7 @@ export function useBoardRows(board: OverviewRow[], query: string, sort: Sort): B
 export const signedShare = (value: number, locale: string) => `${value > 0.0005 ? '+' : value < -0.0005 ? '−' : ''}${fmtNumber(Math.abs(value) * 100, 1, 1, locale)}%`;
 
 const Line = memo(function Line({ t, entry, f, line, judge, open, onOpen, selected, compact, fresh, statusText }: {
-  t: Translator; entry: BoardRow; f: Pick<Forecaster, 'histories' | 'toggleItem' | 'busy'>; line: Timeline; judge: string; open: boolean; onOpen: (sku: string) => void; selected: boolean; compact: boolean; fresh: boolean; statusText: string;
+  t: Translator; entry: BoardRow; f: Pick<Forecaster, 'type' | 'histories' | 'toggleItem' | 'busy'>; line: Timeline; judge: string; open: boolean; onOpen: (sku: string) => void; selected: boolean; compact: boolean; fresh: boolean; statusText: string;
 }) {
   const { row } = entry;
   const ready = row.status === 'success';
@@ -66,7 +74,7 @@ const Line = memo(function Line({ t, entry, f, line, judge, open, onOpen, select
         <small title={ready ? `${t('dashboard.table_best_model')}: ${model}${row.validation_method ? ` · ${formatValidationMethod(row.validation_method, t)}` : ''}` : undefined}>{ready ? model : statusText}</small>
       </th>
       <td className="lines"><Strip data={data} fresh={fresh} working={row.status === 'running'} /></td>
-      {!compact && <td className="num is-total" data-label={t('charts.future_fc')}>{entry.total != null ? fmtNumber(entry.total, 0, Math.abs(entry.total) < 10 ? 1 : 0, t.numberLocale) : ''}</td>}
+      {!compact && <td className="num is-total" data-label={t('charts.future_fc')}>{entry.total != null ? fmtValue(entry.total, row.value_decimals, t.numberLocale) : ''}{entry.average && FORECAST_TYPE_SETTINGS[f.type]?.sums && <small title={t('page.average_note')}>{t('page.average_mark')}</small>}</td>}
       {!compact && <td className="num is-change" title={t('page.change_note')} data-label={t('page.change')}>{entry.change != null ? signedShare(entry.change, t.numberLocale) : ''}</td>}
       {METRICS.filter((code) => !compact || code === judge).map(cell)}
     </tr>
@@ -138,7 +146,7 @@ export function Board({ t, f, rows, line, openSku, onOpen, sort, setSort, compac
                   {line.dates.length > 1 && <span className="is-last">{date(line.dates.length - 1)}</span>}
                 </div>
               </td>
-              {!compact && head('total', t('page.next_periods', { horizon: periods(line.dates.length - line.forecastFrom || f.horizon, f.frequency, t) }), 'num is-total')}
+              {!compact && head('total', t(FORECAST_TYPE_SETTINGS[f.type]?.sums === false ? 'page.next_average' : 'page.next_periods', { horizon: periods(line.dates.length - line.forecastFrom || f.horizon, f.frequency, t) }), 'num is-total')}
               {!compact && head('change', t('page.change'), 'num is-change', t('page.change_note'))}
               {compact ? <th scope="col" className="num">{f.metric.toUpperCase()}</th> : METRICS.map((code) => head(code, code.toUpperCase(), `num is-metric m-${code} ${code === f.metric ? 'is-judge' : ''}`))}
             </tr>
@@ -159,11 +167,14 @@ export function Board({ t, f, rows, line, openSku, onOpen, sort, setSort, compac
 export function Totals({ t, f }: { t: Translator; f: Forecaster }) {
   if (!f.results?.length) return null;
   const { totals } = f;
+  const { addsUp, oneUnit } = FORECAST_TYPE_SETTINGS[f.type];
   const shown = (value: number | null | '-', code: string) => formatEvaluationValue(value, code, t.numberLocale);
-  const measures: Array<[string, TextKey, number | null | '-']> = [['wape', 'dashboard.avg_wape', totals.avgWape], ['mape', 'dashboard.avg_mape', totals.avgMape], ['rmse', 'dashboard.avg_rmse', totals.avgRmse], ['mae', 'dashboard.avg_mae', totals.avgMae]];
+  const shares: Array<[string, TextKey, number | null | '-']> = [['wape', 'dashboard.avg_wape', totals.avgWape], ['mape', 'dashboard.avg_mape', totals.avgMape]];
+  // The average of an error in tonnes and one in percent would be no figure at all.
+  const measures = oneUnit ? [...shares, ['rmse', 'dashboard.avg_rmse', totals.avgRmse] as (typeof shares)[number], ['mae', 'dashboard.avg_mae', totals.avgMae] as (typeof shares)[number]] : shares;
   return (
     <dl className="totals">
-      <div><dt>{t('dashboard.total_vol')}</dt><dd className="is-gold">{fmtNumber(totals.totalForecastVolume, 0, 0, t.numberLocale)}</dd></div>
+      {addsUp && <div><dt>{t('dashboard.total_vol')}</dt><dd className="is-gold">{fmtNumber(totals.totalForecastVolume, 0, 0, t.numberLocale)}</dd></div>}
       <div><dt>{t('page.items_list')}</dt><dd>{f.results.length < Number(totals.totalSeries) ? `${count(f.results.length, t)} / ${count(totals.totalSeries, t)}` : count(totals.totalSeries, t)}</dd></div>
       {measures.map(([code, key, value]) => <div key={code} className={code === f.metric ? 'is-judge' : undefined}><dt>{t(key)}</dt><dd>{shown(value, code)}</dd></div>)}
     </dl>

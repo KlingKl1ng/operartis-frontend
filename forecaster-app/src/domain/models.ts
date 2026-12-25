@@ -60,11 +60,13 @@ export const CONTEST_EVALUATION_METRIC_OPTIONS = EVALUATION_METRIC_OPTIONS.filte
 export const VALUE_DOMAIN_OPTIONS: Array<LabelledOption<ValueDomain>> = [
   { value: 'nonnegative', labelKey: 'sidebar.value_domain_nonnegative' },
   { value: 'signed', labelKey: 'sidebar.value_domain_signed' },
+  { value: 'auto', labelKey: 'sidebar.value_domain_auto' },
 ];
 
-export const normalizeValueDomain = (code: unknown): ValueDomain => (
-  String(code || '').toLowerCase() === 'signed' ? 'signed' : 'nonnegative'
-);
+export const normalizeValueDomain = (code: unknown): ValueDomain => {
+  const domain = String(code || '').toLowerCase();
+  return domain === 'signed' || domain === 'auto' ? domain : 'nonnegative';
+};
 export const normalizeContestMetric = (code: unknown): ContestMetric => (
   String(code || '').toLowerCase() === 'mae' ? 'mae' : 'rmse'
 );
@@ -146,6 +148,9 @@ export const formatForecastModelList = (models: string[] | null | undefined, fal
 };
 
 // --- Which models are listed ---
+
+/** Models for products with many periods without a sale. */
+export const SLOW_MOVER_MODELS: ReadonlySet<string> = new Set(SELECTABLE_FORECAST_MODELS.filter((option) => option.group === 'slow_mover').map((option) => option.value));
 
 export const VISIBLE_FORECAST_MODELS_KEY = 'fc-visible-forecast-models-v1';
 // The models the page offered when the choice above was saved. A model added since is shown,

@@ -2,12 +2,13 @@ import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'rea
 import { createPortal } from 'react-dom';
 import { Download, FileSpreadsheet, X } from 'lucide-react';
 import { useQuestion } from '../../components/Questions';
-import { Tabs, useWindow } from '../../../../app-shared/look/ui';
+import { Choice, Tabs, useWindow } from '../../../../app-shared/look/ui';
 import { useSources } from '../../data/useSources';
 import { formatForecastHeader } from '../../domain/format';
-import { FORECAST_TEMPLATE_CHOICES, FORECAST_TEMPLATE_FILES } from '../../domain/source';
-import type { ColumnMapping, ForecastSource, PreparationRecord } from '../../domain/types';
-import type { TextKey, Translator } from '../../i18n';
+import { FORECAST_TYPE_SETTINGS, FORECAST_TYPES } from '../../domain/forecastTypes';
+import { FORECAST_TEMPLATE_LABELS } from '../../domain/source';
+import type { ColumnMapping, ForecastSource, ForecastType, PreparationRecord } from '../../domain/types';
+import { useTranslator, type TextKey, type Translator } from '../../i18n';
 import { Calendar, calendarSummary } from './Calendar';
 import { DriverColumns } from './DriverColumns';
 import { FrequencyChoice, Gaps } from './Gaps';
@@ -29,16 +30,19 @@ function Step({ title, state, tone, first, children }: { title: string; state?: 
 }
 
 /** Choosing, checking and preparing the data of a forecast. Nothing outside changes until it is confirmed. */
-export function DataWindow({ t, baseUrl, initial, view: startView, file, onClose, onConfirm }: {
-  t: Translator; baseUrl: string; initial: ForecastSource | null; view: DataView; file: File | null; onClose: () => void; onConfirm: (source: ForecastSource, records: PreparationRecord[]) => void;
+export function DataWindow({ t: page, baseUrl, initial, type: startType, view: startView, file, onClose, onConfirm }: {
+  t: Translator; baseUrl: string; initial: ForecastSource | null; type: ForecastType; view: DataView; file: File | null; onClose: () => void; onConfirm: (source: ForecastSource, records: PreparationRecord[]) => void;
 }) {
+  // The type is part of what is being prepared: the page takes it over with the data.
+  const [type, setType] = useState(startType);
+  const t = useTranslator(page.lang, type);
   const say = t.dialog;
   const ask = useQuestion();
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   useWindow(box, onClose);
   const [saved, setSaved] = useState(startView === 'saved');
-  const s = useSources({ t, baseUrl, initial, startMode: startView === 'template' ? 'template' : 'custom', startFile: file, ask });
+  const s = useSources({ t, baseUrl, initial, type, setType, startMode: startView === 'template' ? 'template' : 'custom', startFile: file, ask });
   const { source, review, displayReview, mode } = s;
   const view: DataView = saved ? 'saved' : mode;
   const [dropping, setDropping] = useState(false);
@@ -64,7 +68,7 @@ export function DataWindow({ t, baseUrl, initial, view: startView, file, onClose
   if (fileKey.current.file !== source?.file) fileKey.current = { file: source?.file, key: fileKey.current.key + 1 };
   const driverStatus = s.driverConfig
     ? `${s.driverConfig.columns.length} of ${s.candidates.length} columns used${s.reviewCurrent && review?.drivers ? ` · Planned periods: ${review.drivers.planned_periods}` : ''}`
-    : s.planRows > 0 ? `${s.planRows} rows without a quantity may be plans` : 'Optional: promotions, prices, events';
+    : s.planRows > 0 ? `${s.planRows} rows without a quantity may be plans` : null;
 
   return createPortal(
     <div className="layer is-full">
@@ -80,6 +84,7 @@ export function DataWindow({ t, baseUrl, initial, view: startView, file, onClose
           {saved ? <Library t={t} baseUrl={baseUrl} onOpen={async (dataset, version) => { await s.openVersion(dataset, version); setSaved(false); }} /> : (
             <div className={`data-cols ${source ? '' : 'is-single'}`}>
               <div className="steps">
+                <div className="data-type"><Choice<ForecastType> label={t('page.type_question')} value={type} disabled={s.saving} onChange={setType} options={FORECAST_TYPES.map((value) => ({ value, label: t(`page.type_${value}`) }))} /></div>
                 {custom ? (
                   source || s.loading ? (
                     <div className="data-file">
@@ -94,10 +99,10 @@ export function DataWindow({ t, baseUrl, initial, view: startView, file, onClose
                 ) : (
                   <fieldset className="samples">
                     <legend>{t('mapping.template_format')}</legend>
-                    {FORECAST_TEMPLATE_CHOICES.map((choice) => (
-                      <div key={choice.value} className={choice.value === s.template ? 'is-open' : undefined}>
-                        <label><input type="radio" name="sample" checked={choice.value === s.template} onChange={() => s.setTemplate(choice.value)} />{t(choice.labelKey)}</label>
-                        <a className="square" href={`/assets/templates/${FORECAST_TEMPLATE_FILES[choice.value]}`} download={FORECAST_TEMPLATE_FILES[choice.value]} aria-label={`${t('mapping.download')}: ${t(choice.labelKey)}`} title={t('mapping.download')}><Download size={18} /></a>
+                    {FORECAST_TYPE_SETTINGS[type].templates.map((sample) => (
+                      <div key={sample.id} className={sample.id === s.template ? 'is-open' : undefined}>
+                        <label><input type="radio" name="sample" checked={sample.id === s.template} onChange={() => s.setTemplate(sample.id)} />{t(FORECAST_TEMPLATE_LABELS[sample.id])}</label>
+                        <a className="square" href={`/assets/templates/${sample.file}`} download={sample.file} aria-label={`${t('mapping.download')}: ${t(FORECAST_TEMPLATE_LABELS[sample.id])}`} title={t('mapping.download')}><Download size={18} /></a>
                       </div>
                     ))}
                     <p className="note">{t('mapping.template_note')}{source?.template === 'drivers' && ` ${t('mapping.template_drivers_note')}`}</p>
@@ -128,13 +133,13 @@ export function DataWindow({ t, baseUrl, initial, view: startView, file, onClose
                       </Step>
                     )}
                     {source.format === 'vertical' && s.candidates.length > 0 && (
-                      <Step title={say('Drivers')} state={say(driverStatus)} tone={s.planRows > 0 ? 'open' : undefined} first={s.planRows > 0}>
+                      <Step title={say('Drivers')} state={driverStatus ? say(driverStatus) : t('mapping.drivers_optional')} tone={s.planRows > 0 ? 'open' : undefined} first={s.planRows > 0}>
                         <DriverColumns t={t} source={source} candidates={s.candidates} read={s.reviewCurrent ? review?.drivers : null} change={s.setDrivers} />
                       </Step>
                     )}
                     {gaps && displayReview && (
                       <Step title={say('Missing data')} state={say(s.handling.summary)} tone={s.handling.tone === 'success' ? 'done' : 'open'} first={!s.info.valid}>
-                        <Gaps t={t} review={displayReview} handling={s.handling} locked={s.handlingLocked} waiting={!s.reviewCurrent || !!s.reviewError} failed={!!s.reviewError} update={s.prepare} />
+                        <Gaps t={t} review={displayReview} handling={s.handling} locked={s.handlingLocked} waiting={!s.reviewCurrent || !!s.reviewError} failed={!!s.reviewError} update={s.prepare} emptyIsNothing={FORECAST_TYPE_SETTINGS[type].emptyIsNothing} />
                       </Step>
                     )}
                     {unusual && displayReview && (

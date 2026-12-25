@@ -66,7 +66,10 @@ export type ValidationMethod = 'simple' | 'walk_forward' | 'rolling_window';
 export type EvaluationMetric = 'rmse' | 'mae' | 'mse' | 'mape';
 /** The measures a contest between models can be decided by. */
 export type ContestMetric = 'rmse' | 'mae';
-export type ValueDomain = 'nonnegative' | 'signed';
+/** 'auto' lets a line go below zero only when its own history does. */
+export type ValueDomain = 'nonnegative' | 'signed' | 'auto';
+/** What a forecast is for. It decides the starting values and the words, never the engine. */
+export type ForecastType = 'sales' | 'production' | 'finance' | 'other';
 
 // --- Jobs ---
 
@@ -296,6 +299,8 @@ export interface ForecastSource extends SheetData {
   analysis?: SourceAnalysis;
   mode?: 'template' | 'custom';
   template?: TemplateId;
+  /** What the data is; sales when nothing is said. */
+  forecastType?: ForecastType;
   /** The saved dataset and version the source was opened from or saved as. */
   datasetId?: string | null;
   versionId?: string | null;
@@ -309,6 +314,8 @@ export interface PreparationMapping {
   start_col_idx?: number;
   end_col_idx?: number;
   drivers?: DriverConfig;
+  /** Only with a saved version. */
+  forecast_type?: ForecastType;
 }
 
 // --- A result ---
@@ -480,6 +487,12 @@ export interface ForecastResult {
   wape_validation?: number | null;
   evaluation_metric?: string;
   value_domain?: ValueDomain;
+  /** Missing in results from before there were types: those are sales. */
+  forecast_type?: ForecastType;
+  /** The decimals of the history, which the forecast keeps. */
+  value_decimals?: number;
+  /** The highest value the forecast was allowed to reach. */
+  upper_limit?: number;
   resid_std?: number | null;
   r2_score?: number | null;
   validation_method?: string | null;

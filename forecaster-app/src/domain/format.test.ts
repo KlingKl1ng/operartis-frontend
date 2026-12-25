@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { describe, expect, test } from 'vitest';
 import {
-  calendarDatePattern, chartTooltipEntryLabel, chartTooltipLabel, fmtNumber, formatCalendarMessage, formatChartAxis, formatEvaluationValue, formatForecastDate,
+  calendarDatePattern, chartTooltipEntryLabel, chartTooltipLabel, fmtNumber, formatCalendarMessage, fmtValue, formatChartAxis, formatEvaluationValue, formatForecastDate,
   formatForecastHeader, numberLocaleForLanguage, parseCalendarDateInput, partialCalendarDateInput, rowContestMetric,
 } from './format';
 import { preparedActualChartData } from './replay';
@@ -209,5 +209,24 @@ describe('chart tooltips', () => {
     expect(chartTooltipLabel('Forecast (units)', true)).toBe('Forecast');
     expect(chartTooltipLabel('Forecast (units)', false)).toBe('Forecast (units)');
     expect(chartTooltipLabel(undefined, true)).toBe(undefined);
+  });
+});
+
+describe('values in the decimals of their history', () => {
+  test('whole numbers stand as before, rates keep theirs, and large amounts need none', () => {
+    expect(fmtValue(1234.4)).toBe('1,234');
+    expect(fmtValue(4.25)).toBe('4.3');
+    expect(fmtValue(0.9671, 3)).toBe('0.967');
+    expect(fmtValue(87.25, 2)).toBe('87.25');
+    expect(fmtValue(187.25, 2)).toBe('187.3');
+    expect(fmtValue(-48210.55, 2)).toBe('-48,211');
+    expect(fmtValue(0.967, 3, 'de-DE')).toBe('0,967');
+  });
+
+  test('a small error is not shown as nothing', () => {
+    expect(formatEvaluationValue(0.0123, 'rmse')).toBe('0.012');
+    expect(formatEvaluationValue(0.00123, 'mae')).toBe('0.0012');
+    expect(formatEvaluationValue(0.53, 'rmse')).toBe('0.53');
+    expect(formatEvaluationValue(0, 'rmse')).toBe('0.00');
   });
 });

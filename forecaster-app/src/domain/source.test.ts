@@ -5,10 +5,11 @@ import { read as readWorkbook, utils, write } from 'xlsx';
 import { translator } from '../i18n';
 import { readForecastWorksheet } from './frequency';
 import {
-  FORECAST_TEMPLATE_CHOICES, FORECAST_TEMPLATE_FILES, appendForecastSourceForm, datasetRequest, forecastDriverCandidates, forecastDriverConfig, forecastDriverDefaultType,
+  FORECAST_TEMPLATE_LABELS, appendForecastSourceForm, datasetRequest, forecastDriverCandidates, forecastDriverConfig, forecastDriverDefaultType,
   forecastDriverType, forecastTemplateDrivers, forecastTemplateFormat, forecastUnreadPlanRows, inspectForecastMapping, inspectVerticalForecastSource,
   preparationMapping, readForecastUpload, readVerticalForecastTemplate, suggestForecastMapping, suggestVerticalForecastMapping, verticalForecastPreviewRows,
 } from './source';
+import { FORECAST_TYPES, FORECAST_TYPE_SETTINGS, templateOf } from './forecastTypes';
 import type { Cell, ForecastSource, SourceDrivers } from './types';
 
 const templatePath = (name: string) => fileURLToPath(new URL(`../../../assets/templates/${name}`, import.meta.url));
@@ -19,6 +20,17 @@ type Layout = Pick<ForecastSource, 'format' | 'headers' | 'rows' | 'mapping'>;
 describe('columns of a file', () => {
   const suggest = suggestForecastMapping, inspect = inspectForecastMapping, read = readForecastWorksheet, pivot = inspectVerticalForecastSource;
   const append = appendForecastSourceForm, upload = readForecastUpload, suggestVertical = suggestVerticalForecastMapping, previewRows = verticalForecastPreviewRows;
+
+  test('files that are not about products are read by the names of their columns', () => {
+    expect(suggest(['Company', 'Account', 'Jan-25', 'Feb-25'])).toStrictEqual({ sku: 'Account', start: 'Jan-25', end: 'Feb-25' });
+    expect(suggest(['Werk', 'Kennzahl', 'Jan-25', 'Feb-25']).sku).toBe('Kennzahl');
+    // A name of the older list still comes first, and without any the first column is taken.
+    expect(suggest(['Account', 'SKU', 'Jan-25', 'Feb-25']).sku).toBe('SKU');
+    expect(suggest(['Part', 'Name', 'Jan-25', 'Feb-25']).sku).toBe('Part');
+    const rows = [['North', 'Rent', '2025-01-01', 'x', -5]];
+    expect(suggestVertical({ headers: ['Region', 'Konto', 'Datum', 'Text', 'Betrag'], rows })).toStrictEqual({ sku: 'Konto', date: 'Datum', value: 'Betrag' });
+    expect(suggestVertical({ headers: ['Đơn vị', 'Khoản', 'Ngày', 'Ghi chú', 'Số tiền'], rows })).toMatchObject({ date: 'Ngày', value: 'Số tiền' });
+  });
 
   test('the supplied template has a valid default mapping for every item and period', () => {
     const workbook = readWorkbook(template('Template-Horizontal-Format.xlsx'), { type: 'buffer', cellNF: true });
@@ -220,29 +232,43 @@ describe('requests', () => {
 });
 
 describe('templates', () => {
-  test('the download menu offers the three templates, in the order of the format list', () => {
-    const choices = FORECAST_TEMPLATE_CHOICES, files = FORECAST_TEMPLATE_FILES;
-    expect(choices.map((choice) => choice.value)).toStrictEqual(['vertical', 'drivers', 'horizontal']);
-    expect(Object.keys(files).sort()).toStrictEqual(['drivers', 'horizontal', 'vertical']);
-    for (const choice of choices) {
-      expect(existsSync(templatePath(files[choice.value])), files[choice.value]).toBeTruthy();
+  test('sales keeps its three templates, in the order of the format list', () => {
+    expect(FORECAST_TYPE_SETTINGS.sales.templates).toStrictEqual([
+      { id: 'vertical', file: 'Template-Vertical-Format.xlsx' }, { id: 'drivers', file: 'Template-Vertical-Drivers.xlsx' }, { id: 'horizontal', file: 'Template-Horizontal-Format.xlsx' },
+    ]);
+  });
+
+  test('every type has its own files, and each is read with the right columns and no gap', () => {
+    const names = { sales: 'Item ID', production: 'Measure', finance: 'Account', other: 'Line' };
+    for (const type of FORECAST_TYPES) for (const { id, file } of FORECAST_TYPE_SETTINGS[type].templates) {
+      expect(existsSync(templatePath(file)), file).toBeTruthy();
+      const data = readForecastUpload(readWorkbook(template(file), { type: 'buffer', cellDates: false, cellNF: true, raw: true }));
+      expect(data.format, file).toBe(forecastTemplateFormat(id));
+      expect(data.mapping.sku, file).toBe(names[type]);
+      if (id === 'drivers') expect(forecastTemplateDrivers(data)?.columns.length, file).toBe(2);
+      else expect(inspectForecastMapping(data), file).toMatchObject({ valid: true, frequency: 'monthly' });
       // Every label is in the three languages.
-      for (const lang of ['en', 'vi', 'de'] as const) expect(translator(lang)(choice.labelKey), choice.labelKey).not.toBe(choice.labelKey);
+      for (const lang of ['en', 'vi', 'de'] as const) expect(translator(lang, type)(FORECAST_TEMPLATE_LABELS[id])).not.toBe(FORECAST_TEMPLATE_LABELS[id]);
     }
   });
 
+  test('a layout a type has no sample for falls back to its first one', () => {
+    expect(templateOf('other', 'drivers').id).toBe('horizontal');
+    expect(templateOf('finance', 'drivers').file).toBe('Template-Finance-Drivers.xlsx');
+    expect(templateOf('sales').id).toBe('vertical');
+  });
+
   test('the data window offers the template with drivers in every language', () => {
-    expect(FORECAST_TEMPLATE_CHOICES).toContainEqual({ value: 'drivers', labelKey: 'mapping.drivers_format' });
     for (const lang of ['en', 'vi', 'de'] as const) expect(translator(lang)('mapping.template_drivers_note')).not.toBe('mapping.template_drivers_note');
-    const backendCopy = fileURLToPath(new URL(`../../../../backend/forecasting/templates/${FORECAST_TEMPLATE_FILES.drivers}`, import.meta.url));
-    if (existsSync(backendCopy)) expect(readFileSync(backendCopy).equals(template(FORECAST_TEMPLATE_FILES.drivers))).toBeTruthy();
+    const backendCopy = fileURLToPath(new URL(`../../../../backend/forecasting/templates/${templateOf('sales', 'drivers').file}`, import.meta.url));
+    if (existsSync(backendCopy)) expect(readFileSync(backendCopy).equals(template(templateOf('sales', 'drivers').file))).toBeTruthy();
   });
 });
 
 describe('drivers of a file', () => {
   const candidates = forecastDriverCandidates, config = forecastDriverConfig, unread = forecastUnreadPlanRows, append = appendForecastSourceForm;
   const upload = readForecastUpload, previewRows = verticalForecastPreviewRows, forPreview = preparationMapping;
-  const templateFiles = FORECAST_TEMPLATE_FILES, templateFormat = forecastTemplateFormat, templateDrivers = forecastTemplateDrivers;
+  const templateFiles = { drivers: templateOf('sales', 'drivers').file, vertical: templateOf('sales', 'vertical').file }, templateFormat = forecastTemplateFormat, templateDrivers = forecastTemplateDrivers;
   // Two items, three months of sales and two planned months each.
   const CSV = ['Item ID,Date,Quantity,Promotion,Price,Region,Note',
     'A,2026-01-01,10,0,9.5,1,first', 'A,2026-02-01,14,1,9.5,1,', 'A,2026-03-01,11,,9.9,1,', 'A,2026-04-01,,1,9.9,1,', 'A,2026-05-01,,,9.9,1,',

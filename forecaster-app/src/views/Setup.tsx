@@ -19,6 +19,7 @@ export function RunSentence({ t, f, open, onOpen, onData }: { t: Translator; f: 
   const one = f.selectedModels.length === 1;
   const chosen = f.selected.length;
   const parts: Record<string, ReactNode> = {
+    type: <Word title={t('page.change_type')} disabled={f.busy} onClick={onData}>{t(`page.type_${f.type}`)}</Word>,
     horizon: word('far', periods(f.horizon, f.frequency, t), 'page.change_horizon', f.problems.simple || Number(f.horizon) > f.limits.horizon),
     items: <span className={chosen ? undefined : 'is-wrong'}>{!chosen ? t('page.items_none') : chosen < f.items.length ? t('page.items_some', { count: count(chosen, t), total: count(f.items.length, t) }) : chosen === 1 ? t('page.items_one') : t('page.items_all', { count: count(chosen, t) })}</span>,
     file: <Word file title={`${t('page.change_data')}: ${f.source?.file.name ?? ''}`} disabled={f.busy} onClick={onData}>{f.source?.file.name}</Word>,
@@ -164,6 +165,16 @@ export function SetupPanel({ t, f, part, onClose, onSettings }: { t: Translator;
         <div>
           <h3>{t('page.setup_values')}</h3>
           <Choice label={t('sidebar.value_domain')} value={f.valueDomain} onChange={f.setValueDomain} options={VALUE_DOMAIN_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))} />
+          {f.valueDomain === 'auto' && <p className="note">{t('page.value_domain_auto_note')}</p>}
+          {f.rates.size > 0 && (
+            <fieldset className="models rates">
+              <legend>{t('page.rates_title')}</legend>
+              {[...f.rates].map(([line, limit]) => (
+                <label key={line} className="model"><input type="checkbox" className="tickbox" checked={f.held.has(line)} onChange={() => f.toggleRate(line)} /><span>{line} <small>{t('page.rates_limit', { limit: n(limit) })}</small></span></label>
+              ))}
+              <p className="note">{t('page.rates_note')}</p>
+            </fieldset>
+          )}
           <Switch on={f.biasCorrection} onChange={f.setBiasCorrection} label={t('sidebar.bias_correction')} note={t('sidebar.bias_correction_note')} />
         </div>
       </div>

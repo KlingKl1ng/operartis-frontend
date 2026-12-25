@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { ForecastResult } from '../domain/types';
-import { buildTimeline, dayKey, outlook, stripOf } from './timeline';
+import { buildTimeline, changeFrom, dayKey, outlook, stripOf } from './timeline';
 
 const point = (date: string, value: number | null) => ({ date, value });
 const histories = new Map([
@@ -58,5 +58,20 @@ describe('the forecast in one figure', () => {
     expect(with_([{ date: 'a', actual_history: null }, { date: 'b', future_forecast: 1 }])).toBeNull();
     expect(with_([{ date: 'a', actual_history: 0 }, { date: 'b', future_forecast: 1 }])).toBeNull();
     expect(outlook({ sku: 'A' } as ForecastResult)).toEqual({ total: 0, change: null });
+  });
+
+  test('on average the change stays the same, and only the figure differs', () => {
+    expect(outlook(result, true)).toEqual({ total: 52.5, change: outlook(result).change });
+    expect(outlook({ sku: 'A' } as ForecastResult, true)).toEqual({ total: 0, change: null });
+  });
+
+  test('after a loss the change is measured on the size of the loss', () => {
+    expect(changeFrom([-60, -40], -50)).toBeCloseTo(0.5);
+    expect(changeFrom([-60, -40], -200)).toBeCloseTo(-1);
+    expect(changeFrom([-60, -40], 30)).toBeCloseTo(1.3);
+    expect(changeFrom([-20, 120], 150)).toBeCloseTo(0.5);
+    // Gains and losses that nearly cancel out are no base for a share.
+    expect(changeFrom([-100, 101], 50)).toBeNull();
+    expect(changeFrom([0, 0], 50)).toBeNull();
   });
 });

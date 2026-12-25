@@ -3,8 +3,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
 import type { Forecaster } from '../data/useForecaster';
 import { buildTimeline } from '../data/timeline';
-import type { DriverCandidate, ForecastResult, ForecastSource, OverviewRow } from '../domain/types';
+import type { DriverCandidate, ForecastResult, ForecastSource, ForecastType, OverviewRow } from '../domain/types';
 import { translator, type TextKey } from '../i18n';
+import { FORECAST_TYPES } from '../domain/forecastTypes';
+import { runTotals } from '../domain/results';
+import { Start } from './Start';
+import { Totals } from './Board';
 import { Board, FIRST_SORT, sortRows, type BoardRow, type Sort } from './Board';
 import { Item, type ItemTab } from './Item';
 import { ItemAccuracy } from './ItemAccuracy';
@@ -55,7 +59,7 @@ describe('the board', () => {
 
   const board = (metric: 'rmse' | 'mae', compact: boolean) => {
     const older = { ...result('A'), status: 'success' } as unknown as OverviewRow;
-    const f = { selected: ['A'], board: [older], results: [older], histories: new Map(), busy: false, metric, horizon: 2, frequency: 'monthly', toggleItem: nothing, toggleShown: nothing } as unknown as Forecaster;
+    const f = { type: 'sales', selected: ['A'], board: [older], results: [older], histories: new Map(), busy: false, metric, horizon: 2, frequency: 'monthly', toggleItem: nothing, toggleShown: nothing } as unknown as Forecaster;
     return renderToStaticMarkup(<Board t={t} f={f} rows={[{ row: older, total: 61, change: 0.6 }]} line={buildTimeline(new Map(), [result('A')])} openSku={null} onOpen={nothing} sort={FIRST_SORT} setSort={nothing} compact={compact} query="" setQuery={nothing} />);
   };
 
@@ -113,7 +117,7 @@ describe('the page of an item', () => {
 
 describe('the setup', () => {
   const setup = (more: Record<string, unknown>) => renderToStaticMarkup(<SetupPanel t={t} part="far" onClose={nothing} onSettings={nothing} f={{
-    source: null, horizon: '6', limits: { horizon: 180, train: 500, test: 184 }, problems: {}, offered: [], selectedModels: [], listedModels: [], method: 'simple_split', metric: 'rmse', valueDomain: 'nonnegative',
+    source: null, horizon: '6', limits: { horizon: 180, train: 500, test: 184 }, problems: {}, type: 'sales', rates: new Map(), held: new Set(), offered: [], selectedModels: [], listedModels: [], method: 'simple_split', metric: 'rmse', valueDomain: 'nonnegative',
     total: 36, train: '30', test: '6', evaluations: 1, frequency: 'monthly', ...more,
   } as unknown as Forecaster} />);
 
@@ -129,6 +133,54 @@ describe('the setup', () => {
     const html = setup({ horizon: '200' });
     expect(html).toContain('aria-invalid="true"');
     expect(html).toContain('180');
+  });
+});
+
+describe('the types of a forecast', () => {
+  const start = (type: ForecastType, lang: 'en' | 'vi' | 'de' = 'en') => renderToStaticMarkup(<Start t={translator(lang, type)} type={type} setType={nothing} onData={nothing} />);
+  const f = (type: ForecastType, results: ForecastResult[]) => ({ type, results, metric: 'rmse', totals: runTotals(results, results.length) }) as unknown as Forecaster;
+  const totals = (type: ForecastType, results: ForecastResult[]) => renderToStaticMarkup(<Totals t={translator('en', type)} f={f(type, results)} />);
+
+  test('the start offers the four types before the ways in, with the chosen one marked', () => {
+    for (const lang of LANGUAGES) for (const type of FORECAST_TYPES) {
+      const html = start(type, lang);
+      expect(html.match(/type="radio"/g)).toHaveLength(4);
+      expect(html).toMatch(new RegExp(`checked="" value="${type}"|value="${type}" checked=""`));
+      expect(html.indexOf('type="radio"')).toBeLessThan(html.indexOf('<ul'));
+    }
+    expect(new Set(FORECAST_TYPES.map((type) => start(type))).size).toBe(4);
+  });
+
+  test('production says that it is no production plan, and finance who can open its runs', () => {
+    expect(start('production')).toContain('not a production plan');
+    expect(start('finance')).toContain('Only you can open');
+    expect(start('sales')).not.toContain('type-note');
+    expect(start('other')).not.toContain('type-note');
+  });
+
+  test('all rows are added up for sales only, and errors in different units are not averaged', () => {
+    const results = [result('A'), result('B')];
+    expect(totals('sales', results)).toMatch(/Total Forecast Vol.*Avg\. RMSE/);
+    expect(totals('finance', results)).not.toContain('Total Forecast Vol');
+    expect(totals('finance', results)).toContain('Avg. RMSE');
+    expect(totals('production', results)).not.toMatch(/Total Forecast Vol|Avg\. RMSE|Avg\. MAE/);
+    expect(totals('production', results)).toContain('Avg. WAPE');
+  });
+
+  test('a yield stands with its decimals and as an average, on the board and on its own page', () => {
+    const yields = { forecast_type: 'production', value_decimals: 3, upper_limit: 1, forecast_data: dates.map((date, index) => (index < 10 ? { date, actual_history: 0.951 } : { date, future_forecast: 0.967 })) };
+    const html = renderToStaticMarkup(<Item t={translator('en', 'production')} data={result('Yield', yields)} method={null} tab="forecast" onTab={nothing} onBack={nothing} previous={null} next={null} onOpen={nothing} place="" />);
+    expect(html).toMatch(/Average of the next 2 months<\/dt><dd class="is-gold">0\.967/);
+    expect(html).toContain('0.967</strong>');
+  });
+
+  test('the rates of a file can be held to their limit in the setup', () => {
+    const html = renderToStaticMarkup(<SetupPanel t={translator('en', 'production')} part="far" onClose={nothing} onSettings={nothing} f={{
+      type: 'production', source: null, horizon: '6', limits: { horizon: 180, train: 500, test: 184 }, problems: {}, offered: [], selectedModels: [], listedModels: [], method: 'simple_split', metric: 'rmse', valueDomain: 'nonnegative',
+      total: 36, train: '30', test: '6', evaluations: 1, frequency: 'monthly', rates: new Map([['Yield line 1', 1], ['OEE', 100]]), held: new Set(['Yield line 1']), toggleRate: nothing,
+    } as unknown as Forecaster} />);
+    expect(html).toMatch(/checked=""\/><span>Yield line 1 <small>never above 1</);
+    expect(html).toMatch(/class="tickbox"\/><span>OEE <small>never above 100</);
   });
 });
 
@@ -160,6 +212,6 @@ describe('the data window', () => {
   });
 
   test('every template can be downloaded beside its choice', () => {
-    expect(code('./data/DataWindow.tsx')).toMatch(/FORECAST_TEMPLATE_CHOICES\.map[\s\S]*?download=\{FORECAST_TEMPLATE_FILES\[choice\.value\]\}/);
+    expect(code('./data/DataWindow.tsx')).toMatch(/FORECAST_TYPE_SETTINGS\[type\]\.templates\.map[\s\S]*?download=\{sample\.file\}/);
   });
 });

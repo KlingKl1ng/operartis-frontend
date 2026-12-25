@@ -15,12 +15,19 @@ export const fmtNumber = (val: unknown, minFrac = 0, maxFrac = 0, locale = 'en-U
   return num.toLocaleString(locale, { minimumFractionDigits: minFrac, maximumFractionDigits: maxFrac });
 };
 
+/** A value of a line with as many decimals as its history has: 0.967 for a yield, 1,204 for units. Large values need none. */
+export const fmtValue = (value: number, decimals = 0, locale = 'en-US'): string => {
+  const size = Math.abs(value);
+  if (!decimals) return fmtNumber(value, 0, size < 10 ? 1 : 0, locale);
+  return fmtNumber(value, 0, size >= 1000 ? 0 : size >= 100 ? Math.min(1, decimals) : decimals, locale);
+};
+
 export const formatEvaluationValue = (value: unknown, code: unknown, locale = 'en-US'): string => {
   if (value === null || value === undefined || value === '-' || Number.isNaN(Number(value))) return '-';
   if (['mape', 'wape'].includes(String(code || '').toLowerCase())) return `${fmtNumber(value, 1, 1, locale)}%`;
   // An error of 0.4 units is not 0: the smaller the figure, the more decimals it keeps.
   const size = Math.abs(Number(value));
-  const decimals = size >= 100 ? 0 : size >= 10 ? 1 : 2;
+  const decimals = size >= 100 ? 0 : size >= 10 ? 1 : size >= 0.1 || size === 0 ? 2 : size >= 0.01 ? 3 : 4;
   return fmtNumber(value, decimals, decimals, locale);
 };
 
@@ -97,7 +104,8 @@ export const formatForecastHeader = (value: unknown, locale = 'en-US'): string =
 
 export const formatChartAxis = (value: number, locale = 'en-US', compact = false): string => new Intl.NumberFormat(locale, {
   notation: Math.abs(value) > 0 && Math.abs(value) < 0.01 ? 'scientific' : compact && Math.abs(value) >= 10000 ? 'compact' : 'standard',
-  maximumFractionDigits: 2,
+  // Between 0 and 1, where rates are, two decimals would give neighbouring ticks the same figure.
+  maximumFractionDigits: Math.abs(value) < 1 ? 3 : 2,
 }).format(value);
 
 /** The measure the models of a product were compared by. */

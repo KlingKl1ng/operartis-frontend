@@ -3,7 +3,8 @@ import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Tabs } from '../../../app-shared/look/ui';
 import { count, periods } from '../components/words';
 import { outlook } from '../data/timeline';
-import { fmtNumber, formatEvaluationValue, formatForecastDate, rowContestMetric } from '../domain/format';
+import { normalizeForecastType, showsAverage } from '../domain/forecastTypes';
+import { fmtValue, formatEvaluationValue, formatForecastDate, rowContestMetric } from '../domain/format';
 import { evaluationMetricValue, formatForecastModelLabel, formatForecastModelList } from '../domain/models';
 import { forecastResultFrequency, formatValidationMethod, futureForecastPoints } from '../domain/results';
 import type { ForecastResult } from '../domain/types';
@@ -26,7 +27,8 @@ export function Item({ t, data, method, tab, onTab, onBack, previous, next, onOp
   ];
   // The Drivers tab only exists for some items; the others then show their forecast.
   const shown = tabs.some((option) => option.value === tab) ? tab : 'forecast';
-  const { total, change } = useMemo(() => outlook(data), [data]);
+  const average = useMemo(() => showsAverage(normalizeForecastType(data.forecast_type), data), [data]);
+  const { total, change } = useMemo(() => outlook(data, average), [data, average]);
   const steps = futureForecastPoints(data.forecast_data).length;
   const metric = rowContestMetric(data);
   const validation = data.validation_method || method;
@@ -46,7 +48,7 @@ export function Item({ t, data, method, tab, onTab, onBack, previous, next, onOp
           {data.fallback_reason && <button type="button" className="plain is-gold" onClick={() => onTab('details')}>{t('sidebar.model_substitution')}</button>}
         </p>
         <dl className="totals">
-          <div><dt>{t('page.total_next', { horizon: periods(steps, forecastResultFrequency(data), t) })}</dt><dd className="is-gold">{fmtNumber(total, 0, Math.abs(total) < 10 ? 1 : 0, t.numberLocale)}{change != null && <small title={t('page.change_note')}>{signedShare(change, t.numberLocale)}</small>}</dd></div>
+          <div><dt>{t(average ? 'page.average_next' : 'page.total_next', { horizon: periods(steps, forecastResultFrequency(data), t) })}</dt><dd className="is-gold">{fmtValue(total, data.value_decimals, t.numberLocale)}{change != null && <small title={t('page.change_note')}>{signedShare(change, t.numberLocale)}</small>}</dd></div>
           {(['wape', 'mape', 'rmse', 'mae'] as const).map((code) => <div key={code} className={code === metric ? 'is-judge' : undefined}><dt>{code.toUpperCase()}</dt><dd>{formatEvaluationValue(evaluationMetricValue(data, code), code, t.numberLocale)}</dd></div>)}
         </dl>
       </header>
@@ -82,6 +84,7 @@ function Details({ t, data, validation }: { t: Translator; data: ForecastResult;
     [t('sidebar.validation_final'), n(data.final_training_periods)],
     [t('sidebar.fc_h'), steps ? count(steps, t) : '—'],
     ...(data.value_domain ? [[t('sidebar.value_domain'), t(data.value_domain === 'signed' ? 'sidebar.value_domain_signed' : 'sidebar.value_domain_nonnegative')] as [string, string]] : []),
+    ...(data.upper_limit != null ? [[t('page.upper_limit'), count(data.upper_limit, t)] as [string, string]] : []),
   ];
   return (
     <section className="block" aria-label={t('sidebar.detail_process')}>

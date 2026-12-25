@@ -97,7 +97,7 @@ export function ItemForecast({ t, data }: { t: Translator; data: ForecastResult 
         hidden={hidden}
         shown={view}
         onShown={setShown}
-        format={(value) => fmtNumber(value, 0, Math.abs(value) >= 100 ? 1 : 2, t.numberLocale)}
+        format={(value) => fmtNumber(value, 0, Math.abs(value) >= 100 ? 1 : Math.max(2, data.value_decimals ?? 0), t.numberLocale)}
         formatAxis={(value) => formatChartAxis(value, t.numberLocale)}
         drawKey={data.sku}
         height={420}
@@ -115,11 +115,12 @@ function Values({ t, data }: { t: Translator; data: ForecastResult }) {
   const calendar = !!forecastItemCalendar(data.preparation, data.sku);
   const five = (point: { quantiles?: number[] }) => (Array.isArray(point.quantiles) && point.quantiles.length === 5 ? point.quantiles : null);
   const banded = forecasts.some(five);
+  const decimals = Math.max(1, data.value_decimals ?? 0);
   const all = forecasts.flatMap((point) => [point.future_forecast, ...(five(point) || [])]);
   const low = Math.min(0, ...all);
   const high = Math.max(...all, low + 1e-9);
   const at = (value: number) => `${((value - low) / (high - low)) * 100}%`;
-  const range = (quantiles: number[] | null, first: number, last: number) => (quantiles ? `${fmtNumber(quantiles[first], 0, 1, t.numberLocale)} – ${fmtNumber(quantiles[last], 0, 1, t.numberLocale)}` : '—');
+  const range = (quantiles: number[] | null, first: number, last: number) => (quantiles ? `${fmtNumber(quantiles[first], 0, decimals, t.numberLocale)} – ${fmtNumber(quantiles[last], 0, decimals, t.numberLocale)}` : '—');
   return (
     <section className="block">
       <h3>{t('charts.forecast_values')}</h3>

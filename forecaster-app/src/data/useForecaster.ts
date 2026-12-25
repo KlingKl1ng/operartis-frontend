@@ -11,12 +11,13 @@ import {
 import {
   availableVisibleForecastModels, deriveModelType, FORECAST_CAPABILITY_PATH, forecastModelAvailable, HEAVY_SELECTABLE_MODELS,
   isAdvancedModelType, normalizeContestMetric, normalizeValueDomain, orderedSelectedModels, readVisibleForecastModels,
-  SELECTABLE_FORECAST_MODELS, selectionUsesHeavy, writeVisibleForecastModels,
+  SELECTABLE_FORECAST_MODELS, selectionUsesHeavy, SLOW_MOVER_MODELS, writeVisibleForecastModels,
 } from '../domain/models';
 import { overviewRows, runTotals, type ContestHighlight } from '../domain/results';
+import { belowZero, DEFAULT_FORECAST_TYPE, firstHorizonOf, FORECAST_TYPE_SETTINGS, rateLimitsOf, typeFields } from '../domain/forecastTypes';
 import { appendForecastSourceForm, forecastDriverConfig, inspectForecastMapping } from '../domain/source';
 import type {
-  Capabilities, ContestMetric, DetectedFrequency, ExecutionBackend, ForecastResult, ForecastSource, FrequencyProfile, JobStatus, PreparationRecord,
+  Capabilities, ContestMetric, DetectedFrequency, ExecutionBackend, ForecastResult, ForecastSource, ForecastType, FrequencyProfile, JobStatus, PreparationRecord,
   ValidationMethod, ValueDomain,
 } from '../domain/types';
 import type { TextKey } from '../i18n';
@@ -65,6 +66,15 @@ export function useForecaster(t: Translator) {
   const visibleRef = useRef(visibleModels);
   visibleRef.current = visibleModels;
   const [selectedModels, setSelectedModels] = useState(() => orderedSelectedModels(visibleModels));
+  // The type the settings of the page were last started from. A type chosen on the start page or in the
+  // data window counts from the moment its data is confirmed.
+  const [type, setType] = useState<ForecastType>(DEFAULT_FORECAST_TYPE);
+  const typeRef = useRef(type);
+  typeRef.current = type;
+  const startingModels = (codes: string[], of: ForecastType) => {
+    const fitting = FORECAST_TYPE_SETTINGS[of].slowMovers ? codes : codes.filter((code) => !SLOW_MOVER_MODELS.has(code));
+    return fitting.length ? fitting : codes;
+  };
   // Set once the user picks models: from then on a reload of the model list keeps the choice.
   const modelsChosen = useRef(false);
   useEffect(() => { writeVisibleForecastModels(visibleModels); }, [visibleModels]);
@@ -85,7 +95,7 @@ export function useForecaster(t: Translator) {
       const available = availableVisibleForecastModels(next, visibleRef.current);
       setSelectedModels((current) => {
         const kept = modelsChosen.current ? current.filter((code) => available.includes(code)) : [];
-        return kept.length ? orderedSelectedModels(kept) : available.length ? available : orderedSelectedModels(visibleRef.current);
+        return kept.length ? orderedSelectedModels(kept) : startingModels(available.length ? available : orderedSelectedModels(visibleRef.current), typeRef.current);
       });
     };
     setCapabilities(LOADING);
@@ -110,6 +120,10 @@ export function useForecaster(t: Translator) {
   const [valueDomain, setValueDomain] = useState<ValueDomain>('nonnegative');
   // Shift the forecast by its persistent past bias; off unless chosen.
   const [biasCorrection, setBiasCorrection] = useState(false);
+  // Lines that are a share of a whole, with the value they cannot exceed, and those the forecast is held to it for.
+  const rates = useMemo(() => (type === 'sales' ? new Map<string, number>() : rateLimitsOf(histories)), [type, histories]);
+  const [held, setHeld] = useState<ReadonlySet<string>>(new Set());
+  const toggleRate = (sku: string) => setHeld((current) => { const next = new Set(current); if (!next.delete(sku)) next.add(sku); return next; });
   const [train, setTrain] = useState('24');
   const [test, setTest] = useState('6');
   const [horizon, setHorizon] = useState('6');
@@ -203,6 +217,11 @@ export function useForecaster(t: Translator) {
   const [exporting, setExporting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmRerun, setConfirmRerun] = useState(false);
+  // Values below zero that this run would not follow: the user decides, once for each file.
+  const [losses, setLosses] = useState<{ values: number; lines: number } | null>(null);
+  const lossesSettled = useRef(false);
+  // Set while the values may go below zero only because of that answer: the next file is asked about again.
+  const lossesAllowed = useRef(false);
   // Raised when a newer run starts: answers that belong to an older one are then ignored.
   const generation = useRef(0);
 
@@ -300,7 +319,7 @@ export function useForecaster(t: Translator) {
   });
   const wrongSplit = t('sidebar.validation_split_invalid', { max_train: fmtNumber(limits.train, 0, 0, t.numberLocale), max_test: fmtNumber(limits.test, 0, 0, t.numberLocale) });
 
-  const start = async (skus: string[]) => {
+  const start = async (skus: string[], domain = valueDomain) => {
     if (!skus.length || !source) return;
     const shortfall = calendarCoverageShortfall(source.preparation?.operating_calendar, source.analysis?.lastDate, parseInt(horizon, 10) || 6, frequency);
     const refusal = problems.simple ? t('sidebar.validation_simple_invalid')
@@ -314,14 +333,14 @@ export function useForecaster(t: Translator) {
     if (refusal) { setNotice(refusal); return; }
 
     const run = ++generation.current;
-    const type = deriveModelType(selectedModels);
+    const modelType = deriveModelType(selectedModels);
     const likely: ExecutionBackend = selectionUsesHeavy(selectedModels) && capabilities.cloudEnabled ? 'cloud' : 'local';
     // The earlier results stay until this run replaces them: a run that cannot start, fails or
     // is canceled must not cost the user what they had. The board shows these items as running.
     setPolling(true);
     setJobId(null);
     setStatus('queued');
-    setJobModels({ type, models: [...selectedModels] });
+    setJobModels({ type: modelType, models: [...selectedModels] });
     setBackend(likely);
     setProgress({ completed: 0, total: skus.length, queuePosition: 0 });
     setCancelling(false);
@@ -330,11 +349,12 @@ export function useForecaster(t: Translator) {
 
     const form = new FormData();
     appendForecastSourceForm(form as never, source);
-    form.append('model_type', type);
+    form.append('model_type', modelType);
     form.append('selected_models', JSON.stringify(orderedSelectedModels(selectedModels)));
     form.append('validation_method', method);
     form.append('evaluation_metric', normalizeContestMetric(metric));
-    form.append('value_domain', normalizeValueDomain(valueDomain));
+    form.append('value_domain', normalizeValueDomain(domain));
+    for (const [name, value] of typeFields(type, skus, rates, held)) form.append(name, value);
     form.append('bias_correction', biasCorrection ? 'on' : 'off');
     form.append('train_horizon', String(parseInt(train, 10) || 24));
     form.append('test_horizon', String(parseInt(test, 10) || 6));
@@ -366,9 +386,23 @@ export function useForecaster(t: Translator) {
     if (selected.length > MOST_ITEMS) { setNotice(t('job.max_skus')); return; }
     if (problems.frequency) { setNotice(t('sidebar.frequency_unsupported')); return; }
     if (problems.history) { setNotice(longHistory()); return; }
+    if (valueDomain === 'nonnegative' && !lossesSettled.current) {
+      const found = belowZero(histories, selected);
+      if (found.values) { setLosses(found); return; }
+    }
+    goOn();
+  };
+  const goOn = (domain = valueDomain) => {
     const done = new Set((results || []).map((result) => String(result.sku)));
     if (selected.some((sku) => done.has(sku))) { setConfirmRerun(true); return; }
-    void start(selected);
+    void start(selected, domain);
+  };
+  /** The answer about values below zero: follow them where a line has them, or stay at zero. */
+  const settleLosses = (allow: boolean) => {
+    lossesSettled.current = true;
+    setLosses(null);
+    if (allow) { lossesAllowed.current = true; setValueDomain('auto'); }
+    goOn(allow ? 'auto' : valueDomain);
   };
 
   const cancel = async () => {
@@ -405,9 +439,9 @@ export function useForecaster(t: Translator) {
     if (!source) { setNotice(t('job.map_first')); return; }
     if (exporting || !results?.length) return;
     const models = jobId && jobModels?.models.length ? jobModels.models : selectedModels;
-    const type = jobId && jobModels ? jobModels.type : deriveModelType(selectedModels);
+    const modelType = jobId && jobModels ? jobModels.type : deriveModelType(selectedModels);
     const jobs = exportJobIdsFor(finishedJobs, resultJobs.current, results);
-    if (isAdvancedModelType(type, models) && !jobs.length) { setNotice(t('job.advanced_export_required')); return; }
+    if (isAdvancedModelType(modelType, models) && !jobs.length) { setNotice(t('job.advanced_export_required')); return; }
     if (jobs.length > MAX_EXPORT_JOBS) { setNotice(t('job.export_too_many_runs', { max: MAX_EXPORT_JOBS })); return; }
     setExporting(true);
     const form = new FormData();
@@ -457,9 +491,27 @@ export function useForecaster(t: Translator) {
     const kind = analysis.frequency ?? 'unsupported';
     // The same file with the same periods, confirmed again after a change to its preparation
     // (a calendar date, a handling method): the horizons the user set stay as they are.
-    const sameHistory = source?.file === next.file && total === count && frequency === kind;
+    const nextType = next.forecastType || DEFAULT_FORECAST_TYPE;
+    const newType = nextType !== type;
+    const sameHistory = !newType && source?.file === next.file && total === count && frequency === kind;
+    // The models the split below is recommended for: setting them takes effect only after this.
+    let models = selectedModels;
+    if (newType) {
+      setType(nextType);
+      setValueDomain(FORECAST_TYPE_SETTINGS[nextType].valueDomain);
+      modelsChosen.current = false;
+      models = startingModels(orderedSelectedModels(offered.length ? offered : visibleModels), nextType);
+      setSelectedModels(models);
+    }
+    const nextHistories = historiesOf(records);
+    if (!sameHistory) {
+      if (lossesAllowed.current) setValueDomain(FORECAST_TYPE_SETTINGS[nextType].valueDomain);
+      lossesAllowed.current = false;
+      lossesSettled.current = false;
+      setHeld(new Set(FORECAST_TYPE_SETTINGS[nextType].limitsRates ? rateLimitsOf(nextHistories).keys() : []));
+    }
     setSource(next);
-    setHistories(historiesOf(records));
+    setHistories(nextHistories);
     setItems([...seen]);
     setSelected([...seen]);
     clearRun();
@@ -467,9 +519,9 @@ export function useForecaster(t: Translator) {
     setTotal(count);
     if (sameHistory) return;
     const own = (profiles as Record<string, FrequencyProfile | undefined>)[kind];
-    const firstTest = Math.min(6, Math.floor(count / 2), Number(own?.max_test_horizon) || 6);
+    const firstTest = firstHorizonOf(nextType, kind, count, Number(own?.max_test_horizon) || 6);
     const firstHorizon = Math.min(firstTest, Number(own?.max_forecast_horizon) || firstTest);
-    const split = adaptive ? recommendValidationSplit({ total: count, horizon: firstHorizon, profile: own, models: selectedModels.filter(isAvailable), maxEvaluations: mostEvaluations } as Parameters<typeof recommendValidationSplit>[0]) : null;
+    const split = adaptive ? recommendValidationSplit({ total: count, horizon: firstHorizon, profile: own, models: models.filter(isAvailable), maxEvaluations: mostEvaluations } as Parameters<typeof recommendValidationSplit>[0]) : null;
     setAutomaticSplit(true);
     setTest(String(split?.test ?? firstTest));
     setTrain(String(split?.train ?? Math.min(Math.max(4, count - firstTest), Number(own?.max_train_horizon) || count)));
@@ -499,7 +551,8 @@ export function useForecaster(t: Translator) {
   };
   const takeAllModels = () => {
     if (busy || !offered.length) return;
-    modelsChosen.current = false; // All models again: new ones join as they become available.
+    // All models again: new ones join as they become available. Where the type leaves some out, this is a choice.
+    modelsChosen.current = !FORECAST_TYPE_SETTINGS[type].slowMovers;
     setSelectedModels(offered);
   };
   const toggleVisible = (code: string) => {
@@ -521,17 +574,18 @@ export function useForecaster(t: Translator) {
   const toggleItem = useCallback((sku: string) => setSelected((current) => (current.includes(sku) ? current.filter((item) => item !== sku) : [...current, sku])), []);
   const toggleShown = useCallback((shown: string[]) => setSelected((current) => toggleShownSelection(current, shown)), []);
 
+  const heldRates = selected.filter((sku) => held.has(sku) && rates.has(sku));
   const drivers = source ? (forecastDriverConfig(source)?.columns || []).map((item) => source.headers[item.column]) : [];
 
   return {
     baseUrl,
-    source, histories, items, selected, total, frequency, drivers, confirmData, startOver, toggleItem, toggleShown,
+    type, source, histories, items, selected, total, frequency, drivers, confirmData, startOver, toggleItem, toggleShown,
     capabilities, isAvailable, listedModels, offered, selectedModels, toggleModel, takeAllModels, visibleModels, toggleVisible,
-    method, setMethod, metric: contest, setMetric, valueDomain, setValueDomain, biasCorrection, setBiasCorrection,
+    method, setMethod, metric: contest, setMetric, valueDomain, setValueDomain: (domain: ValueDomain) => { lossesAllowed.current = false; setValueDomain(domain); }, biasCorrection, setBiasCorrection, rates, held, toggleRate, heldRates,
     train, test, horizon, setHorizon, typeTrain, leaveTrain, typeTest, leaveTest, leaveHorizon,
     adaptive, automaticSplit, useRecommended: () => setAutomaticSplit(true), recommended, evaluations, mostEvaluations, limits, problems, blocked, wrongSplit, longHistory,
     busy, status, progress, cancelling, canCancel: !!jobId && !!status && !TERMINAL_JOB_STATUSES.has(status) && status !== 'cancel_requested',
-    run, start, cancel, report, exporting, confirmRerun, setConfirmRerun, notice, setNotice, results, running, board, totals,
+    run, start, cancel, report, exporting, confirmRerun, setConfirmRerun, losses, setLosses, settleLosses, notice, setNotice, results, running, board, totals,
   };
 }
 export type Forecaster = ReturnType<typeof useForecaster>;

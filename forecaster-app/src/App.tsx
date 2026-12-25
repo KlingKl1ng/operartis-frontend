@@ -7,7 +7,9 @@ import { useItemPlace, useOpenItem } from '../../app-shared/look/useOpenItem';
 import { count } from './components/words';
 import { buildTimeline } from './data/timeline';
 import { useForecaster, type Forecaster } from './data/useForecaster';
-import type { ForecastResult } from './domain/types';
+import { readForecastType, writeForecastType } from './domain/forecastTypes';
+import type { ForecastResult, ForecastType } from './domain/types';
+import { AskLosses } from './components/AskLosses';
 import { useTranslator, type TextKey, type Translator } from './i18n';
 import { Board, FIRST_SORT, Totals, useBoardRows, type Sort } from './views/Board';
 import { DataWindow, type DataView } from './views/data/DataWindow';
@@ -52,11 +54,13 @@ function RunRow({ t, f, onStartOver }: { t: Translator; f: Forecaster; onStartOv
 export default function App() {
   const { lang, setLang } = useLang();
   const { theme, setTheme } = useTheme();
-  const t = useTranslator(lang);
-  return <QuestionProvider t={t}><Page t={t} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} /></QuestionProvider>;
+  const [type, setTypeState] = useState(readForecastType);
+  const setType = (next: ForecastType) => { setTypeState(next); writeForecastType(next); };
+  const t = useTranslator(lang, type);
+  return <QuestionProvider t={t}><Page t={t} type={type} setType={setType} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} /></QuestionProvider>;
 }
 
-function Page({ t, lang, setLang, theme, setTheme }: { t: Translator } & ReturnType<typeof useLang> & Pick<ReturnType<typeof useTheme>, 'theme' | 'setTheme'>) {
+function Page({ t, type, setType, lang, setLang, theme, setTheme }: { t: Translator; type: ForecastType; setType: (type: ForecastType) => void } & ReturnType<typeof useLang> & Pick<ReturnType<typeof useTheme>, 'theme' | 'setTheme'>) {
   const f = useForecaster(t);
   const [settings, setSettings] = useState<'open' | 'models' | null>(null);
   const [data, setData] = useState<{ view: DataView; file: File | null } | null>(null);
@@ -75,7 +79,7 @@ function Page({ t, lang, setLang, theme, setTheme }: { t: Translator } & ReturnT
   }, []);
 
   const line = useMemo(() => buildTimeline(f.histories, f.results), [f.histories, f.results]);
-  const rows = useBoardRows(f.board, query, sort);
+  const rows = useBoardRows(f.board, f.type, query, sort);
   const results = useMemo(() => new Map((f.results || []).map((result) => [String(result.sku), result])), [f.results]);
   const open: ForecastResult | null = (item.sku != null && results.get(item.sku)) || null;
   // Previous and next follow the board as it stands: its order and its search.
@@ -90,7 +94,7 @@ function Page({ t, lang, setLang, theme, setTheme }: { t: Translator } & ReturnT
     <div className={`app ${open ? 'has-item' : ''}`}>
       <TopBar name={t('page.name')} settings={t('settings.title')} onSettings={() => setSettings('open')} />
 
-      {!f.source ? <Start t={t} onData={(view, file) => setData({ view, file: file ?? null })} /> : open ? (
+      {!f.source ? <Start t={t} type={type} setType={setType} onData={(view, file) => setData({ view, file: file ?? null })} /> : open ? (
         <main className="open-item">
           <aside>{board}</aside>
           <Item t={t} data={open} method={f.method} tab={tab} onTab={setTab} onBack={item.close} onOpen={openItem} previous={ready[place - 1] ?? null} next={place >= 0 ? ready[place + 1] ?? null : null} place={place >= 0 ? `${count(place + 1, t)} / ${count(ready.length, t)}` : ''} />
@@ -100,6 +104,8 @@ function Page({ t, lang, setLang, theme, setTheme }: { t: Translator } & ReturnT
           <section className="ask" aria-label={t('page.setup')}>
             <RunSentence t={t} f={f} open={part} onOpen={setPart} onData={() => setData({ view: f.source?.mode === 'template' ? 'template' : 'custom', file: null })} />
             {f.drivers.length > 0 && <p className="say-more">{t('sidebar.drivers_used')}: {f.drivers.join(', ')}</p>}
+            {f.heldRates.length > 0 && <p className="say-more">{t('page.rates_held', { lines: f.heldRates.join(', ') })}</p>}
+            {t('page.type_note') && <p className="say-more">{t('page.type_note')}</p>}
             {part && !f.busy && <SetupPanel t={t} f={f} part={part} onClose={() => setPart(null)} onSettings={() => setSettings('models')} />}
             <RunRow t={t} f={f} onStartOver={() => setStartingOver(true)} />
           </section>
@@ -113,14 +119,16 @@ function Page({ t, lang, setLang, theme, setTheme }: { t: Translator } & ReturnT
           t={t}
           baseUrl={f.baseUrl}
           initial={f.source}
+          type={type}
           view={data.view}
           file={data.file}
           onClose={() => setData(null)}
-          onConfirm={(source, records) => { f.confirmData(source, records); setData(null); setQuery(''); setSort(FIRST_SORT); window.scrollTo(0, 0); }}
+          onConfirm={(source, records) => { f.confirmData(source, records); if (source.forecastType) setType(source.forecastType); setData(null); setQuery(''); setSort(FIRST_SORT); window.scrollTo(0, 0); }}
         />
       )}
       {settings && <Settings t={t} f={f} theme={theme} setTheme={setTheme} lang={lang} setLang={setLang} toModels={settings === 'models'} onClose={() => setSettings(null)} />}
       {startingOver && <Ask title={t('page.start_over_title')} text={t('page.start_over_text')} yes={t('page.start_over')} no={t('page.confirm_cancel')} onYes={() => { setStartingOver(false); setPart(null); setQuery(''); f.startOver(); }} onClose={() => setStartingOver(false)} />}
+      {f.losses && <AskLosses t={t} losses={f.losses} total={f.selected.length} onAnswer={f.settleLosses} onClose={() => f.setLosses(null)} />}
       {f.confirmRerun && <Ask title={t('page.rerun_title')} text={t('dashboard.select_already_run')} yes={t('page.confirm_ok')} no={t('page.confirm_cancel')} onYes={() => { f.setConfirmRerun(false); void f.start(f.selected); }} onClose={() => f.setConfirmRerun(false)} />}
       {f.notice && <Ask title={t('page.notice')} text={f.notice} yes={t('page.ok')} onYes={() => f.setNotice(null)} onClose={() => f.setNotice(null)} />}
     </div>

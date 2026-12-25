@@ -107,7 +107,7 @@ function Player({ t, data, replay, position, setPosition, playing, setPlaying }:
         misses={phase >= 2 ? [{ group: 'forecast', first: actual, second: forecast }] : []}
         zones={[{ from: fold.start, to: fold.end, label: t('sidebar.replay_training_short'), look: 'train' }, { from: fold.end + 1, to: end, label: t('sidebar.replay_targets_short'), look: 'test' }]}
         domain={replay.domain}
-        format={(value) => fmtNumber(value, 0, 2, t.numberLocale)}
+        format={(value) => fmtNumber(value, 0, Math.max(2, data.value_decimals ?? 0), t.numberLocale)}
         formatAxis={(value) => formatChartAxis(value, t.numberLocale, true)}
         drawKey={`${index}-${phase >= 1}`}
         height={340}
@@ -196,9 +196,11 @@ function Breakdown({ t, data, replay, current, onOpen }: { t: Translator; data: 
 /** The errors the inventory optimizer reads: how far off past forecasts were, period by period ahead. */
 function Planning({ t, data }: { t: Translator; data: ForecastResult }) {
   const backtest = data.error_backtest!;
+  const decimals = Math.max(1, data.value_decimals ?? 0);
   const n = (value: unknown) => count(value, t);
   const one = (value: unknown) => fmtNumber(value, 1, 1, t.numberLocale);
-  const signed = (value: number | null | undefined) => (value == null ? '—' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${one(Math.abs(value))}`);
+  const own = (value: unknown) => fmtNumber(value, 1, decimals, t.numberLocale);
+  const signed = (value: number | null | undefined) => (value == null ? '—' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${own(Math.abs(value))}`);
   const bias = data.bias_correction;
   const found = !!bias && (bias.shifts || []).some((value) => value);
   const biasLine: TextKey | null = !bias ? null : bias.applied ? 'sidebar.planning_bias_applied' : found ? 'sidebar.planning_bias_found' : bias.stretches < 4 ? 'sidebar.planning_bias_short' : bias.pairs < 10 ? 'sidebar.planning_bias_few' : 'sidebar.planning_bias_none';
@@ -216,7 +218,7 @@ function Planning({ t, data }: { t: Translator; data: ForecastResult }) {
   return (
     <div className="planning">
       <p><strong>{t('sidebar.planning_counts', { origins: n(backtest.origins), first: cutoff(backtest.first_origin), last: cutoff(backtest.last_origin), complete: n(backtest.complete_origins), horizon: n(backtest.horizon), pairs: n(backtest.pairs) })}</strong></p>
-      <p>{t('sidebar.planning_overall', { spread: one(backtest.spread), bias: signed(backtest.bias) })}</p>
+      <p>{t('sidebar.planning_overall', { spread: own(backtest.spread), bias: signed(backtest.bias) })}</p>
       {data.demand_class?.demand_class && <p title={t('sidebar.planning_class_note')}>{t('sidebar.planning_class', { class: classOf(data.demand_class.demand_class), sales: n(data.demand_class.sale_periods), periods: n(data.demand_class.periods) })}</p>}
       {bands && <p title={t('sidebar.planning_band_note')}>{bands.group === 'all' ? t('sidebar.planning_band_all') : t('sidebar.planning_band_class', { class: classOf(bands.group) })}</p>}
       {bands && (bands.calibration ? <p title={t('sidebar.planning_band_note')}>{bandTest('sidebar.planning_band_tested', bands.calibration)}</p> : <p>{t('sidebar.planning_band_untested')}</p>)}
@@ -225,11 +227,11 @@ function Planning({ t, data }: { t: Translator; data: ForecastResult }) {
       {backtest.skipped_origins > 0 && <p className="note is-gold">{t('sidebar.planning_skipped', { count: n(backtest.skipped_origins) })}</p>}
       <Figures label={t('sidebar.validation_by_planning')}>
         <thead><tr><th scope="col">{t('sidebar.validation_lead')}</th><th scope="col" className="num">{t('sidebar.planning_past_forecasts')}</th><th scope="col" className="num">{t('sidebar.planning_spread')}</th><th scope="col" className="num">{t('sidebar.planning_bias')}</th>{bias && <th scope="col" className="num">{t('sidebar.planning_shift')}</th>}</tr></thead>
-        <tbody>{(backtest.by_lead || []).map((row) => <tr key={row.lead}><th scope="row">{row.lead}</th><td className="num">{n(row.pairs)}</td><td className="num">{one(row.spread)}</td><td className="num">{signed(row.bias)}</td>{bias && <td className="num">{signed(bias.shifts?.[row.lead - 1] || 0)}</td>}</tr>)}</tbody>
+        <tbody>{(backtest.by_lead || []).map((row) => <tr key={row.lead}><th scope="row">{row.lead}</th><td className="num">{n(row.pairs)}</td><td className="num">{own(row.spread)}</td><td className="num">{signed(row.bias)}</td>{bias && <td className="num">{signed(bias.shifts?.[row.lead - 1] || 0)}</td>}</tr>)}</tbody>
       </Figures>
       <p className="note">{t('sidebar.planning_bias_note')}</p>
       {bias && biasLine && <p title={t('sidebar.bias_correction_note')}>{t(biasLine, { pairs: n(bias.pairs || 0), weight: `${fmtNumber(100 * (bias.weight || 0), 0, 0, t.numberLocale)}%`, stretches: n(bias.stretches || 0) })}</p>}
-      {!!bias?.test?.shifted && <p>{t('sidebar.planning_bias_test', { before: one(bias.test.rmse), after: one(bias.test.rmse_corrected), pairs: n(bias.test.pairs) })}</p>}
+      {!!bias?.test?.shifted && <p>{t('sidebar.planning_bias_test', { before: own(bias.test.rmse), after: own(bias.test.rmse_corrected), pairs: n(bias.test.pairs) })}</p>}
       {runTest && runTest.shifted_products > 0 && runTest.rmse_ratio_shifted != null && <p>{t('sidebar.planning_bias_run_test', { shifted: n(runTest.shifted_products), products: n(runTest.products), change: `${runTest.rmse_ratio_shifted > 1 ? '+' : runTest.rmse_ratio_shifted < 1 ? '−' : ''}${one(Math.abs(100 * (runTest.rmse_ratio_shifted - 1)))}%` })}</p>}
     </div>
   );

@@ -4,7 +4,7 @@ import { de } from '../i18n/de';
 import { en } from '../i18n/en';
 import { vi } from '../i18n/vi';
 import {
-  driverEffectText, driverPlanGaps, driverRangeText, driverScenarioColumns, driverScenarioCsv, driverScenarioForecast, driverScenarioValue, forecastPlanNote,
+  driverEffectText, driverPlanGaps, FINE_EFFECT_DIGITS, driverRangeText, driverScenarioColumns, driverScenarioCsv, driverScenarioForecast, driverScenarioValue, forecastPlanNote,
   type ScenarioColumn,
 } from './drivers';
 import type { DriverColumn, DriverReport } from './types';
@@ -135,6 +135,12 @@ describe('what-if', () => {
     expect(range(spend, t)).toBe('+0.23 – +0.29');
     expect(effect({ ...spend, effect: 0.0123 }, t)).toBe('+0.012 units for each +1');
     expect(effect({ ...spend, effect: 0.00001234 }, t)).toBe('0 units for each +1');
+    // A yield moves by millionths for each planned unit.
+    const tiny: DriverColumn = { ...spend, effect: -0.0000031, effect_low: -0.0000052, effect_high: -0.000001 };
+    expect(effect(tiny, translator('en', 'production'), FINE_EFFECT_DIGITS)).toBe('-0.0000031 for each +1');
+    expect(driverRangeText(tiny, t, FINE_EFFECT_DIGITS)).toBe('-0.0000052 – -0.000001');
+    expect(driverRangeText({ ...tiny, effect: 0, effect_low: -0.00001, effect_high: 0.000012 }, t, FINE_EFFECT_DIGITS)).toBe('-0.00001 – +0.000012');
+    expect(driverRangeText({ ...tiny, effect: 0, effect_low: -0.00001, effect_high: 0.000012 }, t)).toBe('0 – 0');
     expect(effect(units.columns[0], translator('de'))).toBe('+262,1 Einheiten in einer Periode mit dem Ereignis');
     expect(effect(units.columns[1], translator('vi'))).toBe('-10,9 đơn vị cho mỗi +1');
   });
@@ -176,5 +182,21 @@ describe('texts of the Drivers view', () => {
       expect(translator(lang)('drivers.plan_none_amount')).not.toBe('drivers.plan_none_amount');
       expect(translator(lang)('sidebar.plan_gap')).toMatch(/amounts|khoản|Beträge/);
     }
+  });
+});
+
+describe('the what-if of a line with decimals', () => {
+  const drivers = { scale: 'units', used: true, columns: [{ name: 'Volume', type: 'level', status: 'estimated', coefficient: 0.0011, future: [100, 100] }] } as unknown as DriverReport;
+  const at = (...values: number[]) => values.map((future_forecast, index) => ({ date: `2025-0${index + 1}-01`, future_forecast }));
+  const rows = (values: number[], volume: string, more?: Parameters<typeof driverScenarioForecast>[4]) => driverScenarioForecast(drivers, at(...values), { Volume: { 0: volume } }, 'nonnegative', more).map((row) => row.scenario);
+
+  test('keeps the decimals of the forecast, also when a forecast happens to be whole', () => {
+    expect(rows([0.95, 0.96], '110', { decimals: 3 })).toEqual([0.961, 0.96]);
+    expect(rows([1, 2], '110', { decimals: 3 })).toEqual([1.011, 2]);
+    expect(rows([1, 2], '110')).toEqual([1, 2]);
+  });
+
+  test('stays at the highest value a rate can reach', () => {
+    expect(rows([0.95, 0.96], '300', { decimals: 3, upperLimit: 1 })).toEqual([1, 0.96]);
   });
 });

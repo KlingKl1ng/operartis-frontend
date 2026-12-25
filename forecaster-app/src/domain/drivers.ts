@@ -70,9 +70,12 @@ export const driverScenarioForecast = (
   forecasts: ReadonlyArray<{ date: string; future_forecast: number }>,
   edits: DriverEdits | null | undefined,
   valueDomain: ValueDomain | undefined,
+  { decimals = 0, upperLimit }: { decimals?: number; upperLimit?: number } = {},
 ): ScenarioRow[] => {
   const columns = driverScenarioColumns(drivers);
-  const whole = forecasts.every((point) => Number.isInteger(point.future_forecast));
+  // The what-if is rounded as the forecast is: to the decimals of the history, or not at all.
+  const rounded = (value: number) => Number(value.toFixed(decimals));
+  const rounding = forecasts.every((point) => rounded(point.future_forecast) === point.future_forecast);
   return forecasts.map((point, index) => {
     let shift = 0;
     for (const column of columns) {
@@ -87,7 +90,8 @@ export const driverScenarioForecast = (
       ? Object.keys(part).reduce((sum, name) => (name === 'date' ? sum : sum + (Number(part[name]) || 0)), base as number) : point.future_forecast;
     let scenario = point.future_forecast + (drivers.scale === 'percent' ? raw * (Math.exp(shift) - 1) : shift);
     if (valueDomain !== 'signed') scenario = Math.max(0, scenario);
-    if (whole) scenario = Math.round(scenario);
+    if (upperLimit != null) scenario = Math.min(upperLimit, scenario);
+    if (rounding) scenario = decimals ? rounded(scenario) : Math.round(scenario);
     return { date: point.date, planned: point.future_forecast, scenario, change: scenario - point.future_forecast };
   });
 };
@@ -100,21 +104,25 @@ export const driverSigned = (value: number, locale: string, digits = 1, least = 
 
 type EffectColumn = Pick<DriverColumn, 'type' | 'status' | 'effect' | 'effect_low' | 'effect_high' | 'effect_unit'>;
 // Decimals of an effect: an elasticity has two; a small effect per unit, such as 0.26 units for
-// each dollar of spend, gets enough to keep two significant digits.
-export const driverEffectDigits = (column: Pick<EffectColumn, 'effect' | 'effect_unit'>): number => {
+// each dollar of spend, gets enough to keep two significant digits, up to `most`: a share such as a yield
+// moves by a few millionths for one more unit.
+export const FINE_EFFECT_DIGITS = 8;
+export const driverEffectDigits = (column: Pick<EffectColumn, 'effect' | 'effect_unit' | 'effect_low' | 'effect_high'>, most = 4): number => {
   if (column.effect_unit === 'elasticity') return 2;
-  const size = Math.abs(Number(column.effect) || 0);
-  return size >= 1 || size === 0 ? 1 : Math.min(4, 1 - Math.floor(Math.log10(size)));
+  // Where the effect itself is nothing, its range still has a size.
+  const range = most > 4 ? Math.max(Math.abs(Number(column.effect_low) || 0), Math.abs(Number(column.effect_high) || 0)) : 0;
+  const size = Math.abs(Number(column.effect) || 0) || range;
+  return size >= 1 || size === 0 ? 1 : Math.min(most, 1 - Math.floor(Math.log10(size)));
 };
-export const driverEffectText = (column: EffectColumn, t: Translator): string => {
+export const driverEffectText = (column: EffectColumn, t: Translator, most?: number): string => {
   if (column.status !== 'estimated' || column.effect == null) return t(`drivers.status_${column.status}` as TextKey);
   const elastic = column.effect_unit === 'elasticity';
   const key = elastic ? 'effect_elasticity' : `effect_${column.effect_unit === 'percent' ? 'percent' : 'units'}_${column.type === 'event' ? 'event' : 'level'}`;
-  return t(`drivers.${key}` as TextKey).replace('{value}', driverSigned(column.effect, t.numberLocale, driverEffectDigits(column)));
+  return t(`drivers.${key}` as TextKey).replace('{value}', driverSigned(column.effect, t.numberLocale, driverEffectDigits(column, most)));
 };
-export const driverRangeText = (column: EffectColumn, t: Translator): string => (
+export const driverRangeText = (column: EffectColumn, t: Translator, most?: number): string => (
   column.status !== 'estimated' || column.effect_low == null || column.effect_high == null ? '—'
-    : `${driverSigned(column.effect_low, t.numberLocale, driverEffectDigits(column))} – ${driverSigned(column.effect_high, t.numberLocale, driverEffectDigits(column))}`
+    : `${driverSigned(column.effect_low, t.numberLocale, driverEffectDigits(column, most))} – ${driverSigned(column.effect_high, t.numberLocale, driverEffectDigits(column, most))}`
 );
 
 /** The changed plan and both forecasts as the text of a CSV file (without a byte order mark). */

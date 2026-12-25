@@ -89,7 +89,6 @@ describe('texts of the data window', () => {
     expect(tr('2 of 3 columns used · Planned periods: 6', 'vi-VN')).toBe('Dùng 2 trong 3 cột · Số kỳ có kế hoạch: 6');
     expect(tr('2 of 3 columns used · Planned periods: 6', 'de-DE')).toBe('2 von 3 Spalten verwendet · Geplante Perioden: 6');
     expect(tr('4 rows without a quantity may be plans', 'de-DE')).toBe('4 Zeilen ohne Menge könnten Pläne sein');
-    expect(tr('Optional: promotions, prices, events', 'vi-VN')).toBe('Tùy chọn: khuyến mãi, giá, sự kiện');
     expect(tr('None: last level kept', 'de-DE')).toBe('Keiner: letztes Niveau bleibt');
     expect(tr('Driver Price is an event: use 1 for a period with the event and 0 or empty for one without.', 'vi-VN')).toBe('Nhân tố Price là sự kiện: dùng 1 cho kỳ có sự kiện và 0 hoặc để trống cho kỳ không có.');
     expect(tr('Driver Note must be numeric.', 'de-DE')).toBe('Der Treiber Note muss numerisch sein.');

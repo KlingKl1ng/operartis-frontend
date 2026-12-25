@@ -422,7 +422,6 @@ export const dialogMessages: Record<string, { vi: string; de: string }> = {
   'Unusual': { vi: 'Bất thường', de: 'Ungewöhnlich' },
   'kept': { vi: 'giữ lại', de: 'behalten' },
   'Drivers': { vi: 'Nhân tố tác động', de: 'Treiber' },
-  'Optional: promotions, prices, events': { vi: 'Tùy chọn: khuyến mãi, giá, sự kiện', de: 'Optional: Aktionen, Preise, Ereignisse' },
   '{0} of {1} columns used': { vi: 'Dùng {0} trong {1} cột', de: '{0} von {1} Spalten verwendet' },
   'Planned periods: {0}': { vi: 'Số kỳ có kế hoạch: {0}', de: 'Geplante Perioden: {0}' },
   '{0} rows without a quantity may be plans': { vi: '{0} dòng không có số lượng có thể là kế hoạch', de: '{0} Zeilen ohne Menge könnten Pläne sein' },

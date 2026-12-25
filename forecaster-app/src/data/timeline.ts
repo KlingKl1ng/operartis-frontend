@@ -55,13 +55,22 @@ export function stripOf(line: Timeline, history: Array<{ date: string; value: nu
   return data;
 }
 
-/** The forecast in total, and how it compares with the same number of periods before it. */
-export function outlook(result: ForecastResult): { total: number; change: number | null } {
+/** The change from one sum to the next. After a loss it is measured on the size of the loss: from -100 to -50 is +50 %. */
+export function changeFrom(before: number[], total: number): number | null {
+  const sum = before.reduce((all, value) => all + value, 0);
+  if (sum > 0 && before.every((value) => value >= 0)) return total / sum - 1;
+  // Gains and losses that nearly cancel out leave a small sum, and a share of it would say nothing.
+  const size = before.reduce((all, value) => all + Math.abs(value), 0);
+  return size > 0 && Math.abs(sum) >= 0.05 * size ? (total - sum) / Math.abs(sum) : null;
+}
+
+/** The forecast in total, or on average over its periods, and how it compares with the same number of periods before it. */
+export function outlook(result: ForecastResult, average = false): { total: number; change: number | null } {
   const future = (result.forecast_data || []).filter((point) => point.future_forecast != null);
   const past = (result.forecast_data || []).filter((point) => point.future_forecast == null);
-  const total = future.reduce((sum, point) => sum + (point.future_forecast || 0), 0);
+  const sum = future.reduce((all, point) => all + (point.future_forecast || 0), 0);
+  const total = average && future.length ? sum / future.length : sum;
   const before = past.slice(-future.length).map((point) => point.actual_history ?? point.prepared_actual);
   if (!future.length || before.length < future.length || before.some((value) => value == null)) return { total, change: null };
-  const sum = before.reduce<number>((all, value) => all + (value as number), 0);
-  return { total, change: sum > 0 ? total / sum - 1 : null };
+  return { total, change: changeFrom(before as number[], sum) };
 }

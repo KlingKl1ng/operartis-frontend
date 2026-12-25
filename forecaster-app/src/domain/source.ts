@@ -4,34 +4,34 @@ import { SSF, utils, type WorkBook, type WorkSheet } from 'xlsx';
 import { inferFrequencyFromHeaders, parseForecastHeaderDate, readForecastWorksheet } from './frequency';
 import { readResponseError } from './jobs';
 import type {
-  Cell, ColumnMapping, DataFormat, DriverCandidate, DriverConfig, DriverType, ForecastSource, LabelledOption, MappingCheck, Preparation,
+  Cell, ColumnMapping, DataFormat, DriverCandidate, DriverConfig, DriverType, ForecastSource, MappingCheck, Preparation,
   PreparationMapping, PreparationMethod, SheetData, SourceDrivers, SourceRecord, TemplateId,
 } from './types';
+import type { TextKey } from '../i18n';
 
 type HorizontalMapping = Required<Pick<ColumnMapping, 'sku' | 'start' | 'end'>>;
 type VerticalMapping = Required<Pick<ColumnMapping, 'sku' | 'date' | 'value'>>;
 type Maybe<T> = T | null | undefined;
 
+// Column names of files that are not about products. They are looked at only where no name of the older lists fits.
+const plainName = (header: string) => header.normalize('NFC').toLowerCase().replace(/[_\s-]+/g, ' ').trim();
+const LINE_NAMES = /^(account|account name|gl account|measure|kpi|metric|konto|kontobezeichnung|kennzahl|artikel|produkt|tài khoản|chỉ tiêu|chỉ số|sản phẩm|mã hàng|mặt hàng)$/;
+const VALUE_NAMES = /^(actual|actuals|net amount|balance|total|betrag|wert|ist|menge|saldo|umsatz|số tiền|giá trị|thực tế|số lượng|doanh số|số dư)$/;
+
 export const suggestForecastMapping = (headers: string[]): HorizontalMapping => {
   const dates = headers.map((h, i) => (Number.isFinite(parseForecastHeaderDate(h)) ? i : -1)).filter((i) => i >= 0);
   const idIndex = headers.findIndex((h, i) => !dates.includes(i) && /sku|item|product|(^|[_\s])id($|[_\s])/i.test(h));
+  const lineIndex = headers.findIndex((h, i) => !dates.includes(i) && LINE_NAMES.test(plainName(h)));
   const fallback = headers.findIndex((_, i) => !dates.includes(i));
-  return { sku: headers[idIndex >= 0 ? idIndex : fallback] || '', start: headers[dates[0]] || '', end: headers[dates[dates.length - 1]] || '' };
+  return { sku: headers[idIndex >= 0 ? idIndex : lineIndex >= 0 ? lineIndex : fallback] || '', start: headers[dates[0]] || '', end: headers[dates[dates.length - 1]] || '' };
 };
 
 // --- Templates ---
 
-export const FORECAST_TEMPLATE_FILES: Record<TemplateId, string> = {
-  vertical: 'Template-Vertical-Format.xlsx',
-  horizontal: 'Template-Horizontal-Format.xlsx',
-  drivers: 'Template-Vertical-Drivers.xlsx',
+// Each forecast type has its own sample files, see forecastTypes.ts; what a layout is called is the same for all.
+export const FORECAST_TEMPLATE_LABELS: Record<TemplateId, TextKey> = {
+  vertical: 'mapping.vertical_format', drivers: 'mapping.drivers_format', horizontal: 'mapping.horizontal_format',
 };
-// The order of the format list and of the download menu.
-export const FORECAST_TEMPLATE_CHOICES: Array<LabelledOption<TemplateId>> = [
-  { value: 'vertical', labelKey: 'mapping.vertical_format' },
-  { value: 'drivers', labelKey: 'mapping.drivers_format' },
-  { value: 'horizontal', labelKey: 'mapping.horizontal_format' },
-];
 // The template with drivers is a vertical file whose driver columns are already chosen.
 export const forecastTemplateFormat = (template: TemplateId): DataFormat => (template === 'drivers' ? 'vertical' : template);
 export const forecastTemplateDrivers = (source: Maybe<DriverSource>): SourceDrivers | undefined => {
@@ -58,15 +58,17 @@ export const forecastSerialDate = (value: number, date1904 = false): string => {
 };
 
 export const suggestVerticalForecastMapping = ({ headers, rows }: Pick<SheetData, 'headers' | 'rows'>): VerticalMapping => {
-  const names = headers.map((header) => header.toLowerCase().replace(/[_\s-]+/g, ' ').trim());
+  const names = headers.map(plainName);
   const sample = rows.slice(0, 200);
-  const namedId = names.findIndex((name) => /^(unique id|item id|product id|sku|sku id|item|product|id|code|item code|product code)$/.test(name));
+  const known = names.findIndex((name) => /^(unique id|item id|product id|sku|sku id|item|product|id|code|item code|product code)$/.test(name));
+  const namedId = known >= 0 ? known : names.findIndex((name) => LINE_NAMES.test(name));
   let date = names.findIndex((name) => /^(date|ds|period|time|timestamp|month|year|sales date|order date)$/.test(name));
   if (date < 0) date = headers.findIndex((_, col) => col !== namedId && sample.length > 0 && sample.filter((row) => {
     const text = String(row[col] ?? '').trim();
     return !/^\d+$/.test(text) && Number.isFinite(parseForecastHeaderDate(text));
   }).length / sample.length >= 0.8);
   let value = names.findIndex((name, col) => col !== date && /^(quantity|qty|value|y|sales|demand|units|volume|amount|sales quantity|sales qty)$/.test(name));
+  if (value < 0) value = names.findIndex((name, col) => col !== date && col !== namedId && VALUE_NAMES.test(name));
   const sku = namedId >= 0 ? namedId : headers.findIndex((_, col) => col !== date && col !== value);
   if (value < 0) value = headers.findIndex((_, col) => col !== date && col !== sku && sample.length > 0 && sample.every((row) => String(row[col] ?? '').trim() !== '' && Number.isFinite(Number(row[col]))));
   return { sku: headers[sku] || '', date: headers[date] || '', value: headers[value] || '' };

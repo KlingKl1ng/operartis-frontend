@@ -2,8 +2,9 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Figures } from '../../../app-shared/look/Figures';
 import { Plot, type PlotLine } from '../components/Plot';
 import {
-  driverEffectText, driverPlanGaps, driverRangeText, driverScenarioColumns, driverScenarioCsv, driverScenarioForecast, driverScenarioValue, driverSigned, type DriverEdits,
+  driverEffectText, driverPlanGaps, driverRangeText, driverScenarioColumns, driverScenarioCsv, driverScenarioForecast, driverScenarioValue, driverSigned, FINE_EFFECT_DIGITS, type DriverEdits,
 } from '../domain/drivers';
+import { normalizeForecastType, showsAverage } from '../domain/forecastTypes';
 import { fmtNumber, formatChartAxis, formatForecastDate } from '../domain/format';
 import { formatForecastModelLabel } from '../domain/models';
 import { futureForecastPoints } from '../domain/results';
@@ -20,6 +21,8 @@ export function ItemDrivers({ t, data, drivers }: { t: Translator; data: Forecas
   const contributions = drivers.contributions || [];
   const parts = Object.keys(contributions[0] || {}).filter((name) => name !== 'date');
   const locale = t.numberLocale;
+  const decimals = Math.max(1, data.value_decimals ?? 0);
+  const effectDigits = normalizeForecastType(data.forecast_type) === 'sales' ? undefined : FINE_EFFECT_DIGITS;
   return (
     <>
       <section className="block">
@@ -31,8 +34,8 @@ export function ItemDrivers({ t, data, drivers }: { t: Translator; data: Forecas
             <tr key={column.name}>
               <th scope="row">{column.name}</th>
               <td>{t(`drivers.type_${forecastDriverType(column.type)}` as TextKey)}</td>
-              <td>{driverEffectText(column, t)}</td>
-              <td>{driverRangeText(column, t)}</td>
+              <td>{driverEffectText(column, t, effectDigits)}</td>
+              <td>{driverRangeText(column, t, effectDigits)}</td>
               <td>{column.distinct_from_zero == null || column.status !== 'estimated' ? '—' : t(column.distinct_from_zero ? 'drivers.evidence_clear' : 'drivers.evidence_unclear')}</td>
               <td>{column.planned && column.future_planned?.includes(false)
                 ? t('drivers.plan_file_part', { count: column.future_planned.filter(Boolean).length, total: column.future_planned.length })
@@ -54,9 +57,9 @@ export function ItemDrivers({ t, data, drivers }: { t: Translator; data: Forecas
               return (
                 <tr key={part.date}>
                   <th scope="row">{formatForecastDate(String(part.date).replace(/T00:00:00$/, ''), locale)}</th>
-                  <td className="num">{fmtNumber(drivers.baseline?.[index], 1, 1, locale)}</td>
-                  {parts.map((name) => <td key={name} className="num">{Math.abs(value(name)) < 0.05 ? '—' : driverSigned(value(name), locale, 1, 1)}</td>)}
-                  <td className="num"><strong>{fmtNumber(parts.reduce((sum, name) => sum + value(name), base), 1, 1, locale)}</strong></td>
+                  <td className="num">{fmtNumber(drivers.baseline?.[index], 1, decimals, locale)}</td>
+                  {parts.map((name) => <td key={name} className="num">{Math.abs(value(name)) < 0.5 * 10 ** -decimals ? '—' : driverSigned(value(name), locale, decimals, 1)}</td>)}
+                  <td className="num"><strong>{fmtNumber(parts.reduce((sum, name) => sum + value(name), base), 1, decimals, locale)}</strong></td>
                 </tr>
               );
             })}</tbody>
@@ -69,6 +72,10 @@ export function ItemDrivers({ t, data, drivers }: { t: Translator; data: Forecas
 
 function WhatIf({ t, data, drivers }: { t: Translator; data: ForecastResult; drivers: DriverReport }) {
   const locale = t.numberLocale;
+  const decimals = Math.max(1, data.value_decimals ?? 0);
+  const least = 0.5 * 10 ** -decimals;
+  // A yield does not add up over the months: its what-if is compared by the average.
+  const average = useMemo(() => showsAverage(normalizeForecastType(data.forecast_type), data), [data]);
   const forecasts = useMemo(() => futureForecastPoints(data.forecast_data), [data.forecast_data]);
   const columns = useMemo(() => driverScenarioColumns(drivers), [drivers]);
   const [edits, setEditsState] = useState<DriverEdits>(() => scenarios.get(data) || {});
@@ -80,11 +87,12 @@ function WhatIf({ t, data, drivers }: { t: Translator; data: ForecastResult; dri
   }, [data]);
   const setEdits = (next: DriverEdits) => { scenarios.set(data, next); setEditsState(next); };
   const [bulk, setBulk] = useState({ name: '', percent: '' });
-  const rows = useMemo(() => driverScenarioForecast(drivers, forecasts, edits, data.value_domain), [drivers, forecasts, edits, data.value_domain]);
+  const rows = useMemo(() => driverScenarioForecast(drivers, forecasts, edits, data.value_domain, { decimals: data.value_decimals, upperLimit: data.upper_limit }), [drivers, forecasts, edits, data.value_domain, data.value_decimals, data.upper_limit]);
   const gaps = useMemo(() => driverPlanGaps(drivers, forecasts.length), [drivers, forecasts.length]);
   const levels = columns.filter((column) => column.type !== 'event');
   const edited = columns.some((column) => forecasts.some((_, index) => driverScenarioValue(column, index, edits).edited));
-  const total = rows.reduce((sum, row) => ({ planned: sum.planned + row.planned, scenario: sum.scenario + row.scenario }), { planned: 0, scenario: 0 });
+  const share = average ? 1 / Math.max(1, rows.length) : 1;
+  const total = rows.reduce((sum, row) => ({ planned: sum.planned + row.planned * share, scenario: sum.scenario + row.scenario * share }), { planned: 0, scenario: 0 });
   const bulkName = levels.some((column) => column.name === bulk.name) ? bulk.name : levels[0]?.name || '';
   const percent = Number(bulk.percent);
   const bulkReady = bulk.percent !== '' && Number.isFinite(percent);
@@ -125,10 +133,10 @@ function WhatIf({ t, data, drivers }: { t: Translator; data: ForecastResult; dri
         <>
           <p className="note">{t('drivers.whatif_note')}{gaps.size > 0 && ` ${t('drivers.no_plan_note')}`}</p>
           <div className="whatif-sum" aria-live="polite">
-            <p className="big">{fmtNumber(total.scenario, 0, 1, locale)}</p>
-            <p data-change={way(difference)}>{Math.abs(difference) < 0.05 ? t(edited ? 'drivers.scenario_forecast' : 'drivers.plan_forecast') : `${driverSigned(difference, locale)}${total.planned ? ` (${driverSigned((total.scenario / total.planned - 1) * 100, locale)} %)` : ''}`}</p>
+            <p className="big">{fmtNumber(total.scenario, 0, decimals, locale)}{average && <small> {t('page.average_mark')}</small>}</p>
+            <p data-change={way(difference)}>{Math.abs(difference) < least ? t(edited ? 'drivers.scenario_forecast' : 'drivers.plan_forecast') : `${driverSigned(difference, locale, decimals)}${total.planned ? ` (${driverSigned((difference / Math.abs(total.planned)) * 100, locale)} %)` : ''}`}</p>
           </div>
-          <Plot t={t} label={t('drivers.whatif')} dates={dates} lines={lines} height={300} format={(value) => fmtNumber(value, 0, 1, locale)} formatAxis={(value) => formatChartAxis(value, locale)} zones={[{ from: past.length, to: past.length + rows.length - 1, label: t('page.zone_forecast'), look: 'future' }]} />
+          <Plot t={t} label={t('drivers.whatif')} dates={dates} lines={lines} height={300} format={(value) => fmtNumber(value, 0, decimals, locale)} formatAxis={(value) => formatChartAxis(value, locale)} zones={[{ from: past.length, to: past.length + rows.length - 1, label: t('page.zone_forecast'), look: 'future' }]} />
           <div className="whatif-bar">
             {levels.length > 0 && (
               <div className="bulk">
@@ -156,15 +164,15 @@ function WhatIf({ t, data, drivers }: { t: Translator; data: ForecastResult; dri
                       : <input type="number" step="any" inputMode="decimal" aria-label={label} aria-invalid={!cell.valid || undefined} value={edits[column.name]?.[index] ?? (cell.planned == null ? '' : String(cell.planned))} onChange={(event) => edit(column.name, index, event.target.value)} />}</td>
                   );
                 })}
-                <td className="num">{fmtNumber(row.planned, 0, 1, locale)}</td>
-                <td className="num"><strong>{fmtNumber(row.scenario, 0, 1, locale)}</strong></td>
-                <td className="num" data-change={way(row.change)}>{Math.abs(row.change) < 0.05 ? '—' : driverSigned(row.change, locale)}</td>
+                <td className="num">{fmtNumber(row.planned, 0, decimals, locale)}</td>
+                <td className="num"><strong>{fmtNumber(row.scenario, 0, decimals, locale)}</strong></td>
+                <td className="num" data-change={way(row.change)}>{Math.abs(row.change) < least ? '—' : driverSigned(row.change, locale, decimals)}</td>
               </tr>
             ))}</tbody>
             <tfoot><tr>
-              <th scope="row" colSpan={columns.length + 1}>{t('drivers.total')}</th>
-              <td className="num">{fmtNumber(total.planned, 0, 1, locale)}</td><td className="num"><strong>{fmtNumber(total.scenario, 0, 1, locale)}</strong></td>
-              <td className="num" data-change={way(difference)}>{Math.abs(difference) < 0.05 ? '—' : driverSigned(difference, locale)}</td>
+              <th scope="row" colSpan={columns.length + 1}>{t(average ? 'drivers.average' : 'drivers.total')}</th>
+              <td className="num">{fmtNumber(total.planned, 0, decimals, locale)}</td><td className="num"><strong>{fmtNumber(total.scenario, 0, decimals, locale)}</strong></td>
+              <td className="num" data-change={way(difference)}>{Math.abs(difference) < least ? '—' : driverSigned(difference, locale, decimals)}</td>
             </tr></tfoot>
           </Figures>
         </>

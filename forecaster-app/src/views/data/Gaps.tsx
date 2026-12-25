@@ -26,7 +26,11 @@ export function FrequencyChoice({ t, chosen, detected, failed, update }: { t: Tr
 const Methods = ({ t }: { t: Translator }) => <>{Object.entries(PREPARATION_METHODS).map(([value, label]) => <option key={value} value={value}>{t.dialog(label)}</option>)}</>;
 
 /** Missing values: one rule for all, another for single items or dates, and the confirmation. */
-export function Gaps({ t, review, handling, locked, waiting, failed, update }: { t: Translator; review: PreviewReview; handling: HandlingStatus; locked: boolean; waiting: boolean; failed: boolean; update: (patch: Partial<Preparation>) => void }) {
+export function Gaps({ t, review, handling, locked, waiting, failed, update, emptyIsNothing }: {
+  t: Translator; review: PreviewReview; handling: HandlingStatus; locked: boolean; waiting: boolean; failed: boolean; update: (patch: Partial<Preparation>) => void;
+  /** Ask once, for all lines, whether an empty cell means that there was nothing. */
+  emptyIsNothing?: boolean;
+}) {
   const say = t.dialog;
   const [view, setView] = useState<'handling' | 'items'>('handling');
   const policy = review.policy;
@@ -38,6 +42,12 @@ export function Gaps({ t, review, handling, locked, waiting, failed, update }: {
       <p>{n(review.missing_count)} {say('gaps across')} {n(affected.length)} {say(affected.length === 1 ? 'item' : 'items')} {say('· Original zeros stay unchanged.')} {say(`${review.empty_count} empty ${review.empty_count === 1 ? 'quantity' : 'quantities'}`)}, {say(`${review.absent_periods} missing ${review.absent_periods === 1 ? 'period' : 'periods'}`)}.</p>
       <div className="fill" role="progressbar" aria-label={say('Missing values filled')} aria-valuenow={handled} aria-valuemin={0} aria-valuemax={review.missing_count || 1}><i style={{ width: `${review.missing_count ? Math.min(100, (handled / review.missing_count) * 100) : 0}%` }} /></div>
       <p className="fill-text"><strong>{n(handled)} / {n(review.missing_count)}</strong> {say('gaps filled')}{review.unresolved > 0 && <span className="is-wrong"> · {n(review.unresolved)} {say('unresolved')}</span>}</p>
+      {emptyIsNothing && policy.method !== 'zero' && review.unresolved > 0 && (
+        <div className="advice is-asking">
+          <p><strong>{t('page.empty_question')}</strong> {t('page.empty_note')}</p>
+          <button type="button" className="btn line small" disabled={locked} onClick={() => update({ method: 'zero', auto_suggest: false, suggested_methods: {}, overrides: {}, value_overrides: {}, frequency_confirmed: true })}>{t('page.empty_yes')}</button>
+        </div>
+      )}
       {locked && <p className="note is-wrong" role="status">{say('Choose a valid frequency and resolve the scan error to continue handling missing values.')}</p>}
       <Tabs label={say('Missing data sections')} prefix="gaps" value={view} onChange={setView} options={[{ value: 'handling', label: say('Handling setup') }, { value: 'items', label: `${say('Review items (')}${affected.length})` }]} />
       <p className={`note ${handling.tone === 'warning' ? 'is-wrong' : ''}`} role="status">{say(handling.items)}</p>
