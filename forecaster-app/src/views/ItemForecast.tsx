@@ -5,6 +5,7 @@ import { whole, type Value } from '../../../app-shared/look/scale';
 import { fmtNumber, formatChartAxis, formatForecastDate } from '../domain/format';
 import { alignedValidationData, preparedActualChartData, segmentedValidationForecastData, withForecastBands } from '../domain/replay';
 import { forecastCalendarStatus, forecastItemCalendar, futureForecastPoints } from '../domain/results';
+import { unitOf } from '../domain/structure';
 import type { ForecastResult } from '../domain/types';
 import type { Translator } from '../i18n';
 
@@ -97,8 +98,8 @@ export function ItemForecast({ t, data }: { t: Translator; data: ForecastResult 
         hidden={hidden}
         shown={view}
         onShown={setShown}
-        format={(value) => fmtNumber(value, 0, Math.abs(value) >= 100 ? 1 : Math.max(2, data.value_decimals ?? 0), t.numberLocale)}
-        formatAxis={(value) => formatChartAxis(value, t.numberLocale)}
+        format={(value) => `${fmtNumber(value, 0, Math.abs(value) >= 100 ? 1 : Math.max(2, data.value_decimals ?? 0), t.numberLocale)}${unitOf(data)}`}
+        formatAxis={(value) => `${formatChartAxis(value, t.numberLocale)}${unitOf(data)}`}
         drawKey={data.sku}
         height={420}
       />
@@ -151,7 +152,7 @@ function Values({ t, data }: { t: Translator; data: ForecastResult }) {
                     <b style={{ left: at(point.future_forecast) }} />
                   </span>
                 </td>
-                <td className="num"><strong>{fmtNumber(point.future_forecast, 0, 6, t.numberLocale)}</strong></td>
+                <td className="num"><strong>{fmtNumber(point.future_forecast, 0, 6, t.numberLocale)}{unitOf(data)}</strong></td>
                 {banded && <td className="num">{range(quantiles, 1, 3)}</td>}
                 {banded && <td className="num">{range(quantiles, 0, 4)}</td>}
               </tr>

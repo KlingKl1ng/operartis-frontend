@@ -1,16 +1,18 @@
 import { memo, useMemo, useRef, type CSSProperties } from 'react';
-import { ArrowDown, ArrowUp, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Search, X } from 'lucide-react';
 import { Strip } from '../components/Strip';
 import { Tick } from '../../../app-shared/look/ui';
 import { count, periods } from '../components/words';
-import { outlook, stripOf, type Timeline } from '../data/timeline';
+import { outlookOf, stripOf, type Timeline } from '../data/timeline';
 import type { Forecaster } from '../data/useForecaster';
-import { FORECAST_TYPE_SETTINGS, showsAverage } from '../domain/forecastTypes';
+import { FORECAST_TYPE_SETTINGS } from '../domain/forecastTypes';
 import { fmtNumber, fmtValue, formatEvaluationValue, formatForecastDate, rowContestMetric } from '../domain/format';
 import { evaluationMetricValue, formatForecastModelLabel } from '../domain/models';
 import { compareOverviewMetric, formatValidationMethod } from '../domain/results';
-import type { ForecastType, OverviewRow } from '../domain/types';
+import { addsEverythingUp, groupKeys, treeRows, unitOf, type TreeRow } from '../domain/structure';
+import type { CalculatedLine, ForecastResult, ForecastType, OverviewRow, SourceRatio, StructurePlan } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
+import { sumOf } from './data/GroupColumns';
 
 const METRICS = ['wape', 'mape', 'rmse', 'mae'] as const;
 type SortKey = 'file' | 'sku' | 'total' | 'change' | 'model' | (typeof METRICS)[number];
@@ -23,7 +25,13 @@ export interface BoardRow {
   total: number | null;
   average?: boolean;
   change: number | null;
+  /** The change is in percentage points. */
+  points?: boolean;
+  /** Where the row stands among the groups; missing without groups. */
+  tree?: Omit<TreeRow<BoardRow>, 'entry'>;
 }
+/** The rows as they stand, and all lines among them, those of closed groups included. */
+export interface BoardRows { rows: BoardRow[]; lines: string[] }
 
 /** The rows of the board in the chosen order. Rows without a figure stay at the end either way. */
 export function sortRows(rows: BoardRow[], sort: Sort): BoardRow[] {
@@ -43,60 +51,105 @@ export function sortRows(rows: BoardRow[], sort: Sort): BoardRow[] {
 }
 
 /** The rows as they stand on the board: searched and in order. Previous and next in an item follow them. */
-export function useBoardRows(board: OverviewRow[], type: ForecastType, query: string, sort: Sort): BoardRow[] {
-  const entries = useMemo<BoardRow[]>(() => board.map((row) => {
-    const average = row.status === 'success' && showsAverage(type, row);
-    const seen = row.status === 'success' ? outlook(row as never, average) : null;
-    return { row, total: seen?.total ?? null, average, change: seen?.change ?? null };
-  }), [board, type]);
+export function useBoardRows(board: OverviewRow[], type: ForecastType, query: string, sort: Sort, groups?: { plan: StructurePlan | null; above: OverviewRow[]; closed: ReadonlySet<string> }): BoardRows {
+  const { plan = null, above, closed } = groups || {};
+  const entries = useMemo(() => {
+    const entry = (row: OverviewRow): BoardRow => {
+      const seen = row.status === 'success' ? outlookOf(type, row as ForecastResult) : null;
+      return { row, total: seen?.total ?? null, average: !!seen?.average, change: seen?.change ?? null, points: !!seen?.points };
+    };
+    return { lines: board.map(entry), above: (above || []).map(entry) };
+  }, [board, above, type]);
   const wanted = query.trim().toLowerCase();
-  return useMemo(() => sortRows(wanted ? entries.filter((entry) => String(entry.row.sku).toLowerCase().includes(wanted)) : entries, sort), [entries, wanted, sort]);
+  return useMemo(() => {
+    if (!plan) {
+      const rows = sortRows(wanted ? entries.lines.filter((entry) => String(entry.row.sku).toLowerCase().includes(wanted)) : entries.lines, sort);
+      return { rows, lines: rows.map((entry) => entry.row.sku) };
+    }
+    const known = new Map([...entries.lines, ...entries.above].map((entry) => [entry.row.sku, entry]));
+    const nothing = (sku: string): BoardRow => ({ row: { sku, status: 'not_run', validation_method: null }, total: null, change: null });
+    const order = (siblings: Array<{ sku: string; entry?: BoardRow }>) => {
+      const names = new Map(siblings.map(({ sku, entry }) => [entry ?? nothing(sku), sku]));
+      return sortRows([...names.keys()], sort).map((entry) => names.get(entry)!);
+    };
+    const { rows, lines } = treeRows<BoardRow>({ plan, entryOf: (sku) => known.get(sku), order, closed: closed || new Set(), query: wanted });
+    return { rows: rows.map(({ entry, ...tree }) => ({ ...(entry ?? nothing(tree.label)), tree })), lines };
+  }, [entries, plan, closed, wanted, sort]);
 }
 
 /** A share with its sign: +4.1 %. */
 export const signedShare = (value: number, locale: string) => `${value > 0.0005 ? '+' : value < -0.0005 ? '−' : ''}${fmtNumber(Math.abs(value) * 100, 1, 1, locale)}%`;
 
-const Line = memo(function Line({ t, entry, f, line, judge, open, onOpen, selected, compact, fresh, statusText }: {
-  t: Translator; entry: BoardRow; f: Pick<Forecaster, 'type' | 'histories' | 'toggleItem' | 'busy'>; line: Timeline; judge: string; open: boolean; onOpen: (sku: string) => void; selected: boolean; compact: boolean; fresh: boolean; statusText: string;
+/** The change of a figure as the board and the page of an item write it. */
+export const changeText = (change: number, points: boolean | undefined, t: Translator) => (points ? `${signedShare(change, t.numberLocale).slice(0, -1)} ${t('groups.points')}` : signedShare(change, t.numberLocale));
+
+/** What a sum or a ratio is made of, in a few words. */
+export const madeOf = (item: CalculatedLine, ratios: ReadonlyArray<SourceRatio> | undefined, t: Translator): string => {
+  if (item.role === 'sum') return sumOf(t, item.lines?.length || 0);
+  const ratio = ratios?.find((other) => other.name === item.ratio);
+  return ratio ? `${ratio.top} ÷ ${ratio.bottom}` : `${sumOf(t, item.top?.length || 0)} ÷ ${sumOf(t, item.bottom?.length || 0)}`;
+};
+
+type GroupTick = { on: boolean; some: boolean; toggle: () => void };
+/** The name of a group with what opens and closes it. */
+function GroupName({ t, group, onGroup, children }: { t: Translator; group: NonNullable<TreeRow<BoardRow>['group']>; onGroup: (key: string) => void; children?: React.ReactNode }) {
+  return <button type="button" className="fold" aria-expanded={group.open} aria-label={t(group.open ? 'groups.close' : 'groups.open', { group: group.name })} onClick={() => onGroup(group.key)}>{group.open ? <ChevronDown size={18} /> : <ChevronRight size={18} />}{children}</button>;
+}
+
+const Line = memo(function Line({ t, entry, f, line, judge, open, onOpen, selected, compact, fresh, statusText, tick, onGroup }: {
+  t: Translator; entry: BoardRow; f: Pick<Forecaster, 'type' | 'histories' | 'toggleItem' | 'busy'>; line: Timeline; judge: string; open: boolean; onOpen: (sku: string) => void; selected: boolean; compact: boolean; fresh: boolean; statusText: string; tick?: GroupTick; onGroup: (key: string) => void;
 }) {
-  const { row } = entry;
+  const { row, tree } = entry;
+  const made = tree?.calculated;
   const ready = row.status === 'success';
   const data = useMemo(() => stripOf(line, f.histories.get(row.sku), ready ? row as never : null), [line, f.histories, row, ready]);
   // An item forecast before the measure was changed still stands under the right heading; its own measure is the bold one.
   const own = rowContestMetric(row);
-  const model = ready ? formatForecastModelLabel(row.best_ts_model, t) : '';
+  const model = ready && !made ? formatForecastModelLabel(row.best_ts_model, t) : '';
+  const name = tree?.label ?? row.sku;
+  const unit = ready ? unitOf(row as ForecastResult) : '';
   const cell = (code: (typeof METRICS)[number]) => <td key={code} className={`num is-metric ${code === judge ? 'is-judge' : ''} ${code === own ? 'is-own' : ''} m-${code}`} data-label={code.toUpperCase()}>{ready ? formatEvaluationValue(evaluationMetricValue(row, code), code, t.numberLocale) : ''}</td>;
   return (
-    <tr className={`item ${ready ? 'is-ready' : ''} ${open ? 'is-open' : ''}`} data-status={row.status} data-sku={row.sku} aria-current={open || undefined}>
-      <td className="pick"><Tick on={selected} disabled={f.busy} onChange={() => f.toggleItem(row.sku)} label={`${t('dashboard.table_select')} ${row.sku}`} /></td>
+    <tr className={`item ${ready ? 'is-ready' : ''} ${open ? 'is-open' : ''} ${made ? 'is-made' : ''}`} data-status={row.status} data-sku={row.sku} aria-current={open || undefined} style={tree ? { '--depth': tree.depth } as CSSProperties : undefined}>
+      <td className="pick">{!made ? <Tick on={selected} disabled={f.busy} onChange={() => f.toggleItem(row.sku)} label={`${t('dashboard.table_select')} ${row.sku}`} /> : tick && <Tick on={tick.on} some={tick.some} disabled={f.busy} onChange={tick.toggle} label={t('groups.select', { group: tree.group?.name ?? row.sku })} />}</td>
       <th scope="row">
-        {ready ? <button type="button" className="open" onClick={() => onOpen(row.sku)} aria-label={t('page.open_item', { item: row.sku })}><b>{row.sku}</b></button> : <b>{row.sku}</b>}
-        <small title={ready ? `${t('dashboard.table_best_model')}: ${model}${row.validation_method ? ` · ${formatValidationMethod(row.validation_method, t)}` : ''}` : undefined}>{ready ? model : statusText}</small>
+        {tree?.group && <GroupName t={t} group={tree.group} onGroup={onGroup} />}
+        {ready ? <button type="button" className="open" title={name === row.sku ? undefined : row.sku} onClick={() => onOpen(row.sku)} aria-label={t('page.open_item', { item: row.sku })}><b>{name}</b></button> : <b>{name}</b>}
+        <small title={ready && !made ? `${t('dashboard.table_best_model')}: ${model}${row.validation_method ? ` · ${formatValidationMethod(row.validation_method, t)}` : ''}` : statusText || undefined}>{ready && !made ? model : statusText}</small>
       </th>
       <td className="lines"><Strip data={data} fresh={fresh} working={row.status === 'running'} /></td>
-      {!compact && <td className="num is-total" data-label={t('charts.future_fc')}>{entry.total != null ? fmtValue(entry.total, row.value_decimals, t.numberLocale) : ''}{entry.average && FORECAST_TYPE_SETTINGS[f.type]?.sums && <small title={t('page.average_note')}>{t('page.average_mark')}</small>}</td>}
-      {!compact && <td className="num is-change" title={t('page.change_note')} data-label={t('page.change')}>{entry.change != null ? signedShare(entry.change, t.numberLocale) : ''}</td>}
+      {!compact && <td className="num is-total" data-label={t('charts.future_fc')}>{entry.total != null ? `${fmtValue(entry.total, row.value_decimals, t.numberLocale)}${unit}` : ''}{entry.average && FORECAST_TYPE_SETTINGS[f.type]?.sums && <small title={t('page.average_note')}>{t('page.average_mark')}</small>}</td>}
+      {!compact && <td className="num is-change" title={t(entry.points ? 'groups.points_note' : 'page.change_note')} data-label={t('page.change')}>{entry.change != null ? changeText(entry.change, entry.points, t) : ''}</td>}
       {METRICS.filter((code) => !compact || code === judge).map(cell)}
     </tr>
   );
 });
 
 /** Every item as a line on one time line: what was, where the test missed, and the forecast. */
-export function Board({ t, f, rows, line, openSku, onOpen, sort, setSort, compact, query, setQuery }: {
-  t: Translator; f: Forecaster; rows: BoardRow[]; line: Timeline; openSku: string | null; onOpen: (sku: string) => void; sort: Sort; setSort: (sort: Sort) => void; compact: boolean; query: string; setQuery: (query: string) => void;
+export function Board({ t, f, rows, lines, line, openSku, onOpen, sort, setSort, compact, query, setQuery, closed, setClosed }: {
+  t: Translator; f: Forecaster; rows: BoardRow[]; lines?: string[]; line: Timeline; openSku: string | null; onOpen: (sku: string) => void; sort: Sort; setSort: (sort: Sort) => void; compact: boolean; query: string; setQuery: (query: string) => void;
+  closed?: ReadonlySet<string>; setClosed?: (closed: ReadonlySet<string>) => void;
 }) {
   const chosen = useMemo(() => new Set(f.selected), [f.selected]);
-  const shown = rows.map((entry) => entry.row.sku);
+  // The lines of a closed group belong to the choice of all, only a search leaves lines out.
+  const shown = lines ?? rows.map((entry) => entry.row.sku);
   const ticked = shown.filter((sku) => chosen.has(sku)).length;
+  const tickOf = (group: string[]): GroupTick => {
+    const on = group.filter((sku) => chosen.has(sku)).length;
+    return { on: on > 0 && on === group.length, some: on > 0, toggle: () => f.toggleShown(group) };
+  };
+  const everyGroup = useMemo(() => groupKeys(f.plan?.outline), [f.plan]);
+  const onGroup = (key: string) => { const next = new Set(closed); if (!next.delete(key)) next.add(key); setClosed?.(next); };
+  const allClosed = everyGroup.length > 0 && everyGroup.every((key) => closed?.has(key));
 
   // A forecast draws itself once, when it arrives. A line that was there when the board opened just stands there.
   const before = useRef<Map<string, unknown> | null>(null);
   const fresh = useMemo(() => {
-    const now = new Map(f.board.filter((row) => row.status === 'success').map((row) => [row.sku, row.forecast_data as unknown]));
+    const now = new Map([...f.board, ...(f.boardAbove || [])].filter((row) => row.status === 'success').map((row) => [row.sku, row.forecast_data as unknown]));
     const news = new Set(before.current ? [...now].filter(([sku, data]) => before.current!.get(sku) !== data).map(([sku]) => sku) : []);
     before.current = now;
     return news;
-  }, [f.board]);
+  }, [f.board, f.boardAbove]);
   const drawn = useRef(new Set<string>());
   fresh.forEach((sku) => drawn.current.add(sku));
 
@@ -113,10 +166,19 @@ export function Board({ t, f, rows, line, openSku, onOpen, sort, setSort, compac
     { key: 'file', label: t('page.sort_file') }, { key: 'sku', label: t('dashboard.table_sku') }, { key: 'total', label: t('charts.future_fc') }, { key: 'change', label: t('page.change') },
     { key: 'model', label: t('dashboard.table_best_model') }, ...METRICS.map((code) => ({ key: code as SortKey, label: code.toUpperCase() })),
   ];
+  const ratios = f.source?.structure?.ratios;
+  /** Under the name of a sum or a ratio: what it is made of, or what it waits for. */
+  const aboveText = (item: CalculatedLine, row: OverviewRow) => {
+    if (row.status === 'running') return t('page.working');
+    if (row.status === 'success' || !hasResults) return madeOf(item, ratios, t);
+    if (f.totalsFailed) return t('groups.failed');
+    const open = f.openTotals?.get(item.sku);
+    return !open ? madeOf(item, ratios, t) : open.reason === 'other_periods' ? t('groups.other_periods') : t('groups.missing', { done: count(open.of - open.lines.length, t), total: count(open.of, t) });
+  };
   const statusText = (row: OverviewRow) => (row.status === 'running' ? t('page.working') : row.status === 'not_run' && hasResults ? t('page.not_run') : '');
 
   return (
-    <section className={`board ${compact ? 'is-compact' : ''} ${hasResults || f.busy ? '' : 'is-bare'}`} style={{ '--now': line.forecastFrom < line.dates.length ? at(line.forecastFrom - 1) : '-1%' } as CSSProperties} aria-label={t(compact ? 'page.items_list' : 'dashboard.table_results')}>
+    <section className={`board ${compact ? 'is-compact' : ''} ${hasResults || f.busy ? '' : 'is-bare'} ${f.plan ? 'is-tree' : ''}`} style={{ '--now': line.forecastFrom < line.dates.length ? at(line.forecastFrom - 1) : '-1%' } as CSSProperties} aria-label={t(compact ? 'page.items_list' : 'dashboard.table_results')}>
       <div className="board-bar">
         <label className="find"><Search size={17} aria-hidden="true" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('page.find')} aria-label={t('page.find')} />{query && <button type="button" onClick={() => setQuery('')} aria-label={t('page.close')}><X size={16} /></button>}</label>
         <label className="sort">
@@ -124,6 +186,7 @@ export function Board({ t, f, rows, line, openSku, onOpen, sort, setSort, compac
           <select value={sort.key} onChange={(event) => setSort({ key: event.target.value as SortKey, down: sort.down })}>{sorts.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}</select>
           <button type="button" className="square" aria-label={t('dashboard.sort_direction')} title={t('dashboard.sort_direction')} onClick={() => setSort({ ...sort, down: !sort.down })}>{sort.down ? <ArrowDown size={16} /> : <ArrowUp size={16} />}</button>
         </label>
+        {everyGroup.length > 0 && !query.trim() && <button type="button" className="plain" onClick={() => setClosed?.(new Set(allClosed ? [] : everyGroup))}>{t(allClosed ? 'groups.open_all' : 'groups.close_all')}</button>}
         {!compact && (
           <ul className="keys" aria-hidden="true">
             <li><i className="key is-actual" />{t('page.legend_actual')}</li>
@@ -152,9 +215,19 @@ export function Board({ t, f, rows, line, openSku, onOpen, sort, setSort, compac
             </tr>
           </thead>
           <tbody>
-            {rows.map((entry) => (
-              <Line key={entry.row.sku} t={t} entry={entry} f={f} line={line} judge={f.metric} open={openSku === entry.row.sku} onOpen={onOpen} selected={chosen.has(entry.row.sku)} compact={compact} fresh={drawn.current.has(entry.row.sku)} statusText={statusText(entry.row)} />
-            ))}
+            {rows.map((entry) => {
+              const { calculated, group } = entry.tree || {};
+              if (group && !calculated) {
+                const tick = tickOf(group.lines);
+                return (
+                  <tr key={group.key} className="item is-group" style={{ '--depth': entry.tree!.depth } as CSSProperties}>
+                    <td className="pick"><Tick on={tick.on} some={tick.some} disabled={f.busy} onChange={tick.toggle} label={t('groups.select', { group: group.name })} /></td>
+                    <th scope="rowgroup"><GroupName t={t} group={group} onGroup={onGroup}><b>{group.name}</b></GroupName></th>
+                  </tr>
+                );
+              }
+              return <Line key={entry.row.sku} t={t} entry={entry} f={f} line={line} judge={f.metric} open={openSku === entry.row.sku} onOpen={onOpen} selected={chosen.has(entry.row.sku)} compact={compact} fresh={drawn.current.has(entry.row.sku)} statusText={calculated ? aboveText(calculated, entry.row) : statusText(entry.row)} tick={group && tickOf(group.lines)} onGroup={onGroup} />;
+            })}
           </tbody>
         </table>
         {!rows.length && <p className="none">{t('page.no_match')}</p>}
@@ -167,7 +240,10 @@ export function Board({ t, f, rows, line, openSku, onOpen, sort, setSort, compac
 export function Totals({ t, f }: { t: Translator; f: Forecaster }) {
   if (!f.results?.length) return null;
   const { totals } = f;
-  const { addsUp, oneUnit } = FORECAST_TYPE_SETTINGS[f.type];
+  // With groups the user has said what may be added up.
+  const grouped = f.plan ? f.source?.structure : null;
+  const addsUp = grouped ? addsEverythingUp(grouped) : FORECAST_TYPE_SETTINGS[f.type].addsUp;
+  const oneUnit = FORECAST_TYPE_SETTINGS[f.type].oneUnit && !grouped?.measure;
   const shown = (value: number | null | '-', code: string) => formatEvaluationValue(value, code, t.numberLocale);
   const shares: Array<[string, TextKey, number | null | '-']> = [['wape', 'dashboard.avg_wape', totals.avgWape], ['mape', 'dashboard.avg_mape', totals.avgMape]];
   // The average of an error in tonnes and one in percent would be no figure at all.

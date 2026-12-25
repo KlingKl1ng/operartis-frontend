@@ -1,5 +1,6 @@
 // The data of the charts: the validation played back evaluation by evaluation,
 // filled-in values, forecast bands and the segments of the validation line.
+import { calculatedOf } from './structure';
 import type { ForecastDataPoint, ForecastResult, ValidationDataPoint, ValidationPair } from './types';
 
 /** The time of a timestamp from the server, which leaves out the zone: it is UTC. NaN when it is none. */
@@ -66,7 +67,9 @@ export const buildValidationReplay = (
   const initialStart = history.length - trainingWindow - validationPeriod;
   if (!Number.isInteger(trainingWindow) || trainingWindow < 1 || !Number.isInteger(validationPeriod) || validationPeriod < 1 || initialStart < 0) return null;
   const folds: ReplayFold[] = [];
-  let low = 0, high = 0;
+  // A ratio hardly moves next to its distance from zero, so its chart starts near its values.
+  const near = calculatedOf(data as ForecastResult)?.role === 'ratio';
+  let low = near ? Infinity : 0, high = near ? -Infinity : 0;
   history.forEach((point) => { for (const value of [point.value, point.prepared_actual]) if (finite(value)) { low = Math.min(low, value); high = Math.max(high, value); } });
   for (const [origin, points] of [...groups].sort(([a], [b]) => a - b)) {
     points.sort((a, b) => a.lead - b.lead);
@@ -89,7 +92,7 @@ export const buildValidationReplay = (
     folds.push({ start, end, points, scoredCount, metrics: { rmse: scoredCount ? Math.sqrt(squared / scoredCount) : null, mae: scoredCount ? absolute / scoredCount : null, mape: percentageCount ? percentage / percentageCount : null, wape: actualTotal > 1e-12 ? absolute / actualTotal * 100 : null } });
   }
   const padding = (high - low || 1) * 0.08;
-  return { history, folds, domain: [low < 0 ? low - padding : 0, high + padding] };
+  return { history, folds, domain: [near || low < 0 ? low - padding : 0, high + padding] };
 };
 
 interface PreparedPoint {

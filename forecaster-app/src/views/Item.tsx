@@ -2,23 +2,25 @@ import { useMemo } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Tabs } from '../../../app-shared/look/ui';
 import { count, periods } from '../components/words';
-import { outlook } from '../data/timeline';
-import { normalizeForecastType, showsAverage } from '../domain/forecastTypes';
-import { fmtValue, formatEvaluationValue, formatForecastDate, rowContestMetric } from '../domain/format';
+import { outlookOf } from '../data/timeline';
+import { normalizeForecastType } from '../domain/forecastTypes';
+import { fmtNumber, fmtValue, formatEvaluationValue, formatForecastDate, rowContestMetric } from '../domain/format';
 import { evaluationMetricValue, formatForecastModelLabel, formatForecastModelList } from '../domain/models';
 import { forecastResultFrequency, formatValidationMethod, futureForecastPoints } from '../domain/results';
-import type { ForecastResult } from '../domain/types';
+import { calculatedOf, unitOf } from '../domain/structure';
+import type { CalculatedResult, ForecastResult, SourceRatio } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
-import { signedShare } from './Board';
+import { changeText, madeOf } from './Board';
 import { ItemAccuracy } from './ItemAccuracy';
 import { ItemDrivers } from './ItemDrivers';
 import { ItemForecast } from './ItemForecast';
+import { sumOf } from './data/GroupColumns';
 
 export type ItemTab = 'forecast' | 'accuracy' | 'drivers' | 'details';
 
 /** One item in full: its forecast, how good it is, what drives it and how it was made. */
-export function Item({ t, data, method, tab, onTab, onBack, previous, next, onOpen, place }: {
-  t: Translator; data: ForecastResult; method: string | null; tab: ItemTab; onTab: (tab: ItemTab) => void; onBack: () => void; previous: string | null; next: string | null; onOpen: (sku: string) => void; place: string;
+export function Item({ t, data, ratios, method, tab, onTab, onBack, previous, next, onOpen, place }: {
+  t: Translator; data: ForecastResult; ratios?: SourceRatio[]; method: string | null; tab: ItemTab; onTab: (tab: ItemTab) => void; onBack: () => void; previous: string | null; next: string | null; onOpen: (sku: string) => void; place: string;
 }) {
   const drivers = data.drivers?.columns?.length ? data.drivers : null;
   const tabs: Array<{ value: ItemTab; label: string }> = [
@@ -27,8 +29,8 @@ export function Item({ t, data, method, tab, onTab, onBack, previous, next, onOp
   ];
   // The Drivers tab only exists for some items; the others then show their forecast.
   const shown = tabs.some((option) => option.value === tab) ? tab : 'forecast';
-  const average = useMemo(() => showsAverage(normalizeForecastType(data.forecast_type), data), [data]);
-  const { total, change } = useMemo(() => outlook(data, average), [data, average]);
+  const { total, change, average, points } = useMemo(() => outlookOf(normalizeForecastType(data.forecast_type), data), [data]);
+  const made = calculatedOf(data);
   const steps = futureForecastPoints(data.forecast_data).length;
   const metric = rowContestMetric(data);
   const validation = data.validation_method || method;
@@ -43,12 +45,12 @@ export function Item({ t, data, method, tab, onTab, onBack, previous, next, onOp
         </nav>
         <h2 className="big" id="item-title" tabIndex={-1}>{data.sku}</h2>
         <p>
-          <strong>{data.best_ts_model ? formatForecastModelLabel(data.best_ts_model, t) : '—'}</strong>
+          <strong>{made ? madeOf(made, ratios, t) : data.best_ts_model ? formatForecastModelLabel(data.best_ts_model, t) : '—'}</strong>
           {validation && <> · {formatValidationMethod(validation, t)}</>}
           {data.fallback_reason && <button type="button" className="plain is-gold" onClick={() => onTab('details')}>{t('sidebar.model_substitution')}</button>}
         </p>
         <dl className="totals">
-          <div><dt>{t(average ? 'page.average_next' : 'page.total_next', { horizon: periods(steps, forecastResultFrequency(data), t) })}</dt><dd className="is-gold">{fmtValue(total, data.value_decimals, t.numberLocale)}{change != null && <small title={t('page.change_note')}>{signedShare(change, t.numberLocale)}</small>}</dd></div>
+          <div><dt>{t(made?.role === 'ratio' ? 'page.next_periods' : average ? 'page.average_next' : 'page.total_next', { horizon: periods(steps, forecastResultFrequency(data), t) })}</dt><dd className="is-gold">{total == null ? '—' : `${fmtValue(total, data.value_decimals, t.numberLocale)}${unitOf(data)}`}{change != null && <small title={t(points ? 'groups.points_note' : 'page.change_note')}>{changeText(change, points, t)}</small>}</dd></div>
           {(['wape', 'mape', 'rmse', 'mae'] as const).map((code) => <div key={code} className={code === metric ? 'is-judge' : undefined}><dt>{code.toUpperCase()}</dt><dd>{formatEvaluationValue(evaluationMetricValue(data, code), code, t.numberLocale)}</dd></div>)}
         </dl>
       </header>
@@ -57,9 +59,33 @@ export function Item({ t, data, method, tab, onTab, onBack, previous, next, onOp
         {shown === 'forecast' && <ItemForecast t={t} data={data} />}
         {shown === 'accuracy' && <ItemAccuracy t={t} data={data} />}
         {shown === 'drivers' && drivers && <ItemDrivers t={t} data={data} drivers={drivers} />}
-        {shown === 'details' && <Details t={t} data={data} validation={validation} />}
+        {shown === 'details' && (made ? <MadeOf t={t} data={made} ratios={ratios} onOpen={onOpen} /> : <Details t={t} data={data} validation={validation} />)}
       </div>
     </article>
+  );
+}
+
+/** How a sum or a ratio is calculated, with a way to every line in it. */
+function MadeOf({ t, data, ratios, onOpen }: { t: Translator; data: CalculatedResult; ratios?: SourceRatio[]; onOpen: (sku: string) => void }) {
+  const n = (value: number) => fmtNumber(value, 0, 6, t.numberLocale);
+  const ratio = ratios?.find((item) => item.name === data.ratio);
+  const check = data.file_check;
+  const name = data.file_line ?? '';
+  const lists: Array<[string, string[]]> = data.role === 'sum' ? [[t('groups.made_of'), data.lines || []]]
+    : [[`${t('groups.part_top')}${ratio ? `: ${ratio.top}` : ''}`, data.top || []], [`${t('groups.part_bottom')}${ratio ? `: ${ratio.bottom}` : ''}`, data.bottom || []]];
+  return (
+    <section className="block" aria-label={t('groups.how')}>
+      <h3>{t('groups.how')}</h3>
+      <p>{data.role === 'sum' ? t('groups.how_sum') : t('groups.how_ratio', { top: ratio?.top ?? sumOf(t, data.top?.length || 0), bottom: ratio?.bottom ?? sumOf(t, data.bottom?.length || 0) })}</p>
+      <p className="note">{t('groups.how_range')}</p>
+      {check && <p className={`note ${check.different ? 'is-gold' : ''}`}>{check.different ? t('groups.check_off', { name, different: n(check.different), periods: n(check.periods), largest: n(check.largest) }) : t('groups.check_equal', { name, periods: n(check.periods) })}</p>}
+      {lists.map(([title, lines]) => (
+        <div key={title} className="made-of">
+          <h4>{title}</h4>
+          <ul>{lines.map((line) => <li key={line}><button type="button" className="plain" onClick={() => onOpen(line)}>{line}</button></li>)}</ul>
+        </div>
+      ))}
+    </section>
   );
 }
 

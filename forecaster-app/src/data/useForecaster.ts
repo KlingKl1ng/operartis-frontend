@@ -1,5 +1,6 @@
 // Everything the page knows and does: the confirmed data, the settings of a run, the run itself and its results.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ApiError, askAgain } from '../../../app-shared/api';
 import type { Translator } from '../i18n';
 import { calendarCoverageShortfall } from '../domain/calendar';
 import { fmtNumber, formatCalendarMessage, formatForecastDate } from '../domain/format';
@@ -16,9 +17,10 @@ import {
 import { overviewRows, runTotals, type ContestHighlight } from '../domain/results';
 import { belowZero, DEFAULT_FORECAST_TYPE, firstHorizonOf, FORECAST_TYPE_SETTINGS, rateLimitsOf, typeFields } from '../domain/forecastTypes';
 import { appendForecastSourceForm, forecastDriverConfig, inspectForecastMapping } from '../domain/source';
+import { historiesOfPlan, linesOfCalculated, shownCalculated, structureConfig } from '../domain/structure';
 import type {
-  Capabilities, ContestMetric, DetectedFrequency, ExecutionBackend, ForecastResult, ForecastSource, ForecastType, FrequencyProfile, JobStatus, PreparationRecord,
-  ValidationMethod, ValueDomain,
+  CalculatedResult, Capabilities, ContestMetric, DetectedFrequency, ExecutionBackend, ForecastResult, ForecastSource, ForecastType, FrequencyProfile, JobStatus, OverviewRow, PreparationRecord,
+  StructureResult, ValidationMethod, ValueDomain,
 } from '../domain/types';
 import type { TextKey } from '../i18n';
 
@@ -227,6 +229,34 @@ export function useForecaster(t: Translator) {
 
   const busy = polling || running.length > 0 || cancelling;
 
+  // --- What is calculated from the lines: sums and ratios ---
+  const plan = source?.analysis?.structure ?? null;
+  // The newest totals, and the runs they rest on. A run that ended moves them: until they are there, they are waited for.
+  const [above, setAbove] = useState<{ jobs: string; data: StructureResult } | null>(null);
+  const [moved, setMoved] = useState<ReadonlySet<string>>(new Set());
+  const ofRun = useRef<{ job: string; data: StructureResult } | null>(null);
+  const wantedJobs = useMemo(() => (plan && results?.length ? exportJobIdsFor(finishedJobs, resultJobs.current, results).join(',') : ''), [plan, results, finishedJobs]);
+  const totalsOpen = busy || (!!wantedJobs && above?.jobs !== wantedJobs);
+  useEffect(() => {
+    if (busy || !totalsOpen) return;
+    // All lines come from one run: it has calculated their totals itself.
+    if (ofRun.current?.job === wantedJobs) { setAbove({ jobs: wantedJobs, data: ofRun.current.data }); return; }
+    const controller = new AbortController();
+    askAgain(async () => {
+      if (controller.signal.aborted) throw new ApiError('', 499);
+      const response = await fetch(`${baseUrl}/batch_structure`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ job_ids: wantedJobs.split(',').slice(-MAX_EXPORT_JOBS) }), signal: controller.signal });
+      if (!response.ok) throw new ApiError(await readResponseError(response, ''), response.status);
+      return response.json();
+    }).then((data) => { if (!controller.signal.aborted) setAbove({ jobs: wantedJobs, data: data.structure || {} }); })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        console.error('The totals could not be read:', error);
+        setAbove({ jobs: wantedJobs, data: { error: text(error) || 'failed' } });
+      });
+    return () => controller.abort();
+  }, [busy, totalsOpen, wantedJobs, baseUrl]);
+  const calculated = useMemo<CalculatedResult[]>(() => (above?.data.calculated || []).map(shownCalculated), [above]);
+
   const takeProgress = (data: { queue_position?: unknown; completed_count?: unknown; total_count?: unknown }, least = 0) => setProgress((previous) => {
     const completed = data.completed_count != null ? Number(data.completed_count) : NaN;
     const all = data.total_count != null ? Number(data.total_count) : NaN;
@@ -279,6 +309,7 @@ export function useForecaster(t: Translator) {
         }
         takeProgress(data, incoming.length);
         const now = normalizeJobStatus(data.status);
+        if (data.result?.structure) ofRun.current = { job, data: data.result.structure };
         const completed = data.completed_count != null && Number.isFinite(Number(data.completed_count)) ? Number(data.completed_count) : incoming.length;
         setStatus(now);
         unchanged = completed > lastCompleted || now !== lastStatus ? 0 : unchanged + 1;
@@ -345,6 +376,7 @@ export function useForecaster(t: Translator) {
     setProgress({ completed: 0, total: skus.length, queuePosition: 0 });
     setCancelling(false);
     setRunning(skus);
+    setMoved(new Set(skus));
     setMethods((previous) => ({ ...previous, ...Object.fromEntries(skus.map((sku) => [sku, method])) }));
 
     const form = new FormData();
@@ -465,6 +497,9 @@ export function useForecaster(t: Translator) {
   const clearRun = () => {
     ++generation.current;
     resultJobs.current = {};
+    ofRun.current = null;
+    setAbove(null);
+    setMoved(new Set());
     setResults(null);
     setJobId(null);
     setFinishedJobs([]);
@@ -483,9 +518,11 @@ export function useForecaster(t: Translator) {
     if (busy || !analysis.valid) return;
     const column = next.headers.indexOf(next.mapping.sku);
     const seen = new Set<string>();
+    // A row that is the sum of others is calculated, not forecast.
+    const subtotals = structureConfig(next)?.subtotals || {};
     for (const row of next.rows) {
       const id = String(row?.[column] ?? '').trim();
-      if (id) seen.add(id);
+      if (id && !Object.hasOwn(subtotals, id)) seen.add(id);
     }
     const count = analysis.count;
     const kind = analysis.frequency ?? 'unsupported';
@@ -571,6 +608,19 @@ export function useForecaster(t: Translator) {
     return rows;
   }, [items, results, running, methods, contest, selected]);
   const totals = useMemo(() => runTotals(results, items.length), [results, items.length]);
+  // The rows above the lines. While one of its lines is forecast again, a total is as open as that line.
+  const boardAbove = useMemo<OverviewRow[]>(() => {
+    const made = new Map(calculated.map((row) => [row.sku, row]));
+    return (plan?.calculated || []).map((item) => {
+      const row = made.get(item.sku);
+      const waits = totalsOpen && linesOfCalculated(item).some((line) => moved.has(line));
+      return row && !waits ? { ...row, status: 'success', validation_method: row.validation_method ?? null }
+        : { sku: item.sku, status: waits ? 'running' : 'not_run', validation_method: null, evaluation_metric: contest };
+    });
+  }, [plan, calculated, totalsOpen, moved, contest]);
+  const shownHistories = useMemo<Histories>(() => (plan ? new Map([...histories, ...historiesOfPlan(plan, histories)]) : histories), [plan, histories]);
+  /** Why a sum or a ratio has no forecast; null where there is nothing to say yet. */
+  const openTotals = useMemo(() => new Map((above?.data.not_calculated || []).map((item) => [item.sku, item])), [above]);
   const toggleItem = useCallback((sku: string) => setSelected((current) => (current.includes(sku) ? current.filter((item) => item !== sku) : [...current, sku])), []);
   const toggleShown = useCallback((shown: string[]) => setSelected((current) => toggleShownSelection(current, shown)), []);
 
@@ -579,7 +629,7 @@ export function useForecaster(t: Translator) {
 
   return {
     baseUrl,
-    type, source, histories, items, selected, total, frequency, drivers, confirmData, startOver, toggleItem, toggleShown,
+    type, source, histories: shownHistories, items, plan, calculated, boardAbove, openTotals, totalsFailed: !!above?.data.error, selected, total, frequency, drivers, confirmData, startOver, toggleItem, toggleShown,
     capabilities, isAvailable, listedModels, offered, selectedModels, toggleModel, takeAllModels, visibleModels, toggleVisible,
     method, setMethod, metric: contest, setMetric, valueDomain, setValueDomain: (domain: ValueDomain) => { lossesAllowed.current = false; setValueDomain(domain); }, biasCorrection, setBiasCorrection, rates, held, toggleRate, heldRates,
     train, test, horizon, setHorizon, typeTrain, leaveTrain, typeTest, leaveTest, leaveHorizon,

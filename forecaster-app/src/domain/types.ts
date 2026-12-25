@@ -216,13 +216,91 @@ export interface PreviewReview {
     planned_periods: number;
     planned_periods_fewest?: number;
   };
+  /** Rows of the file that equal the sum of other rows in every period. */
+  subtotals?: SubtotalSuggestion[];
+  /** The groups as the server read them; missing without groups. */
+  structure?: StructurePlan;
+}
+
+// --- Groups, sums and ratios (backend/forecasting/structure.py) ---
+
+/** One sum divided by another. The parts are values of the measure column, or lines where there is none. */
+export interface SourceRatio {
+  name: string;
+  top: string;
+  bottom: string;
+  percent: boolean;
+}
+/** What is grouped, added up and divided, with the columns by their header. */
+export interface SourceStructure {
+  /** The outermost first. */
+  groups: string[];
+  /** The column that says what a line measures: only the same is added up. */
+  measure: string | null;
+  add_up: boolean;
+  /** Measures, or lines without a measure column, that are never added up. */
+  apart: string[];
+  ratios: SourceRatio[];
+  /** Rows of the file that are sums already, with their lines: calculated instead of forecast. */
+  subtotals: Record<string, string[]>;
+}
+export interface SubtotalSuggestion {
+  line: string;
+  lines: string[];
+}
+/** How a subtotal of the file compares with the sum of its lines. */
+export interface SubtotalCheck {
+  periods: number;
+  different: number;
+  largest: number;
+}
+/** A group, or the whole file (no name): what is calculated for it, then its lines and the groups in it. */
+export interface StructureNode {
+  name: string | null;
+  path: string[];
+  calculated: string[];
+  items: Array<string | StructureNode>;
+}
+export interface CalculatedLine {
+  sku: string;
+  role: 'sum' | 'ratio';
+  path: string[];
+  measure?: string | null;
+  /** Of a sum. */
+  lines?: string[];
+  /** Of a ratio: its name and the lines of both parts. */
+  ratio?: string;
+  percent?: boolean;
+  top?: string[];
+  bottom?: string[];
+  /** The row of the file that is this sum already. */
+  file_line?: string;
+}
+export interface StructurePlan {
+  outline: StructureNode;
+  calculated: CalculatedLine[];
+  checks?: Record<string, SubtotalCheck>;
+}
+/** A sum or a ratio in the form of a result. */
+export interface CalculatedResult extends ForecastResult, CalculatedLine {
+  sku: string;
+  /** The figure over all periods of the forecast, and over as many before them. */
+  outlook: { periods: number; value: number | null; before: number | null };
+  file_check?: SubtotalCheck;
+}
+/** What a run says about its groups. */
+export interface StructureResult {
+  outline?: StructureNode;
+  calculated?: CalculatedResult[];
+  not_calculated?: Array<{ sku: string; reason: 'lines_missing' | 'other_periods'; lines: string[]; of: number }>;
+  error?: string;
 }
 
 // --- The uploaded file ---
 
 export type Cell = string | number | boolean | null | undefined;
 export type DataFormat = 'horizontal' | 'vertical';
-export type TemplateId = 'vertical' | 'horizontal' | 'drivers';
+export type TemplateId = 'vertical' | 'horizontal' | 'drivers' | 'groups';
 
 /** The columns by their header: sku, date and value of a vertical file; sku, start and end of a horizontal one. */
 export interface ColumnMapping {
@@ -287,6 +365,8 @@ export interface SourceAnalysis extends MappingCheck {
   /** The last period with data. */
   lastDate?: string;
   plannedPeriods?: DriverPlan | null;
+  /** The groups of the file and what is calculated for them. */
+  structure?: StructurePlan;
 }
 export interface ForecastSource extends SheetData {
   file: File;
@@ -295,6 +375,8 @@ export interface ForecastSource extends SheetData {
   mapping: ColumnMapping;
   preparation?: Preparation;
   drivers?: SourceDrivers;
+  /** Groups, sums and ratios; missing until something is grouped. */
+  structure?: SourceStructure;
   /** Set when the source is confirmed. */
   analysis?: SourceAnalysis;
   mode?: 'template' | 'custom';
@@ -314,6 +396,7 @@ export interface PreparationMapping {
   start_col_idx?: number;
   end_col_idx?: number;
   drivers?: DriverConfig;
+  structure?: SourceStructure;
   /** Only with a saved version. */
   forecast_type?: ForecastType;
 }

@@ -12,6 +12,7 @@ import { useTranslator, type TextKey, type Translator } from '../../i18n';
 import { Calendar, calendarSummary } from './Calendar';
 import { DriverColumns } from './DriverColumns';
 import { FrequencyChoice, Gaps } from './Gaps';
+import { GroupColumns, groupsState } from './GroupColumns';
 import { Library } from './Library';
 import { Preview } from './Preview';
 import { Unusual } from './Unusual';
@@ -135,6 +136,12 @@ export function DataWindow({ t: page, baseUrl, initial, type: startType, view: s
                     {source.format === 'vertical' && s.candidates.length > 0 && (
                       <Step title={say('Drivers')} state={driverStatus ? say(driverStatus) : t('mapping.drivers_optional')} tone={s.planRows > 0 ? 'open' : undefined} first={s.planRows > 0}>
                         <DriverColumns t={t} source={source} candidates={s.candidates} read={s.reviewCurrent ? review?.drivers : null} change={s.setDrivers} />
+                      </Step>
+                    )}
+                    {review && (
+                      // Rows that are totals already count twice in a total, so the step opens for them.
+                      <Step key={s.subtotals.length ? 'found' : 'plain'} title={t('groups.step')} state={groupsState(t, s.structureUsed, s.openSubtotals, review.structure)} tone={s.openSubtotals ? 'open' : s.structureUsed ? 'done' : undefined} first={s.openSubtotals > 0}>
+                        <GroupColumns t={t} s={s} />
                       </Step>
                     )}
                     {gaps && displayReview && (

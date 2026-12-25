@@ -78,9 +78,12 @@ function Page({ t, type, setType, lang, setLang, theme, setTheme }: { t: Transla
     return () => window.removeEventListener('operartis:open-settings', open);
   }, []);
 
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const line = useMemo(() => buildTimeline(f.histories, f.results), [f.histories, f.results]);
-  const rows = useBoardRows(f.board, f.type, query, sort);
-  const results = useMemo(() => new Map((f.results || []).map((result) => [String(result.sku), result])), [f.results]);
+  const groups = useMemo(() => ({ plan: f.plan, above: f.boardAbove, closed }), [f.plan, f.boardAbove, closed]);
+  const { rows, lines } = useBoardRows(f.board, f.type, query, sort, groups);
+  // The page of a sum or a ratio opens like that of an item.
+  const results = useMemo(() => new Map([...(f.results || []), ...f.calculated].map((result) => [String(result.sku), result])), [f.results, f.calculated]);
   const open: ForecastResult | null = (item.sku != null && results.get(item.sku)) || null;
   // Previous and next follow the board as it stands: its order and its search.
   const ready = rows.filter((entry) => results.has(entry.row.sku)).map((entry) => entry.row.sku);
@@ -89,7 +92,7 @@ function Page({ t, type, setType, lang, setLang, theme, setTheme }: { t: Transla
   const keepPlace = useItemPlace(open?.sku ?? null);
   const openItem = (sku: string) => { keepPlace(); item.open(sku); };
 
-  const board = <Board t={t} f={f} rows={rows} line={line} openSku={open?.sku ?? null} onOpen={openItem} sort={sort} setSort={setSort} compact={!!open} query={query} setQuery={setQuery} />;
+  const board = <Board t={t} f={f} rows={rows} lines={lines} closed={closed} setClosed={setClosed} line={line} openSku={open?.sku ?? null} onOpen={openItem} sort={sort} setSort={setSort} compact={!!open} query={query} setQuery={setQuery} />;
   return (
     <div className={`app ${open ? 'has-item' : ''}`}>
       <TopBar name={t('page.name')} settings={t('settings.title')} onSettings={() => setSettings('open')} />
@@ -97,13 +100,14 @@ function Page({ t, type, setType, lang, setLang, theme, setTheme }: { t: Transla
       {!f.source ? <Start t={t} type={type} setType={setType} onData={(view, file) => setData({ view, file: file ?? null })} /> : open ? (
         <main className="open-item">
           <aside>{board}</aside>
-          <Item t={t} data={open} method={f.method} tab={tab} onTab={setTab} onBack={item.close} onOpen={openItem} previous={ready[place - 1] ?? null} next={place >= 0 ? ready[place + 1] ?? null : null} place={place >= 0 ? `${count(place + 1, t)} / ${count(ready.length, t)}` : ''} />
+          <Item t={t} data={open} ratios={f.source.structure?.ratios} method={f.method} tab={tab} onTab={setTab} onBack={item.close} onOpen={openItem} previous={ready[place - 1] ?? null} next={place >= 0 ? ready[place + 1] ?? null : null} place={place >= 0 ? `${count(place + 1, t)} / ${count(ready.length, t)}` : ''} />
         </main>
       ) : (
         <main className="overview">
           <section className="ask" aria-label={t('page.setup')}>
             <RunSentence t={t} f={f} open={part} onOpen={setPart} onData={() => setData({ view: f.source?.mode === 'template' ? 'template' : 'custom', file: null })} />
             {f.drivers.length > 0 && <p className="say-more">{t('sidebar.drivers_used')}: {f.drivers.join(', ')}</p>}
+            {f.plan && !!f.source.structure?.groups.length && <p className="say-more">{t('groups.used', { groups: f.source.structure.groups.join(', ') })}</p>}
             {f.heldRates.length > 0 && <p className="say-more">{t('page.rates_held', { lines: f.heldRates.join(', ') })}</p>}
             {t('page.type_note') && <p className="say-more">{t('page.type_note')}</p>}
             {part && !f.busy && <SetupPanel t={t} f={f} part={part} onClose={() => setPart(null)} onSettings={() => setSettings('models')} />}
@@ -123,7 +127,7 @@ function Page({ t, type, setType, lang, setLang, theme, setTheme }: { t: Transla
           view={data.view}
           file={data.file}
           onClose={() => setData(null)}
-          onConfirm={(source, records) => { f.confirmData(source, records); if (source.forecastType) setType(source.forecastType); setData(null); setQuery(''); setSort(FIRST_SORT); window.scrollTo(0, 0); }}
+          onConfirm={(source, records) => { f.confirmData(source, records); if (source.forecastType) setType(source.forecastType); setData(null); setQuery(''); setSort(FIRST_SORT); setClosed(new Set()); window.scrollTo(0, 0); }}
         />
       )}
       {settings && <Settings t={t} f={f} theme={theme} setTheme={setTheme} lang={lang} setLang={setLang} toModels={settings === 'models'} onClose={() => setSettings(null)} />}

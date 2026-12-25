@@ -1,15 +1,17 @@
 // The review of a file while its settings change: the last answer of the
 // server stays on screen, but only an answer for the settings as they are now
 // lets the user confirm.
+import { structureConfig } from './structure';
 import type { DetectedFrequency, Frequency, ForecastSource, Preparation, PreviewReview, SourceAnalysis } from './types';
 
-type ReviewedSource = Pick<ForecastSource, 'file' | 'format' | 'mapping' | 'preparation' | 'drivers'>;
+type ReviewedSource = Pick<ForecastSource, 'file' | 'format' | 'mapping' | 'preparation' | 'drivers'> & Partial<Pick<ForecastSource, 'structure' | 'headers'>>;
 
 /** What the mapping of a source is, and all that decides its review. */
-export const reviewSignatures = (source: Pick<ReviewedSource, 'format' | 'mapping' | 'preparation' | 'drivers'> | null | undefined): { mappingSignature: string; signature: string } => ({
+export const reviewSignatures = (source: Omit<ReviewedSource, 'file'> | null | undefined): { mappingSignature: string; signature: string } => ({
   mappingSignature: source ? JSON.stringify([source.mapping, source.format]) : '',
   // The drivers are part of it: they decide which rows are history and which are plans.
-  signature: source ? JSON.stringify([source.mapping, source.preparation, source.format, source.drivers || null]) : '',
+  // So are the groups: a row that is a total has no gaps of its own to decide about.
+  signature: source ? JSON.stringify([source.mapping, source.preparation, source.format, source.drivers || null, ...(structureConfig(source) ? [structureConfig(source)] : [])]) : '',
 });
 
 /** An answer of POST /data/preview with what was asked. */
@@ -59,6 +61,7 @@ export const sourceAnalysis = (source: Pick<ForecastSource, 'drivers'>, { review
   plannedPeriods: reviewCurrent && review?.drivers && source.drivers?.columns?.length
     ? { most: review.drivers.planned_periods, fewest: review.drivers.planned_periods_fewest ?? review.drivers.planned_periods }
     : null,
+  ...(reviewCurrent && review?.structure ? { structure: review.structure } : {}),
 });
 
 /** An operating calendar needs daily data: a change to another frequency switches it off. */

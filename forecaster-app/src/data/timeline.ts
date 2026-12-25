@@ -1,6 +1,8 @@
 // The time line all items of the board share, and the line of each item on it.
 import type { StripData } from '../components/Strip';
-import type { ForecastResult } from '../domain/types';
+import { showsAverage } from '../domain/forecastTypes';
+import { calculatedOf } from '../domain/structure';
+import type { ForecastResult, ForecastType } from '../domain/types';
 import type { Histories } from './useForecaster';
 
 /** The same period can be written with and without its time of day. */
@@ -73,4 +75,24 @@ export function outlook(result: ForecastResult, average = false): { total: numbe
   const before = past.slice(-future.length).map((point) => point.actual_history ?? point.prepared_actual);
   if (!future.length || before.length < future.length || before.some((value) => value == null)) return { total, change: null };
   return { total, change: changeFrom(before as number[], sum) };
+}
+
+export interface Outlook {
+  total: number | null;
+  change: number | null;
+  /** The total is an average over the periods. */
+  average: boolean;
+  /** The change is in percentage points (0.01 is one point), not a share of what was. */
+  points: boolean;
+}
+/** The figure that stands for the coming periods of a result, and its change. A ratio is divided over all periods at once. */
+export function outlookOf(type: ForecastType, result: ForecastResult): Outlook {
+  const made = calculatedOf(result);
+  if (made?.role === 'ratio') {
+    const { value, before } = made.outlook;
+    const change = value == null || before == null ? null : made.percent ? (value - before) / 100 : before > 0 ? value / before - 1 : null;
+    return { total: value, change, average: false, points: !!made.percent };
+  }
+  const average = showsAverage(type, result);
+  return { ...outlook(result, average), average, points: false };
 }

@@ -95,6 +95,24 @@ describe('texts of the data window', () => {
     for (const key of Object.keys(messages)) expect(!/ràng buộc/i.test(messages[key].vi), key).toBeTruthy();
   });
 
+  test('what the server says about groups names the same column and line in every language', () => {
+    const said = {
+      'Cola has more than one value in the column Group: Cold and Warm. A line belongs to one group.': ['Cola', 'Group', 'Cold', 'Warm'],
+      'The ratio Yield needs Input, which is not in the column Figure.': ['Yield', 'Input', 'Figure'],
+      'The ratio Yield needs Input, which is not among the lines of the file.': ['Yield', 'Input'],
+      'The subtotal All adds up different things: Good, Input.': ['All', 'Good, Input'],
+      'Groups cover one run, so a file with groups can have at most 100 lines.': ['100'],
+      'The column Region is already used for the lines, their dates or their values.': ['Region'],
+      'Every line of the file is a subtotal.': [],
+    };
+    for (const [message, names] of Object.entries(said)) for (const locale of ['vi-VN', 'de-DE']) {
+      const text = translateDialog(message, locale);
+      expect(text, message).not.toBe(message);
+      for (const name of names) expect(text, message).toContain(name);
+      expect(text).not.toMatch(/\{\d\}/);
+    }
+  });
+
   test('the texts on amounts are in Vietnamese and German', () => {
     for (const text of ['Amount (0 = none)', 'None: 0 assumed',
       'Use Amount for a number where 0 means none, such as promotion spend or a discount. Use Level for a value that is always there, such as a price: as an amount it would drop to 0 after the plan.',

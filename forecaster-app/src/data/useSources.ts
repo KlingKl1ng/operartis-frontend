@@ -4,12 +4,14 @@ import { read } from 'xlsx';
 import type { Translator } from '../i18n';
 import { formatCalendarMessage } from '../domain/format';
 import { missingHandlingStatus, preparedPreviewCsv } from '../domain/preview';
+import { historiesOf } from './useForecaster';
 import { changedPreparation, deriveReview, frequencyChangeDisablesCalendar, reviewSignatures, sourceAnalysis, type ReviewState } from '../domain/review';
-import { DEFAULT_FORECAST_TYPE, normalizeForecastType, templateOf } from '../domain/forecastTypes';
+import { DEFAULT_FORECAST_TYPE, FORECAST_TYPE_SETTINGS, normalizeForecastType, rateLimitsOf, templateOf } from '../domain/forecastTypes';
+import { groupColumns, knownSubtotals, NO_STRUCTURE, structureConfig, suggestedMeasure } from '../domain/structure';
 import {
   datasetRequest, forecastDriverCandidates, forecastDriverConfig, forecastTemplateDrivers, forecastTemplateFormat, forecastUnreadPlanRows, preparationMapping, readForecastUpload,
 } from '../domain/source';
-import type { ColumnMapping, DataFormat, ForecastSource, ForecastType, Preparation, PreparationMapping, PreparationRecord, SourceDrivers, TemplateId } from '../domain/types';
+import type { ColumnMapping, DataFormat, ForecastSource, ForecastType, Preparation, PreparationMapping, PreparationRecord, SourceDrivers, SourceStructure, TemplateId } from '../domain/types';
 
 export type SourceMode = 'custom' | 'template';
 type Draft = ForecastSource;
@@ -105,7 +107,8 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
   /** Another column: the review starts over, and a driver that becomes the item, date or quantity column stops being one. */
   const map = (column: keyof ColumnMapping, header: string) => {
     if (!source) return;
-    change({ preparation: undefined, mapping: { ...source.mapping, [column]: header }, drivers: source.drivers && { ...source.drivers, columns: source.drivers.columns.filter((item) => item.header !== header) } });
+    // Totals and ratios name lines, so with another column of lines they start over.
+    change({ ...(column === 'sku' ? { structure: undefined } : {}), preparation: undefined, mapping: { ...source.mapping, [column]: header }, drivers: source.drivers && { ...source.drivers, columns: source.drivers.columns.filter((item) => item.header !== header) } });
   };
   const setDrivers = (drivers: SourceDrivers) => change({ drivers });
 
@@ -132,6 +135,7 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
         const draft = await readFile(file, forecastTemplateFormat(template));
         draft.template = template;
         if (template === 'drivers') draft.drivers = forecastTemplateDrivers(draft);
+        draft.structure = templateOf(type, template).structure;
         if (!controller.signal.aborted) setSources((all) => ({ ...all, [key]: draft }));
       } catch (error) {
         if (!controller.signal.aborted) setErrors((all) => ({ ...all, [key]: words(error) || t('mapping.template_error') }));
@@ -216,6 +220,7 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
       ? { sku: header(config.sku_col_idx), date: header(config.date_col_idx), value: header(config.quantity_col_idx) }
       : { sku: header(config.sku_col_idx), start: header(config.start_col_idx), end: header(config.end_col_idx) };
     if (config.drivers) draft.drivers = { scale: config.drivers.scale, columns: config.drivers.columns.map((item) => ({ header: header(item.column), type: item.type, ...(item.direction ? { direction: item.direction } : {}) })) };
+    if (config.structure) draft.structure = config.structure;
     generation.current += 1;
     setReading(null);
     setErrors((all) => ({ ...all, custom: null }));
@@ -234,6 +239,32 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
   const candidates = useMemo(() => forecastDriverCandidates(source), [source?.rows, source?.format, mappingSignature]); // eslint-disable-line react-hooks/exhaustive-deps
   const driverConfig = forecastDriverConfig(source);
   const planRows = useMemo(() => (driverConfig ? 0 : forecastUnreadPlanRows(source, candidates)), [!driverConfig, candidates]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // --- Groups ---
+  const columns = useMemo(() => groupColumns(source), [source?.rows, source?.format, mappingSignature, source?.drivers]); // eslint-disable-line react-hooks/exhaustive-deps
+  const structure = source?.structure ?? NO_STRUCTURE;
+  const structureUsed = structureConfig(source);
+  const setStructure = (patch: Partial<SourceStructure>) => change({ structure: { ...structure, ...patch } });
+  /** Values of a column whose lines are all a share of a whole: a yield is never added to a yield. */
+  const sharesOf = (header: string) => {
+    const rates = rateLimitsOf(historiesOf(review?.records || []));
+    const column = columns.find((item) => item.header === header);
+    return (column?.values || []).filter((value) => [...column!.of].every(([line, own]) => own !== value || rates.has(line)));
+  };
+  const addSame = (header: string) => setStructure({ measure: header, add_up: true, apart: sharesOf(header), ratios: [], groups: structure.groups.filter((name) => name !== header) });
+  /** The first group switches the adding on, as far as the type of the data allows a guess. */
+  const setGroups = (groups: string[]) => {
+    const measure = structure.measure && !groups.includes(structure.measure) ? structure.measure : null;
+    const patch: Partial<SourceStructure> = { groups, measure, ...(structure.measure && !measure ? { add_up: false, apart: [], ratios: [] } : {}) };
+    if (!structure.groups.length && groups.length && !structure.add_up && !structure.measure) {
+      const same = suggestedMeasure(columns, groups);
+      if (same) Object.assign(patch, { measure: same, add_up: true, apart: sharesOf(same), ratios: [] });
+      else if (FORECAST_TYPE_SETTINGS[type].addsUp) patch.add_up = true;
+    }
+    setStructure(patch);
+  };
+  const subtotals = knownSubtotals(review?.subtotals, source?.structure);
+  const openSubtotals = subtotals.filter((item) => !Object.hasOwn(structure.subtotals, item.line)).length;
 
   const handling = missingHandlingStatus(review, reviewCurrent, reviewError);
   const error = errors[key] || '';
@@ -254,6 +285,7 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
   return {
     mode, setMode, template, setTemplate, source, loading, error, upload, removeFile, map, setDrivers, prepare, prepareUnusual,
     ...derived, reviewError, handling, calendarVisible, calendarDirty, setCalendarDirty, candidates, driverConfig, planRows,
+    columns, structure, structureUsed, setStructure, setGroups, addSame, subtotals, openSubtotals,
     save, saving, saveMessage, datasetName, setDatasetName, openVersion, downloadPrepared, unmapped, blocker, canUse, ready,
   };
 }

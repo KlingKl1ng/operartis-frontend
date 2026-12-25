@@ -7,6 +7,7 @@ import { count } from '../components/words';
 import { fmtNumber, formatChartAxis, formatEvaluationValue, formatForecastDate } from '../domain/format';
 import { evaluationMetricValue } from '../domain/models';
 import { buildReplayChartData, buildValidationReplay, type ValidationReplay } from '../domain/replay';
+import { unitOf } from '../domain/structure';
 import type { BandRecord, ForecastResult } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 
@@ -107,8 +108,8 @@ function Player({ t, data, replay, position, setPosition, playing, setPlaying }:
         misses={phase >= 2 ? [{ group: 'forecast', first: actual, second: forecast }] : []}
         zones={[{ from: fold.start, to: fold.end, label: t('sidebar.replay_training_short'), look: 'train' }, { from: fold.end + 1, to: end, label: t('sidebar.replay_targets_short'), look: 'test' }]}
         domain={replay.domain}
-        format={(value) => fmtNumber(value, 0, Math.max(2, data.value_decimals ?? 0), t.numberLocale)}
-        formatAxis={(value) => formatChartAxis(value, t.numberLocale, true)}
+        format={(value) => `${fmtNumber(value, 0, Math.max(2, data.value_decimals ?? 0), t.numberLocale)}${unitOf(data)}`}
+        formatAxis={(value) => `${formatChartAxis(value, t.numberLocale, true)}${unitOf(data)}`}
         drawKey={`${index}-${phase >= 1}`}
         height={340}
       />
@@ -150,7 +151,7 @@ function Breakdown({ t, data, replay, current, onOpen }: { t: Translator; data: 
   return (
     <section className="block" aria-label={t('sidebar.validation_details')}>
       <h3>{t('sidebar.validation_details')}</h3>
-      <p>{t('sidebar.validation_counts', { count: n(summary.evaluations), horizon: n(summary.forecast_horizon), pairs: n(summary.scored_pairs) })} · {t('sidebar.validation_final')}: {n(data.final_training_periods)}</p>
+      <p>{t('sidebar.validation_counts', { count: n(summary.evaluations), horizon: n(summary.forecast_horizon), pairs: n(summary.scored_pairs) })}{data.final_training_periods != null && <> · {t('sidebar.validation_final')}: {n(data.final_training_periods)}</>}</p>
       {summary.metrics_scope === 'observed_open_days' && <p className="note">{t('sidebar.validation_open_day_scope', { open: n(summary.open_day_scored_pairs), closed: n(summary.closed_pairs) })}</p>}
       {(summary.unscored_missing_pairs || 0) > 0 && <p className="note is-gold">{t((data.set_aside_count || 0) > 0 ? 'sidebar.validation_unscored_scope' : 'sidebar.validation_missing_scope', { count: n(summary.unscored_missing_pairs) })}</p>}
       {summary.scheme === 'fixed_horizon' && (summary.evaluations || 0) < (summary.max_evaluations || 0) && <p className="note">{t('sidebar.validation_limited', { max: n(summary.max_evaluations) })}</p>}

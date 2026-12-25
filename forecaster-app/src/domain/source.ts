@@ -7,6 +7,7 @@ import type {
   Cell, ColumnMapping, DataFormat, DriverCandidate, DriverConfig, DriverType, ForecastSource, MappingCheck, Preparation,
   PreparationMapping, PreparationMethod, SheetData, SourceDrivers, SourceRecord, TemplateId,
 } from './types';
+import { structureConfig } from './structure';
 import type { TextKey } from '../i18n';
 
 type HorizontalMapping = Required<Pick<ColumnMapping, 'sku' | 'start' | 'end'>>;
@@ -20,7 +21,9 @@ const VALUE_NAMES = /^(actual|actuals|net amount|balance|total|betrag|wert|ist|m
 
 export const suggestForecastMapping = (headers: string[]): HorizontalMapping => {
   const dates = headers.map((h, i) => (Number.isFinite(parseForecastHeaderDate(h)) ? i : -1)).filter((i) => i >= 0);
-  const idIndex = headers.findIndex((h, i) => !dates.includes(i) && /sku|item|product|(^|[_\s])id($|[_\s])/i.test(h));
+  const ids = headers.flatMap((h, i) => (!dates.includes(i) && /sku|item|product|(^|[_\s])id($|[_\s])/i.test(h) ? [i] : []));
+  // "Product group" names many products: it is the line only where nothing else could be.
+  const idIndex = ids.find((i) => !/group|category|family|gruppe|kategorie/i.test(headers[i])) ?? ids[0] ?? -1;
   const lineIndex = headers.findIndex((h, i) => !dates.includes(i) && LINE_NAMES.test(plainName(h)));
   const fallback = headers.findIndex((_, i) => !dates.includes(i));
   return { sku: headers[idIndex >= 0 ? idIndex : lineIndex >= 0 ? lineIndex : fallback] || '', start: headers[dates[0]] || '', end: headers[dates[dates.length - 1]] || '' };
@@ -30,10 +33,10 @@ export const suggestForecastMapping = (headers: string[]): HorizontalMapping => 
 
 // Each forecast type has its own sample files, see forecastTypes.ts; what a layout is called is the same for all.
 export const FORECAST_TEMPLATE_LABELS: Record<TemplateId, TextKey> = {
-  vertical: 'mapping.vertical_format', drivers: 'mapping.drivers_format', horizontal: 'mapping.horizontal_format',
+  vertical: 'mapping.vertical_format', drivers: 'mapping.drivers_format', horizontal: 'mapping.horizontal_format', groups: 'mapping.groups_format',
 };
-// The template with drivers is a vertical file whose driver columns are already chosen.
-export const forecastTemplateFormat = (template: TemplateId): DataFormat => (template === 'drivers' ? 'vertical' : template);
+// The template with drivers is a vertical file whose driver columns are already chosen; the one with groups a horizontal one.
+export const forecastTemplateFormat = (template: TemplateId): DataFormat => (template === 'drivers' ? 'vertical' : template === 'groups' ? 'horizontal' : template);
 export const forecastTemplateDrivers = (source: Maybe<DriverSource>): SourceDrivers | undefined => {
   const columns = forecastDriverCandidates(source).slice(0, MAX_FORECAST_DRIVERS)
     .map((item) => ({ header: item.header, type: forecastDriverDefaultType(item) }));
@@ -165,7 +168,7 @@ interface FormTarget {
 /** The fields of a forecast request that say what file it is and how to read it. */
 export const appendForecastSourceForm = (
   form: FormTarget,
-  source: Pick<ForecastSource, 'headers' | 'mapping'> & { file: unknown; format?: DataFormat; preparation?: Preparation; drivers?: SourceDrivers; versionId?: string | null },
+  source: Pick<ForecastSource, 'headers' | 'mapping'> & { file: unknown; format?: DataFormat; preparation?: Preparation; drivers?: SourceDrivers; versionId?: string | null } & Partial<Pick<ForecastSource, 'structure'>>,
 ): void => {
   const { file, headers, mapping } = source;
   form.append('file', file);
@@ -174,6 +177,8 @@ export const appendForecastSourceForm = (
   if (source.versionId) form.append('dataset_version_id', source.versionId);
   const drivers = forecastDriverConfig(source);
   if (drivers) form.append('drivers', JSON.stringify(drivers));
+  const structure = structureConfig(source);
+  if (structure) form.append('structure', JSON.stringify(structure));
   form.append('sku_col_idx', headers.indexOf(mapping.sku));
   if (source.format === 'vertical') {
     form.append('date_col_idx', headers.indexOf(mapping.date as string));
@@ -307,7 +312,7 @@ export const forecastUnreadPlanRows = (
 export const PREPARATION_METHODS: Record<PreparationMethod, string> = { none: 'Leave unresolved', forward: 'Forward Fill', backward: 'Backward Fill', interpolation: 'Interpolation', seasonal: 'Seasonal Imputation', zero: 'Zero Imputation' };
 
 /** The columns as the preview and the saved datasets take them. */
-export const preparationMapping = (source: Pick<ForecastSource, 'headers' | 'mapping'> & { format?: DataFormat; drivers?: SourceDrivers }): PreparationMapping => {
+export const preparationMapping = (source: Pick<ForecastSource, 'headers' | 'mapping'> & { format?: DataFormat; drivers?: SourceDrivers } & Partial<Pick<ForecastSource, 'structure'>>): PreparationMapping => {
   const mapping: PreparationMapping = { data_format: source.format || 'horizontal', sku_col_idx: source.headers.indexOf(source.mapping.sku) };
   if (source.format === 'vertical') {
     mapping.date_col_idx = source.headers.indexOf(source.mapping.date as string);
@@ -318,6 +323,8 @@ export const preparationMapping = (source: Pick<ForecastSource, 'headers' | 'map
   }
   const drivers = forecastDriverConfig(source);
   if (drivers) mapping.drivers = drivers;
+  const structure = structureConfig(source);
+  if (structure) mapping.structure = structure;
   return mapping;
 };
 

@@ -232,9 +232,10 @@ describe('requests', () => {
 });
 
 describe('templates', () => {
-  test('sales keeps its three templates, in the order of the format list', () => {
-    expect(FORECAST_TYPE_SETTINGS.sales.templates).toStrictEqual([
+  test('sales keeps its three templates, in the order of the format list, with the groups after them', () => {
+    expect(FORECAST_TYPE_SETTINGS.sales.templates.map(({ id, file }) => ({ id, file }))).toStrictEqual([
       { id: 'vertical', file: 'Template-Vertical-Format.xlsx' }, { id: 'drivers', file: 'Template-Vertical-Drivers.xlsx' }, { id: 'horizontal', file: 'Template-Horizontal-Format.xlsx' },
+      { id: 'groups', file: 'Template-Sales-Groups.xlsx' },
     ]);
   });
 
@@ -244,7 +245,7 @@ describe('templates', () => {
       expect(existsSync(templatePath(file)), file).toBeTruthy();
       const data = readForecastUpload(readWorkbook(template(file), { type: 'buffer', cellDates: false, cellNF: true, raw: true }));
       expect(data.format, file).toBe(forecastTemplateFormat(id));
-      expect(data.mapping.sku, file).toBe(names[type]);
+      expect(data.mapping.sku, file).toBe(type === 'sales' && id === 'groups' ? 'Product' : names[type]);
       if (id === 'drivers') expect(forecastTemplateDrivers(data)?.columns.length, file).toBe(2);
       else expect(inspectForecastMapping(data), file).toMatchObject({ valid: true, frequency: 'monthly' });
       // Every label is in the three languages.

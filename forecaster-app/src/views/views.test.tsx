@@ -14,6 +14,10 @@ import { Item, type ItemTab } from './Item';
 import { ItemAccuracy } from './ItemAccuracy';
 import { SetupPanel } from './Setup';
 import { DriverColumns } from './data/DriverColumns';
+import { GroupColumns, groupsState } from './data/GroupColumns';
+import type { Sources } from '../data/useSources';
+import { groupColumns, NO_STRUCTURE, structureConfig, treeRows } from '../domain/structure';
+import type { CalculatedLine, SourceStructure, StructurePlan } from '../domain/types';
 
 const t = translator('en');
 const LANGUAGES = ['en', 'vi', 'de'] as const;
@@ -181,6 +185,107 @@ describe('the types of a forecast', () => {
     } as unknown as Forecaster} />);
     expect(html).toMatch(/checked=""\/><span>Yield line 1 <small>never above 1</);
     expect(html).toMatch(/class="tickbox"\/><span>OEE <small>never above 100</);
+  });
+});
+
+describe('groups', () => {
+  const ratios = [{ name: 'Yield', top: 'Good', bottom: 'Input', percent: true }];
+  const calculated = [
+    { sku: 'Plant X · Good', role: 'sum', path: ['Plant X'], measure: 'Good', lines: ['G1', 'G2'] },
+    { sku: 'Plant X · Yield', role: 'ratio', path: ['Plant X'], ratio: 'Yield', percent: true, top: ['G1', 'G2'], bottom: ['I1'] },
+  ] as unknown as CalculatedLine[];
+  const plan = { outline: { name: null, path: [], calculated: [], items: [{ name: 'Plant X', path: ['Plant X'], calculated: calculated.map((item) => item.sku), items: ['G1', 'G2', 'I1'] }] }, calculated } as unknown as StructurePlan;
+  const structure: SourceStructure = { groups: ['Plant'], measure: 'Figure', add_up: true, apart: [], ratios, subtotals: {} };
+  const above = (item: CalculatedLine, more: Record<string, unknown> = {}) => ({ ...result(item.sku, { ...item, best_ts_model: null, value_decimals: 1, outlook: { periods: 2, value: 96.4, before: 96.1 }, ...more }), status: 'success' }) as unknown as OverviewRow;
+
+  const board = (lang: (typeof LANGUAGES)[number], more: Record<string, unknown> = {}, closed: string[] = []) => {
+    const say = translator(lang, 'production');
+    const rowsOf = new Map<string, unknown>([...['G1', 'G2', 'I1'].map((sku) => [sku, { ...result(sku), status: 'success' }] as const), ...calculated.map((item) => [item.sku, above(item)] as const), ...((more.rows as Array<[string, OverviewRow]>) || [])]);
+    const { rows, lines } = treeRows<BoardRow>({ plan, entryOf: (sku) => ({ row: rowsOf.get(sku) as OverviewRow, total: 96.4, change: 0.003, points: sku.endsWith('Yield') }), order: (siblings) => siblings.map((item) => item.sku), closed: new Set(closed) });
+    const f = { type: 'production', plan, source: { structure }, selected: ['G1'], board: ['G1', 'G2', 'I1'].map((sku) => rowsOf.get(sku)), boardAbove: calculated.map((item) => rowsOf.get(item.sku)), results: [{}], openTotals: new Map(), totalsFailed: false, histories: new Map(), busy: false, metric: 'rmse', horizon: 2, frequency: 'monthly', toggleItem: nothing, toggleShown: nothing, ...more } as unknown as Forecaster;
+    return renderToStaticMarkup(<Board t={say} f={f} rows={rows.map(({ entry, ...at }) => ({ ...(entry ?? { row: { sku: at.label, status: 'not_run' } as OverviewRow, total: null, change: null }), tree: at }))} lines={lines} closed={new Set(closed)} setClosed={nothing} line={buildTimeline(new Map(), [])} openSku={null} onOpen={nothing} sort={FIRST_SORT} setSort={nothing} compact={false} query="" setQuery={nothing} />);
+  };
+
+  test('a group opens and closes, and its tick stands for its lines', () => {
+    const open = board('en');
+    expect(open).toMatch(/aria-expanded="true" aria-label="Close Plant X"/);
+    expect(open).toContain('Select the measures of Plant X');
+    expect(open.match(/data-sku=/g)).toHaveLength(5);
+    const shut = board('en', {}, [JSON.stringify([['Plant X'], 'Plant X'])]);
+    expect(shut).toMatch(/aria-expanded="false" aria-label="Open Plant X"/);
+    expect(shut.match(/data-sku=/g)).toHaveLength(2);           // the totals stay
+    expect(shut).toContain('Open all groups');
+  });
+
+  test('a total says what it is made of, a ratio stands in percent and changes by points', () => {
+    const page = board('en');
+    expect(page).toContain('Sum of 2 measures');
+    expect(page).toContain('Good ÷ Input');
+    expect(page).toContain('96.4%<');
+    expect(page).toContain('+0.3 pts');
+    expect(page).not.toMatch(/data-sku="Plant X · Good"[^>]*>\s*<td class="pick"><label/);   // nothing to choose: it is calculated
+  });
+
+  test('a total that waits for its lines says so', () => {
+    const waits = (reason: string) => board('en', { openTotals: new Map([['Plant X · Good', { sku: 'Plant X · Good', reason, lines: ['G2'], of: 2 }]]), rows: [['Plant X · Good', { sku: 'Plant X · Good', status: 'not_run' }]] });
+    expect(waits('lines_missing')).toContain('1 of 2 measures forecast');
+    expect(waits('other_periods')).toContain(translator('en', 'production')('groups.other_periods').slice(0, 20));
+    expect(board('en', { totalsFailed: true, rows: [['Plant X · Good', { sku: 'Plant X · Good', status: 'not_run' }]] })).toContain(translator('en', 'production')('groups.failed').slice(0, 20));
+  });
+
+  test('all is added up in one figure only where the user said that all can be', () => {
+    const totals = (type: ForecastType, chosen: SourceStructure | null) => renderToStaticMarkup(<Totals t={translator('en', type)} f={{ type, plan: chosen ? plan : null, source: { structure: chosen }, results: [result('A')], totals: runTotals([result('A')], 1), metric: 'rmse' } as unknown as Forecaster} />);
+    const volume = t('dashboard.total_vol');
+    expect(totals('sales', null)).toContain(volume);
+    expect(totals('production', null)).not.toContain(volume);
+    expect(totals('production', { ...NO_STRUCTURE, add_up: true })).toContain(volume);
+    expect(totals('sales', structure)).not.toContain(volume);
+    expect(totals('sales', structure)).not.toContain('Avg. RMSE');   // errors of good output and of hours have no average
+  });
+
+  test('the page of a total shows how it was calculated in every language, with a way to its lines', () => {
+    for (const lang of LANGUAGES) for (const item of calculated) for (const tab of ['forecast', 'accuracy', 'details'] as const) {
+      const data = above(item, { file_line: 'Sum X', file_check: { periods: 10, different: 2, largest: 5 } }) as unknown as ForecastResult;
+      const page = renderToStaticMarkup(<Item t={translator(lang, 'production')} data={data} ratios={ratios} method="simple_split" tab={tab} onTab={nothing} onBack={nothing} previous={null} next={null} onOpen={nothing} place="1 / 1" />);
+      expect(page).not.toMatch(/groups\.|\{\w+\}|undefined|NaN/);
+      if (tab === 'details') { expect(page).toContain('>G1</button>'); expect(page).toContain('Sum X'); }
+      if (item.role === 'ratio') expect(page).toContain('Good ÷ Input');
+    }
+  });
+
+  const file = { headers: ['Line', 'Plant', 'Figure', '2024-01', '2024-02'], format: 'horizontal', mapping: { sku: 'Line', start: '2024-01', end: '2024-02' }, rows: [['G1', 'X', 'Good', 1, 2], ['I1', 'X', 'Input', 1, 2], ['G2', 'Y', 'Good', 1, 2], ['I2', 'Y', 'Input', 1, 2]] };
+  const step = (lang: (typeof LANGUAGES)[number], more: Partial<Sources> = {}, own: Partial<SourceStructure> = structure) => {
+    const s = { columns: groupColumns(file as unknown as ForecastSource), structure: { ...NO_STRUCTURE, ...own }, subtotals: [], openSubtotals: 0, review: { item_count: 4, items: ['G1', 'I1', 'G2', 'I2'].map((id) => ({ id })) }, setStructure: nothing, setGroups: nothing, addSame: nothing, ...more } as unknown as Sources;
+    return renderToStaticMarkup(<GroupColumns t={translator(lang, 'production')} s={s} />);
+  };
+
+  test('the step asks for the levels, for what is added up and for the ratios, in every language', () => {
+    for (const lang of LANGUAGES) {
+      const page = step(lang);
+      expect(page).not.toMatch(/groups\.|\{\w+\}|undefined/);
+      expect(page).toMatch(/<option value="Plant" selected="">/);
+      expect(page).toMatch(/<option value="same:Figure" selected="">/);
+      expect(page).toMatch(/<option value="Good" selected="">/);
+      expect(page.match(/type="checkbox"[^>]*disabled=""/g)).toHaveLength(2);   // both parts of the yield have to be added up
+    }
+  });
+
+  test('rows that are totals already are asked about, and a file that is too long says so', () => {
+    const found = { subtotals: [{ line: 'All', lines: ['G1', 'G2'] }, { line: 'Rest', lines: ['I1', 'I2'] }], openSubtotals: 2 };
+    expect(step('en', found)).toContain('= G1 + G2');
+    expect(step('en', found)).toContain('Tick all');
+    expect(step('en', found, {})).toContain('>Nothing<');
+    expect(step('en', found, { subtotals: { All: ['G1', 'G2'] } })).toContain('>Only the rows ticked above<');
+    const long = step('en', { review: { item_count: 101, items: [] } as unknown as Sources['review'] });
+    expect(long).toContain('100');
+    expect(long).not.toContain('<select');
+  });
+
+  test('the closed step says what is asked first, then what is calculated', () => {
+    const used = structureConfig({ ...file, structure } as unknown as ForecastSource);
+    expect(groupsState(t, used, 0, plan)).toBe('Plant · 1 total, 1 ratio');
+    expect(groupsState(t, null, 0, null)).toBe(t('groups.optional'));
+    expect(groupsState(t, used, 2, plan)).toContain('2');
   });
 });
 

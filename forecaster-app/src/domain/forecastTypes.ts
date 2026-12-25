@@ -3,7 +3,7 @@
 // A type is a set of starting values and words. It never switches to another engine,
 // and every setting it starts from can be changed for a run.
 import { readStored, writeStored } from './jobs';
-import type { DetectedFrequency, ForecastType, ForecastResult, TemplateId, ValueDomain } from './types';
+import type { DetectedFrequency, ForecastType, ForecastResult, SourceStructure, TemplateId, ValueDomain } from './types';
 
 export interface ForecastTypeSettings {
   /** The values the forecast may reach at first. */
@@ -13,7 +13,7 @@ export interface ForecastTypeSettings {
   /** How many periods ahead at first; 6 where nothing is said. */
   horizons: Partial<Record<DetectedFrequency, number>>;
   /** The sample files; the first one opens first. */
-  templates: Array<{ id: TemplateId; file: string }>;
+  templates: Array<{ id: TemplateId; file: string; structure?: SourceStructure }>;
   /** All lines count in one unit that adds up over the whole file. */
   addsUp: boolean;
   /** The errors of all lines are in one unit, so an average over them says something. */
@@ -31,12 +31,17 @@ export const FORECAST_TYPE_SETTINGS: Record<ForecastType, ForecastTypeSettings> 
     valueDomain: 'nonnegative', slowMovers: true, horizons: {}, addsUp: true, oneUnit: true, sums: true, limitsRates: false, emptyIsNothing: false,
     templates: [
       { id: 'vertical', file: 'Template-Vertical-Format.xlsx' }, { id: 'drivers', file: 'Template-Vertical-Drivers.xlsx' }, { id: 'horizontal', file: 'Template-Horizontal-Format.xlsx' },
+      { id: 'groups', file: 'Template-Sales-Groups.xlsx', structure: { groups: ['Category', 'Product group'], measure: null, add_up: true, apart: [], ratios: [], subtotals: {} } },
     ],
   },
   production: {
     valueDomain: 'nonnegative', slowMovers: false, horizons: {}, addsUp: false, oneUnit: false, sums: false, limitsRates: true, emptyIsNothing: false,
     templates: [
       { id: 'horizontal', file: 'Template-Production-Horizontal.xlsx' }, { id: 'vertical', file: 'Template-Production-Vertical.xlsx' }, { id: 'drivers', file: 'Template-Production-Drivers.xlsx' },
+      {
+        id: 'groups', file: 'Template-Production-Groups.xlsx',
+        structure: { groups: ['Plant', 'Machine'], measure: 'What is measured', add_up: true, apart: [], ratios: [{ name: 'Yield', top: 'Good output', bottom: 'Input', percent: true }], subtotals: {} },
+      },
     ],
   },
   finance: {
