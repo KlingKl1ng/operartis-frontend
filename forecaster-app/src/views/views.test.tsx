@@ -17,11 +17,13 @@ import { DriverColumns } from './data/DriverColumns';
 import { GroupColumns, groupsState } from './data/GroupColumns';
 import type { Sources } from '../data/useSources';
 import { groupColumns, NO_STRUCTURE, structureConfig, treeRows } from '../domain/structure';
-import type { CalculatedLine, SourceStructure, StatementRow, StatementTable as Table, StructurePlan } from '../domain/types';
+import type { CalculatedLine, CalculatedResult, SourceStructure, StatementRow, StatementTable as Table, StructurePlan } from '../domain/types';
 import { historiesOf } from '../data/useForecaster';
 import { suggestedRatios } from '../domain/statement';
+import cases from '../domain/whatIf.cases.json';
 import { Statement, statementState } from './data/Statement';
 import { StatementTable, StatementWaits } from './StatementTable';
+import { StatementWhatIf } from './StatementWhatIf';
 
 const t = translator('en');
 const LANGUAGES = ['en', 'vi', 'de'] as const;
@@ -401,6 +403,23 @@ describe('a P&L', () => {
     expect(page).not.toContain('100 to 100');            // a row that never missed has no range to show
     expect(page.match(/<th scope="row"[^>]*>[^<]*<button/g) ?? []).toHaveLength(1);
     expect(page).toMatch(/is-beside[^>]*>.*Heads/s);
+  });
+
+  test('a what-if says what each row does and moves the result', () => {
+    const [{ statement: asked, calculated }] = cases as unknown as Array<{ statement: Table; calculated: CalculatedResult[] }>;
+    for (const lang of LANGUAGES) for (const follows of [asked.follows, { ...asked.follows!, row: null }, undefined]) {
+      const page = renderToStaticMarkup(<StatementWhatIf t={translator(lang, 'finance')} table={{ ...asked, follows }} calculated={calculated} />);
+      expect(page).not.toMatch(/pnl\.|drivers\.|page\.|\{\w+\}|undefined|NaN/);
+      // One entry for the change of every line, and one for the share of every cost.
+      expect(page.match(/type="number"/g)).toHaveLength(follows ? (follows.row ? 9 : 8) + 4 : 8);
+    }
+    const page = renderToStaticMarkup(<StatementWhatIf t={translator('en', 'finance')} table={asked} calculated={calculated} />);
+    expect(page).toContain('aria-label="Change in % · Revenue"');
+    expect(page).not.toContain('aria-label="Change in % · Profit"');
+    expect(page).toMatch(/aria-label="Share that moves with Revenue, in % · Payroll"[^>]*value="0"/);
+    expect(page).toMatch(/<optgroup label="Years">.*<optgroup label="Quarters">.*<optgroup label="Months">/s);
+    // The tab stands beside the P&L only while there is one.
+    expect(code('../App.tsx')).toContain("...(f.statement ? [{ value: 'whatif' as const, label: t('drivers.whatif') }] : [])");
   });
 
   test('without its table the page says what the P&L waits for', () => {

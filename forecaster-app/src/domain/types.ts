@@ -317,8 +317,19 @@ export interface StatementTableRow {
   /** At 10, 25, 50, 75 and 90 percent. */
   ranges: StatementCells<number[]>;
 }
+/** What moves with revenue in a P&L (backend/forecasting/follows.py). */
+export interface StatementFollows {
+  /** The row the others follow; null when no single row stands for revenue. */
+  row: string | null;
+  /** The lines revenue is made of. */
+  of: string[];
+  /** The part of each cost that moves with it, from 0 to 1. */
+  shares: Record<string, number>;
+}
 export interface StatementTable {
   year_start: number;
+  /** Missing in runs from before the what-if, and where nothing is revenue. */
+  follows?: StatementFollows;
   /** The months of one period; null for days and weeks. */
   months: number | null;
   views: Partial<Record<StatementView, StatementColumn[]>>;

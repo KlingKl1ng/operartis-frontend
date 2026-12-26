@@ -15,9 +15,13 @@ import { Board, FIRST_SORT, Totals, useBoardRows, type Sort } from './views/Boar
 import { DataWindow, type DataView } from './views/data/DataWindow';
 import { Item, type ItemTab } from './views/Item';
 import { StatementTable, StatementWaits } from './views/StatementTable';
+import { StatementWhatIf } from './views/StatementWhatIf';
 import { Settings } from './views/Settings';
 import { RunSentence, SetupPanel, type SetupPart } from './views/Setup';
 import { Start } from './views/Start';
+
+/** What the overview of a P&L shows. */
+type Overview = 'statement' | 'whatif' | 'lines';
 
 /** What the line beside the button says: a run at work first, then what keeps a run from starting, then how the last one ended. */
 function runLine(t: Translator, f: Forecaster): { text: string; tone: 'work' | 'wrong' | 'plain' } {
@@ -81,8 +85,8 @@ function Page({ t, type, setType, lang, setLang, theme, setTheme }: { t: Transla
 
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   // A P&L stands first as soon as it is there. Until then the accounts show how far the run is.
-  const [overview, setOverview] = useState<'statement' | 'lines' | null>(null);
-  const shownView = overview ?? (f.statement ? 'statement' : 'lines');
+  const [overview, setOverview] = useState<Overview | null>(null);
+  const shownView = overview === 'whatif' && !f.statement ? 'statement' : overview ?? (f.statement ? 'statement' : 'lines');
   const line = useMemo(() => buildTimeline(f.histories, f.results), [f.histories, f.results]);
   const groups = useMemo(() => ({ plan: f.plan, above: f.boardAbove, closed }), [f.plan, f.boardAbove, closed]);
   const { rows, lines } = useBoardRows(f.board, f.type, query, sort, groups);
@@ -121,9 +125,9 @@ function Page({ t, type, setType, lang, setLang, theme, setTheme }: { t: Transla
           <Totals t={t} f={f} />
           {f.isStatement && !!f.results?.length ? (
             <>
-              <div className="overview-tabs"><Tabs<'statement' | 'lines'> label={t('pnl.views')} prefix="overview" value={shownView} onChange={setOverview} options={[{ value: 'statement', label: t('pnl.tab') }, { value: 'lines', label: t('pnl.tab_lines') }]} /></div>
+              <div className="overview-tabs"><Tabs<Overview> label={t('pnl.views')} prefix="overview" value={shownView} onChange={setOverview} options={[{ value: 'statement', label: t('pnl.tab') }, ...(f.statement ? [{ value: 'whatif' as const, label: t('drivers.whatif') }] : []), { value: 'lines', label: t('pnl.tab_lines') }]} /></div>
               <div role="tabpanel" id={`overview-panel-${shownView}`} aria-labelledby={`overview-tab-${shownView}`}>
-                {shownView === 'lines' ? board : f.statement ? <StatementTable t={t} table={f.statement} ready={known} onOpen={openItem} /> : <StatementWaits t={t} busy={f.busy || f.totalsOpen} missing={f.statementMissing} failed={f.totalsFailed} />}
+                {shownView === 'lines' ? board : shownView === 'whatif' && f.statement ? <StatementWhatIf t={t} table={f.statement} calculated={f.calculated} /> : f.statement ? <StatementTable t={t} table={f.statement} ready={known} onOpen={openItem} /> : <StatementWaits t={t} busy={f.busy || f.totalsOpen} missing={f.statementMissing} failed={f.totalsFailed} />}
               </div>
             </>
           ) : board}

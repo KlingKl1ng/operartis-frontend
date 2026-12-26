@@ -345,6 +345,12 @@
 .pnl-table .is-last.is-result>*{border-bottom:1.5px solid var(--text)}
 .pnl-table .is-ratio>*{color:var(--mute)}
 .pnl-table .is-beside>*{padding-top:30px}
+.pnl-table.is-entry :is(th,td){vertical-align:middle}
+.pnl-table.is-entry thead th{vertical-align:bottom}
+.pnl-table .is-share{white-space:normal;max-width:190px}
+.statement .bulk select{max-width:280px}
+.whatif-of{margin-top:22px;color:var(--mute)}
+.whatif-of+.whatif-sum{margin-top:2px}
 .totals .is-span{font-size:clamp(18px,1.45vw,25px);padding-top:.3em}
 @media(hover:hover){.pnl-table tbody th button:hover{text-decoration:underline;text-underline-offset:4px}}
 @media(max-width:700px){
