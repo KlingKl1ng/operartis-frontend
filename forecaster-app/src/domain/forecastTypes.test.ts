@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import {
-  belowZero, firstHorizonOf, FORECAST_TYPE_KEY, FORECAST_TYPE_SETTINGS, normalizeForecastType, rateLimitOf, rateLimitsOf, readForecastType, showsAverage, typeFields, writeForecastType,
+  belowZero, firstHorizonOf, FORECAST_TYPE_KEY, FORECAST_TYPE_SETTINGS, normalizeForecastType, rateLimitOf, rateLimitsOf, readForecastType, showsAverage, startingChoiceOf, typeFields, writeForecastType,
 } from './forecastTypes';
 
 const line = (...values: Array<number | null>) => values.map((value) => ({ value }));
@@ -8,6 +8,10 @@ const line = (...values: Array<number | null>) => values.map((value) => ({ value
 describe('the starting values of a type', () => {
   test('follow the plan: only finance goes below zero, only sales has slow movers, only production holds rates', () => {
     const all = Object.entries(FORECAST_TYPE_SETTINGS);
+    // Only a finance forecast starts with all models together; the others keep the best one until the user says otherwise.
+    expect(all.filter(([, is]) => is.modelChoice === 'combined').map(([type]) => type)).toStrictEqual(['finance']);
+    expect((['monthly', 'quarterly', 'yearly', 'weekly', 'daily'] as const).map((frequency) => startingChoiceOf('finance', frequency))).toStrictEqual(['combined', 'combined', 'best', 'best', 'best']);
+    expect(startingChoiceOf('sales', 'monthly')).toBe('best');
     expect(all.map(([type, is]) => [type, is.valueDomain, is.slowMovers, is.limitsRates, is.addsUp])).toStrictEqual([
       ['sales', 'nonnegative', true, false, true], ['production', 'nonnegative', false, true, false], ['finance', 'signed', false, false, false], ['other', 'auto', false, false, false],
     ]);

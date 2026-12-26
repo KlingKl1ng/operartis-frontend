@@ -10,16 +10,16 @@ import {
   normalizeExecutionBackend, normalizeJobStatus, readResponseError, TERMINAL_JOB_STATUSES, toggleShownSelection,
 } from '../domain/jobs';
 import {
-  availableVisibleForecastModels, deriveModelType, FORECAST_CAPABILITY_PATH, forecastModelAvailable, HEAVY_SELECTABLE_MODELS,
+  availableVisibleForecastModels, combinableModels, COMBINED_FEWEST_MODELS, deriveModelType, FORECAST_CAPABILITY_PATH, forecastModelAvailable, HEAVY_SELECTABLE_MODELS,
   isAdvancedModelType, normalizeContestMetric, normalizeValueDomain, orderedSelectedModels, readVisibleForecastModels,
   SELECTABLE_FORECAST_MODELS, selectionUsesHeavy, SLOW_MOVER_MODELS, writeVisibleForecastModels,
 } from '../domain/models';
 import { overviewRows, runTotals, type ContestHighlight } from '../domain/results';
-import { belowZero, DEFAULT_FORECAST_TYPE, firstHorizonOf, FORECAST_TYPE_SETTINGS, rateLimitsOf, typeFields } from '../domain/forecastTypes';
+import { belowZero, DEFAULT_FORECAST_TYPE, firstHorizonOf, FORECAST_TYPE_SETTINGS, rateLimitsOf, startingChoiceOf, typeFields } from '../domain/forecastTypes';
 import { appendForecastSourceForm, forecastDriverConfig, inspectForecastMapping } from '../domain/source';
-import { historiesOfPlan, linesOfCalculated, shownCalculated, structureConfig } from '../domain/structure';
+import { calculatedNames, historiesOfPlan, linesOfCalculated, shownCalculated, structureConfig } from '../domain/structure';
 import type {
-  CalculatedResult, Capabilities, ContestMetric, DetectedFrequency, ExecutionBackend, ForecastResult, ForecastSource, ForecastType, FrequencyProfile, JobStatus, OverviewRow, PreparationRecord,
+  CalculatedResult, Capabilities, ContestMetric, DetectedFrequency, ExecutionBackend, ForecastResult, ForecastSource, ForecastType, FrequencyProfile, JobStatus, ModelChoice, OverviewRow, PreparationRecord,
   StructureResult, ValidationMethod, ValueDomain,
 } from '../domain/types';
 import type { TextKey } from '../i18n';
@@ -30,7 +30,7 @@ export type Histories = Map<string, Array<{ date: string; value: number | null }
 
 export interface Progress { completed: number; total: number; queuePosition: number }
 const NO_PROGRESS: Progress = { completed: 0, total: 0, queuePosition: 0 };
-const LOADING: Capabilities = { status: 'loading', cloudEnabled: false, supportedModels: [], frequencyProfiles: parseFrequencyProfiles() };
+const LOADING: Capabilities = { status: 'loading', cloudEnabled: false, supportedModels: [], frequencyProfiles: parseFrequencyProfiles(), combines: false };
 
 const isWhole = (value: string) => /^\d+$/.test(value.trim());
 const text = (value: unknown) => (typeof value === 'string' ? value : value instanceof Error ? value.message : '');
@@ -120,6 +120,10 @@ export function useForecaster(t: Translator) {
   const [method, setMethod] = useState<ValidationMethod>('simple');
   const [metric, setMetric] = useState<ContestMetric>('rmse');
   const [valueDomain, setValueDomain] = useState<ValueDomain>('nonnegative');
+  // What becomes the forecast: the best model, or all together. That needs a server that can, and enough models.
+  const [modelChoice, setModelChoice] = useState<ModelChoice>(FORECAST_TYPE_SETTINGS[DEFAULT_FORECAST_TYPE].modelChoice);
+  const combinable = combinableModels(selectedModels).length;
+  const combining = capabilities.combines && modelChoice === 'combined' && combinable >= COMBINED_FEWEST_MODELS;
   // Shift the forecast by its persistent past bias; off unless chosen.
   const [biasCorrection, setBiasCorrection] = useState(false);
   // Lines that are a share of a whole, with the value they cannot exceed, and those the forecast is held to it for.
@@ -256,6 +260,13 @@ export function useForecaster(t: Translator) {
     return () => controller.abort();
   }, [busy, totalsOpen, wantedJobs, baseUrl]);
   const calculated = useMemo<CalculatedResult[]>(() => (above?.data.calculated || []).map(shownCalculated), [above]);
+  /** The lines a P&L still waits for; empty for a run without one. */
+  const isStatement = !!source?.structure?.statement && !!plan;
+  const statementMissing = useMemo(() => {
+    if (!isStatement) return [];
+    const done = new Set((results || []).map((result) => String(result.sku)));
+    return [...new Set((plan?.calculated || []).flatMap(linesOfCalculated))].filter((line) => !done.has(line));
+  }, [isStatement, plan, results]);
 
   const takeProgress = (data: { queue_position?: unknown; completed_count?: unknown; total_count?: unknown }, least = 0) => setProgress((previous) => {
     const completed = data.completed_count != null ? Number(data.completed_count) : NaN;
@@ -388,6 +399,7 @@ export function useForecaster(t: Translator) {
     form.append('value_domain', normalizeValueDomain(domain));
     for (const [name, value] of typeFields(type, skus, rates, held)) form.append(name, value);
     form.append('bias_correction', biasCorrection ? 'on' : 'off');
+    form.append('model_choice', combining ? 'combined' : 'best');
     form.append('train_horizon', String(parseInt(train, 10) || 24));
     form.append('test_horizon', String(parseInt(test, 10) || 6));
     form.append('forecast_steps', String(parseInt(horizon, 10) || 6));
@@ -519,10 +531,10 @@ export function useForecaster(t: Translator) {
     const column = next.headers.indexOf(next.mapping.sku);
     const seen = new Set<string>();
     // A row that is the sum of others is calculated, not forecast.
-    const subtotals = structureConfig(next)?.subtotals || {};
+    const sums = calculatedNames(structureConfig(next));
     for (const row of next.rows) {
       const id = String(row?.[column] ?? '').trim();
-      if (id && !Object.hasOwn(subtotals, id)) seen.add(id);
+      if (id && !sums.has(id)) seen.add(id);
     }
     const count = analysis.count;
     const kind = analysis.frequency ?? 'unsupported';
@@ -540,6 +552,7 @@ export function useForecaster(t: Translator) {
       models = startingModels(orderedSelectedModels(offered.length ? offered : visibleModels), nextType);
       setSelectedModels(models);
     }
+    if (newType || kind !== frequency) setModelChoice(startingChoiceOf(nextType, kind));
     const nextHistories = historiesOf(records);
     if (!sameHistory) {
       if (lossesAllowed.current) setValueDomain(FORECAST_TYPE_SETTINGS[nextType].valueDomain);
@@ -629,8 +642,11 @@ export function useForecaster(t: Translator) {
 
   return {
     baseUrl,
-    type, source, histories: shownHistories, items, plan, calculated, boardAbove, openTotals, totalsFailed: !!above?.data.error, selected, total, frequency, drivers, confirmData, startOver, toggleItem, toggleShown,
+    type, source, histories: shownHistories, items, plan, calculated, boardAbove, openTotals, totalsFailed: !!above?.data.error, isStatement, statementMissing,
+    // While a line is forecast again, the table on screen would not fit it.
+    statement: isStatement && !totalsOpen ? above?.data.statement ?? null : null, totalsOpen, selected, total, frequency, drivers, confirmData, startOver, toggleItem, toggleShown,
     capabilities, isAvailable, listedModels, offered, selectedModels, toggleModel, takeAllModels, visibleModels, toggleVisible,
+    canCombine: capabilities.combines, modelChoice, setModelChoice, combinable, combining,
     method, setMethod, metric: contest, setMetric, valueDomain, setValueDomain: (domain: ValueDomain) => { lossesAllowed.current = false; setValueDomain(domain); }, biasCorrection, setBiasCorrection, rates, held, toggleRate, heldRates,
     train, test, horizon, setHorizon, typeTrain, leaveTrain, typeTest, leaveTest, leaveHorizon,
     adaptive, automaticSplit, useRecommended: () => setAutomaticSplit(true), recommended, evaluations, mostEvaluations, limits, problems, blocked, wrongSplit, longHistory,

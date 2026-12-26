@@ -12,12 +12,16 @@ import { Totals } from './Board';
 import { Board, FIRST_SORT, sortRows, type BoardRow, type Sort } from './Board';
 import { Item, type ItemTab } from './Item';
 import { ItemAccuracy } from './ItemAccuracy';
-import { SetupPanel } from './Setup';
+import { RunSentence, SetupPanel } from './Setup';
 import { DriverColumns } from './data/DriverColumns';
 import { GroupColumns, groupsState } from './data/GroupColumns';
 import type { Sources } from '../data/useSources';
 import { groupColumns, NO_STRUCTURE, structureConfig, treeRows } from '../domain/structure';
-import type { CalculatedLine, SourceStructure, StructurePlan } from '../domain/types';
+import type { CalculatedLine, SourceStructure, StatementRow, StatementTable as Table, StructurePlan } from '../domain/types';
+import { historiesOf } from '../data/useForecaster';
+import { suggestedRatios } from '../domain/statement';
+import { Statement, statementState } from './data/Statement';
+import { StatementTable, StatementWaits } from './StatementTable';
 
 const t = translator('en');
 const LANGUAGES = ['en', 'vi', 'de'] as const;
@@ -101,6 +105,17 @@ describe('the page of an item', () => {
     }
   });
 
+  test('a combined forecast names the models it is made of, and a line that kept one model says why', () => {
+    const details = (more: Partial<ForecastResult>, lang: (typeof LANGUAGES)[number] = 'en') => renderToStaticMarkup(<Item t={translator(lang)} data={result('A', more)} method={null} tab="details" onTab={nothing} onBack={nothing} previous={null} next={null} onOpen={nothing} place="" />);
+    const html = details({ best_ts_model: 'combined', model_choice: { requested: 'combined', applied: true, models: ['autotheta', 'tes', 'ses'] } });
+    expect(html).toContain('<strong>Combined</strong>');
+    expect(html).toMatch(/<dt>Combined from<\/dt><dd>AutoTheta, [^<]+, [^<]+<\/dd>/);
+    for (const lang of LANGUAGES) for (const reason of ['drivers', 'slow_mover', 'few_models'] as const) {
+      expect(details({ model_choice: { requested: 'combined', applied: false, reason } }, lang)).toContain(translator(lang)(`sidebar.combined_kept_${reason}`));
+    }
+    expect(details({})).not.toMatch(/ombined/);
+  });
+
   test('every view of the validation has its information button, the errors for planning included', () => {
     const backtest = { pairs: 12, spread: 4, bias: 1, origins: 6, complete_origins: 5, planned_origins: 6, skipped_origins: 0, time_limited: false, horizon: 2, first_origin: dates[3], last_origin: dates[8], by_lead: [] };
     const modes = (data: ForecastResult) => (renderToStaticMarkup(<ItemAccuracy t={t} data={data} />).match(/class="hint"/g) || []).length;
@@ -131,6 +146,28 @@ describe('the setup', () => {
     const html = setup({ source, horizon: '8' });
     expect(html).toContain('For periods 7–8');
     expect(html.indexOf('For periods 7–8')).toBeLessThan(html.indexOf('data-part="check"'));
+  });
+
+  test('all models together can be chosen where the server can do it, and needs three of them', () => {
+    expect(setup({})).not.toContain('What becomes the forecast');
+    const choice = (more: Record<string, unknown>) => setup({ canCombine: true, modelChoice: 'combined', combinable: 7, combining: true, ...more });
+    expect(choice({})).toMatch(/aria-pressed="true">All models combined</);
+    expect(choice({})).toContain('the middle value (median) of all models');
+    expect(choice({ modelChoice: 'best' })).toMatch(/aria-pressed="true">The best model</);
+    expect(choice({ modelChoice: 'best' })).not.toContain('median');
+    expect(choice({ combinable: 2, combining: false })).toMatch(/note is-wrong" role="note">Choose at least three models/);
+  });
+
+  test('the sentence of a run says that all models count, and only then', () => {
+    const say = (lang: (typeof LANGUAGES)[number], more: Record<string, unknown>) => renderToStaticMarkup(<RunSentence t={translator(lang, 'finance')} open={null} onOpen={nothing} onData={nothing} f={{
+      type: 'finance', source: { file: { name: 'pnl.xlsx' } }, horizon: '12', limits: { horizon: 60 }, problems: {}, selected: ['A'], items: ['A'], frequency: 'monthly', metric: 'rmse',
+      selectedModels: ['ses', 'des', 'tes', 'arima', 'tsb'], combinable: 4, combining: true, adaptive: false, evaluations: 1, method: 'simple', ...more,
+    } as unknown as Forecaster} />).replace(/<[^>]+>/g, '');
+    expect(say('en', {})).toContain('Take the middle of 4 models and test it');
+    expect(say('en', { combining: false })).toContain('Pick the best of 5 models by RMSE');
+    expect(say('en', { combining: false, selectedModels: ['tes'] })).toContain('Use ');
+    expect(say('de', {})).toContain('Die Mitte aus 4 Modellen nehmen');
+    expect(say('vi', {})).toContain('Lấy giá trị giữa của 4 mô hình');
   });
 
   test('a horizon past the limit is marked and explained', () => {
@@ -286,6 +323,102 @@ describe('groups', () => {
     expect(groupsState(t, used, 0, plan)).toBe('Plant · 1 total, 1 ratio');
     expect(groupsState(t, null, 0, null)).toBe(t('groups.optional'));
     expect(groupsState(t, used, 2, plan)).toContain('2');
+  });
+});
+
+describe('a P&L', () => {
+  const row = (line: string, above: string | null, sign: 1 | -1 = 1, total = false): StatementRow => ({ line, in: above, sign, total, over_time: line === 'Heads' ? 'last' : 'sum' });
+  const rows = [row('Revenue', 'Profit'), row('Materials', 'Profit', -1), row('Rent', 'Profit', -1), row('Payroll', 'Profit', -1), row('Profit', null, 1, true), row('Heads', null)];
+  const records = ([['Revenue', 100], ['Materials', 30], ['Rent', 10], ['Payroll', 25], ['Heads', 3]] as const).flatMap(([unique_id, quantity]) => dates.map((ds) => ({ unique_id, ds, prepared: quantity })));
+  const inFile = new Set(['Revenue', 'Materials', 'Rent', 'Payroll', 'Heads']);
+  const histories = historiesOf(records as never);
+  const sources = (more: Record<string, unknown> = {}) => {
+    const statement = more.statement === undefined ? { rows, year_start: 4 } : more.statement as { rows: StatementRow[]; year_start: number } | null;
+    const structure = { ...NO_STRUCTURE, statement, ratios: statement ? suggestedRatios(rows, histories, 12, (result, revenue) => `${result} / ${revenue}`) : [] };
+    return {
+      columns: [], structure, subtotals: [], openSubtotals: 0, inFile, histories, lastPeriods: 12, foundRows: rows, statementOpen: false, statementCosts: { are: 'positive', set: nothing }, reviewCurrent: true,
+      review: { item_count: 5, frequency: 'monthly', items: [], structure: { checks: {} } }, structureUsed: statement ? structure : null, source: {}, setRows: nothing, takeStatement: nothing, startStatement: nothing, noStatement: nothing, ...more, statement,
+    } as unknown as Sources;
+  };
+  const step = (lang: (typeof LANGUAGES)[number], more?: Record<string, unknown>) => renderToStaticMarkup(<Statement t={translator(lang, 'finance')} s={sources(more)} />);
+
+  test('a file that looks like one is asked about, with the profit of the last year', () => {
+    for (const lang of LANGUAGES) {
+      const page = step(lang, { statement: null, statementOpen: true });
+      expect(page).not.toMatch(/pnl\.|groups\.|\{\w+\}|undefined|NaN/);
+      expect(page).toContain(`<strong>${(420).toLocaleString(translator(lang).numberLocale)}</strong>`);
+      expect(page).not.toContain('<select');
+    }
+    expect(statementState(translator('en', 'finance'), sources({ statement: null, statementOpen: true }))).toBe('Looks like a P&L');
+  });
+
+  test('every row can be turned round, results have a financial year and margins', () => {
+    for (const lang of LANGUAGES) expect(step(lang)).not.toMatch(/pnl\.|groups\.|\{\w+\}|undefined|NaN/);
+    const page = step('en');
+    expect(page.match(/class="pnl-sign"/g)).toHaveLength(4);
+    expect(page).toContain('Materials is subtracted from Profit. Add it instead.');
+    expect(page).toMatch(/<option value="4" selected="">April</);
+    expect(page).toContain('value="Profit / Revenue"');
+    expect(page).toMatch(/Beside the P&amp;L.*Heads.*>3</s);
+    expect(statementState(translator('en', 'finance'), sources())).toBe('1 result, 1 ratio');
+  });
+
+  test('a file without a P&L still has groups, and one can be put together', () => {
+    const page = step('en', { statement: null });
+    expect(page).toContain('Put a P&amp;L together');
+    expect(page).toContain(translator('en', 'finance')('groups.add'));
+  });
+
+  test('what does not fit is said: a result that differs from its rows, a name nobody knows', () => {
+    const page = step('en', { review: { item_count: 5, frequency: 'monthly', items: [], structure: { checks: { Profit: { periods: 12, different: 2, largest: 7000 } } } }, source: { structureSheet: { unknown: ['Rnt'] } } });
+    expect(page).toContain('differs from its accounts in 2 of 12 periods, by up to 7,000');
+    expect(page).toContain('names what this file does not have: Rnt.');
+  });
+
+  const cells = <Value,>(value: Value) => ({ period: [value, value], quarter: [value, value], year: [value], all: [value] });
+  const column = (from: string, to: string, periods: number, of: number, known = 0) => ({ from, to, periods, of, known });
+  const table = {
+    year_start: 4, months: 1,
+    views: { period: [column('2026-01-01', '2026-01-01', 1, 1), column('2026-04-01', '2026-04-01', 1, 1)], quarter: [column('2026-01-01', '2026-03-01', 3, 3), column('2026-04-01', '2026-04-01', 1, 3)], year: [column('2025-04-01', '2026-03-01', 12, 12, 9)], all: [column('2026-01-01', '2026-04-01', 4, 4)] },
+    rows: [
+      { line: 'Revenue', kind: 'line', sign: 1, level: 0, in: 'Profit', over_time: 'sum', decimals: 0, values: cells(1200), before: cells(1000), ranges: cells([1100, 1150, 1200, 1250, 1300]) },
+      { line: 'Rent', kind: 'line', sign: -1, level: 0, in: 'Profit', over_time: 'sum', decimals: 0, values: cells(100), before: cells(100), ranges: cells([100, 100, 100, 100, 100]) },
+      { line: 'Profit', kind: 'result', sign: 1, level: 0, in: null, over_time: 'sum', decimals: 0, values: cells(-50), before: cells(-100), ranges: cells([-150, -100, -50, 0, 50]) },
+      { line: 'Margin', kind: 'ratio', sign: 1, level: 0, in: null, over_time: 'again', decimals: 4, percent: true, values: cells(-0.0417), before: cells(-0.1), ranges: cells([-0.12, -0.08, -0.04, 0, 0.04]) },
+      { line: 'Heads', kind: 'line', sign: 1, level: 0, in: null, over_time: 'last', decimals: 0, values: cells(null), before: cells(null), ranges: cells(null) },
+    ],
+  } as unknown as Table;
+
+  test('the table opens with the financial years, the year before and the range beside them', () => {
+    for (const lang of LANGUAGES) expect(renderToStaticMarkup(<StatementTable t={translator(lang, 'finance')} table={table} ready={new Set(['Profit'])} onOpen={nothing} />)).not.toMatch(/pnl\.|page\.|\{\w+\}|undefined|NaN/);
+    const page = renderToStaticMarkup(<StatementTable t={translator('en', 'finance')} table={table} ready={new Set(['Profit'])} onOpen={nothing} />);
+    expect(page).toContain('2025/26');
+    expect(page).toContain('9 booked');
+    expect(page).toContain('+20.0%');
+    expect(page).toContain('+50.0%');                    // from a loss of 100 to one of 50
+    expect(page).toMatch(/-4\.2%.*\+5\.8 pts.*-12\.0% to 4\.0%/s);
+    expect(page).toContain('1,100 to 1,300');
+    expect(page).not.toContain('100 to 100');            // a row that never missed has no range to show
+    expect(page.match(/<th scope="row"[^>]*>[^<]*<button/g) ?? []).toHaveLength(1);
+    expect(page).toMatch(/is-beside[^>]*>.*Heads/s);
+  });
+
+  test('without its table the page says what the P&L waits for', () => {
+    const waits = (more: Partial<Parameters<typeof StatementWaits>[0]>) => renderToStaticMarkup(<StatementWaits t={translator('en', 'finance')} busy={false} missing={['Rent']} failed={false} {...more} />);
+    expect(waits({})).toContain('Missing: Rent.');
+    expect(waits({ busy: true })).not.toContain('Rent');
+    expect(waits({ failed: true })).toContain('could not be calculated');
+  });
+
+  test('its result stands first in the large figures and says what it is made of', () => {
+    const calculated = [{ ...result('Profit', { role: 'difference', lines: ['Revenue', 'Rent'], minus: ['Rent'], parts: [{ line: 'Revenue', sign: 1 }, { line: 'Rent', sign: -1 }], outlook: { periods: 2, value: -50, before: -100 }, quantile_bands: { levels: [0.1, 0.9], group: 'own', stretches: 2.5 }, error_backtest: { origins: 5, planned_origins: 5, complete_origins: 5, skipped_origins: 0, first_origin: dates[4], last_origin: dates[8], horizon: 2, pairs: 10, spread: 3, bias: 1, by_lead: [] } }) }];
+    const page = renderToStaticMarkup(<Totals t={translator('en', 'finance')} f={{ type: 'finance', plan: {}, source: { structure: { ...NO_STRUCTURE, statement: { rows, year_start: 1 } } }, statement: table, calculated: [...calculated, { sku: 'Margin', top_line: 'Profit' }], results: [result('Revenue')], totals: runTotals([result('Revenue')], 1), metric: 'rmse', frequency: 'monthly' } as unknown as Forecaster} />);
+    expect(page).toMatch(/Profit · Next 4 months<\/dt><dd class="is-gold">-50<small[^>]*>\+50\.0%<.*-150 to 50.*<dt>Margin<\/dt><dd>-4\.2%/s);
+    for (const lang of LANGUAGES) for (const tab of ['forecast', 'accuracy', 'details'] as const) {
+      const item = renderToStaticMarkup(<Item t={translator(lang, 'finance')} data={calculated[0]} ratios={[]} method="simple_split" tab={tab} onTab={nothing} onBack={nothing} previous={null} next={null} onOpen={nothing} place="1 / 1" />);
+      expect(item).not.toMatch(/pnl\.|groups\.|demand_class|\{\w+\}|undefined|NaN/);
+      expect(item).toContain('Revenue − Rent');
+    }
   });
 });
 

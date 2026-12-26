@@ -164,6 +164,7 @@ export const parseForecastCapabilities = (data: unknown): ParsedCapabilities => 
     cloudEnabled,
     supportedModels,
     maxValidationEvaluations: Number(validationPolicy.max_evaluations) || 5,
+    combines: Array.isArray(payload.model_choices) && payload.model_choices.includes('combined'),
     frequencyProfiles: parseFrequencyProfiles(
       nested.frequency_profiles || payload.frequency_profiles,
     ),

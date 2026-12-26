@@ -15,6 +15,7 @@ import { FrequencyChoice, Gaps } from './Gaps';
 import { GroupColumns, groupsState } from './GroupColumns';
 import { Library } from './Library';
 import { Preview } from './Preview';
+import { Statement, statementState, wrongResults } from './Statement';
 import { Unusual } from './Unusual';
 
 export type DataView = 'custom' | 'saved' | 'template';
@@ -138,7 +139,13 @@ export function DataWindow({ t: page, baseUrl, initial, type: startType, view: s
                         <DriverColumns t={t} source={source} candidates={s.candidates} read={s.reviewCurrent ? review?.drivers : null} change={s.setDrivers} />
                       </Step>
                     )}
-                    {review && (
+                    {review && (type === 'finance' || s.statement) && (
+                      // A file that looks like a P&L is asked about, so the step opens for it.
+                      <Step key={s.statementFound || s.subtotals.length ? 'found' : 'plain'} title={t('pnl.step')} state={statementState(t, s)} tone={s.statementOpen || s.openSubtotals || wrongResults(s).length ? 'open' : s.structureUsed ? 'done' : undefined} first={s.statementOpen || s.openSubtotals > 0 || !!source.structureSheet?.unknown.length}>
+                        <Statement t={t} s={s} />
+                      </Step>
+                    )}
+                    {review && type !== 'finance' && !s.statement && (
                       // Rows that are totals already count twice in a total, so the step opens for them.
                       <Step key={s.subtotals.length ? 'found' : 'plain'} title={t('groups.step')} state={groupsState(t, s.structureUsed, s.openSubtotals, review.structure)} tone={s.openSubtotals ? 'open' : s.structureUsed ? 'done' : undefined} first={s.openSubtotals > 0}>
                         <GroupColumns t={t} s={s} />

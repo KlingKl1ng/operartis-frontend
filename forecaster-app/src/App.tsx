@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLang, useTheme } from '../../app-shared/hooks';
 import { TopBar } from '../../app-shared/look/TopBar';
 import { QuestionProvider } from './components/Questions';
-import { Ask } from '../../app-shared/look/ui';
+import { Ask, Tabs } from '../../app-shared/look/ui';
 import { useItemPlace, useOpenItem } from '../../app-shared/look/useOpenItem';
 import { count } from './components/words';
 import { buildTimeline } from './data/timeline';
@@ -14,6 +14,7 @@ import { useTranslator, type TextKey, type Translator } from './i18n';
 import { Board, FIRST_SORT, Totals, useBoardRows, type Sort } from './views/Board';
 import { DataWindow, type DataView } from './views/data/DataWindow';
 import { Item, type ItemTab } from './views/Item';
+import { StatementTable, StatementWaits } from './views/StatementTable';
 import { Settings } from './views/Settings';
 import { RunSentence, SetupPanel, type SetupPart } from './views/Setup';
 import { Start } from './views/Start';
@@ -79,11 +80,15 @@ function Page({ t, type, setType, lang, setLang, theme, setTheme }: { t: Transla
   }, []);
 
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
+  // A P&L stands first as soon as it is there. Until then the accounts show how far the run is.
+  const [overview, setOverview] = useState<'statement' | 'lines' | null>(null);
+  const shownView = overview ?? (f.statement ? 'statement' : 'lines');
   const line = useMemo(() => buildTimeline(f.histories, f.results), [f.histories, f.results]);
   const groups = useMemo(() => ({ plan: f.plan, above: f.boardAbove, closed }), [f.plan, f.boardAbove, closed]);
   const { rows, lines } = useBoardRows(f.board, f.type, query, sort, groups);
   // The page of a sum or a ratio opens like that of an item.
   const results = useMemo(() => new Map([...(f.results || []), ...f.calculated].map((result) => [String(result.sku), result])), [f.results, f.calculated]);
+  const known = useMemo(() => new Set(results.keys()), [results]);
   const open: ForecastResult | null = (item.sku != null && results.get(item.sku)) || null;
   // Previous and next follow the board as it stands: its order and its search.
   const ready = rows.filter((entry) => results.has(entry.row.sku)).map((entry) => entry.row.sku);
@@ -114,7 +119,14 @@ function Page({ t, type, setType, lang, setLang, theme, setTheme }: { t: Transla
             <RunRow t={t} f={f} onStartOver={() => setStartingOver(true)} />
           </section>
           <Totals t={t} f={f} />
-          {board}
+          {f.isStatement && !!f.results?.length ? (
+            <>
+              <div className="overview-tabs"><Tabs<'statement' | 'lines'> label={t('pnl.views')} prefix="overview" value={shownView} onChange={setOverview} options={[{ value: 'statement', label: t('pnl.tab') }, { value: 'lines', label: t('pnl.tab_lines') }]} /></div>
+              <div role="tabpanel" id={`overview-panel-${shownView}`} aria-labelledby={`overview-tab-${shownView}`}>
+                {shownView === 'lines' ? board : f.statement ? <StatementTable t={t} table={f.statement} ready={known} onOpen={openItem} /> : <StatementWaits t={t} busy={f.busy || f.totalsOpen} missing={f.statementMissing} failed={f.totalsFailed} />}
+              </div>
+            </>
+          ) : board}
         </main>
       )}
 
@@ -127,7 +139,7 @@ function Page({ t, type, setType, lang, setLang, theme, setTheme }: { t: Transla
           view={data.view}
           file={data.file}
           onClose={() => setData(null)}
-          onConfirm={(source, records) => { f.confirmData(source, records); if (source.forecastType) setType(source.forecastType); setData(null); setQuery(''); setSort(FIRST_SORT); setClosed(new Set()); window.scrollTo(0, 0); }}
+          onConfirm={(source, records) => { f.confirmData(source, records); if (source.forecastType) setType(source.forecastType); setData(null); setQuery(''); setSort(FIRST_SORT); setClosed(new Set()); setOverview(null); window.scrollTo(0, 0); }}
         />
       )}
       {settings && <Settings t={t} f={f} theme={theme} setTheme={setTheme} lang={lang} setLang={setLang} toModels={settings === 'models'} onClose={() => setSettings(null)} />}

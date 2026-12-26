@@ -3,6 +3,7 @@
 //
 // The page adds nothing up itself. The server calculates every total, so the page, the Excel report and
 // the API show the same figures; only the history shown before a run is put together here.
+import { resultsOf, statementConfig } from './statement';
 import type {
   CalculatedLine, CalculatedResult, Cell, ErrorFigures, ForecastResult, ForecastSource, SourceRatio, SourceStructure, StructureNode, StructurePlan, SubtotalSuggestion,
 } from './types';
@@ -75,10 +76,27 @@ export const ratioComplete = (ratio: SourceRatio, others: ReadonlyArray<SourceRa
   !!ratio.name.trim() && !!ratio.top && !!ratio.bottom && ratio.top !== ratio.bottom && !others.some((other) => other !== ratio && other.name.trim() === ratio.name.trim())
 );
 
+/** The names in the column of the lines. */
+export const linesOfSource = (source: GroupedSource | null | undefined): Set<string> => {
+  const at = (source?.headers || []).indexOf(source?.mapping?.sku as string);
+  return new Set(at < 0 ? [] : (source!.rows || []).map((row) => String(row[at] ?? '').trim()).filter(Boolean));
+};
+/** The rows that are calculated and not forecast: the subtotals of the file, or the results of its P&L. */
+export const calculatedNames = (structure: SourceStructure | null | undefined): Set<string> => (
+  new Set([...Object.keys(structure?.subtotals || {}), ...resultsOf(structure?.statement?.rows || [])])
+);
+
 /** What the server is asked to group, add up and divide; null when that is nothing. */
 export const structureConfig = (source: GroupedSource | null | undefined): SourceStructure | null => {
   const structure = source?.structure;
   if (!source || !structure) return null;
+  const statement = structure.statement ? statementConfig(structure.statement, linesOfSource(source)) : null;
+  if (statement) {
+    const names = new Set(statement.rows.map((row) => row.line));
+    const ratios = structure.ratios.filter((ratio) => ratioComplete(ratio, structure.ratios) && names.has(ratio.top) && names.has(ratio.bottom) && !names.has(ratio.name.trim()));
+    return { ...NO_STRUCTURE, ratios: ratios.map((ratio) => ({ ...ratio, name: ratio.name.trim() })), statement };
+  }
+  if (structure.statement) return null;
   const taken = takenColumns(source);
   const names = (source.headers || []).map((header) => String(header ?? '').trim());
   const free = (header: string) => names.includes(header) && !taken.has(names.indexOf(header));
@@ -104,7 +122,7 @@ export const addsEverythingUp = (structure: SourceStructure | null | undefined):
 // --- What was calculated ---
 
 export const linesOfCalculated = (item: Pick<CalculatedLine, 'role' | 'lines' | 'top' | 'bottom'>): string[] => (
-  item.role === 'sum' ? item.lines || [] : [...new Set([...(item.top || []), ...(item.bottom || [])])]
+  item.role !== 'ratio' ? item.lines || [] : [...new Set([...(item.top || []), ...(item.bottom || [])])]
 );
 /** The sum or ratio a result is; null for a line that was forecast. */
 export const calculatedOf = (data: ForecastResult): CalculatedResult | null => ((data as Partial<CalculatedResult>).role ? data as CalculatedResult : null);
@@ -146,14 +164,14 @@ export const historiesOfPlan = (plan: StructurePlan | null | undefined, historie
   const byDate = new Map([...histories].map(([line, list]) => [line, new Map(list.map((point) => [point.date, point.value]))]));
   const made = new Map<string, Array<{ date: string; value: number | null }>>();
   for (const item of plan?.calculated || []) {
-    const sum = (lines: string[] | undefined, date: string) => (lines || []).reduce<number | null>((all, line) => {
+    const sum = (lines: string[] | undefined, minus: string[] | undefined, date: string) => (lines || []).reduce<number | null>((all, line) => {
       const value = byDate.get(line)?.get(date);
-      return all == null || value == null ? null : all + value;
+      return all == null || value == null ? null : all + (minus?.includes(line) ? -value : value);
     }, 0);
     const dates = [...new Set(linesOfCalculated(item).flatMap((line) => (histories.get(line) || []).map((point) => point.date)))].sort();
     made.set(item.sku, dates.map((date) => {
-      if (item.role === 'sum') return { date, value: sum(item.lines, date) };
-      const [top, bottom] = [sum(item.top, date), sum(item.bottom, date)];
+      if (item.role !== 'ratio') return { date, value: sum(item.lines, item.minus, date) };
+      const [top, bottom] = [sum(item.top, item.top_minus, date), sum(item.bottom, item.bottom_minus, date)];
       return { date, value: top == null || !bottom ? null : (top / bottom) * (item.percent ? 100 : 1) };
     }));
   }
@@ -183,6 +201,7 @@ export const labelOf = (item: CalculatedLine, node: StructureNode): string => {
   if (node.name == null) return item.sku;
   if (item.role === 'ratio') return item.ratio || item.sku;
   if (item.measure) return item.measure;
+  if (item.parts) return item.sku;
   return item.sku.replace(/( \(calculated\))+$/, '') === node.path.join(' / ') ? node.name : item.sku;
 };
 
@@ -208,7 +227,9 @@ export function treeRows<Entry>({ plan, entryOf, order, closed, query = '' }: {
     const first = lines.length;
     const open = node.name == null || !!wanted || !closed.has(key);
     const calculated = node.calculated.map((sku) => items.get(sku)!).filter(Boolean);
-    const single = node.name != null && calculated.length === 1 && calculated[0].role === 'sum' && labelOf(calculated[0], node) === node.name;
+    const [head] = calculated;
+    // A total named like its group stands for it. So does a result of a P&L, whose ratios then stand in it.
+    const single = node.name != null && !!head && head.role !== 'ratio' && (calculated.length === 1 || !!head.parts) && labelOf(head, node) === node.name;
     const inside = node.name == null ? depth : depth + 1;
     const below = sorted.flatMap((item) => {
       if (typeof item !== 'string') return walk(item, inside, whole, hidden || !open);
@@ -224,8 +245,10 @@ export function treeRows<Entry>({ plan, entryOf, order, closed, query = '' }: {
       const entry = entryOf(item.sku);
       return entry ? [{ depth: at, label: labelOf(item, node), entry, calculated: item, ...more }] : [];
     };
-    if (single) return [...shown(calculated[0], depth, { group }), ...below];
+    if (single) return [...shown(head, depth, { group }), ...(open ? calculated.slice(1).flatMap((item) => (whole || below.length || matches(item.sku) ? shown(item, inside) : [])) : []), ...below];
     const totals = (node.name == null && wanted ? own.filter((item) => matches(item.sku)) : calculated).flatMap((item) => shown(item, inside));
+    // A ratio of a P&L that belongs to no result, such as revenue per head, stands below the results.
+    if (!group && calculated.length && calculated.every((item) => item.top_line)) return [...below, ...totals];
     return group ? [{ depth, label: node.name!, group }, ...totals, ...below] : [...totals, ...below];
   };
   return { rows: walk(plan.outline, 0, !wanted, false), lines };

@@ -5,7 +5,7 @@ import { Choice, Switch } from '../../../app-shared/look/ui';
 import { count, lastPeriods, periods } from '../components/words';
 import type { Forecaster } from '../data/useForecaster';
 import { forecastPlanNote } from '../domain/drivers';
-import { CONTEST_EVALUATION_METRIC_OPTIONS, FORECAST_MODEL_GROUPS, formatForecastModelLabel, VALIDATION_METHOD_OPTIONS, VALUE_DOMAIN_OPTIONS } from '../domain/models';
+import { COMBINED_FEWEST_MODELS, CONTEST_EVALUATION_METRIC_OPTIONS, FORECAST_MODEL_GROUPS, formatForecastModelLabel, MODEL_CHOICE_OPTIONS, VALIDATION_METHOD_OPTIONS, VALUE_DOMAIN_OPTIONS } from '../domain/models';
 import type { ContestMetric } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 
@@ -23,11 +23,11 @@ export function RunSentence({ t, f, open, onOpen, onData }: { t: Translator; f: 
     horizon: word('far', periods(f.horizon, f.frequency, t), 'page.change_horizon', f.problems.simple || Number(f.horizon) > f.limits.horizon),
     items: <span className={chosen ? undefined : 'is-wrong'}>{!chosen ? t('page.items_none') : chosen < f.items.length ? t('page.items_some', { count: count(chosen, t), total: count(f.items.length, t) }) : chosen === 1 ? t('page.items_one') : t('page.items_all', { count: count(chosen, t) })}</span>,
     file: <Word file title={`${t('page.change_data')}: ${f.source?.file.name ?? ''}`} disabled={f.busy} onClick={onData}>{f.source?.file.name}</Word>,
-    models: word('models', !f.selectedModels.length ? t('page.models_none') : one ? formatForecastModelLabel(f.selectedModels[0], t) : t('page.models_many', { count: count(f.selectedModels.length, t) }), 'page.change_models', !f.selectedModels.length),
+    models: word('models', !f.selectedModels.length ? t('page.models_none') : one ? formatForecastModelLabel(f.selectedModels[0], t) : f.combining ? t('page.models_all', { count: count(f.combinable, t) }) : t('page.models_many', { count: count(f.selectedModels.length, t) }), 'page.change_models', !f.selectedModels.length),
     metric: word('best', f.metric.toUpperCase(), 'page.change_metric'),
     check: word('check', !f.adaptive ? lastPeriods(f.horizon, f.frequency, t) : f.evaluations === 1 ? t('page.check_one') : t(f.method === 'rolling_window' ? 'page.check_roll' : 'page.check_walk', { count: count(f.evaluations, t) }), 'page.change_check', f.problems.tooShort || f.problems.split),
   };
-  return <Sentence text={t(one ? 'page.say_one' : 'page.say')} parts={parts} />;
+  return <Sentence text={t(one ? 'page.say_one' : f.combining ? 'page.say_combined' : 'page.say')} parts={parts} />;
 }
 
 /** What each evaluation learns from and is tested on, and the forecast itself, as bars on one time line. */
@@ -130,6 +130,15 @@ export function SetupPanel({ t, f, part, onClose, onSettings }: { t: Translator;
       </div>
 
       <div className="setup-part is-models" data-part="models">
+        {f.canCombine && (
+          <div className="setup-choice">
+            {heading('models', 'page.setup_choice')}
+            <Choice label={t('page.setup_choice')} value={f.modelChoice} onChange={f.setModelChoice} options={MODEL_CHOICE_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))} />
+            {f.modelChoice === 'best' ? <p className="note">{t('page.choice_best_note')}</p>
+              : f.combinable < COMBINED_FEWEST_MODELS ? <p className="note is-wrong" role="note">{t('page.choice_combined_few')}</p>
+              : <p className="note">{t('page.choice_combined_note')} {t('page.choice_combined_kept')}</p>}
+          </div>
+        )}
         <div className="setup-line">{heading('models', 'page.setup_models')}
           {f.offered.length > 0 && <button type="button" className="plain" disabled={allTaken} onClick={f.takeAllModels}>{t('sidebar.models_select_all')}</button>}
         </div>

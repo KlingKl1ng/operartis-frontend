@@ -4,14 +4,15 @@
 import { structureConfig } from './structure';
 import type { DetectedFrequency, Frequency, ForecastSource, Preparation, PreviewReview, SourceAnalysis } from './types';
 
-type ReviewedSource = Pick<ForecastSource, 'file' | 'format' | 'mapping' | 'preparation' | 'drivers'> & Partial<Pick<ForecastSource, 'structure' | 'headers'>>;
+type ReviewedSource = Pick<ForecastSource, 'file' | 'format' | 'mapping' | 'preparation' | 'drivers'> & Partial<Pick<ForecastSource, 'structure' | 'headers' | 'forecastType'>>;
 
 /** What the mapping of a source is, and all that decides its review. */
 export const reviewSignatures = (source: Omit<ReviewedSource, 'file'> | null | undefined): { mappingSignature: string; signature: string } => ({
   mappingSignature: source ? JSON.stringify([source.mapping, source.format]) : '',
   // The drivers are part of it: they decide which rows are history and which are plans.
   // So are the groups: a row that is a total has no gaps of its own to decide about.
-  signature: source ? JSON.stringify([source.mapping, source.preparation, source.format, source.drivers || null, ...(structureConfig(source) ? [structureConfig(source)] : [])]) : '',
+  // A finance file is also looked at as a P&L.
+  signature: source ? JSON.stringify([source.mapping, source.preparation, source.format, source.drivers || null, ...(structureConfig(source) ? [structureConfig(source)] : []), ...(source.forecastType === 'finance' ? ['finance'] : [])]) : '',
 });
 
 /** An answer of POST /data/preview with what was asked. */

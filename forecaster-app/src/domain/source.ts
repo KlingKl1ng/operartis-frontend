@@ -7,7 +7,8 @@ import type {
   Cell, ColumnMapping, DataFormat, DriverCandidate, DriverConfig, DriverType, ForecastSource, MappingCheck, Preparation,
   PreparationMapping, PreparationMethod, SheetData, SourceDrivers, SourceRecord, TemplateId,
 } from './types';
-import { structureConfig } from './structure';
+import { readStructureSheet } from './statement';
+import { linesOfSource, NO_STRUCTURE, structureConfig } from './structure';
 import type { TextKey } from '../i18n';
 
 type HorizontalMapping = Required<Pick<ColumnMapping, 'sku' | 'start' | 'end'>>;
@@ -33,10 +34,10 @@ export const suggestForecastMapping = (headers: string[]): HorizontalMapping => 
 
 // Each forecast type has its own sample files, see forecastTypes.ts; what a layout is called is the same for all.
 export const FORECAST_TEMPLATE_LABELS: Record<TemplateId, TextKey> = {
-  vertical: 'mapping.vertical_format', drivers: 'mapping.drivers_format', horizontal: 'mapping.horizontal_format', groups: 'mapping.groups_format',
+  vertical: 'mapping.vertical_format', drivers: 'mapping.drivers_format', horizontal: 'mapping.horizontal_format', groups: 'mapping.groups_format', statement: 'mapping.statement_format',
 };
-// The template with drivers is a vertical file whose driver columns are already chosen; the one with groups a horizontal one.
-export const forecastTemplateFormat = (template: TemplateId): DataFormat => (template === 'drivers' ? 'vertical' : template === 'groups' ? 'horizontal' : template);
+// The template with drivers is a vertical file whose driver columns are already chosen; the ones with groups and with a P&L are horizontal.
+export const forecastTemplateFormat = (template: TemplateId): DataFormat => (template === 'drivers' ? 'vertical' : template === 'groups' || template === 'statement' ? 'horizontal' : template);
 export const forecastTemplateDrivers = (source: Maybe<DriverSource>): SourceDrivers | undefined => {
   const columns = forecastDriverCandidates(source).slice(0, MAX_FORECAST_DRIVERS)
     .map((item) => ({ header: item.header, type: forecastDriverDefaultType(item) }));
@@ -78,9 +79,9 @@ export const suggestVerticalForecastMapping = ({ headers, rows }: Pick<SheetData
 };
 
 /** Everything read from an upload; the page adds the file itself. */
-export type UploadedSheet = Required<SheetData> & { format: DataFormat; detectedFormat: DataFormat; mapping: ColumnMapping };
+export type UploadedSheet = Required<SheetData> & { format: DataFormat; detectedFormat: DataFormat; mapping: ColumnMapping } & Pick<ForecastSource, 'structure' | 'structureSheet'>;
 
-/** The first sheet of a workbook read with { cellDates: false, cellNF: true, raw: true }. */
+/** The first sheet, and the P&L in a sheet "Structure", of a workbook read with { cellDates: false, cellNF: true, raw: true }. */
 export const readForecastUpload = (workbook: WorkBook, requestedFormat?: DataFormat | null): UploadedSheet => {
   const horizontal = readForecastWorksheet(workbook);
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -102,7 +103,11 @@ export const readForecastUpload = (workbook: WorkBook, requestedFormat?: DataFor
   const dateHeaders = data.headers.filter((header) => Number.isFinite(parseForecastHeaderDate(header)));
   const detectedFormat = dateHeaders.length >= 2 ? 'horizontal' : verticalMapping.date ? 'vertical' : 'horizontal';
   const format = requestedFormat || detectedFormat;
-  return { ...data, format, detectedFormat, mapping: format === 'vertical' ? verticalMapping : suggestForecastMapping(data.headers) };
+  const upload: UploadedSheet = { ...data, format, detectedFormat, mapping: format === 'vertical' ? verticalMapping : suggestForecastMapping(data.headers) };
+  const described = readStructureSheet(workbook, [...linesOfSource(upload)]);
+  if (!described) return upload;
+  const { statement, ratios, unknown } = described;
+  return { ...upload, structureSheet: { unknown }, ...(statement || ratios.length ? { structure: { ...NO_STRUCTURE, ratios, statement } } : {}) };
 };
 
 /** The vertical template as rows of item, ISO date and quantity. */
@@ -312,7 +317,7 @@ export const forecastUnreadPlanRows = (
 export const PREPARATION_METHODS: Record<PreparationMethod, string> = { none: 'Leave unresolved', forward: 'Forward Fill', backward: 'Backward Fill', interpolation: 'Interpolation', seasonal: 'Seasonal Imputation', zero: 'Zero Imputation' };
 
 /** The columns as the preview and the saved datasets take them. */
-export const preparationMapping = (source: Pick<ForecastSource, 'headers' | 'mapping'> & { format?: DataFormat; drivers?: SourceDrivers } & Partial<Pick<ForecastSource, 'structure'>>): PreparationMapping => {
+export const preparationMapping = (source: Pick<ForecastSource, 'headers' | 'mapping'> & { format?: DataFormat; drivers?: SourceDrivers } & Partial<Pick<ForecastSource, 'structure' | 'forecastType'>>): PreparationMapping => {
   const mapping: PreparationMapping = { data_format: source.format || 'horizontal', sku_col_idx: source.headers.indexOf(source.mapping.sku) };
   if (source.format === 'vertical') {
     mapping.date_col_idx = source.headers.indexOf(source.mapping.date as string);
@@ -325,6 +330,8 @@ export const preparationMapping = (source: Pick<ForecastSource, 'headers' | 'map
   if (drivers) mapping.drivers = drivers;
   const structure = structureConfig(source);
   if (structure) mapping.structure = structure;
+  // The server then also says what the file looks like as a P&L.
+  if (source.forecastType === 'finance') mapping.forecast_type = 'finance';
   return mapping;
 };
 

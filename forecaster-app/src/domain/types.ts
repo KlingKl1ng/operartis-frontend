@@ -32,6 +32,8 @@ export interface ParsedCapabilities {
   supportedModels: string[];
   maxValidationEvaluations: number;
   frequencyProfiles: FrequencyProfiles;
+  /** The server can put all models of a run together. */
+  combines: boolean;
 }
 export interface Capabilities extends Omit<ParsedCapabilities, 'maxValidationEvaluations'> {
   status: 'loading' | 'ready' | 'unavailable';
@@ -40,6 +42,18 @@ export interface Capabilities extends Omit<ParsedCapabilities, 'maxValidationEva
 }
 
 // --- Models and measures ---
+
+/** What becomes the forecast of a line: the model that did best in the test, or the middle of all of them. */
+export type ModelChoice = 'best' | 'combined';
+/** What a result says about it, where all models together were asked for. */
+export interface ModelChoiceReport {
+  requested: 'combined';
+  applied: boolean;
+  /** The models it was put together from, the best one first. */
+  models?: string[];
+  /** Why the line kept one model. */
+  reason?: 'drivers' | 'slow_mover' | 'few_models' | null;
+}
 
 export type ModelGroupId = 'basic' | 'advanced' | 'slow_mover' | 'complex_multi_seasonal' | 'neural';
 export interface ForecastModelOption {
@@ -220,6 +234,8 @@ export interface PreviewReview {
   subtotals?: SubtotalSuggestion[];
   /** The groups as the server read them; missing without groups. */
   structure?: StructurePlan;
+  /** What a finance file looks like as a P&L: a suggestion, nothing is done with it. */
+  statement?: StatementSuggestion;
 }
 
 // --- Groups, sums and ratios (backend/forecasting/structure.py) ---
@@ -243,6 +259,70 @@ export interface SourceStructure {
   ratios: SourceRatio[];
   /** Rows of the file that are sums already, with their lines: calculated instead of forecast. */
   subtotals: Record<string, string[]>;
+  /** A P&L. It says itself what is added up, so it stands instead of groups and only ratios go with it. */
+  statement?: SourceStatement | null;
+}
+
+// --- A P&L (backend/forecasting/statement.py) ---
+
+/** What stands for a quarter or a year of a line. */
+export type OverTime = 'sum' | 'last' | 'average';
+/** A row of a P&L, from top to bottom. */
+export interface StatementRow {
+  line: string;
+  /** The result the row belongs to; null for the last result and for what stands beside the P&L. */
+  in: string | null;
+  /** Added to that result or subtracted from it. */
+  sign: 1 | -1;
+  /** A result: calculated from its rows, whether the file has it or not. */
+  total: boolean;
+  over_time: OverTime;
+}
+export interface SourceStatement {
+  rows: StatementRow[];
+  /** The first month of the financial year, 1 to 12. */
+  year_start: number;
+}
+/** What the server reads from the figures of a file that looks like a P&L. */
+export interface StatementSuggestion {
+  rows: StatementRow[];
+  /** Results the file does not have, with what they are: the page gives them their name. */
+  new: Record<string, 'gross_profit' | 'operating_result'>;
+  costs: string[];
+  checks: Record<string, SubtotalCheck>;
+}
+export type StatementView = 'period' | 'quarter' | 'year' | 'all';
+/** One column of the table of a P&L. */
+export interface StatementColumn {
+  from: string;
+  to: string;
+  /** How many periods it covers, how many it would cover in full, and how many of them were booked already. */
+  periods: number;
+  of: number;
+  known: number;
+}
+type StatementCells<Value> = Partial<Record<StatementView, Array<Value | null>>>;
+export interface StatementTableRow {
+  line: string;
+  kind: 'line' | 'result' | 'ratio';
+  sign: 1 | -1;
+  level: number;
+  in: string | null;
+  over_time: OverTime | 'again';
+  decimals: number;
+  percent?: boolean;
+  values: StatementCells<number>;
+  /** The same periods of the year before. */
+  before: StatementCells<number>;
+  /** At 10, 25, 50, 75 and 90 percent. */
+  ranges: StatementCells<number[]>;
+}
+export interface StatementTable {
+  year_start: number;
+  /** The months of one period; null for days and weeks. */
+  months: number | null;
+  views: Partial<Record<StatementView, StatementColumn[]>>;
+  rows: StatementTableRow[];
 }
 export interface SubtotalSuggestion {
   line: string;
@@ -263,16 +343,25 @@ export interface StructureNode {
 }
 export interface CalculatedLine {
   sku: string;
-  role: 'sum' | 'ratio';
+  /** A difference is a result of a P&L: some lines added, the others subtracted. */
+  role: 'sum' | 'difference' | 'ratio';
   path: string[];
   measure?: string | null;
-  /** Of a sum. */
+  /** Of a sum or a difference, and those of them that are subtracted. */
   lines?: string[];
+  minus?: string[];
+  /** Of a result: the rows right in it, other results among them. */
+  parts?: Array<{ line: string; sign: 1 | -1 }>;
   /** Of a ratio: its name and the lines of both parts. */
   ratio?: string;
   percent?: boolean;
   top?: string[];
   bottom?: string[];
+  top_minus?: string[];
+  bottom_minus?: string[];
+  /** Of a ratio of a P&L: the two rows it divides. */
+  top_line?: string;
+  bottom_line?: string;
   /** The row of the file that is this sum already. */
   file_line?: string;
 }
@@ -293,6 +382,8 @@ export interface StructureResult {
   outline?: StructureNode;
   calculated?: CalculatedResult[];
   not_calculated?: Array<{ sku: string; reason: 'lines_missing' | 'other_periods'; lines: string[]; of: number }>;
+  /** Of a P&L: its rows over months, quarters and years. */
+  statement?: StatementTable;
   error?: string;
 }
 
@@ -300,7 +391,7 @@ export interface StructureResult {
 
 export type Cell = string | number | boolean | null | undefined;
 export type DataFormat = 'horizontal' | 'vertical';
-export type TemplateId = 'vertical' | 'horizontal' | 'drivers' | 'groups';
+export type TemplateId = 'vertical' | 'horizontal' | 'drivers' | 'groups' | 'statement';
 
 /** The columns by their header: sku, date and value of a vertical file; sku, start and end of a horizontal one. */
 export interface ColumnMapping {
@@ -377,6 +468,8 @@ export interface ForecastSource extends SheetData {
   drivers?: SourceDrivers;
   /** Groups, sums and ratios; missing until something is grouped. */
   structure?: SourceStructure;
+  /** Names of its sheet "Structure" that are no rows of the file; missing without such a sheet. */
+  structureSheet?: { unknown: string[] };
   /** Set when the source is confirmed. */
   analysis?: SourceAnalysis;
   mode?: 'template' | 'custom';
@@ -540,8 +633,10 @@ export interface BandRecord {
 }
 export interface QuantileBands {
   levels: number[];
-  /** The demand class whose past errors shaped the bands, or 'all'. */
+  /** The demand class whose past errors shaped the bands, or 'all'; 'own' where they are those of the row itself. */
   group: string;
+  /** Of a sum or a ratio: how many separate stretches of time its past errors cover. */
+  stretches?: number;
   calibration?: (BandRecord & { totals?: BandRecord | null }) | null;
   calibration_group?: string;
 }
@@ -562,6 +657,8 @@ export interface ForecastResult {
   model_configuration?: { seasonal?: string; drivers?: string };
   fallback_reason?: string | null;
   best_ts_model?: string | null;
+  /** Only where all models together were asked for. */
+  model_choice?: ModelChoiceReport;
   mse_validation?: number | null;
   mae_validation?: number | null;
   rmse_validation?: number | null;

@@ -10,7 +10,8 @@ import { forecastResultFrequency, formatValidationMethod, futureForecastPoints }
 import { calculatedOf, unitOf } from '../domain/structure';
 import type { CalculatedResult, ForecastResult, SourceRatio } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
-import { changeText, madeOf } from './Board';
+import { madeOf } from './Board';
+import { changeText } from './figures';
 import { ItemAccuracy } from './ItemAccuracy';
 import { ItemDrivers } from './ItemDrivers';
 import { ItemForecast } from './ItemForecast';
@@ -71,12 +72,16 @@ function MadeOf({ t, data, ratios, onOpen }: { t: Translator; data: CalculatedRe
   const ratio = ratios?.find((item) => item.name === data.ratio);
   const check = data.file_check;
   const name = data.file_line ?? '';
-  const lists: Array<[string, string[]]> = data.role === 'sum' ? [[t('groups.made_of'), data.lines || []]]
+  // A result of a P&L names the rows right in it; other results among them open in turn.
+  const parts = (sign: 1 | -1) => (data.parts || []).filter((part) => part.sign === sign).map((part) => part.line);
+  const lists: Array<[string, string[]]> = data.role === 'difference' ? [[t('pnl.part_plus'), parts(1)], [t('pnl.part_minus'), parts(-1)]].filter(([, lines]) => lines.length) as Array<[string, string[]]>
+    : data.role === 'sum' ? [[t('groups.made_of'), data.parts ? parts(1) : data.lines || []]]
+    : data.top_line && data.bottom_line ? [[t('groups.part_top'), [data.top_line]], [t('groups.part_bottom'), [data.bottom_line]]]
     : [[`${t('groups.part_top')}${ratio ? `: ${ratio.top}` : ''}`, data.top || []], [`${t('groups.part_bottom')}${ratio ? `: ${ratio.bottom}` : ''}`, data.bottom || []]];
   return (
     <section className="block" aria-label={t('groups.how')}>
       <h3>{t('groups.how')}</h3>
-      <p>{data.role === 'sum' ? t('groups.how_sum') : t('groups.how_ratio', { top: ratio?.top ?? sumOf(t, data.top?.length || 0), bottom: ratio?.bottom ?? sumOf(t, data.bottom?.length || 0) })}</p>
+      <p>{data.role === 'difference' ? t('pnl.how_difference') : data.role === 'sum' ? t('groups.how_sum') : t('groups.how_ratio', { top: ratio?.top ?? sumOf(t, data.top?.length || 0), bottom: ratio?.bottom ?? sumOf(t, data.bottom?.length || 0) })}</p>
       <p className="note">{t('groups.how_range')}</p>
       {check && <p className={`note ${check.different ? 'is-gold' : ''}`}>{check.different ? t('groups.check_off', { name, different: n(check.different), periods: n(check.periods), largest: n(check.largest) }) : t('groups.check_equal', { name, periods: n(check.periods) })}</p>}
       {lists.map(([title, lines]) => (
@@ -97,10 +102,12 @@ function Details({ t, data, validation }: { t: Translator; data: ForecastResult;
   const seasonal = data.model_configuration?.seasonal;
   const n = (value: unknown) => (value == null ? '—' : count(value, t));
   const requested = formatForecastModelList(data.requested_models, data.requested_model, t);
+  const choice = data.model_choice;
   const fields: Array<[string, string]> = [
     [t('sidebar.models_requested'), requested],
     ...(data.fallback_reason && data.initially_selected_model ? [[t('sidebar.model_initial'), formatForecastModelLabel(data.initially_selected_model, t)] as [string, string]] : []),
     [t('sidebar.model_used'), data.best_ts_model ? formatForecastModelLabel(data.best_ts_model, t) : '—'],
+    ...(choice?.applied ? [[t('sidebar.combined_of'), formatForecastModelList(choice.models, null, t)] as [string, string]] : []),
     ...(seasonal ? [[t('sidebar.model_variant'), t(`sidebar.seasonal_${seasonal}` as TextKey)] as [string, string]] : []),
     [t('sidebar.val_method'), formatValidationMethod(validation, t)],
     [t('sidebar.eval_metric'), data.evaluation_metric?.toUpperCase() || '—'],
@@ -116,6 +123,7 @@ function Details({ t, data, validation }: { t: Translator; data: ForecastResult;
     <section className="block" aria-label={t('sidebar.detail_process')}>
       <h3>{t('sidebar.detail_process')}</h3>
       {data.fallback_reason && <p className="note is-gold"><strong>{t('sidebar.model_substitution')}.</strong> {t('sidebar.model_reason')}: {data.fallback_reason}</p>}
+      {choice && !choice.applied && choice.reason && <p className="note">{t(`sidebar.combined_kept_${choice.reason}`)}</p>}
       {calendar?.enabled && <p className="note">{t('sidebar.calendar_forecast_note', { count: count(steps, t), end: formatForecastDate(calendar.end, t.numberLocale) })}</p>}
       <dl className="facts">{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     </section>

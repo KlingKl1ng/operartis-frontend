@@ -44,6 +44,10 @@
 .split .is-future{background:var(--gold)}
 .split figcaption{display:flex;flex-wrap:wrap;gap:3px 16px;margin-top:10px}
 .split figcaption i{display:inline-block;width:11px;height:11px;margin-right:6px}
+/* A part that is opened from the sentence stays clear of the header. */
+.setup [data-part]{scroll-margin-top:84px}
+.setup-choice{margin-bottom:22px}
+.setup-choice .note{margin-top:8px}
 .models{columns:2 170px;column-gap:26px}
 .models legend,.offer legend{font-size:14px;font-weight:550;color:var(--mute);margin-bottom:2px}
 .model{display:flex;gap:10px;align-items:center;min-height:36px;break-inside:avoid;font-weight:500;line-height:1.25;cursor:pointer}
@@ -289,4 +293,61 @@
   .is-tree{--step:11px}
   .board:not(.is-compact) .is-group{padding-block:7px}
   .is-tree:not(.is-compact) .item>th{padding-left:calc(var(--depth)*var(--step) + 25px)}
+}
+
+/* --- A P&L in the data window --- */
+.pnl-main{padding-block:10px;border-block:1px solid var(--line)}
+.pnl-main p:first-child{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 16px}
+.pnl-main strong{font-size:24px;font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.grouping .advice>*+*{margin-top:12px}
+.grouping .advice .acts{display:flex;flex-wrap:wrap;gap:0 10px}
+.pnl-start{display:grid;justify-items:start;gap:10px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.pnl-costs>span{font-weight:600}
+.pnl-rows li{border-bottom:1px solid var(--line)}
+.pnl-rows h4{margin-top:18px}
+.pnl-row{display:flex;align-items:center;gap:8px;padding-left:calc(var(--depth)*18px)}
+.pnl-row>i,.pnl-sign{flex:none;display:grid;place-items:center;width:30px;height:34px;font-style:normal;font-weight:600;font-size:18px}
+.pnl-sign{border:1px solid var(--edge);border-radius:2px;height:30px}
+.pnl-name{flex:1;display:flex;align-items:center;gap:6px;min-height:42px;text-align:left}
+.pnl-name svg{flex:none;color:var(--mute)}
+.pnl-name b{flex:1;font-weight:450;overflow-wrap:anywhere}
+.is-result>.pnl-row b,.is-result>.pnl-row .num{font-weight:680}
+.pnl-set{margin:2px 0 14px 38px;padding-left:14px;border-left:3px solid var(--line)}
+.pnl-set>*+*{margin-top:10px}
+.pnl-add{margin-top:14px}
+.pnl-year{max-width:260px}
+@media(hover:hover){.pnl-sign:hover{border-color:var(--text);background:var(--next)}.pnl-name[aria-expanded]:hover b{text-decoration:underline;text-underline-offset:4px}}
+@media(pointer:coarse){.pnl-sign{width:40px;height:40px}}
+
+/* --- The table of a P&L --- */
+.overview-tabs{margin-top:clamp(28px,3vw,48px)}
+.overview-tabs [role=tab]{font-size:18px;min-height:46px}
+.overview-tabs+*>.board{margin-top:14px}
+.statement{margin-top:14px;padding-bottom:40px}
+.statement-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 26px;min-height:46px}
+.statement>.note{margin-top:14px;max-width:90ch}
+.pnl-table{max-width:1280px}
+.pnl-table :is(th,td){vertical-align:top}
+.pnl-table thead th{color:var(--text);font-weight:600}
+.pnl-table thead .is-quiet{color:var(--mute);font-weight:550}
+.pnl-table small{display:block;font-size:13px;font-weight:450;color:var(--mute)}
+.pnl-table .num{min-width:118px}
+.pnl-table .is-value{font-size:16px}
+.pnl-table .is-quiet{color:var(--mute)}
+.pnl-table .is-range{white-space:nowrap}
+.pnl-table small.is-range{color:var(--goldt)}
+.pnl-table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--paper);width:clamp(170px,24vw,340px);min-width:clamp(170px,17vw,260px);white-space:normal;padding-right:18px}
+.pnl-table tbody th{font-weight:450;padding-left:calc(18px + var(--depth)*18px)}
+.pnl-table tbody th i{float:left;width:18px;margin-left:-18px;font-style:normal;color:var(--mute)}
+.pnl-table tbody th button{text-align:left;overflow-wrap:anywhere}
+.pnl-table .is-result>*{border-bottom-color:var(--edge)}
+.pnl-table .is-result>:is(th,.is-value){font-weight:680}
+.pnl-table .is-last.is-result>*{border-bottom:1.5px solid var(--text)}
+.pnl-table .is-ratio>*{color:var(--mute)}
+.pnl-table .is-beside>*{padding-top:30px}
+.totals .is-span{font-size:clamp(18px,1.45vw,25px);padding-top:.3em}
+@media(hover:hover){.pnl-table tbody th button:hover{text-decoration:underline;text-underline-offset:4px}}
+@media(max-width:700px){
+  .pnl-table tr>:first-child{width:132px;min-width:132px;padding-right:10px}
+  .pnl-table .num{min-width:104px;padding-left:12px}
 }

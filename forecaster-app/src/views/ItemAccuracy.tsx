@@ -7,7 +7,7 @@ import { count } from '../components/words';
 import { fmtNumber, formatChartAxis, formatEvaluationValue, formatForecastDate } from '../domain/format';
 import { evaluationMetricValue } from '../domain/models';
 import { buildReplayChartData, buildValidationReplay, type ValidationReplay } from '../domain/replay';
-import { unitOf } from '../domain/structure';
+import { calculatedOf, unitOf } from '../domain/structure';
 import type { BandRecord, ForecastResult } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 
@@ -221,8 +221,9 @@ function Planning({ t, data }: { t: Translator; data: ForecastResult }) {
       <p><strong>{t('sidebar.planning_counts', { origins: n(backtest.origins), first: cutoff(backtest.first_origin), last: cutoff(backtest.last_origin), complete: n(backtest.complete_origins), horizon: n(backtest.horizon), pairs: n(backtest.pairs) })}</strong></p>
       <p>{t('sidebar.planning_overall', { spread: own(backtest.spread), bias: signed(backtest.bias) })}</p>
       {data.demand_class?.demand_class && <p title={t('sidebar.planning_class_note')}>{t('sidebar.planning_class', { class: classOf(data.demand_class.demand_class), sales: n(data.demand_class.sale_periods), periods: n(data.demand_class.periods) })}</p>}
-      {bands && <p title={t('sidebar.planning_band_note')}>{bands.group === 'all' ? t('sidebar.planning_band_all') : t('sidebar.planning_band_class', { class: classOf(bands.group) })}</p>}
-      {bands && (bands.calibration ? <p title={t('sidebar.planning_band_note')}>{bandTest('sidebar.planning_band_tested', bands.calibration)}</p> : <p>{t('sidebar.planning_band_untested')}</p>)}
+      {bands?.group === 'own' && <p>{t('groups.range_own', { stretches: fmtNumber(bands.stretches ?? 0, 0, 1, t.numberLocale) })}{calculatedOf(data)?.role !== 'ratio' && ` ${t('groups.range_size')}`}</p>}
+      {bands && bands.group !== 'own' && <p title={t('sidebar.planning_band_note')}>{bands.group === 'all' ? t('sidebar.planning_band_all') : t('sidebar.planning_band_class', { class: classOf(bands.group) })}</p>}
+      {bands && bands.group !== 'own' && (bands.calibration ? <p title={t('sidebar.planning_band_note')}>{bandTest('sidebar.planning_band_tested', bands.calibration)}</p> : <p>{t('sidebar.planning_band_untested')}</p>)}
       {bands?.calibration?.totals && <p>{bandTest('sidebar.planning_band_totals', bands.calibration.totals)}</p>}
       {backtest.time_limited && <p className="note is-gold">{t('sidebar.planning_time_limited', { origins: n(backtest.origins), planned: n(backtest.planned_origins) })}</p>}
       {backtest.skipped_origins > 0 && <p className="note is-gold">{t('sidebar.planning_skipped', { count: n(backtest.skipped_origins) })}</p>}

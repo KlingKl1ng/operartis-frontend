@@ -7,11 +7,12 @@ import { missingHandlingStatus, preparedPreviewCsv } from '../domain/preview';
 import { historiesOf } from './useForecaster';
 import { changedPreparation, deriveReview, frequencyChangeDisablesCalendar, reviewSignatures, sourceAnalysis, type ReviewState } from '../domain/review';
 import { DEFAULT_FORECAST_TYPE, FORECAST_TYPE_SETTINGS, normalizeForecastType, rateLimitsOf, templateOf } from '../domain/forecastTypes';
-import { groupColumns, knownSubtotals, NO_STRUCTURE, structureConfig, suggestedMeasure } from '../domain/structure';
+import { arranged, costsAre, namedSuggestion, lineRow, periodsOfYear, rowsWithNewResult, suggestedRatios, withCosts } from '../domain/statement';
+import { groupColumns, knownSubtotals, linesOfSource, NO_STRUCTURE, structureConfig, suggestedMeasure } from '../domain/structure';
 import {
   datasetRequest, forecastDriverCandidates, forecastDriverConfig, forecastTemplateDrivers, forecastTemplateFormat, forecastUnreadPlanRows, preparationMapping, readForecastUpload,
 } from '../domain/source';
-import type { ColumnMapping, DataFormat, ForecastSource, ForecastType, Preparation, PreparationMapping, PreparationRecord, SourceDrivers, SourceStructure, TemplateId } from '../domain/types';
+import type { ColumnMapping, DataFormat, ForecastSource, ForecastType, Preparation, PreparationMapping, PreparationRecord, SourceDrivers, SourceRatio, SourceStructure, StatementRow, TemplateId } from '../domain/types';
 
 export type SourceMode = 'custom' | 'template';
 type Draft = ForecastSource;
@@ -40,7 +41,9 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
   const keyOf = (at: SourceMode, of: ForecastType, which: TemplateId) => (at === 'template' ? `template-${of}-${which}` : 'custom');
   const [sources, setSources] = useState<Record<string, Draft | null>>(() => (initial ? { [keyOf(initial.mode || 'custom', initial.forecastType || DEFAULT_FORECAST_TYPE, initial.template || initial.format)]: initial } : {}));
   const key = keyOf(mode, type, template);
-  const source = sources[key] ?? null;
+  // The type goes with the file: a finance file is also looked at as a P&L.
+  const stored = sources[key] ?? null;
+  const source = useMemo(() => stored && { ...stored, forecastType: type }, [stored, type]);
   const [reading, setReading] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
   const [reviewState, setReviewState] = useState<ReviewState | null>(null);
@@ -135,7 +138,7 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
         const draft = await readFile(file, forecastTemplateFormat(template));
         draft.template = template;
         if (template === 'drivers') draft.drivers = forecastTemplateDrivers(draft);
-        draft.structure = templateOf(type, template).structure;
+        draft.structure = templateOf(type, template).structure ?? draft.structure;
         if (!controller.signal.aborted) setSources((all) => ({ ...all, [key]: draft }));
       } catch (error) {
         if (!controller.signal.aborted) setErrors((all) => ({ ...all, [key]: words(error) || t('mapping.template_error') }));
@@ -156,7 +159,10 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
     setSources((all) => ({ ...all, custom: null }));
     try {
       const draft = await readFile(file);
-      if (mine === generation.current) setSources((all) => ({ ...all, custom: draft }));
+      if (mine !== generation.current) return;
+      setSources((all) => ({ ...all, custom: draft }));
+      // Who describes a P&L in the file means finance.
+      if (draft.structure?.statement) setType('finance');
     } catch (error) {
       if (mine === generation.current) setErrors((all) => ({ ...all, custom: words(error) || t('mapping.read_error') }));
     } finally {
@@ -205,7 +211,7 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
       // What changed while saving is not in the saved version, so it is not marked as that version.
       setSources((all) => {
         const current = all[key];
-        if (!current || current.file !== source.file || reviewSignatures(current).signature !== signature) return all;
+        if (!current || current.file !== source.file || reviewSignatures({ ...current, forecastType: type }).signature !== signature) return all;
         return { ...all, [key]: { ...current, datasetId: saved.id, versionId: saved.version.id, preparation: { ...saved.version.settings.preparation, frequency: source.preparation?.frequency ?? null } } };
       });
       setSaveMessage('Saved to your private library.');
@@ -220,7 +226,8 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
       ? { sku: header(config.sku_col_idx), date: header(config.date_col_idx), value: header(config.quantity_col_idx) }
       : { sku: header(config.sku_col_idx), start: header(config.start_col_idx), end: header(config.end_col_idx) };
     if (config.drivers) draft.drivers = { scale: config.drivers.scale, columns: config.drivers.columns.map((item) => ({ header: header(item.column), type: item.type, ...(item.direction ? { direction: item.direction } : {}) })) };
-    if (config.structure) draft.structure = config.structure;
+    // As it was saved, also where the file describes something else.
+    draft.structure = config.structure;
     generation.current += 1;
     setReading(null);
     setErrors((all) => ({ ...all, custom: null }));
@@ -264,7 +271,28 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
     setStructure(patch);
   };
   const subtotals = knownSubtotals(review?.subtotals, source?.structure);
-  const openSubtotals = subtotals.filter((item) => !Object.hasOwn(structure.subtotals, item.line)).length;
+  // --- A P&L ---
+  const inFile = useMemo(() => linesOfSource(source), [source?.rows, source?.mapping.sku]); // eslint-disable-line react-hooks/exhaustive-deps
+  const histories = useMemo(() => historiesOf(review?.records || []), [review?.records]);
+  const statement = structure.statement ?? null;
+  const found = type === 'finance' ? review?.statement ?? null : null;
+  /** The file looks like a P&L, and the user has not said yet whether it is one. */
+  const statementOpen = !!found && !stored?.structure;
+  const foundRows = useMemo(() => (found ? namedSuggestion(found, { gross_profit: t('pnl.gross_profit'), operating_result: t('pnl.operating_result') }) : []), [found, t]);
+  const costs = found?.costs ?? [];
+  const lastPeriods = periodsOfYear(review?.frequency, review?.period_count ?? 0);
+  const setRows = (rows: StatementRow[], ratios: SourceRatio[] = structure.ratios, yearStart = statement?.year_start ?? 1) => (
+    change({ structure: { ...NO_STRUCTURE, ratios, statement: { rows: arranged(rows, inFile), year_start: yearStart } } })
+  );
+  const takeStatement = () => setRows(foundRows, suggestedRatios(foundRows, histories, lastPeriods, (result, revenue) => t('pnl.margin', { result, revenue })));
+  /** A P&L to be put together by hand, where the figures of the file show none. */
+  const startStatement = () => { if (found) takeStatement(); else setRows(rowsWithNewResult([...inFile].map(lineRow), t('pnl.operating_result')), []); };
+  const noStatement = () => change({ structure: NO_STRUCTURE });
+  /** How the file writes its costs; undefined where no row is known to be one. */
+  const statementCosts = { are: statement && costs.length ? costsAre(statement.rows, costs) : undefined, set: (are: 'positive' | 'negative') => setRows(withCosts(statement?.rows ?? [], costs, are)) };
+
+  // The results of a P&L are sums of other rows too: they are asked about once, as a P&L.
+  const openSubtotals = statement || statementOpen ? 0 : subtotals.filter((item) => !Object.hasOwn(structure.subtotals, item.line)).length;
 
   const handling = missingHandlingStatus(review, reviewCurrent, reviewError);
   const error = errors[key] || '';
@@ -286,6 +314,7 @@ export function useSources({ t, baseUrl, initial, type, setType, startMode, star
     mode, setMode, template, setTemplate, source, loading, error, upload, removeFile, map, setDrivers, prepare, prepareUnusual,
     ...derived, reviewError, handling, calendarVisible, calendarDirty, setCalendarDirty, candidates, driverConfig, planRows,
     columns, structure, structureUsed, setStructure, setGroups, addSame, subtotals, openSubtotals,
+    inFile, histories, statement, statementFound: !!found, statementOpen, foundRows, lastPeriods, setRows, takeStatement, startStatement, noStatement, statementCosts,
     save, saving, saveMessage, datasetName, setDatasetName, openVersion, downloadPrepared, unmapped, blocker, canUse, ready,
   };
 }

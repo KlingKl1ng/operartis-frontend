@@ -158,6 +158,6 @@ describe('what the server can run', () => {
     expect(listed.frequencyProfiles.monthly).toStrictEqual({ ...DEFAULT_FREQUENCY_PROFILES.monthly, max_forecast_horizon: 24 });
     expect(listed.frequencyProfiles.daily).toStrictEqual(DEFAULT_FREQUENCY_PROFILES.daily);
     expect(parseForecastCapabilities({ models: { arima: { available: true }, mlp: { available: false } } }).supportedModels).toStrictEqual(['arima']);
-    expect(parseForecastCapabilities(null)).toStrictEqual({ cloudEnabled: false, supportedModels: [], maxValidationEvaluations: 5, frequencyProfiles: DEFAULT_FREQUENCY_PROFILES });
+    expect(parseForecastCapabilities(null)).toStrictEqual({ cloudEnabled: false, supportedModels: [], maxValidationEvaluations: 5, frequencyProfiles: DEFAULT_FREQUENCY_PROFILES, combines: false });
   });
 });

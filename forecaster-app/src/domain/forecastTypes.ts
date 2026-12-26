@@ -3,13 +3,15 @@
 // A type is a set of starting values and words. It never switches to another engine,
 // and every setting it starts from can be changed for a run.
 import { readStored, writeStored } from './jobs';
-import type { DetectedFrequency, ForecastType, ForecastResult, SourceStructure, TemplateId, ValueDomain } from './types';
+import type { DetectedFrequency, ForecastType, ForecastResult, ModelChoice, SourceStructure, TemplateId, ValueDomain } from './types';
 
 export interface ForecastTypeSettings {
   /** The values the forecast may reach at first. */
   valueDomain: ValueDomain;
   /** Models for lines with many periods without a sale: only a product has those. */
   slowMovers: boolean;
+  /** What becomes the forecast at first: the best model, or all of them together. */
+  modelChoice: ModelChoice;
   /** How many periods ahead at first; 6 where nothing is said. */
   horizons: Partial<Record<DetectedFrequency, number>>;
   /** The sample files; the first one opens first. */
@@ -28,14 +30,14 @@ export interface ForecastTypeSettings {
 
 export const FORECAST_TYPE_SETTINGS: Record<ForecastType, ForecastTypeSettings> = {
   sales: {
-    valueDomain: 'nonnegative', slowMovers: true, horizons: {}, addsUp: true, oneUnit: true, sums: true, limitsRates: false, emptyIsNothing: false,
+    valueDomain: 'nonnegative', slowMovers: true, modelChoice: 'best', horizons: {}, addsUp: true, oneUnit: true, sums: true, limitsRates: false, emptyIsNothing: false,
     templates: [
       { id: 'vertical', file: 'Template-Vertical-Format.xlsx' }, { id: 'drivers', file: 'Template-Vertical-Drivers.xlsx' }, { id: 'horizontal', file: 'Template-Horizontal-Format.xlsx' },
       { id: 'groups', file: 'Template-Sales-Groups.xlsx', structure: { groups: ['Category', 'Product group'], measure: null, add_up: true, apart: [], ratios: [], subtotals: {} } },
     ],
   },
   production: {
-    valueDomain: 'nonnegative', slowMovers: false, horizons: {}, addsUp: false, oneUnit: false, sums: false, limitsRates: true, emptyIsNothing: false,
+    valueDomain: 'nonnegative', slowMovers: false, modelChoice: 'best', horizons: {}, addsUp: false, oneUnit: false, sums: false, limitsRates: true, emptyIsNothing: false,
     templates: [
       { id: 'horizontal', file: 'Template-Production-Horizontal.xlsx' }, { id: 'vertical', file: 'Template-Production-Vertical.xlsx' }, { id: 'drivers', file: 'Template-Production-Drivers.xlsx' },
       {
@@ -45,18 +47,23 @@ export const FORECAST_TYPE_SETTINGS: Record<ForecastType, ForecastTypeSettings> 
     ],
   },
   finance: {
-    valueDomain: 'signed', slowMovers: false, horizons: { monthly: 12, quarterly: 4 }, addsUp: false, oneUnit: true, sums: true, limitsRates: false, emptyIsNothing: true,
+    valueDomain: 'signed', slowMovers: false, modelChoice: 'combined', horizons: { monthly: 12, quarterly: 4 }, addsUp: false, oneUnit: true, sums: true, limitsRates: false, emptyIsNothing: true,
     templates: [
-      { id: 'horizontal', file: 'Template-Finance-Horizontal.xlsx' }, { id: 'vertical', file: 'Template-Finance-Vertical.xlsx' }, { id: 'drivers', file: 'Template-Finance-Drivers.xlsx' },
+      { id: 'statement', file: 'Template-Finance-PnL.xlsx' }, { id: 'horizontal', file: 'Template-Finance-Horizontal.xlsx' }, { id: 'vertical', file: 'Template-Finance-Vertical.xlsx' }, { id: 'drivers', file: 'Template-Finance-Drivers.xlsx' },
     ],
   },
   other: {
-    valueDomain: 'auto', slowMovers: false, horizons: {}, addsUp: false, oneUnit: false, sums: false, limitsRates: false, emptyIsNothing: false,
+    valueDomain: 'auto', slowMovers: false, modelChoice: 'best', horizons: {}, addsUp: false, oneUnit: false, sums: false, limitsRates: false, emptyIsNothing: false,
     templates: [
       { id: 'horizontal', file: 'Template-Other-Horizontal.xlsx' }, { id: 'vertical', file: 'Template-Other-Vertical.xlsx' },
     ],
   },
 };
+/** All models together were tested against the best one on monthly and quarterly figures; other files start with the best model. */
+const COMBINED_TESTED_ON: ReadonlySet<DetectedFrequency> = new Set(['monthly', 'quarterly']);
+export const startingChoiceOf = (type: ForecastType, frequency: DetectedFrequency): ModelChoice => (
+  COMBINED_TESTED_ON.has(frequency) ? FORECAST_TYPE_SETTINGS[type].modelChoice : 'best'
+);
 export const FORECAST_TYPES = Object.keys(FORECAST_TYPE_SETTINGS) as ForecastType[];
 export const DEFAULT_FORECAST_TYPE: ForecastType = 'sales';
 

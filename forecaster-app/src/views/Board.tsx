@@ -7,12 +7,14 @@ import { outlookOf, stripOf, type Timeline } from '../data/timeline';
 import type { Forecaster } from '../data/useForecaster';
 import { FORECAST_TYPE_SETTINGS } from '../domain/forecastTypes';
 import { fmtNumber, fmtValue, formatEvaluationValue, formatForecastDate, rowContestMetric } from '../domain/format';
-import { evaluationMetricValue, formatForecastModelLabel } from '../domain/models';
+import { COMBINED_MODEL, evaluationMetricValue, formatForecastModelLabel } from '../domain/models';
 import { compareOverviewMetric, formatValidationMethod } from '../domain/results';
 import { addsEverythingUp, groupKeys, treeRows, unitOf, type TreeRow } from '../domain/structure';
+import { cellOf, signedText } from '../domain/statement';
 import type { CalculatedLine, ForecastResult, ForecastType, OverviewRow, SourceRatio, StructurePlan } from '../domain/types';
 import type { TextKey, Translator } from '../i18n';
 import { sumOf } from './data/GroupColumns';
+import { changeText, statementChange, statementFigure, statementRange } from './figures';
 
 const METRICS = ['wape', 'mape', 'rmse', 'mae'] as const;
 type SortKey = 'file' | 'sku' | 'total' | 'change' | 'model' | (typeof METRICS)[number];
@@ -77,15 +79,12 @@ export function useBoardRows(board: OverviewRow[], type: ForecastType, query: st
   }, [entries, plan, closed, wanted, sort]);
 }
 
-/** A share with its sign: +4.1 %. */
-export const signedShare = (value: number, locale: string) => `${value > 0.0005 ? '+' : value < -0.0005 ? '−' : ''}${fmtNumber(Math.abs(value) * 100, 1, 1, locale)}%`;
-
-/** The change of a figure as the board and the page of an item write it. */
-export const changeText = (change: number, points: boolean | undefined, t: Translator) => (points ? `${signedShare(change, t.numberLocale).slice(0, -1)} ${t('groups.points')}` : signedShare(change, t.numberLocale));
-
 /** What a sum or a ratio is made of, in a few words. */
 export const madeOf = (item: CalculatedLine, ratios: ReadonlyArray<SourceRatio> | undefined, t: Translator): string => {
-  if (item.role === 'sum') return sumOf(t, item.lines?.length || 0);
+  // A result of a P&L of a few rows is written out: Revenue − Cost of materials.
+  if (item.parts && item.parts.length <= 3) return signedText(item.parts);
+  if (item.role === 'difference') return t('pnl.result_of', { plus: count(item.parts?.filter((part) => part.sign > 0).length ?? 0, t), minus: count(item.parts?.filter((part) => part.sign < 0).length ?? 0, t) });
+  if (item.role === 'sum') return sumOf(t, (item.parts ?? item.lines)?.length || 0);
   const ratio = ratios?.find((other) => other.name === item.ratio);
   return ratio ? `${ratio.top} ÷ ${ratio.bottom}` : `${sumOf(t, item.top?.length || 0)} ÷ ${sumOf(t, item.bottom?.length || 0)}`;
 };
@@ -115,7 +114,7 @@ const Line = memo(function Line({ t, entry, f, line, judge, open, onOpen, select
       <th scope="row">
         {tree?.group && <GroupName t={t} group={tree.group} onGroup={onGroup} />}
         {ready ? <button type="button" className="open" title={name === row.sku ? undefined : row.sku} onClick={() => onOpen(row.sku)} aria-label={t('page.open_item', { item: row.sku })}><b>{name}</b></button> : <b>{name}</b>}
-        <small title={ready && !made ? `${t('dashboard.table_best_model')}: ${model}${row.validation_method ? ` · ${formatValidationMethod(row.validation_method, t)}` : ''}` : statusText || undefined}>{ready && !made ? model : statusText}</small>
+        <small title={ready && !made ? `${t(row.best_ts_model === COMBINED_MODEL ? 'sidebar.model_used' : 'dashboard.table_best_model')}: ${model}${row.validation_method ? ` · ${formatValidationMethod(row.validation_method, t)}` : ''}` : statusText || undefined}>{ready && !made ? model : statusText}</small>
       </th>
       <td className="lines"><Strip data={data} fresh={fresh} working={row.status === 'running'} /></td>
       {!compact && <td className="num is-total" data-label={t('charts.future_fc')}>{entry.total != null ? `${fmtValue(entry.total, row.value_decimals, t.numberLocale)}${unit}` : ''}{entry.average && FORECAST_TYPE_SETTINGS[f.type]?.sums && <small title={t('page.average_note')}>{t('page.average_mark')}</small>}</td>}
@@ -186,7 +185,7 @@ export function Board({ t, f, rows, lines, line, openSku, onOpen, sort, setSort,
           <select value={sort.key} onChange={(event) => setSort({ key: event.target.value as SortKey, down: sort.down })}>{sorts.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}</select>
           <button type="button" className="square" aria-label={t('dashboard.sort_direction')} title={t('dashboard.sort_direction')} onClick={() => setSort({ ...sort, down: !sort.down })}>{sort.down ? <ArrowDown size={16} /> : <ArrowUp size={16} />}</button>
         </label>
-        {everyGroup.length > 0 && !query.trim() && <button type="button" className="plain" onClick={() => setClosed?.(new Set(allClosed ? [] : everyGroup))}>{t(allClosed ? 'groups.open_all' : 'groups.close_all')}</button>}
+        {everyGroup.length > 0 && !compact && !query.trim() && <button type="button" className="plain" onClick={() => setClosed?.(new Set(allClosed ? [] : everyGroup))}>{t(allClosed ? 'groups.open_all' : 'groups.close_all')}</button>}
         {!compact && (
           <ul className="keys" aria-hidden="true">
             <li><i className="key is-actual" />{t('page.legend_actual')}</li>
@@ -236,6 +235,23 @@ export function Board({ t, f, rows, lines, line, openSku, onOpen, sort, setSort,
   );
 }
 
+/** The result a P&L runs into over the whole forecast, with its range and its margin. */
+function MainResult({ t, f }: { t: Translator; f: Forecaster }) {
+  const rows = f.statement?.rows ?? [];
+  const main = rows.filter((row) => row.kind === 'result' && row.in == null).at(-1);
+  if (!main) return null;
+  const { value, before, range } = cellOf(main, 'all', 0);
+  const margins = rows.filter((row) => row.kind === 'ratio' && row.percent && f.calculated.some((item) => item.sku === row.line && item.top_line === main.line)).slice(0, 1);
+  const change = statementChange(main, value, before, t);
+  return (
+    <>
+      <div><dt>{main.line} · {t('page.next_periods', { horizon: periods(f.statement!.views.all?.[0]?.periods ?? 0, f.frequency, t) })}</dt><dd className="is-gold">{statementFigure(main, value, t)}{change && <small title={t('page.change_note')}>{change}</small>}</dd></div>
+      {range && <div><dt title={t('pnl.range_note')}>{t('pnl.range')}</dt><dd className="is-span">{statementRange(main, range, t) || '—'}</dd></div>}
+      {margins.map((row) => <div key={row.line}><dt>{row.line}</dt><dd>{statementFigure(row, cellOf(row, 'all', 0).value, t)}</dd></div>)}
+    </>
+  );
+}
+
 /** The run as a whole, in large figures. */
 export function Totals({ t, f }: { t: Translator; f: Forecaster }) {
   if (!f.results?.length) return null;
@@ -250,6 +266,7 @@ export function Totals({ t, f }: { t: Translator; f: Forecaster }) {
   const measures = oneUnit ? [...shares, ['rmse', 'dashboard.avg_rmse', totals.avgRmse] as (typeof shares)[number], ['mae', 'dashboard.avg_mae', totals.avgMae] as (typeof shares)[number]] : shares;
   return (
     <dl className="totals">
+      <MainResult t={t} f={f} />
       {addsUp && <div><dt>{t('dashboard.total_vol')}</dt><dd className="is-gold">{fmtNumber(totals.totalForecastVolume, 0, 0, t.numberLocale)}</dd></div>}
       <div><dt>{t('page.items_list')}</dt><dd>{f.results.length < Number(totals.totalSeries) ? `${count(f.results.length, t)} / ${count(totals.totalSeries, t)}` : count(totals.totalSeries, t)}</dd></div>
       {measures.map(([code, key, value]) => <div key={code} className={code === f.metric ? 'is-judge' : undefined}><dt>{t(key)}</dt><dd>{shown(value, code)}</dd></div>)}

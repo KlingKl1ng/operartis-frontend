@@ -1,11 +1,11 @@
-import { X } from 'lucide-react';
 import { count } from '../../components/words';
 import type { Sources } from '../../data/useSources';
-import { MAX_GROUP_LEVELS, MAX_GROUPED_LINES, MAX_RATIOS, ratioComplete } from '../../domain/structure';
-import type { PreviewReview, SourceRatio, SourceStructure } from '../../domain/types';
+import { MAX_GROUP_LEVELS, MAX_GROUPED_LINES } from '../../domain/structure';
+import type { PreviewReview, SourceStructure } from '../../domain/types';
 import type { TextKey, Translator } from '../../i18n';
+import { Ratios } from './Ratios';
 
-const counted = (t: Translator, key: 'state_found' | 'state_sums' | 'state_ratios' | 'sum_of', value: number) => t(`groups.${key}${value === 1 ? '_one' : ''}` as TextKey, { count: count(value, t) });
+export const counted = (t: Translator, key: 'state_found' | 'state_sums' | 'state_ratios' | 'sum_of', value: number) => t(`groups.${key}${value === 1 ? '_one' : ''}` as TextKey, { count: count(value, t) });
 export const sumOf = (t: Translator, lines: number) => counted(t, 'sum_of', lines);
 
 /** What the step says while it is closed: open suggestions first, then what is calculated. */
@@ -41,7 +41,6 @@ export function GroupColumns({ t, s }: { t: Translator; s: Sources }) {
   const needed = new Set(structure.ratios.flatMap((ratio) => [ratio.top, ratio.bottom]));
   const names = [...(s.review?.items || []).map((item) => item.id), ...Object.keys(structure.subtotals)];
   const parts = (structure.measure ? kinds : [...new Set(names)]).filter((name) => !structure.apart.includes(name));
-  const setRatio = (at: number, patch: Partial<SourceRatio>) => setStructure({ ratios: structure.ratios.map((ratio, index) => (index === at ? { ...ratio, ...patch } : ratio)) });
   const take = (chosen: typeof subtotals) => setStructure({ subtotals: Object.fromEntries(chosen.map((item) => [item.line, item.lines])) });
   const taken = (line: string) => Object.hasOwn(structure.subtotals, line);
 
@@ -89,35 +88,7 @@ export function GroupColumns({ t, s }: { t: Translator; s: Sources }) {
           <p className="note">{t('groups.kinds_note')}</p>
         </fieldset>
       )}
-      <fieldset className="ratios">
-        <legend>{t('groups.ratios')}</legend>
-        <p className="note">{t('groups.ratio_lead')}</p>
-        {structure.ratios.map((ratio, at) => {
-          const part = (key: 'top' | 'bottom') => (
-            <label className="field"><span>{t(`groups.ratio_${key}`)}</span>
-              <select value={ratio[key]} onChange={(event) => setRatio(at, { [key]: event.target.value })}>
-                <option value="">{t('groups.ratio_choose')}</option>
-                {/* A part another change took away stays to be seen until something else is chosen. */}
-                {[...parts, ...(ratio[key] && !parts.includes(ratio[key]) ? [ratio[key]] : [])].map((name) => <option key={name} value={name}>{name}</option>)}
-              </select>
-            </label>
-          );
-          return (
-            <div key={at} className="ratio">
-              <div className="fields">
-                <label className="field"><span>{t('groups.ratio_name')}</span><input value={ratio.name} maxLength={120} placeholder={t('groups.ratio_example')} onChange={(event) => setRatio(at, { name: event.target.value })} /></label>
-                {part('top')}{part('bottom')}
-              </div>
-              <div className="ratio-foot">
-                <label className="confirm"><input type="checkbox" className="tickbox" checked={ratio.percent} onChange={() => setRatio(at, { percent: !ratio.percent })} /><span>{t('groups.ratio_percent')}</span></label>
-                <button type="button" className="square" aria-label={t('groups.ratio_remove', { name: ratio.name || t('groups.ratios') })} title={t('groups.ratio_remove', { name: ratio.name || t('groups.ratios') })} onClick={() => setStructure({ ratios: structure.ratios.filter((_, index) => index !== at) })}><X size={18} /></button>
-              </div>
-              {!ratioComplete(ratio, structure.ratios) && <p className="note is-gold" role="status">{t('groups.ratio_open')}</p>}
-            </div>
-          );
-        })}
-        {structure.ratios.length < MAX_RATIOS && parts.length > 1 && <button type="button" className="btn line small" onClick={() => setStructure({ ratios: [...structure.ratios, { name: '', top: '', bottom: '', percent: true }] })}>{t('groups.ratio_add')}</button>}
-      </fieldset>
+      <Ratios t={t} parts={parts} ratios={structure.ratios} change={(ratios) => setStructure({ ratios })} lead={t('groups.ratio_lead')} example={t('groups.ratio_example')} />
     </section>
   );
 }

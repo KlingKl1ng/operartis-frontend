@@ -2,7 +2,7 @@
 // error figures of a result.
 import type { TextKey, Translator } from '../i18n';
 import type {
-  Capabilities, ContestMetric, EvaluationMetric, ForecastModelGroup, ForecastModelOption, LabelledOption, ValidationMethod,
+  Capabilities, ContestMetric, EvaluationMetric, ForecastModelGroup, ForecastModelOption, LabelledOption, ModelChoice, ValidationMethod,
   ValidationPair, ValueDomain,
 } from './types';
 
@@ -43,6 +43,10 @@ export const FORECAST_MODEL_GROUPS: ForecastModelGroup[] = [
   { id: 'neural', labelKey: 'sidebar.model_group_neural', noteKey: 'sidebar.model_group_neural_note' },
 ];
 
+export const MODEL_CHOICE_OPTIONS: Array<LabelledOption<ModelChoice>> = [
+  { value: 'best', labelKey: 'page.choice_best' },
+  { value: 'combined', labelKey: 'page.choice_combined' },
+];
 export const VALIDATION_METHOD_OPTIONS: Array<LabelledOption<ValidationMethod>> = [
   { value: 'simple', labelKey: 'sidebar.val_simple' },
   { value: 'walk_forward', labelKey: 'sidebar.val_walk_forward' },
@@ -135,6 +139,7 @@ export const formatForecastModelLabel = (code: unknown, t: Translator): string =
   const key = String(code || '').toLowerCase();
   const labelKey = FORECAST_MODEL_LABEL_KEYS[key];
   if (labelKey) return t(labelKey);
+  if (key === COMBINED_MODEL) return t('sidebar.model_combined');
   // The models that only run when a file names drivers: regression_drivers, arima_drivers, prophet_drivers.
   if (key.endsWith('_drivers')) {
     const base = key.slice(0, -'_drivers'.length);
@@ -191,6 +196,15 @@ export const writeVisibleForecastModels = (visibleModels: string[]): void => {
     localStorage.setItem(OPT_IN_FORECAST_MODELS_KEY, JSON.stringify(visibleModels.filter((code) => OPT_IN_FORECAST_MODELS.includes(code))));
   } catch { /* Site storage can be blocked; the page then runs without remembering. */ }
 };
+
+// --- All models together ---
+
+/** The name of the combined forecast where a result names its model. */
+export const COMBINED_MODEL = 'combined';
+/** The middle of two models is only their average: below three the server keeps the best one. */
+export const COMBINED_FEWEST_MODELS = 3;
+/** The models that can be put together: those for slow movers stay on their own. */
+export const combinableModels = (selected: ReadonlyArray<string>): string[] => selected.filter((code) => !SLOW_MOVER_MODELS.has(code));
 
 // --- What a selection means ---
 
