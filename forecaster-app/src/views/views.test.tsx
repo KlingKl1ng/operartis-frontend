@@ -412,8 +412,16 @@ describe('a P&L', () => {
 
   test('its result stands first in the large figures and says what it is made of', () => {
     const calculated = [{ ...result('Profit', { role: 'difference', lines: ['Revenue', 'Rent'], minus: ['Rent'], parts: [{ line: 'Revenue', sign: 1 }, { line: 'Rent', sign: -1 }], outlook: { periods: 2, value: -50, before: -100 }, quantile_bands: { levels: [0.1, 0.9], group: 'own', stretches: 2.5 }, error_backtest: { origins: 5, planned_origins: 5, complete_origins: 5, skipped_origins: 0, first_origin: dates[4], last_origin: dates[8], horizon: 2, pairs: 10, spread: 3, bias: 1, by_lead: [] } }) }];
-    const page = renderToStaticMarkup(<Totals t={translator('en', 'finance')} f={{ type: 'finance', plan: {}, source: { structure: { ...NO_STRUCTURE, statement: { rows, year_start: 1 } } }, statement: table, calculated: [...calculated, { sku: 'Margin', top_line: 'Profit' }], results: [result('Revenue')], totals: runTotals([result('Revenue')], 1), metric: 'rmse', frequency: 'monthly' } as unknown as Forecaster} />);
+    const totals = (lang: (typeof LANGUAGES)[number], more: object = {}) => renderToStaticMarkup(<Totals t={translator(lang, 'finance')} f={{ type: 'finance', plan: {}, isStatement: true, source: { structure: { ...NO_STRUCTURE, statement: { rows, year_start: 1 } } }, statement: table, calculated: [...calculated.map((item) => ({ ...item, wape_validation: 8.25, rmse_validation: 12.5 })), { sku: 'Margin', top_line: 'Profit' }], results: [result('Revenue')], totals: runTotals([result('Revenue')], 1), metric: 'rmse', frequency: 'monthly', ...more } as unknown as Forecaster} />);
+    const page = totals('en');
     expect(page).toMatch(/Profit · Next 4 months<\/dt><dd class="is-gold">-50<small[^>]*>\+50\.0%<.*-150 to 50.*<dt>Margin<\/dt><dd>-4\.2%/s);
+    // The error is that of the result, not an average in which a tiny account counts as much as revenue.
+    expect(page).toMatch(/title="How far off the forecast of “Profit” was[^>]*>Error in the test · WAPE<\/dt><dd>8\.3%.*class="is-judge"><dt[^>]*>Error in the test · RMSE<\/dt><dd>12\.5<.*<dt>Margin</s);
+    for (const lang of LANGUAGES) expect(totals(lang)).not.toMatch(/Avg\.|Ø|trung bình|pnl\.|\{\w+\}|undefined|NaN/);
+    expect(totals('en', { metric: 'wape' }).match(/Error in the test/g)).toHaveLength(1);
+    // While its rows are still missing there is no result, and no average in its place.
+    expect(totals('en', { statement: null, calculated: [] })).not.toMatch(/Avg\.|Error in the test/);
+    expect(totals('en', { statement: null, calculated: [], isStatement: false, plan: null })).toContain('Avg. WAPE');
     for (const lang of LANGUAGES) for (const tab of ['forecast', 'accuracy', 'details'] as const) {
       const item = renderToStaticMarkup(<Item t={translator(lang, 'finance')} data={calculated[0]} ratios={[]} method="simple_split" tab={tab} onTab={nothing} onBack={nothing} previous={null} next={null} onOpen={nothing} place="1 / 1" />);
       expect(item).not.toMatch(/pnl\.|groups\.|demand_class|\{\w+\}|undefined|NaN/);

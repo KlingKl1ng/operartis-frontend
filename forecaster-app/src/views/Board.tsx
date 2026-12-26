@@ -235,7 +235,7 @@ export function Board({ t, f, rows, lines, line, openSku, onOpen, sort, setSort,
   );
 }
 
-/** The result a P&L runs into over the whole forecast, with its range and its margin. */
+/** The result a P&L runs into over the whole forecast, with its range, its margin and how far off it was in the test. */
 function MainResult({ t, f }: { t: Translator; f: Forecaster }) {
   const rows = f.statement?.rows ?? [];
   const main = rows.filter((row) => row.kind === 'result' && row.in == null).at(-1);
@@ -243,10 +243,14 @@ function MainResult({ t, f }: { t: Translator; f: Forecaster }) {
   const { value, before, range } = cellOf(main, 'all', 0);
   const margins = rows.filter((row) => row.kind === 'ratio' && row.percent && f.calculated.some((item) => item.sku === row.line && item.top_line === main.line)).slice(0, 1);
   const change = statementChange(main, value, before, t);
+  const tested = f.calculated.find((item) => item.sku === main.line);
   return (
     <>
       <div><dt>{main.line} · {t('page.next_periods', { horizon: periods(f.statement!.views.all?.[0]?.periods ?? 0, f.frequency, t) })}</dt><dd className="is-gold">{statementFigure(main, value, t)}{change && <small title={t('page.change_note')}>{change}</small>}</dd></div>
       {range && <div><dt title={t('pnl.range_note')}>{t('pnl.range')}</dt><dd className="is-span">{statementRange(main, range, t) || '—'}</dd></div>}
+      {tested && [...new Set(['wape', f.metric])].map((code) => (
+        <div key={code} className={code === f.metric ? 'is-judge' : undefined}><dt title={t('pnl.test_error_note', { result: main.line })}>{t('pnl.test_error', { measure: code.toUpperCase() })}</dt><dd>{formatEvaluationValue(evaluationMetricValue(tested, code), code, t.numberLocale)}</dd></div>
+      ))}
       {margins.map((row) => <div key={row.line}><dt>{row.line}</dt><dd>{statementFigure(row, cellOf(row, 'all', 0).value, t)}</dd></div>)}
     </>
   );
@@ -263,7 +267,9 @@ export function Totals({ t, f }: { t: Translator; f: Forecaster }) {
   const shown = (value: number | null | '-', code: string) => formatEvaluationValue(value, code, t.numberLocale);
   const shares: Array<[string, TextKey, number | null | '-']> = [['wape', 'dashboard.avg_wape', totals.avgWape], ['mape', 'dashboard.avg_mape', totals.avgMape]];
   // The average of an error in tonnes and one in percent would be no figure at all.
-  const measures = oneUnit ? [...shares, ['rmse', 'dashboard.avg_rmse', totals.avgRmse] as (typeof shares)[number], ['mae', 'dashboard.avg_mae', totals.avgMae] as (typeof shares)[number]] : shares;
+  const averages = oneUnit ? [...shares, ['rmse', 'dashboard.avg_rmse', totals.avgRmse] as (typeof shares)[number], ['mae', 'dashboard.avg_mae', totals.avgMae] as (typeof shares)[number]] : shares;
+  // In a P&L a tiny account counts as much as revenue in such an average, so its main result stands with its own error instead.
+  const measures = f.isStatement ? [] : averages;
   return (
     <dl className="totals">
       <MainResult t={t} f={f} />

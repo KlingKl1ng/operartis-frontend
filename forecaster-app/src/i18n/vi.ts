@@ -623,6 +623,8 @@ export const vi: Texts = {
     before: 'Năm trước',
     range: 'Khoảng 80%',
     range_note: 'Trong 10 trường hợp thì khoảng 8 trường hợp con số sẽ nằm trong khoảng này.',
+    test_error: 'Sai số khi kiểm định · {measure}',
+    test_error_note: 'Mức chênh lệch giữa dự báo “{result}” và thực tế khi kiểm định, tính theo từng kỳ. Sai số của từng khoản mục nằm ở mục “Khoản mục”.',
     span: '{from} đến {to}',
     show_ranges: 'Khoảng dự báo của mọi dòng',
     waits: 'Báo cáo lãi lỗ đầy đủ khi tất cả các dòng của nó đã được dự báo.',

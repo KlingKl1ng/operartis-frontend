@@ -623,6 +623,8 @@ export const de: Texts = {
     before: 'Vorjahr',
     range: '80-%-Bandbreite',
     range_note: 'In 8 von 10 Fällen sollte die Zahl in dieser Bandbreite liegen.',
+    test_error: 'Fehler im Test · {measure}',
+    test_error_note: 'So weit lag die Prognose von „{result}“ im Test daneben, Periode für Periode gerechnet. Der Fehler jedes einzelnen Postens steht unter „Posten“.',
     span: '{from} bis {to}',
     show_ranges: 'Bandbreiten aller Zeilen',
     waits: 'Die GuV ist vollständig, sobald alle ihre Zeilen prognostiziert sind.',

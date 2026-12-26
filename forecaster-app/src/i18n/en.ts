@@ -622,6 +622,8 @@ export const en = {
     before: 'Year before',
     range: '80% range',
     range_note: 'In 8 of 10 cases the figure should lie in this range.',
+    test_error: 'Error in the test · {measure}',
+    test_error_note: 'How far off the forecast of “{result}” was in the test, period by period. The error of each account is under “Accounts”.',
     span: '{from} to {to}',
     show_ranges: 'Ranges of all rows',
     waits: 'The P&L is complete once all of its rows are forecast.',
